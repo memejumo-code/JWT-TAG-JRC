@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123C32">
+<title>JWT Music Director</title>
+<style>
+:root{--g:#123C32;--gold:#D4AF62;--ivory:#F5F0E5}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#102f29,#245746);color:var(--ivory);font-family:Inter,Roboto,Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:24px 12px 15px}
+.brand{font-size:32px;font-weight:900;letter-spacing:5px;color:var(--gold)}
+.subtitle{font-size:12px;letter-spacing:2px}
+.tagline{font-size:12px;font-style:italic;color:var(--gold);margin:9px}
+main{max-width:850px;margin:auto;padding:12px}
+.panel{background:#ffffff12;border:1px solid #ffffff35;border-radius:22px;padding:18px;box-shadow:0 16px 35px #071c1770,inset 0 1px 2px #ffffff35;backdrop-filter:blur(14px)}
+h2{font-size:20px;color:var(--gold)}
+h3{font-size:15px;margin-top:20px}
+.small{font-size:12px;color:#d4ddd6;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{min-height:90px;text-align:left;background:#ffffff12;color:white;border:1px solid #ffffff35;border-radius:14px;padding:14px}
+.tile strong{display:block;font-size:15px;margin-bottom:7px}
+.tile span{font-size:11px;color:#d5ded8}
+button{background:var(--gold);color:#18362d;border:0;border-radius:9px;padding:11px 14px;font-weight:bold;margin:5px 3px 5px 0}
+.secondary{background:#ffffff18;color:white;border:1px solid #ffffff40}
+.danger{background:#923d3d;color:white}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 13px;border:1px solid #ffffff40;border-radius:9px;background:#123c32;color:white;font:inherit}
+textarea{min-height:95px}
+label{font-size:12px;color:#e7d5a8}
+.item{padding:13px;margin:9px 0;border:1px solid #ffffff30;border-radius:12px;background:#ffffff0c}
+.item strong{display:block;margin-bottom:6px}
+.hidden{display:none!important}
+footer{text-align:center;padding:22px;font-size:11px;color:#d0d9d3}
+hr{border:0;border-top:1px solid #ffffff30;margin:18px 0}
+#projection{position:fixed;inset:0;background:black;color:white;z-index:10;text-align:center;padding:7vh 5vw;display:flex;flex-direction:column;justify-content:center}
+#projection h1{font-size:clamp(25px,6vw,55px)}
+#projection pre{font-family:inherit;font-size:clamp(22px,5vw,45px);white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">JWT</div>
+<div class="subtitle">JERUSALEM WORSHIP TEAM</div>
+<div class="tagline">Worship in Spirit and Truth. · John 4:23</div>
+<div class="small">TAG – Jerusalem Revival Centre</div>
+</header>
+
+<main>
+<section id="home" class="panel">
+<h2>Music Director Dashboard</h2>
+<p class="small">Your worship planning and musical direction workspace.</p>
+<div class="grid">
+<button class="tile" onclick="show('songs')"><strong>♫ Song Library</strong><span>Lyrics, chords, key and BPM</span></button>
+<button class="tile" onclick="show('planner')"><strong>▤ Service Planner</strong><span>Organise service programmes</span></button>
+<button class="tile" onclick="show('studio')"><strong>♬ Musician's Studio</strong><span>Musical arrangements and guidance</span></button>
+<button class="tile" onclick="show('archive')"><strong>◷ Worship Archive</strong><span>Saved worship programmes</span></button>
+<button class="tile" onclick="show('transfer')"><strong>⇧ Projection Transfer</strong><span>Export programmes to laptop</span></button>
+<button class="tile" onclick="show('settings')"><strong>⚙ Administration</strong><span>Settings and data management</span></button>
+</div>
+<hr>
+<div class="small">Offline-first prototype. Your information is stored in this device's browser storage.</div>
+</section>
+
+<section id="songs" class="panel hidden">
+<button class="secondary" onclick="show('home')">← Dashboard</button>
+<h2>Song Library</h2>
+<input id="searchSong" placeholder="Search songs..." oninput="renderSongs()">
+<div id="songList"></div>
+<hr>
+<h3>Add a song</h3>
+<label>Song title</label><input id="title" placeholder="Song title">
+<label>Artist / Composer</label><input id="artist" placeholder="Artist or composer">
+<div class="grid">
+<div><label>Key</label><input id="key" placeholder="e.g. G"></div>
+<div><label>Tempo (BPM)</label><input id="bpm" type="number" placeholder="e.g. 100"></div>
+<div><label>Language</label><select id="language"><option>Swahili</option><option>English</option><option>Other</option></select></div>
+<div><label>Category</label><select id="category"><option>Worship</option><option>Praise</option><option>Hymn</option><option>Special</option><option>Other</option></select></div>
+</div>
+<label>Lyrics and chords</label><textarea id="lyrics" placeholder="Write or paste lyrics and chords..."></textarea>
+<label>Song arrangement</label><textarea id="arrangement" placeholder="Intro, verses, chorus, bridge, ending and transitions..."></textarea>
+<button onclick="saveSong()">Save song</button>
+</section>
+
+<section id="planner" class="panel hidden">
+<button class="secondary" onclick="show('home')">← Dashboard</button>
+<h2>Service Planner</h2>
+<label>Service / Event name</label><input id="serviceName" placeholder="Sunday service">
+<label>Date</label><input id="serviceDate" type="date">
+<label>Theme</label><input id="theme" placeholder="Service theme">
+<label>General instructions</label><textarea id="serviceNotes"></textarea>
+<h3>Select songs in programme order</h3>
+<div id="plannerSongs"></div>
+<button onclick="saveProgramme()">Save programme</button>
+</section>
+
+<section id="studio" class="panel hidden">
+<button class="secondary" onclick="show('home')">← Dashboard</button>
+<h2>Musician's Studio</h2>
+<p class="small">Permanent musical guidance and approved arrangements.</p>
+<label>Select song</label><select id="referenceSong"></select>
+<label>Keyboard arrangements</label><textarea id="keyboardNotes" placeholder="Voicings, pads, fills and harmonic support"></textarea>
+<label>Vocal arrangements</label><textarea id="vocalNotes" placeholder="Harmony, vocal ranges, entries and backing vocals"></textarea>
+<label>Rhythm section</label><textarea id="rhythmNotes" placeholder="Drum grooves, bass patterns and dynamics"></textarea>
+<label>MD corrections and recommendations</label><textarea id="mdNotes" placeholder="Approved arrangements, recurring corrections and lessons"></textarea>
+<button onclick="saveReference()">Save reference</button>
+<h3>Saved references</h3><div id="referenceList"></div>
+</section>
+
+<section id="archive" class="panel hidden">
+<button class="secondary" onclick="show('home')">← Dashboard</button>
+<h2>Worship Archive</h2>
+<div id="archiveList"></div>
+</section>
+
+<section id="transfer" class="panel hidden">
+<button class="secondary" onclick="show('home')">← Dashboard</button>
+<h2>Projection Transfer</h2>
+<p class="small">Export your service programme as JSON, then transfer it to the Windows projection laptop using USB or Bluetooth.</p>
+<label>Select programme</label><select id="programmeSelect"></select>
+<button onclick="exportProgramme()">Export programme JSON</button>
+<hr>
+<h3>Full data backup</h3>
+<button onclick="backupAll()">Export full backup</button>
+<h3>Restore backup</h3>
+<input type="file" id="backupFile" accept=".json,application/json">
+<button class="secondary" onclick="restoreBackup()">Import backup</button>
+</section>
+
+<section id="settings" class="panel hidden">
+<button class="secondary" onclick="show('home')">← Dashboard</button>
+<h2>Administration</h2>
+<label>Font family</label>
+<select onchange="document.body.style.fontFamily=this.value">
+<option value="Inter,Arial,sans-serif">Inter</option>
+<option value="Roboto,Arial,sans-serif">Roboto</option>
+<option value="Georgia,serif">Georgia</option>
+<option value="Arial,sans-serif">Arial</option>
+</select>
+<label>Font size</label>
+<select onchange="document.body.style.fontSize=this.value">
+<option value="14px">Small</option>
+<option value="16px" selected>Medium</option>
+<option value="18px">Large</option>
+<option value="20px">Extra large</option>
+</select>
+<hr>
+<p class="small">Data is stored locally in this browser. Export regular backups. Clearing browser data may erase your information.</p>
+<button onclick="show('transfer')">Backup and restore</button>
+<button class="danger" onclick="clearData()">Delete all local data</button>
+</section>
+</main>
+
+<footer>JWT · Worship in Spirit and Truth · John 4:23</footer>
+
+<div id="projection" class="hidden">
+<button class="secondary" onclick="closeProjection()">EXIT</button>
+<h1 id="projectionTitle"></h1>
+<pre id="projectionLyrics"></pre>
+<button onclick="previousSlide()">Previous</button>
+<button onclick="nextSlide()">Next</button>
+</div>
+
+<script>
+const read=k=>JSON.parse(localStorage.getItem('jwt_'+k)||'[]');
+const write=(k,v)=>localStorage.setItem('jwt_'+k,JSON.stringify(v));
+let songs=read('songs'),programmes=read('programmes'),references=read('references');
+let slides=[],slideIndex=0;
+
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='songs')renderSongs();
+if(id==='planner')renderPlanner();
+if(id==='studio')renderStudio();
+if(id==='archive')renderArchive();
+if(id==='transfer')renderTransfer();
+}
+
+function saveSong(){
+if(!title.value.trim())return alert('Enter a song title.');
+songs.push({id:Date.now(),title:title.value.trim(),artist:artist.value,key:key.value,bpm:bpm.value,language:language.value,category:category.value,lyrics:lyrics.value,arrangement:arrangement.value});
+write('songs',songs);
+['title','artist','key','bpm','lyrics','arrangement'].forEach(id=>document.getElementById(id).value='');
+renderSongs();alert('Song saved successfully.');
+}
+
+function renderSongs(){
+let q=searchSong.value.toLowerCase();
+songList.innerHTML=songs.filter(s=>s.title.toLowerCase().includes(q)).map(s=>`<div class="item"><strong>${esc(s.title)}</strong><div class="small">${esc(s.artist)} · Key ${esc(s.key||'-')} · BPM ${esc(s.bpm||'-')}</div><button onclick="editSong(${s.id})">Edit lyrics</button><button class="danger" onclick="deleteSong(${s.id})">Delete</button></div>`).join('')||'<p class="small">No songs saved yet.</p>';
+}
+
+function editSong(id){
+let s=songs.find(x=>x.id===id);
+let v=prompt('Edit lyrics and chords:',s.lyrics||'');
+if(v!==null){s.lyrics=v;write('songs',songs);renderSongs();}
+}
+
+function deleteSong(id){
+if(confirm('Delete this song?')){songs=songs.filter(s=>s.id!==id);write('songs',songs);renderSongs();}
+}
+
+function renderPlanner(){
+plannerSongs.innerHTML=songs.map(s=>`<label style="display:block;margin:9px"><input type="checkbox" value="${s.id}" style="width:auto"> ${esc(s.title)}</label>`).join('')||'<p class="small">Add songs to your library first.</p>';
+}
+
+function saveProgramme(){
+if(!serviceName.value.trim())return alert('Enter a service name.');
+let chosen=[...document.querySelectorAll('#plannerSongs input:checked')].map(x=>songs.find(s=>s.id==x.value)).filter(Boolean);
+programmes.push({id:Date.now(),name:serviceName.value,date:serviceDate.value,theme:theme.value,notes:serviceNotes.value,songs:chosen.map(s=>({id:s.id,title:s.title,key:s.key,bpm:s.bpm,lyrics:s.lyrics,arrangement:s.arrangement}))});
+write('programmes',programmes);alert('Programme saved.');show('archive');
+}
+
+function renderArchive(){
+archiveList.innerHTML=programmes.map(p=>`<div class="item"><strong>${esc(p.name)}</strong><div class="small">${esc(p.date||'No date')} · ${p.songs.length} songs</div><button onclick="viewProgramme(${p.id})">View</button><button class="danger" onclick="deleteProgramme(${p.id})">Delete</button></div>`).join('')||'<p class="small">No programmes saved yet.</p>';
+}
+
+function viewProgramme(id){
+let p=programmes.find(x=>x.id===id);
+alert(p.name+'\n'+(p.date||'')+'\n\n'+p.songs.map((s,i)=>(i+1)+'. '+s.title).join('\n'));
+}
+
+function deleteProgramme(id){
+if(confirm('Delete this programme?')){programmes=programmes.filter(p=>p.id!==id);write('programmes',programmes);renderArchive();}
+}
+
+function renderStudio(){
+referenceSong.innerHTML=songs.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');
+renderReferences();
+}
+
+function saveReference(){
+let s=songs.find(x=>x.id==referenceSong.value);
+if(!s)return alert('Add a song first.');
+references.push({id:Date.now(),title:s.title,keyboard:keyboardNotes.value,vocals:vocalNotes.value,rhythm:rhythmNotes.value,md:mdNotes.value});
+write('references',references);
+['keyboardNotes','vocalNotes','rhythmNotes','mdNotes'].forEach(id=>document.getElementById(id).value='');
+renderReferences();alert('Musical reference saved.');
+}
+
+function renderReferences(){
+referenceList.innerHTML=references.map(r=>`<div class="item"><strong>${esc(r.title)}</strong><div class="small">Keyboard: ${esc(r.keyboard||'-')}<br>Vocals: ${esc(r.vocals||'-')}<br>Rhythm: ${esc(r.rhythm||'-')}<br>MD: ${esc(r.md||'-')}</div><button class="danger" onclick="deleteReference(${r.id})">Delete</button></div>`).join('')||'<p class="small">No references saved.</p>';
+}
+
+function deleteReference(id){
+if(confirm('Delete this reference?')){references=references.filter(r=>r.id!==id);write('references',references);renderReferences();}
+}
+
+function renderTransfer(){
+programmeSelect.innerHTML=programmes.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.date||'')}</option>`).join('');
+}
+
+function download(data,name){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function exportProgramme(){
+let p=programmes.find(x=>x.id==programmeSelect.value);
+if(!p)return alert('Save a programme first.');
+download({format:'JWT_SERVICE_V1',programme:p},'JWT_service_programme.json');
+}
+
+function backupAll(){
+download({format:'JWT_BACKUP_V1',songs,programmes,references},'JWT_backup.json');
+}
+
+function restoreBackup(){
+let f=backupFile.files[0];
+if(!f)return alert('Choose a backup file.');
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let d=JSON.parse(reader.result);
+if(d.format!=='JWT_BACKUP_V1')throw Error('Invalid backup');
+if(!confirm('Replace current data with this backup?'))return;
+songs=d.songs||[];programmes=d.programmes||[];references=d.references||[];
+write('songs',songs);write('programmes',programmes);write('references',references);
+alert('Backup restored.');show('home');
+}catch(e){alert('Restore failed: '+e.message);}
+};
+reader.readAsText(f);
+}
+
+function clearData(){
+if(confirm('Delete all JWT data from this device?')){
+['songs','programmes','references'].forEach(k=>localStorage.removeItem('jwt_'+k));
+songs=[];programmes=[];references=[];show('home');
+}
+}
+
+function emergencyProjection(id){
+let p=programmes.find(x=>x.id===id);if(!p)return;
+slides=p.songs;slideIndex=0;updateSlide();
+projection.classList.remove('hidden');
+}
+
+function updateSlide(){
+let s=slides[slideIndex];if(!s)return;
+projectionTitle.textContent=s.title;
+projectionLyrics.textContent=s.lyrics||'No lyrics available.';
+}
+function nextSlide(){if(slideIndex<slides.length-1){slideIndex++;updateSlide();}}
+function previousSlide(){if(slideIndex>0){slideIndex--;updateSlide();}}
+function closeProjection(){projection.classList.add('hidden');}
+
+show('home');
+</script>
+</body>
+</html>
