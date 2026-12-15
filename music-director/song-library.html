@@ -307,24 +307,153 @@ function applyGlobalTheme(theme){
 } function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function saveData(){localStorage.setItem('jwt_songs_v1',JSON.stringify(songs))}
 function page(id){['library','editor','display','previewPage'].forEach(x=>$(x).classList.toggle('hide',x!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
 function lines(){return $('lyrics').value.split(/\r?\n/)}function refreshLines(){let s=$('line'),old=Number(s.value||0);s.innerHTML='';lines().forEach((v,i)=>s.add(new Option((i+1)+': '+(v||'[blank]').slice(0,40),i)));s.value=Math.min(old,lines().length-1)}
-function symbol(){return $('root').value+$('acc').value+$('quality').value+$('ext').value+($('bass').value?'/'+$('bass').value:'')}
-function placed(){ $('placed').innerHTML=chords.length?chords.map((c,i)=>`<span class="pill">${i+1}. Line ${c.line+1}, pos ${c.pos}: ${esc(c.name)}</span>`).join(''):'No chords placed.'}
+function loadChordName(name){
+  const match=String(name).match(/^([A-G])([#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
+  if(!match)return false;
+
+  const [,root,acc,rest,bass]=match;
+
+  const qualities=[...$('quality').options]
+    .map(o=>o.value)
+    .filter(Boolean)
+    .sort((a,b)=>b.length-a.length);
+
+  const extensions=[...$('ext').options].map(o=>o.value);
+
+  let choice=null;
+
+  for(const q of qualities){
+    for(const ex of extensions){
+      if(q+ex===rest){
+        choice={quality:q,ext:ex};
+        break;
+      }
+    }
+    if(choice)break;
+  }
+
+  if(!choice){
+    if(extensions.includes(rest)){
+      choice={quality:'',ext:rest};
+    }else{
+      return false;
+    }
+  }
+
+  $('root').value=root;
+  $('acc').value=acc;
+  $('quality').value=choice.quality;
+  $('ext').value=choice.ext;
+  $('bass').value=bass||'';
+
+  return true;
+}
+function placed(){
+  $('placed').innerHTML=chords.length
+    ?chords.map((c,i)=>`<button type="button" class="pill" data-chord="${i}">${i+1}. Line ${c.line+1}, pos ${c.pos}: ${esc(c.name)} ✎</button>`).join('')
+    :'No chords placed.';
+}$('placed').onclick=e=>{
+  const btn=e.target.closest('[data-chord]');
+
+  if(!btn)return;
+
+  const i=Number(btn.dataset.chord);
+  const c=chords[i];
+
+  if(!c)return;
+
+  // Load and validate the existing chord symbol
+  if(!loadChordName(c.name)){
+    alert('This chord cannot be edited with the current chord builder.');
+    return;
+  }
+
+  // Enter editing mode
+  editingChordIndex=i;
+
+  // Restore the chord's lyric position
+  $('line').value=String(c.line);
+  $('line').dispatchEvent(new Event('change'));
+
+  $('pos').value=c.pos;
+
+  // Change button label
+  $('place').textContent='Update chord';
+
+  alert('Selected '+c.name+' for editing.');
+};
 function render(s,layout){let out=`<h2>${esc(s.title)}</h2><div class="hint">${esc(s.key)} · ${esc(s.bpm)} BPM · ${esc(s.language)} · ${esc(s.category)}</div>`;s.lyrics.split(/\r?\n/).forEach((l,i)=>{let h=l.match(/^\[(.+)\]$/);if(h){out+=`<div class="section">${esc(h[1])}</div>`;return}let cc=(s.chords||[]).filter(c=>c.line===i).sort((a,b)=>a.pos-b.pos);if(layout==='above'){let row='',p=0;cc.forEach(c=>{let at=Math.max(p,Math.min(c.pos,l.length));row+=' '.repeat(at-p)+esc(c.name);p=at+c.name.length});out+=`<div class="line"><div class="chordrow">${row||' '}</div>${esc(l)||'&nbsp;'}</div>`}else{let byPos=new Map();cc.forEach(c=>{let p=Math.max(0,Math.min(Number(c.pos)||0,l.length));if(!byPos.has(p))byPos.set(p,[]);byPos.get(p).push(c.name)});let count=Math.max(l.length,1),cells='';for(let p=0;p<count;p++){let names=byPos.get(p)||[];cells+=`<span class="chordtag" style="grid-column:${p+1}">${names.length?names.map(esc).join(' / '):'&nbsp;'}</span>`}for(let p=0;p<l.length;p++){let ch=l[p]===' '?' ':l[p];cells+=`<span class="lyric-char" style="grid-column:${p+1}">${esc(ch)}</span>`}if(!l.length)cells+='<span class="lyric-char" style="grid-column:1">&nbsp;</span>';out+=`<div class="line"><div class="syllable-grid" style="--char-count:${count}">${cells}</div></div>`}});if(s.notes)out+=`<hr><div class="section">MD ARRANGEMENT NOTES</div><p>${esc(s.notes).replace(/\n/g,'<br>')}</p>`;return out}
 function list(){let q=$('search').value.toLowerCase(),a=songs.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q));$('list').innerHTML=a.length?a.map(s=>`<div class="panel song"><div><b>${esc(s.title)}</b><small>${esc(s.key)} · ${esc(s.bpm)} BPM · ${esc(s.category)}</small></div><div><button data-open="${s.id}">Open</button> <button data-edit="${s.id}">Edit</button></div></div>`).join(''):'<div class="empty">No songs yet. Add your first song.</div>'}
-function fresh(){editId=null;chords=[];$('heading').textContent='New song';['title','artist','lyrics','notes'].forEach(x=>$(x).value='');$('key').value='C';$('bpm').value=90;refreshLines();placed();page('editor')}
-function edit(id){let s=songs.find(x=>x.id===id);if(!s)return;editId=id;chords=JSON.parse(JSON.stringify(s.chords||[]));$('heading').textContent='Edit song';['title','artist','lyrics','notes'].forEach(x=>$(x).value=s[x]||'');$('key').value=s.key;$('bpm').value=s.bpm;$('language').value=s.language;$('category').value=s.category;refreshLines();placed();page('editor')}
+function fresh(){
+  editingChordIndex=null;
+  $('place').textContent='＋ Place chord';
+
+  editId=null;
+  chords=[];
+
+  $('heading').textContent='New song';
+
+  ['title','artist','lyrics','notes'].forEach(x=>$(x).value='');
+
+  $('key').value='C';
+  $('bpm').value=90;
+
+  refreshLines();
+  placed();
+  page('editor');
+}
+
+function edit(id){
+  editingChordIndex=null;
+  $('place').textContent='＋ Place chord';
+
+  let s=songs.find(x=>x.id===id);
+  if(!s)return;
+
+  editId=id;
+  chords=JSON.parse(JSON.stringify(s.chords||[]));
+
+  $('heading').textContent='Edit song';
+
+  ['title','artist','lyrics','notes'].forEach(x=>$(x).value=s[x]||'');
+
+  $('key').value=s.key;
+  $('bpm').value=s.bpm;
+  $('language').value=s.language;
+  $('category').value=s.category;
+
+  refreshLines();
+  placed();
+  page('editor');
+}
 function draft(){return{id:editId||'s'+Date.now(),title:$('title').value.trim(),artist:$('artist').value,key:$('key').value,bpm:Number($('bpm').value)||90,language:$('language').value,category:$('category').value,lyrics:$('lyrics').value,notes:$('notes').value,chords,layout:prefs.layout}}
 function preview(){current=draft();$('songLayout').value=current.layout;$('book').innerHTML=render(current,current.layout);$('book').style.fontSize=prefs.size+'px';page('previewPage')}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>page(b.dataset.tab));$('new').onclick=fresh;$('cancel').onclick=()=>page('library');$('lyrics').oninput=refreshLines;$('line').onchange=()=>{$('pos').max=(lines()[+$('line').value]||'').length};
-$('place').onclick=()=>{let li=+$('line').value||0,p=+$('pos').value||0;if(p>(lines()[li]||'').length){alert('Position is beyond the lyric line.');return}chords.push({line:li,pos:p,name:symbol()});placed()};$('undo').onclick=()=>{chords.pop();placed()};
-$('save').onclick=()=>{let s=draft();if(!s.title){alert('Enter the song title first.');return}let i=songs.findIndex(x=>x.id===s.id);if(i<0)songs.unshift(s);else songs[i]=s;saveData();list();alert('Song saved on this device.');page('library')};$('preview').onclick=preview;$('back').onclick=()=>page('editor');
-$('songLayout').onchange=()=>{$('book').innerHTML=render(current,$('songLayout').value)};
-$('saveDisplay').onclick=()=>{
-  prefs={
-    ...prefs,
-    layout:$('layout').value,
-    size:$('size').value
+$('place').onclick=()=>{
+  let li=+$('line').value||0;
+  let p=+$('pos').value||0;
+
+  if(p>(lines()[li]||'').length){
+    alert('Position is beyond the lyric line.');
+    return;
+  }
+
+  const chord={
+    line:li,
+    pos:p,
+    name:symbol()
   };
+
+  if(editingChordIndex!==null){
+    chords[editingChordIndex]=chord;
+    editingChordIndex=null;
+    $('place').textContent='＋ Place chord';
+  }else{
+    chords.push(chord);
+  }
+
+  placed();
+};
 
   localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
   applyGlobalTheme($('theme').value);
