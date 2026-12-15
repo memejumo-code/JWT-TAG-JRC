@@ -334,7 +334,14 @@ $('saveDisplay').onclick=()=>{
 $('search').oninput=list;$('list').onclick=e=>{if(e.target.dataset.edit)edit(e.target.dataset.edit);if(e.target.dataset.open){current=songs.find(s=>s.id===e.target.dataset.open);$('songLayout').value=current.layout||prefs.layout;$('book').innerHTML=render(current,$('songLayout').value);$('book').style.fontSize=prefs.size+'px';page('previewPage')}};
 $('export').onclick=()=>{if(!songs.length){alert('There are no saved songs to export yet.');return}let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({format:'JWT-Songbook',version:1,exportedAt:new Date().toISOString(),songs},null,2)],{type:'application/json'}));a.href=u;a.download='JWT-Song-Library-Backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);alert('Backup exported. Check your Downloads folder for JWT-Song-Library-Backup.json.');};
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{if(!e.target.files[0])return;let d=JSON.parse(await e.target.files[0].text()),arr=Array.isArray(d)?d:d.songs;if(!Array.isArray(arr))throw Error('This is not a valid JWT song backup.');if(!confirm('Import '+arr.length+' song(s)? Existing songs with matching IDs will be kept; new songs will be added.'))return;let added=0;arr.forEach(s=>{if(s&&s.id&&!songs.some(x=>x.id===s.id)){songs.push(s);added++}});saveData();list();alert('Import complete. Added '+added+' new song(s).');}catch(x){alert('Import failed: '+x.message)}finally{e.target.value=''}};
-notes.forEach(n=>{$('key').add(new Option(n,n));$('root').add(new Option(n,n));$('bass').add(new Option(n,n))});$('theme').value=localStorage.getItem('jwt_theme')||'emerald';
+notes.forEach(n=>{
+  $('key').add(new Option(n,n));
+  $('bass').add(new Option(n,n));
+});
+
+['C','D','E','F','G','A','B'].forEach(n=>{
+  $('root').add(new Option(n,n));
+});$('root').value='C';$('theme').value=localStorage.getItem('jwt_theme')||'emerald';
 $('layout').value=prefs.layout||'above';
 $('size').value=prefs.size||'18';
 applyGlobalTheme($('theme').value);
