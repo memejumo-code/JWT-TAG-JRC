@@ -2,7 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c32"><title>JWT Song Library</title>
 <style>
 :root{--bg:#123c32;--panel:rgba(255,255,255,.1);--ink:#f5f0e5;--muted:#c6d4cc;--gold:#d4af62;--line:rgba(255,255,255,.2)}*{box-sizing:border-box}body{margin:0;padding:16px;background:linear-gradient(145deg,var(--bg),#1d5143);color:var(--ink);font:16px/1.5 Arial,sans-serif}body.light{--bg:#f1f3f0;--panel:#fff;--ink:#17251f;--muted:#59665f;--gold:#9a742c;--line:#ccd4ce;background:#edf1ed}body.dark{--bg:#101817;--panel:#202b28;--ink:#f5f5ef;--muted:#b9c4bf;--line:#394640;background:#101817}body.blue{--bg:#102d4a;--panel:rgba(255,255,255,.1);--ink:#f3f7fc;--muted:#c7d7e7;--gold:#b9d8f4;--line:rgba(255,255,255,.2);background:linear-gradient(145deg,#102d4a,#1d5277)}
-header{text-align:center;padding:8px 0 20px}header b{font: bold 34px Georgia;color:var(--gold);letter-spacing:5px}header small{display:block;letter-spacing:2px}header em{display:block;color:var(--gold);margin-top:6px}main{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(15px)}h1{font: bold 24px Georgia;color:var(--gold);margin:4px 0 12px}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}button{cursor:pointer;font-weight:bold}button.primary{background:var(--gold);color:#17251f;border:0}.active{background:var(--gold);color:#17251f}.panel{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0}.hide{display:none}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:bold}.field input,.field select,.field textarea{width:100%}textarea{min-height:120px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.chords{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.muted,.hint{color:var(--muted);font-size:12px}.song{display:flex;justify-content:space-between;align-items:center;gap:8px}.song small{display:block;color:var(--muted)}.book{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.book h2{margin:0;color:var(--gold);font: bold 22px Georgia}.section{color:var(--gold);font-size:12px;letter-spacing:1px;font-weight:bold;margin-top:18px}.line{margin:10px 0 18px;white-space:pre-wrap;line-height:2;font-size:18px}.chordrow{white-space:pre;font-weight:bold;color:var(--gold);font-size:13px;line-height:1.2}.syllable-grid{display:grid;grid-template-columns:repeat(var(--char-count),max-content);grid-template-rows:auto auto;align-items:end;justify-content:start;column-gap:0;row-gap:0;min-height:2.7em;line-height:1.35}.syllable-grid .lyric-char{grid-row:2;white-space:pre}.syllable-grid .chordtag{grid-row:1;color:var(--gold);font-weight:bold;font-size:13px;white-space:nowrap;align-self:end;padding-right:5px;min-height:1.2em}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin:3px;font-size:12px}.empty{padding:20px;text-align:center;color:var(--muted)}
+body.theme-emerald{--bg:#123c32;--panel:rgba(255,255,255,.1);--ink:#f5f0e5;--muted:#c6d4cc;--gold:#d4af62;--line:rgba(255,255,255,.2);background:linear-gradient(145deg,#123c32,#1d5143);color:var(--ink)}
+body.theme-blue{--bg:#102d4a;--panel:rgba(255,255,255,.1);--ink:#f3f7fc;--muted:#c7d7e7;--gold:#b9d8f4;--line:rgba(255,255,255,.2);background:linear-gradient(145deg,#102d4a,#1d5277);color:var(--ink)}
+body.theme-dark{--bg:#101817;--panel:#202b28;--ink:#f5f5ef;--muted:#b9c4bf;--gold:#d4af62;--line:#394640;background:#101817;color:var(--ink)}
+body.theme-light{--bg:#f1f3f0;--panel:#fff;--ink:#17251f;--muted:#59665f;--gold:#9a742c;--line:#ccd4ce;background:#edf1ed;color:var(--ink)}
+body.theme-mono{--bg:#111;--panel:#252525;--ink:#fff;--muted:#ccc;--gold:#fff;--line:#555;background:#111;color:#fff}header{text-align:center;padding:8px 0 20px}header b{font: bold 34px Georgia;color:var(--gold);letter-spacing:5px}header small{display:block;letter-spacing:2px}header em{display:block;color:var(--gold);margin-top:6px}main{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(15px)}h1{font: bold 24px Georgia;color:var(--gold);margin:4px 0 12px}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}button{cursor:pointer;font-weight:bold}button.primary{background:var(--gold);color:#17251f;border:0}.active{background:var(--gold);color:#17251f}.panel{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0}.hide{display:none}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:bold}.field input,.field select,.field textarea{width:100%}textarea{min-height:120px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.chords{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.muted,.hint{color:var(--muted);font-size:12px}.song{display:flex;justify-content:space-between;align-items:center;gap:8px}.song small{display:block;color:var(--muted)}.book{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.book h2{margin:0;color:var(--gold);font: bold 22px Georgia}.section{color:var(--gold);font-size:12px;letter-spacing:1px;font-weight:bold;margin-top:18px}.line{margin:10px 0 18px;white-space:pre-wrap;line-height:2;font-size:18px}.chordrow{white-space:pre;font-weight:bold;color:var(--gold);font-size:13px;line-height:1.2}.syllable-grid{display:grid;grid-template-columns:repeat(var(--char-count),max-content);grid-template-rows:auto auto;align-items:end;justify-content:start;column-gap:0;row-gap:0;min-height:2.7em;line-height:1.35}.syllable-grid .lyric-char{grid-row:2;white-space:pre}.syllable-grid .chordtag{grid-row:1;color:var(--gold);font-weight:bold;font-size:13px;white-space:nowrap;align-self:end;padding-right:5px;min-height:1.2em}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin:3px;font-size:12px}.empty{padding:20px;text-align:center;color:var(--muted)}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.chords{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header><b>JWT</b><small>JERUSALEM WORSHIP TEAM</small><em>Worship in Spirit and Truth. · John 4:23</em><small>TAG – Jerusalem Revival Centre</small></header>
@@ -19,12 +23,83 @@ header{text-align:center;padding:8px 0 20px}header b{font: bold 34px Georgia;col
 <div class="actions"><button class="primary" id="place">＋ Place chord</button><button id="undo">Undo last chord</button></div><div id="placed" class="hint">No chords placed.</div></div>
 <div class="field"><label>ARRANGEMENT / MD NOTES</label><textarea id="notes" placeholder="Intro, progression, transitions, ending, instrumental guidance…"></textarea></div>
 <div class="actions"><button class="primary" id="save">Save song</button><button id="preview">Preview songbook</button><button id="cancel">Cancel</button></div></section>
-<section id="display" class="hide"><h2>Songbook appearance</h2><div class="field"><label>THEME</label><select id="theme"><option value="">JWT Emerald Glass</option><option value="light">Classic Light</option><option value="dark">Midnight Dark</option><option value="blue">Ocean Blue</option></select></div><div class="field"><label>DEFAULT CHORD LAYOUT</label><select id="layout"><option value="above">Chords above lyric lines</option><option value="syllables">Chords above syllables</option></select></div><div class="field"><label>LYRIC SIZE</label><select id="size"><option value="16">Compact</option><option value="18">Standard</option><option value="21">Large</option><option value="24">Extra large</option></select></div><button class="primary" id="saveDisplay">Save display settings</button></section>
-<section id="previewPage" class="hide"><div class="actions"><button id="back">← Back to editor</button></div><div class="field"><label>CHORD LAYOUT FOR THIS SONG</label><select id="songLayout"><option value="above">Chords above lyric lines</option><option value="syllables">Chords above syllables</option></select></div><div class="book" id="book"></div></section>
+
+<section id="display" class="hide">
+
+  <h2>Songbook appearance</h2>
+
+  <div class="field">
+    <label>THEME</label>
+    <select id="theme">
+      <option value="emerald">Emerald</option>
+      <option value="blue">Blue</option>
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="mono">Monochrome</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>DEFAULT CHORD LAYOUT</label>
+    <select id="layout">
+      <option value="above">Chords above lyric lines</option>
+      <option value="syllables">Chords above syllables</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>LYRIC SIZE</label>
+    <select id="size">
+      <option value="16">Compact</option>
+      <option value="18">Standard</option>
+      <option value="21">Large</option>
+      <option value="24">Extra large</option>
+    </select>
+  </div>
+
+  <button class="primary" id="saveDisplay">
+    Save display settings
+  </button>
+
+</section>
+
+<section id="previewPage" class="hide">
+
+  <div class="actions">
+    <button id="back">← Back to editor</button>
+  </div>
+
+  <div class="field">
+    <label>CHORD LAYOUT FOR THIS SONG</label>
+    <select id="songLayout">
+      <option value="above">Chords above lyric lines</option>
+      <option value="syllables">Chords above syllables</option>
+    </select>
+  </div>
+
+  <div class="book" id="book"></div>
+
+</section>
+
 </main>
 <script>
 (()=>{const $=x=>document.getElementById(x),notes=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];let songs=JSON.parse(localStorage.getItem('jwt_songs_v1')||'[]'),chords=[],editId=null,current=null,prefs=JSON.parse(localStorage.getItem('jwt_songprefs')||'{"theme":"","layout":"above","size":"18"}');
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function saveData(){localStorage.setItem('jwt_songs_v1',JSON.stringify(songs))}
+function applyGlobalTheme(theme){
+  const allowed=['emerald','blue','dark','light','mono'];
+  const active=allowed.includes(theme)?theme:'emerald';
+
+  document.body.className='theme-'+active;
+  localStorage.setItem('jwt_theme',active);
+  $('theme').value=active;
+
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta){
+    meta.content=active==='light'?'#edf1ed':
+      active==='blue'?'#102d4a':
+      active==='mono'?'#111111':
+      active==='dark'?'#101817':'#123c32';
+  }
+} function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function saveData(){localStorage.setItem('jwt_songs_v1',JSON.stringify(songs))}
 function page(id){['library','editor','display','previewPage'].forEach(x=>$(x).classList.toggle('hide',x!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
 function lines(){return $('lyrics').value.split(/\r?\n/)}function refreshLines(){let s=$('line'),old=Number(s.value||0);s.innerHTML='';lines().forEach((v,i)=>s.add(new Option((i+1)+': '+(v||'[blank]').slice(0,40),i)));s.value=Math.min(old,lines().length-1)}
 function symbol(){return $('root').value+$('acc').value+$('quality').value+$('ext').value+($('bass').value?'/'+$('bass').value:'')}
@@ -39,10 +114,23 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>page(b.dataset.
 $('place').onclick=()=>{let li=+$('line').value||0,p=+$('pos').value||0;if(p>(lines()[li]||'').length){alert('Position is beyond the lyric line.');return}chords.push({line:li,pos:p,name:symbol()});placed()};$('undo').onclick=()=>{chords.pop();placed()};
 $('save').onclick=()=>{let s=draft();if(!s.title){alert('Enter the song title first.');return}let i=songs.findIndex(x=>x.id===s.id);if(i<0)songs.unshift(s);else songs[i]=s;saveData();list();alert('Song saved on this device.');page('library')};$('preview').onclick=preview;$('back').onclick=()=>page('editor');
 $('songLayout').onchange=()=>{$('book').innerHTML=render(current,$('songLayout').value)};
-$('saveDisplay').onclick=()=>{prefs={theme:$('theme').value,layout:$('layout').value,size:$('size').value};localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));document.body.className=prefs.theme;alert('Display settings saved.')};
+$('saveDisplay').onclick=()=>{
+  prefs={
+    ...prefs,
+    layout:$('layout').value,
+    size:$('size').value
+  };
+
+  localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
+  applyGlobalTheme($('theme').value);
+
+  alert('Display settings saved.');
+};
 $('search').oninput=list;$('list').onclick=e=>{if(e.target.dataset.edit)edit(e.target.dataset.edit);if(e.target.dataset.open){current=songs.find(s=>s.id===e.target.dataset.open);$('songLayout').value=current.layout||prefs.layout;$('book').innerHTML=render(current,$('songLayout').value);$('book').style.fontSize=prefs.size+'px';page('previewPage')}};
 $('export').onclick=()=>{if(!songs.length){alert('There are no saved songs to export yet.');return}let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({format:'JWT-Songbook',version:1,exportedAt:new Date().toISOString(),songs},null,2)],{type:'application/json'}));a.href=u;a.download='JWT-Song-Library-Backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);alert('Backup exported. Check your Downloads folder for JWT-Song-Library-Backup.json.');};
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{if(!e.target.files[0])return;let d=JSON.parse(await e.target.files[0].text()),arr=Array.isArray(d)?d:d.songs;if(!Array.isArray(arr))throw Error('This is not a valid JWT song backup.');if(!confirm('Import '+arr.length+' song(s)? Existing songs with matching IDs will be kept; new songs will be added.'))return;let added=0;arr.forEach(s=>{if(s&&s.id&&!songs.some(x=>x.id===s.id)){songs.push(s);added++}});saveData();list();alert('Import complete. Added '+added+' new song(s).');}catch(x){alert('Import failed: '+x.message)}finally{e.target.value=''}};
-notes.forEach(n=>{$('key').add(new Option(n,n));$('root').add(new Option(n,n));$('bass').add(new Option(n,n))});$('theme').value=prefs.theme;$('layout').value=prefs.layout;$('size').value=prefs.size;document.body.className=prefs.theme;refreshLines();list();
-})();
+notes.forEach(n=>{$('key').add(new Option(n,n));$('root').add(new Option(n,n));$('bass').add(new Option(n,n))});$('theme').value=localStorage.getItem('jwt_theme')||'emerald';
+$('layout').value=prefs.layout||'above';
+$('size').value=prefs.size||'18';
+applyGlobalTheme($('theme').value);
 </script></body></html>
