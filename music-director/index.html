@@ -8,8 +8,8 @@
 <title>JWT | Worship Workspace</title>
 <style>
 :root {
- --bg:#123C32; --bg2:#205848;
- --gold:#D4AF62; --text:#F5F0E5;
+ --bg:#123C32;--bg2:#205848;
+ --gold:#D4AF62;--text:#F5F0E5;
  --muted:rgba(255,255,255,.72);
  --glass:rgba(255,255,255,.10);
  --line:rgba(255,255,255,.18);
@@ -121,6 +121,7 @@ button{cursor:pointer}
 }
 </style>
 </head>
+
 <body class="theme-emerald">
 
 <header>
@@ -134,40 +135,51 @@ button{cursor:pointer}
 <section class="glass" id="dashboard">
  <h2>Worship Workspace</h2>
  <p>Your musical planning, preparation and direction workspace.</p>
+
  <div class="grid">
+
   <a class="tile" href="song-library.html">
    <strong><span class="icon">♫</span>Song Library</strong>
    <span>Lyrics, chord progressions, keys and BPM</span>
   </a>
+
   <button class="tile" onclick="show('planner')">
    <strong><span class="icon">▤</span>Service Planner</strong>
    <span>Prepare and organise worship programmes</span>
   </button>
-  <button class="tile" onclick="show('studio')">
+
+  <a class="tile" href="studio.html">
    <strong><span class="icon">♬</span>Musician's Studio</strong>
-   <span>Arrangements and permanent musical guidance</span>
-  </button>
+   <span>Musical tools, arrangements, rehearsal notes and training</span>
+  </a>
+
   <button class="tile" onclick="show('archive')">
    <strong><span class="icon">◷</span>Worship Archive</strong>
    <span>Previously saved programmes</span>
   </button>
+
   <button class="tile" onclick="show('transfer')">
    <strong><span class="icon">⇧</span>Projection Transfer</strong>
    <span>Export programmes for the projection laptop</span>
   </button>
+
   <button class="tile" onclick="show('metronome')">
    <strong><span class="icon">♩</span>Metronome</strong>
    <span>Tempo practice and beat reference</span>
   </button>
+
   <button class="tile" onclick="show('settings')">
    <strong><span class="icon">⚙</span>Administration</strong>
    <span>Appearance and local data settings</span>
   </button>
+
   <button class="tile" onclick="show('emergency')">
    <strong><span class="icon">▣</span>Emergency Projection</strong>
    <span>Basic backup lyrics display</span>
   </button>
+
  </div>
+
  <hr>
  <p>Offline-first workspace. Your information is stored locally on this device. Back up important data regularly.</p>
 </section>
@@ -175,23 +187,17 @@ button{cursor:pointer}
 <section class="panel hidden" id="planner">
  <button class="secondary" onclick="home()">← Dashboard</button>
  <h2>Service Planner</h2>
+
  <div class="field"><label>PROGRAMME TITLE</label><input id="programTitle" placeholder="Sunday Worship Service"></div>
  <div class="field"><label>DATE</label><input id="programDate" type="date"></div>
  <div class="field"><label>SERVICE THEME</label><input id="programTheme" placeholder="Service theme"></div>
  <div class="field"><label>SONG LIST / ORDER</label><textarea id="programSongs" rows="6" placeholder="1. Opening song&#10;2. Praise&#10;3. Worship"></textarea></div>
  <div class="field"><label>MD NOTES</label><textarea id="programNotes" rows="4" placeholder="Transitions, keys, cues and instructions"></textarea></div>
- <div class="actions"><button class="primary" onclick="saveProgram()">Save Programme</button></div>
- <p id="plannerMessage"></p>
-</section>
 
-<section class="panel hidden" id="studio">
- <button class="secondary" onclick="home()">← Dashboard</button>
- <h2>Musician's Studio</h2>
- <p>Permanent musical reference and approved arrangements.</p>
- <div class="field"><label>SONG TITLE</label><input id="noteSong" placeholder="Song title"></div>
- <div class="field"><label>MUSICAL GUIDANCE</label><textarea id="noteText" rows="7" placeholder="Keyboard roles, vocal harmony, bass patterns, drum groove, transitions, cues and approved corrections..."></textarea></div>
- <button class="primary" onclick="saveNote()">Save Musical Reference</button>
- <div id="notesList"></div>
+ <div class="actions">
+  <button class="primary" onclick="saveProgram()">Save Programme</button>
+ </div>
+ <p id="plannerMessage"></p>
 </section>
 
 <section class="panel hidden" id="archive">
@@ -204,7 +210,9 @@ button{cursor:pointer}
  <button class="secondary" onclick="home()">← Dashboard</button>
  <h2>Projection Transfer</h2>
  <p>Export a programme as JSON, then transfer it to the Windows projection laptop using USB or Bluetooth.</p>
+
  <div class="field"><label>SELECT PROGRAMME</label><select id="exportSelect"></select></div>
+
  <div class="actions">
   <button class="primary" onclick="exportProgram()">Export Selected Programme</button>
   <button class="secondary" onclick="document.getElementById('importFile').click()">Import Programme</button>
@@ -216,17 +224,24 @@ button{cursor:pointer}
 <section class="panel hidden" id="metronome">
  <button class="secondary" onclick="home()">← Dashboard</button>
  <h2>Metronome</h2>
+
  <div style="text-align:center">
   <div id="tempo">100</div>
   <p>BPM · Beats per minute</p>
+
   <input id="bpm" type="range" min="40" max="240" value="100" oninput="updateTempo()">
+
   <div class="actions" style="justify-content:center">
    <button class="secondary" onclick="changeTempo(-5)">−5</button>
    <button class="secondary" onclick="changeTempo(5)">+5</button>
    <button class="primary" id="metroButton" onclick="toggleMetro()">Start</button>
   </div>
-  <div class="field"><label>BEATS PER BAR</label>
-   <select id="beats"><option>2</option><option>3</option><option selected>4</option><option>6</option></select>
+
+  <div class="field">
+   <label>BEATS PER BAR</label>
+   <select id="beats">
+    <option>2</option><option>3</option><option selected>4</option><option>6</option>
+   </select>
   </div>
  </div>
 </section>
@@ -234,7 +249,9 @@ button{cursor:pointer}
 <section class="panel hidden" id="settings">
  <button class="secondary" onclick="home()">← Dashboard</button>
  <h2>Administration</h2>
- <div class="field"><label>APP THEME</label>
+
+ <div class="field">
+  <label>APP THEME</label>
   <select id="themeChoice" onchange="setTheme(this.value)">
    <option value="emerald">JWT Emerald Glass</option>
    <option value="blue">Contemporary Blue</option>
@@ -243,7 +260,9 @@ button{cursor:pointer}
    <option value="mono">JWT Monochrome</option>
   </select>
  </div>
- <div class="field"><label>FONT FAMILY</label>
+
+ <div class="field">
+  <label>FONT FAMILY</label>
   <select id="fontChoice" onchange="setFont(this.value)">
    <option value="Inter,Roboto,Arial,sans-serif">Inter / Roboto</option>
    <option value="Arial,sans-serif">Arial</option>
@@ -251,7 +270,9 @@ button{cursor:pointer}
    <option value="Verdana,sans-serif">Verdana</option>
   </select>
  </div>
- <div class="field"><label>TEXT SIZE</label>
+
+ <div class="field">
+  <label>TEXT SIZE</label>
   <select id="textSizeChoice" onchange="setTextSize(this.value)">
    <option value="14px">Compact</option>
    <option value="16px" selected>Standard</option>
@@ -259,6 +280,7 @@ button{cursor:pointer}
    <option value="20px">Extra large</option>
   </select>
  </div>
+
  <p>Theme, font and text-size preferences are saved on this device.</p>
 </section>
 
@@ -266,10 +288,16 @@ button{cursor:pointer}
  <button class="secondary" onclick="home()">← Dashboard</button>
  <h2>Emergency Projection</h2>
  <p>Basic backup display for lyrics or service instructions.</p>
- <div class="field"><label>DISPLAY TEXT</label><textarea id="projectionText" rows="8" placeholder="Enter lyrics or instructions"></textarea></div>
+
+ <div class="field">
+  <label>DISPLAY TEXT</label>
+  <textarea id="projectionText" rows="8" placeholder="Enter lyrics or instructions"></textarea>
+ </div>
+
  <button class="primary" onclick="displayProjection()">Display Full Screen</button>
  <div id="projectionOutput" class="panel hidden" onclick="this.classList.add('hidden')"></div>
 </section>
+
 </main>
 
 <footer>JWT · Worship in Spirit and Truth · John 4:23</footer>
@@ -281,169 +309,245 @@ const putData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
 function show(id){
  document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));
  document.getElementById(id).classList.remove('hidden');
+
  if(id==='archive')renderArchive();
  if(id==='transfer')renderExportOptions();
- if(id==='studio')renderNotes();
+
  window.scrollTo(0,0);
 }
+
 function home(){
  document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));
  document.getElementById('dashboard').classList.remove('hidden');
  window.scrollTo(0,0);
 }
+
 function saveProgram(){
  const title=document.getElementById('programTitle').value.trim();
  if(!title){alert('Enter a programme title first.');return}
+
  const programs=getData('jwt_programs');
  programs.push({
-  id:Date.now(),title,
+  id:Date.now(),
+  title,
   date:document.getElementById('programDate').value,
   theme:document.getElementById('programTheme').value,
   songs:document.getElementById('programSongs').value,
   notes:document.getElementById('programNotes').value
  });
+
  putData('jwt_programs',programs);
  document.getElementById('plannerMessage').textContent='Programme saved on this device.';
 }
+
 function renderArchive(){
- const box=document.getElementById('archiveList'),items=getData('jwt_programs');
+ const box=document.getElementById('archiveList');
+ const items=getData('jwt_programs');
+
  box.innerHTML='';
  if(!items.length)box.textContent='No saved programmes yet.';
+
  items.slice().reverse().forEach(p=>{
-  const div=document.createElement('div');div.className='panel';
-  const title=document.createElement('strong');title.textContent=p.title;
-  const date=document.createElement('p');date.textContent=p.date||'No date set';
-  const songs=document.createElement('p');songs.textContent=p.songs||'No song list';
-  div.append(title,date,songs);box.appendChild(div);
+  const div=document.createElement('div');
+  div.className='panel';
+
+  const title=document.createElement('strong');
+  title.textContent=p.title;
+
+  const date=document.createElement('p');
+  date.textContent=p.date||'No date set';
+
+  const songs=document.createElement('p');
+  songs.textContent=p.songs||'No song list';
+
+  div.append(title,date,songs);
+  box.appendChild(div);
  });
 }
+
 function renderExportOptions(){
  const select=document.getElementById('exportSelect');
  select.innerHTML='';
+
  getData('jwt_programs').forEach(p=>{
-  const o=document.createElement('option');o.value=p.id;o.textContent=p.title;select.appendChild(o);
+  const o=document.createElement('option');
+  o.value=p.id;
+  o.textContent=p.title;
+  select.appendChild(o);
  });
 }
+
 function exportProgram(){
  const id=Number(document.getElementById('exportSelect').value);
  const p=getData('jwt_programs').find(x=>x.id===id);
+
  if(!p){alert('Save a programme first.');return}
+
  downloadJSON(p,'JWT-Programme-'+p.title.replace(/[^a-z0-9]/gi,'-')+'.json');
 }
+
 function downloadJSON(data,name){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download=name;a.click();
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download=name;
+ a.click();
+
  URL.revokeObjectURL(url);
 }
+
 function importProgram(event){
- const file=event.target.files[0];if(!file)return;
+ const file=event.target.files[0];
+ if(!file)return;
+
  const reader=new FileReader();
+
  reader.onload=()=>{
   try{
    const item=JSON.parse(reader.result);
    if(!item.title)throw new Error();
-   const programs=getData('jwt_programs');programs.push({...item,id:Date.now()});
+
+   const programs=getData('jwt_programs');
+   programs.push({...item,id:Date.now()});
+
    putData('jwt_programs',programs);
    document.getElementById('transferMessage').textContent='Programme imported successfully.';
    renderExportOptions();
-  }catch(e){alert('This is not a valid JWT programme file.')}
+  }catch(e){
+   alert('This is not a valid JWT programme file.');
+  }
  };
+
  reader.readAsText(file);
+ event.target.value='';
 }
-function saveNote(){
- const song=document.getElementById('noteSong').value.trim();
- const text=document.getElementById('noteText').value.trim();
- if(!song||!text){alert('Enter a song title and guidance.');return}
- const notes=getData('jwt_notes');notes.push({song,text,date:new Date().toISOString()});
- putData('jwt_notes',notes);
- document.getElementById('noteSong').value='';
- document.getElementById('noteText').value='';
- renderNotes();
-}
-function renderNotes(){
- const box=document.getElementById('notesList');box.innerHTML='';
- getData('jwt_notes').slice().reverse().forEach(n=>{
-  const d=document.createElement('div');d.className='panel';
-  const h=document.createElement('strong');h.textContent=n.song;
-  const p=document.createElement('p');p.textContent=n.text;
-  d.append(h,p);box.append(d);
- });
-}
+
 function setTheme(theme){
  const allowed=['emerald','blue','dark','light','mono'];
  const safe=allowed.includes(theme)?theme:'emerald';
+
  document.body.className='theme-'+safe;
  localStorage.setItem('jwt_theme',safe);
+
  const choice=document.getElementById('themeChoice');
  if(choice)choice.value=safe;
+
  const colors={
-  emerald:'#123C32',blue:'#102C4C',dark:'#101820',
-  light:'#F5F0E5',mono:'#111111'
+  emerald:'#123C32',
+  blue:'#102C4C',
+  dark:'#101820',
+  light:'#F5F0E5',
+  mono:'#111111'
  };
+
  document.querySelector('meta[name="theme-color"]').content=colors[safe];
 }
+
 function setFont(font){
  document.documentElement.style.setProperty('--font',font);
  localStorage.setItem('jwt_font',font);
 }
+
 function setTextSize(size){
  document.documentElement.style.fontSize=size;
  localStorage.setItem('jwt_text_size',size);
 }
+
 let metroTimer=null,beat=0;
+
 function updateTempo(){
  document.getElementById('tempo').textContent=document.getElementById('bpm').value;
 }
+
 function changeTempo(n){
  const el=document.getElementById('bpm');
  el.value=Math.max(40,Math.min(240,Number(el.value)+n));
  updateTempo();
- if(metroTimer){stopMetro();toggleMetro()}
+
+ if(metroTimer){
+  stopMetro();
+  toggleMetro();
+ }
 }
+
 function toggleMetro(){
- if(metroTimer){stopMetro();return}
+ if(metroTimer){
+  stopMetro();
+  return;
+ }
+
  const bpm=Number(document.getElementById('bpm').value);
  const beats=Number(document.getElementById('beats').value);
+
  let audio;
- try{audio=new (window.AudioContext||window.webkitAudioContext)()}
- catch(e){alert('Audio is unavailable on this device.');return}
+
+ try{
+  audio=new (window.AudioContext||window.webkitAudioContext)();
+ }catch(e){
+  alert('Audio is unavailable on this device.');
+  return;
+ }
+
  beat=0;
+
  metroTimer=setInterval(()=>{
-  const osc=audio.createOscillator(),gain=audio.createGain();
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
   osc.frequency.value=beat===0?1200:800;
   gain.gain.value=.12;
-  osc.connect(gain);gain.connect(audio.destination);
-  osc.start();osc.stop(audio.currentTime+.06);
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  osc.stop(audio.currentTime+.06);
+
   beat=(beat+1)%beats;
  },60000/bpm);
+
  document.getElementById('metroButton').textContent='Stop';
  window.jwtAudio=audio;
 }
+
 function stopMetro(){
- clearInterval(metroTimer);metroTimer=null;
+ clearInterval(metroTimer);
+ metroTimer=null;
+
  if(window.jwtAudio)window.jwtAudio.close();
+
  document.getElementById('metroButton').textContent='Start';
 }
+
 function displayProjection(){
  const out=document.getElementById('projectionOutput');
+
  out.textContent=document.getElementById('projectionText').value;
  out.classList.remove('hidden');
+
  out.style.cssText='position:fixed;inset:0;z-index:99;background:#000;color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:35px;font-size:7vw;white-space:pre-wrap';
 }
+
 (function init(){
  const theme=localStorage.getItem('jwt_theme')||'emerald';
  setTheme(theme);
+
  const font=localStorage.getItem('jwt_font');
+
  if(font){
   setFont(font);
   document.getElementById('fontChoice').value=font;
  }
+
  const size=localStorage.getItem('jwt_text_size')||'16px';
  setTextSize(size);
  document.getElementById('textSizeChoice').value=size;
+
  updateTempo();
 })();
 </script>
+
 </body>
 </html>
