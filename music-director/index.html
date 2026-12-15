@@ -8,31 +8,31 @@
 <title>JWT | Worship Workspace</title>
 <style>
 :root {
- --bg:#123C32; --gold:#D4AF62; --text:#F5F0E5;
+ --bg:#123C32; --bg2:#205848;
+ --gold:#D4AF62; --text:#F5F0E5;
+ --muted:rgba(255,255,255,.72);
  --glass:rgba(255,255,255,.10);
  --line:rgba(255,255,255,.18);
- --muted:rgba(255,255,255,.72);
+ --control-bg:rgba(0,0,0,.16);
+ --primary-text:#18362d;
  --font:Inter,Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 body{
- margin:0; min-height:100vh; color:var(--text);
- background:linear-gradient(145deg,var(--bg),#205848);
- font-family:var(--font); transition:.25s;
+ margin:0;min-height:100vh;color:var(--text);
+ background:linear-gradient(145deg,var(--bg),var(--bg2));
+ font-family:var(--font);transition:.25s;
 }
 header{text-align:center;padding:30px 15px 20px}
-.logo{font-family:Georgia,serif;font-size:42px;
- color:var(--gold);font-weight:bold;letter-spacing:7px}
+.logo{font-family:Georgia,serif;font-size:42px;color:var(--gold);font-weight:bold;letter-spacing:7px}
 .brand{font-size:12px;letter-spacing:3px}
-.tagline{font-family:Georgia,serif;font-style:italic;
- color:var(--gold);margin-top:12px}
+.tagline{font-family:Georgia,serif;font-style:italic;color:var(--gold);margin-top:12px}
 .church{font-family:Georgia,serif;margin-top:12px;color:var(--muted)}
 main{max-width:900px;margin:auto;padding:12px}
 .glass{
  background:var(--glass);border:1px solid var(--line);
  border-radius:28px;padding:24px;
- box-shadow:0 18px 45px rgba(0,0,0,.20),
- inset 0 1px 1px rgba(255,255,255,.18);
+ box-shadow:0 18px 45px rgba(0,0,0,.20),inset 0 1px 1px rgba(255,255,255,.18);
  backdrop-filter:blur(18px);
 }
 h2{color:var(--gold);font-size:22px;margin-top:0}
@@ -51,38 +51,78 @@ p{line-height:1.55;color:var(--muted)}
 .tile span{font-size:12px;color:var(--muted)}
 .icon{color:var(--gold);margin-right:7px}
 hr{border:0;border-top:1px solid var(--line);margin:24px 0}
-footer{text-align:center;padding:30px 12px 45px;
- font-family:Georgia,serif;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:30px 12px 45px;font-family:Georgia,serif;color:var(--muted);font-size:13px}
 button,select,input,textarea{
  font:inherit;border-radius:10px;padding:11px;
- border:1px solid var(--line);background:rgba(0,0,0,.16);
+ border:1px solid var(--line);background:var(--control-bg);
  color:var(--text);max-width:100%;
 }
 button{cursor:pointer}
-.primary{background:var(--gold);color:#18362d;border:0;font-weight:bold}
+.primary{background:var(--gold);color:var(--primary-text);border:0;font-weight:bold}
 .secondary{background:var(--glass)}
-.panel{margin-top:18px;padding:18px;border:1px solid var(--line);
- border-radius:18px;background:var(--glass)}
+.panel{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--glass)}
 .hidden{display:none!important}
 .field{margin:12px 0}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 #tempo{font-size:42px;color:var(--gold);font-weight:bold}
-.theme-emerald{--bg:#123C32;--glass:rgba(255,255,255,.10)}
-.theme-blue{--bg:#102C4C;--glass:rgba(255,255,255,.11)}
-.theme-dark{--bg:#101820;--glass:rgba(255,255,255,.09)}
-.theme-light{--bg:#E9E7E0;--text:#26332F;--gold:#98732D;
- --muted:#59645E;--glass:rgba(255,255,255,.65);
- --line:rgba(30,50,40,.16)}
+
+/* THEME 1: JWT EMERALD GLASS */
+.theme-emerald{
+ --bg:#123C32;--bg2:#205848;--text:#F5F0E5;
+ --gold:#D4AF62;--primary-text:#18362d;
+ --muted:rgba(255,255,255,.72);
+ --glass:rgba(255,255,255,.10);--line:rgba(255,255,255,.18);
+ --control-bg:rgba(0,0,0,.16);
+}
+
+/* THEME 2: CONTEMPORARY BLUE */
+.theme-blue{
+ --bg:#102C4C;--bg2:#1C496E;--text:#F4F7FA;
+ --gold:#8CCBD0;--primary-text:#102C4C;
+ --muted:rgba(244,247,250,.76);
+ --glass:rgba(255,255,255,.11);--line:rgba(255,255,255,.20);
+ --control-bg:rgba(0,0,0,.18);
+}
+
+/* THEME 3: MIDNIGHT DARK */
+.theme-dark{
+ --bg:#101820;--bg2:#1C2A33;--text:#F3F5F6;
+ --gold:#D4AF62;--primary-text:#18231f;
+ --muted:rgba(243,245,246,.72);
+ --glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18);
+ --control-bg:rgba(0,0,0,.22);
+}
+
+/* THEME 4: CLASSIC LIGHT */
+.theme-light{
+ --bg:#F5F0E5;--bg2:#E7E1D4;--text:#26332F;
+ --gold:#98732D;--primary-text:#FFFFFF;
+ --muted:#59645E;
+ --glass:rgba(255,255,255,.72);--line:rgba(38,51,47,.16);
+ --control-bg:rgba(38,51,47,.07);
+}
+
+/* THEME 5: JWT MONOCHROME */
+.theme-mono{
+ --bg:#111111;--bg2:#292929;--text:#F5F5F5;
+ --gold:#FFFFFF;--primary-text:#111111;
+ --muted:#C8C8C8;
+ --glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.20);
+ --control-bg:rgba(255,255,255,.07);
+}
+
 @media(max-width:520px){
- .grid{gap:10px}.glass{padding:17px}
+ .grid{gap:10px}
+ .glass{padding:17px}
  .tile{padding:15px;min-height:105px}
  .logo{font-size:36px}
 }
 </style>
 </head>
 <body class="theme-emerald">
+
 <header>
  <div class="logo">JWT</div>
  <div class="brand">JERUSALEM WORSHIP TEAM</div>
@@ -94,7 +134,6 @@ button{cursor:pointer}
 <section class="glass" id="dashboard">
  <h2>Worship Workspace</h2>
  <p>Your musical planning, preparation and direction workspace.</p>
-
  <div class="grid">
   <a class="tile" href="song-library.html">
    <strong><span class="icon">♫</span>Song Library</strong>
@@ -129,7 +168,6 @@ button{cursor:pointer}
    <span>Basic backup lyrics display</span>
   </button>
  </div>
-
  <hr>
  <p>Offline-first workspace. Your information is stored locally on this device. Back up important data regularly.</p>
 </section>
@@ -198,10 +236,11 @@ button{cursor:pointer}
  <h2>Administration</h2>
  <div class="field"><label>APP THEME</label>
   <select id="themeChoice" onchange="setTheme(this.value)">
-   <option value="emerald">Emerald & Gold</option>
+   <option value="emerald">JWT Emerald Glass</option>
    <option value="blue">Contemporary Blue</option>
-   <option value="dark">Midnight Glass</option>
-   <option value="light">Ivory Glass</option>
+   <option value="dark">Midnight Dark</option>
+   <option value="light">Classic Light</option>
+   <option value="mono">JWT Monochrome</option>
   </select>
  </div>
  <div class="field"><label>FONT FAMILY</label>
@@ -213,11 +252,14 @@ button{cursor:pointer}
   </select>
  </div>
  <div class="field"><label>TEXT SIZE</label>
-  <select onchange="document.documentElement.style.fontSize=this.value">
-   <option value="14px">Compact</option><option value="16px" selected>Standard</option><option value="18px">Large</option><option value="20px">Extra large</option>
+  <select id="textSizeChoice" onchange="setTextSize(this.value)">
+   <option value="14px">Compact</option>
+   <option value="16px" selected>Standard</option>
+   <option value="18px">Large</option>
+   <option value="20px">Extra large</option>
   </select>
  </div>
- <p>Theme and font preferences are saved on this device.</p>
+ <p>Theme, font and text-size preferences are saved on this device.</p>
 </section>
 
 <section class="panel hidden" id="emergency">
@@ -265,7 +307,8 @@ function saveProgram(){
 }
 function renderArchive(){
  const box=document.getElementById('archiveList'),items=getData('jwt_programs');
- box.innerHTML=items.length?'':'No saved programmes yet.';
+ box.innerHTML='';
+ if(!items.length)box.textContent='No saved programmes yet.';
  items.slice().reverse().forEach(p=>{
   const div=document.createElement('div');div.className='panel';
   const title=document.createElement('strong');title.textContent=p.title;
@@ -328,21 +371,34 @@ function renderNotes(){
  });
 }
 function setTheme(theme){
- document.body.className='theme-'+theme;
- localStorage.setItem('jwt_theme',theme);
+ const allowed=['emerald','blue','dark','light','mono'];
+ const safe=allowed.includes(theme)?theme:'emerald';
+ document.body.className='theme-'+safe;
+ localStorage.setItem('jwt_theme',safe);
+ const choice=document.getElementById('themeChoice');
+ if(choice)choice.value=safe;
+ const colors={
+  emerald:'#123C32',blue:'#102C4C',dark:'#101820',
+  light:'#F5F0E5',mono:'#111111'
+ };
+ document.querySelector('meta[name="theme-color"]').content=colors[safe];
 }
 function setFont(font){
  document.documentElement.style.setProperty('--font',font);
  localStorage.setItem('jwt_font',font);
 }
+function setTextSize(size){
+ document.documentElement.style.fontSize=size;
+ localStorage.setItem('jwt_text_size',size);
+}
 let metroTimer=null,beat=0;
 function updateTempo(){
- const v=document.getElementById('bpm').value;
- document.getElementById('tempo').textContent=v;
+ document.getElementById('tempo').textContent=document.getElementById('bpm').value;
 }
 function changeTempo(n){
  const el=document.getElementById('bpm');
- el.value=Math.max(40,Math.min(240,Number(el.value)+n));updateTempo();
+ el.value=Math.max(40,Math.min(240,Number(el.value)+n));
+ updateTempo();
  if(metroTimer){stopMetro();toggleMetro()}
 }
 function toggleMetro(){
@@ -350,7 +406,8 @@ function toggleMetro(){
  const bpm=Number(document.getElementById('bpm').value);
  const beats=Number(document.getElementById('beats').value);
  let audio;
- try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){alert('Audio is unavailable on this device.');return}
+ try{audio=new (window.AudioContext||window.webkitAudioContext)()}
+ catch(e){alert('Audio is unavailable on this device.');return}
  beat=0;
  metroTimer=setInterval(()=>{
   const osc=audio.createOscillator(),gain=audio.createGain();
@@ -378,131 +435,15 @@ function displayProjection(){
  const theme=localStorage.getItem('jwt_theme')||'emerald';
  setTheme(theme);
  const font=localStorage.getItem('jwt_font');
- if(font)setFont(font);
+ if(font){
+  setFont(font);
+  document.getElementById('fontChoice').value=font;
+ }
+ const size=localStorage.getItem('jwt_text_size')||'16px';
+ setTextSize(size);
+ document.getElementById('textSizeChoice').value=size;
  updateTempo();
 })();
-</script>
-</body>
-</html>
- class="item"><strong>${esc(s.title)}</strong><div class="small">${esc(s.artist)} · Key ${esc(s.key||'-')} · BPM ${esc(s.bpm||'-')}</div><button onclick="editSong(${s.id})">Edit lyrics</button><button class="danger" onclick="deleteSong(${s.id})">Delete</button></div>`).join('')||'<p class="small">No songs saved yet.</p>';
-}
-
-function editSong(id){
-let s=songs.find(x=>x.id===id);
-let v=prompt('Edit lyrics and chords:',s.lyrics||'');
-if(v!==null){s.lyrics=v;write('songs',songs);renderSongs();}
-}
-
-function deleteSong(id){
-if(confirm('Delete this song?')){songs=songs.filter(s=>s.id!==id);write('songs',songs);renderSongs();}
-}
-
-function renderPlanner(){
-plannerSongs.innerHTML=songs.map(s=>`<label style="display:block;margin:9px"><input type="checkbox" value="${s.id}" style="width:auto"> ${esc(s.title)}</label>`).join('')||'<p class="small">Add songs to your library first.</p>';
-}
-
-function saveProgramme(){
-if(!serviceName.value.trim())return alert('Enter a service name.');
-let chosen=[...document.querySelectorAll('#plannerSongs input:checked')].map(x=>songs.find(s=>s.id==x.value)).filter(Boolean);
-programmes.push({id:Date.now(),name:serviceName.value,date:serviceDate.value,theme:theme.value,notes:serviceNotes.value,songs:chosen.map(s=>({id:s.id,title:s.title,key:s.key,bpm:s.bpm,lyrics:s.lyrics,arrangement:s.arrangement}))});
-write('programmes',programmes);alert('Programme saved.');show('archive');
-}
-
-function renderArchive(){
-archiveList.innerHTML=programmes.map(p=>`<div class="item"><strong>${esc(p.name)}</strong><div class="small">${esc(p.date||'No date')} · ${p.songs.length} songs</div><button onclick="viewProgramme(${p.id})">View</button><button class="danger" onclick="deleteProgramme(${p.id})">Delete</button></div>`).join('')||'<p class="small">No programmes saved yet.</p>';
-}
-
-function viewProgramme(id){
-let p=programmes.find(x=>x.id===id);
-alert(p.name+'\n'+(p.date||'')+'\n\n'+p.songs.map((s,i)=>(i+1)+'. '+s.title).join('\n'));
-}
-
-function deleteProgramme(id){
-if(confirm('Delete this programme?')){programmes=programmes.filter(p=>p.id!==id);write('programmes',programmes);renderArchive();}
-}
-
-function renderStudio(){
-referenceSong.innerHTML=songs.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');
-renderReferences();
-}
-
-function saveReference(){
-let s=songs.find(x=>x.id==referenceSong.value);
-if(!s)return alert('Add a song first.');
-references.push({id:Date.now(),title:s.title,keyboard:keyboardNotes.value,vocals:vocalNotes.value,rhythm:rhythmNotes.value,md:mdNotes.value});
-write('references',references);
-['keyboardNotes','vocalNotes','rhythmNotes','mdNotes'].forEach(id=>document.getElementById(id).value='');
-renderReferences();alert('Musical reference saved.');
-}
-
-function renderReferences(){
-referenceList.innerHTML=references.map(r=>`<div class="item"><strong>${esc(r.title)}</strong><div class="small">Keyboard: ${esc(r.keyboard||'-')}<br>Vocals: ${esc(r.vocals||'-')}<br>Rhythm: ${esc(r.rhythm||'-')}<br>MD: ${esc(r.md||'-')}</div><button class="danger" onclick="deleteReference(${r.id})">Delete</button></div>`).join('')||'<p class="small">No references saved.</p>';
-}
-
-function deleteReference(id){
-if(confirm('Delete this reference?')){references=references.filter(r=>r.id!==id);write('references',references);renderReferences();}
-}
-
-function renderTransfer(){
-programmeSelect.innerHTML=programmes.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.date||'')}</option>`).join('');
-}
-
-function download(data,name){
-let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
-URL.revokeObjectURL(a.href);
-}
-
-function exportProgramme(){
-let p=programmes.find(x=>x.id==programmeSelect.value);
-if(!p)return alert('Save a programme first.');
-download({format:'JWT_SERVICE_V1',programme:p},'JWT_service_programme.json');
-}
-
-function backupAll(){
-download({format:'JWT_BACKUP_V1',songs,programmes,references},'JWT_backup.json');
-}
-
-function restoreBackup(){
-let f=backupFile.files[0];
-if(!f)return alert('Choose a backup file.');
-let reader=new FileReader();
-reader.onload=()=>{
-try{
-let d=JSON.parse(reader.result);
-if(d.format!=='JWT_BACKUP_V1')throw Error('Invalid backup');
-if(!confirm('Replace current data with this backup?'))return;
-songs=d.songs||[];programmes=d.programmes||[];references=d.references||[];
-write('songs',songs);write('programmes',programmes);write('references',references);
-alert('Backup restored.');show('home');
-}catch(e){alert('Restore failed: '+e.message);}
-};
-reader.readAsText(f);
-}
-
-function clearData(){
-if(confirm('Delete all JWT data from this device?')){
-['songs','programmes','references'].forEach(k=>localStorage.removeItem('jwt_'+k));
-songs=[];programmes=[];references=[];show('home');
-}
-}
-
-function emergencyProjection(id){
-let p=programmes.find(x=>x.id===id);if(!p)return;
-slides=p.songs;slideIndex=0;updateSlide();
-projection.classList.remove('hidden');
-}
-
-function updateSlide(){
-let s=slides[slideIndex];if(!s)return;
-projectionTitle.textContent=s.title;
-projectionLyrics.textContent=s.lyrics||'No lyrics available.';
-}
-function nextSlide(){if(slideIndex<slides.length-1){slideIndex++;updateSlide();}}
-function previousSlide(){if(slideIndex>0){slideIndex--;updateSlide();}}
-function closeProjection(){projection.classList.add('hidden');}
-
-show('home');
 </script>
 </body>
 </html>
