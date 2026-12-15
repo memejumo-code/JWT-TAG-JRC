@@ -118,6 +118,101 @@ button:active{
   .song button{flex:1}
 }
 
+/* PHASE 2 — SONG EDITOR WORKSPACE */
+#editor{
+  padding-top:8px;
+}
+
+#editor h2{
+  color:var(--gold);
+  font: bold 24px Georgia,serif;
+  margin:8px 0 16px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--line);
+}
+
+#editor>.grid{
+  gap:12px;
+}
+
+#editor .field{
+  margin:12px 0;
+}
+
+#editor .field label{
+  letter-spacing:.5px;
+}
+
+#editor input,
+#editor select,
+#editor textarea{
+  border-radius:12px;
+  min-height:44px;
+}
+
+#editor textarea{
+  min-height:150px;
+  line-height:1.7;
+  resize:vertical;
+}
+
+#editor #lyrics{
+  min-height:260px;
+  font-family:Arial,sans-serif;
+  font-size:16px;
+}
+
+#editor>.panel{
+  padding:18px;
+  border-radius:18px;
+  background:var(--panel);
+  box-shadow:0 6px 20px rgba(0,0,0,.10);
+}
+
+#editor>.panel h3{
+  color:var(--gold);
+  margin:0 0 6px;
+  font: bold 20px Georgia,serif;
+}
+
+#editor .chords{
+  gap:10px;
+}
+
+#editor #placed{
+  padding:10px;
+  border:1px dashed var(--line);
+  border-radius:10px;
+  margin-top:10px;
+}
+
+#editor .actions{
+  gap:10px;
+}
+
+#editor .actions button{
+  min-height:46px;
+  flex:1;
+}
+
+#editor #save{
+  min-width:140px;
+}
+
+@media(max-width:520px){
+  #editor #lyrics{
+    min-height:220px;
+  }
+
+  #editor>.panel{
+    padding:13px;
+  }
+
+  #editor .actions button{
+    min-width:100%;
+  }
+}
+
 </style></head><body>
 <header><b>JWT</b><small>JERUSALEM WORSHIP TEAM</small><em>Worship in Spirit and Truth. · John 4:23</em><small>TAG – Jerusalem Revival Centre</small></header>
 <main><h1>Song Library</h1><div class="tabs"><button class="active" data-tab="library">My Songs</button><button data-tab="editor">Song Editor</button><button data-tab="display">Display</button></div>
