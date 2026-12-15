@@ -133,4 +133,7 @@ notes.forEach(n=>{$('key').add(new Option(n,n));$('root').add(new Option(n,n));$
 $('layout').value=prefs.layout||'above';
 $('size').value=prefs.size||'18';
 applyGlobalTheme($('theme').value);
+  refreshLines();
+list();
+})();
 </script></body></html>
