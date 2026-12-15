@@ -337,12 +337,20 @@ footer{text-align:center;color:var(--muted);padding:25px;font:italic 13px Georgi
    <option value="light">Classic Light</option>
    <option value="mono">JWT Monochrome</option>
   </select>
-  <label for="studioFont">Font family</label>
+    <label for="studioFont">Font family</label>
   <select id="studioFont" onchange="setFont(this.value)">
    <option value="Inter,Roboto,Arial,sans-serif">Inter / Roboto</option>
    <option value="Arial,sans-serif">Arial</option>
    <option value="Georgia,serif">Georgia</option>
    <option value="Verdana,sans-serif">Verdana</option>
+  </select>
+
+  <label for="studioTextSize">Text size</label>
+  <select id="studioTextSize" onchange="setTextSize(this.value)">
+   <option value="14px">Compact</option>
+   <option value="16px" selected>Standard</option>
+   <option value="18px">Large</option>
+   <option value="20px">Extra large</option>
   </select>
   <p class="muted">Arrangement and rehearsal records are stored locally in this browser. They are not yet synchronised across members or devices. Export and backup features will be added in a later phase.</p>
  </section>
@@ -384,9 +392,11 @@ function setFont(value){
  $("studioFont").value=value;
 }
 
-function saveArrangement(){
- const title=$("arrSong").value.trim();
- if(!title){alert("Please enter the song title.");return}
+function setTextSize(value){
+ document.documentElement.style.fontSize=value;
+ localStorage.setItem("jwt_text_size",value);
+ $("studioTextSize").value=value;
+}
  const item={
   id:Date.now(),title,key:$("arrKey").value,
   tempo:$("arrTempo").value,
@@ -505,8 +515,14 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 (function init(){
  const theme=localStorage.getItem("jwt_theme")||"emerald";
  setTheme(theme);
- const font=localStorage.getItem("jwt_font")||"Inter,Roboto,Arial,sans-serif";
+  const font=localStorage.getItem("jwt_font")||"Inter,Roboto,Arial,sans-serif";
+
  setFont(font);
+
+ const size=localStorage.getItem("jwt_text_size")||"16px";
+
+ setTextSize(size);
+
  renderArrangements();renderRehearsals();renderTraining();
 })();
 </script>
