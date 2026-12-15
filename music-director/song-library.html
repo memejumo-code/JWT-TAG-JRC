@@ -7,7 +7,117 @@ body.theme-blue{--bg:#102d4a;--panel:rgba(255,255,255,.1);--ink:#f3f7fc;--muted:
 body.theme-dark{--bg:#101817;--panel:#202b28;--ink:#f5f5ef;--muted:#b9c4bf;--gold:#d4af62;--line:#394640;background:#101817;color:var(--ink)}
 body.theme-light{--bg:#f1f3f0;--panel:#fff;--ink:#17251f;--muted:#59665f;--gold:#9a742c;--line:#ccd4ce;background:#edf1ed;color:var(--ink)}
 body.theme-mono{--bg:#111;--panel:#252525;--ink:#fff;--muted:#ccc;--gold:#fff;--line:#555;background:#111;color:#fff}header{text-align:center;padding:8px 0 20px}header b{font: bold 34px Georgia;color:var(--gold);letter-spacing:5px}header small{display:block;letter-spacing:2px}header em{display:block;color:var(--gold);margin-top:6px}main{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(15px)}h1{font: bold 24px Georgia;color:var(--gold);margin:4px 0 12px}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}button{cursor:pointer;font-weight:bold}button.primary{background:var(--gold);color:#17251f;border:0}.active{background:var(--gold);color:#17251f}.panel{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0}.hide{display:none}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:bold}.field input,.field select,.field textarea{width:100%}textarea{min-height:120px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.chords{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.muted,.hint{color:var(--muted);font-size:12px}.song{display:flex;justify-content:space-between;align-items:center;gap:8px}.song small{display:block;color:var(--muted)}.book{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.book h2{margin:0;color:var(--gold);font: bold 22px Georgia}.section{color:var(--gold);font-size:12px;letter-spacing:1px;font-weight:bold;margin-top:18px}.line{margin:10px 0 18px;white-space:pre-wrap;line-height:2;font-size:18px}.chordrow{white-space:pre;font-weight:bold;color:var(--gold);font-size:13px;line-height:1.2}.syllable-grid{display:grid;grid-template-columns:repeat(var(--char-count),max-content);grid-template-rows:auto auto;align-items:end;justify-content:start;column-gap:0;row-gap:0;min-height:2.7em;line-height:1.35}.syllable-grid .lyric-char{grid-row:2;white-space:pre}.syllable-grid .chordtag{grid-row:1;color:var(--gold);font-weight:bold;font-size:13px;white-space:nowrap;align-self:end;padding-right:5px;min-height:1.2em}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin:3px;font-size:12px}.empty{padding:20px;text-align:center;color:var(--muted)}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.chords{grid-template-columns:repeat(2,1fr)}}
+
+/* SONG LIBRARY INTERFACE REFINEMENT */
+.tabs{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  gap:8px;
+  padding:10px 0;
+  margin:10px 0 18px;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+
+.tabs button{
+  flex:1;
+  min-height:44px;
+  border-radius:12px;
+  transition:background .2s ease;
+}
+
+.tabs button.active{
+  background:var(--gold);
+  color:var(--bg);
+  border-color:var(--gold);
+}
+
+#library>.panel{
+  padding:18px;
+  border-radius:18px;
+  background:var(--panel);
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+
+#library>.panel h3{
+  margin:0 0 6px;
+  color:var(--gold);
+}
+
+#library>.panel .actions button{
+  flex:1;
+  min-height:44px;
+}
+
+#new{
+  width:100%;
+  min-height:48px;
+  margin:8px 0;
+  border-radius:13px;
+}
+
+#search{
+  min-height:48px;
+  border-radius:13px;
+  padding:12px 14px;
+}
+
+#search:focus,
+input:focus,
+select:focus,
+textarea:focus{
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+}
+
+#list{
+  display:grid;
+  gap:10px;
+  margin-top:12px;
+}
+
+.song{
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--panel);
+  transition:transform .2s ease;
+}
+
+.song small{
+  margin-top:4px;
+}
+
+.song button{
+  min-height:40px;
+}
+
+button{
+  transition:opacity .2s ease, transform .2s ease;
+}
+
+button:active{
+  transform:scale(.98);
+}
+
+@media(max-width:520px){
+  body{padding:10px}
+  main{padding:12px;border-radius:17px}
+  header b{font-size:29px}
+  .grid{grid-template-columns:1fr}
+  .chords{grid-template-columns:repeat(2,1fr)}
+  .tabs button{padding:9px 5px;font-size:13px}
+  .song{align-items:flex-start;flex-wrap:wrap}
+  .song>div:last-child{
+    display:flex;
+    gap:6px;
+    width:100%;
+  }
+  .song button{flex:1}
+}
+
 </style></head><body>
 <header><b>JWT</b><small>JERUSALEM WORSHIP TEAM</small><em>Worship in Spirit and Truth. · John 4:23</em><small>TAG – Jerusalem Revival Centre</small></header>
 <main><h1>Song Library</h1><div class="tabs"><button class="active" data-tab="library">My Songs</button><button data-tab="editor">Song Editor</button><button data-tab="display">Display</button></div>
