@@ -288,7 +288,7 @@ button:active{
 
 </main>
 <script>
-(()=>{const $=x=>document.getElementById(x),notes=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];let songs=JSON.parse(localStorage.getItem('jwt_songs_v1')||'[]'),chords=[],editId=null,current=null,prefs=JSON.parse(localStorage.getItem('jwt_songprefs')||'{"theme":"","layout":"above","size":"18"}');
+(()=>{const $=x=>document.getElementById(x),notes=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];let songs=JSON.parse(localStorage.getItem('jwt_songs_v1')||'[]'),chords=[],editId=null,current=null,editingChordIndex=null,prefs=JSON.parse(localStorage.getItem('jwt_songprefs')||'{"theme":"","layout":"above","size":"18"}');
 function applyGlobalTheme(theme){
   const allowed=['emerald','blue','dark','light','mono'];
   const active=allowed.includes(theme)?theme:'emerald';
