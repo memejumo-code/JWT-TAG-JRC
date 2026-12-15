@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c32">
+<title>JWT Musical Transcriber V2</title>
+<style>
+:root{--bg:#123c32;--gold:#d4af62;--ivory:#f5f0e5;--line:rgba(255,255,255,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:linear-gradient(145deg,#123c32,#1d5143);color:var(--ivory);font:15px/1.5 Arial,sans-serif}
+header{text-align:center;padding:12px}
+header b{font:bold 32px Georgia;color:var(--gold);letter-spacing:5px}
+header small{display:block;letter-spacing:2px}
+header em{display:block;color:var(--gold);font-size:13px}
+main{max-width:1000px;margin:auto;padding:15px;background:rgba(255,255,255,.09);border:1px solid var(--line);border-radius:20px}
+h1,h2{font-family:Georgia;color:var(--gold)}
+h1{font-size:23px}h2{font-size:18px;margin:0 0 9px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:var(--ivory);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:9px;padding:10px}
+select option{color:#17251f}
+button{cursor:pointer;font-weight:bold}
+button.primary{background:var(--gold);color:#17251f}
+button.danger{border-color:#d88b80;color:#ffd7ce}
+button:disabled{opacity:.4;cursor:not-allowed}
+.field{min-width:0;flex:1}
+.field label{display:block;font-size:12px;color:#c6d4cc;margin-bottom:4px}
+.field select,.field input{width:100%}
+.hint{font-size:12px;color:#c6d4cc}
+.status{padding:9px;background:rgba(0,0,0,.18);border-radius:8px;font-size:13px;margin-top:8px;min-height:38px}
+.staff-wrap{overflow-x:auto;background:#f7f3e9;border-radius:10px;padding:10px}
+svg{display:block;min-width:650px;width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
+th{color:var(--gold)}
+td input,td select{width:100%;min-width:65px;padding:5px}
+.keybox{background:rgba(212,175,98,.12);border:1px solid rgba(212,175,98,.4);padding:12px;border-radius:12px}
+.bigkey{font:bold 26px Georgia;color:var(--gold)}
+footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:10px}body{padding:7px}}
+</style>
+</head>
+<body>
+<header>
+<b>JWT</b>
+<small>JERUSALEM WORSHIP TEAM</small>
+<em>Worship in Spirit and Truth. — John 4:23</em>
+</header>
+<main>
+<h1>Musical Transcriber V2</h1>
+<p class="hint">Automatic melody capture · Musical key estimation · Editable notation</p>
+
+<section class="panel">
+<h2>1. Recording controls</h2>
+<div class="grid">
+ <div class="field">
+  <label>Tempo (BPM)</label>
+  <input id="tempo" type="number" min="40" max="240" value="100">
+ </div>
+ <div class="field">
+  <label>Staff clef</label>
+  <select id="clef"><option value="treble">Treble clef</option><option value="bass">Bass clef</option></select>
+ </div>
+</div>
+<div class="row" style="margin-top:12px">
+ <button class="primary" id="startBtn">● Start Recording</button>
+ <button id="stopBtn" disabled>■ Stop Recording</button>
+ <button id="resetBtn" class="danger">Clear Melody</button>
+</div>
+<div class="status" id="status">Ready. Allow microphone access when prompted.</div>
+<p class="hint">Sing or play one clear note at a time. Use a quiet environment and sustain each note briefly. Recording automatically adds detected notes to the staff.</p>
+</section>
+
+<section class="panel">
+<h2>2. Live pitch monitor</h2>
+<div class="keybox">
+ <div class="hint">CURRENT DETECTED NOTE</div>
+ <div class="bigkey" id="liveNote">—</div>
+ <div id="liveFrequency" class="hint">Frequency: — Hz</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>3. Musical key estimation</h2>
+<div class="keybox">
+ <div class="hint">SUGGESTED SONG KEY</div>
+ <div class="bigkey" id="songKey">Not analysed</div>
+ <div id="keyConfidence" class="hint">Record a melody to estimate its key.</div>
+</div>
+<button id="analyseBtn" style="margin-top:10px">Analyse Melody Key</button>
+<p class="hint">Key estimation uses the distribution of detected pitch classes. Short melodies may not contain enough information for a reliable result.</p>
+</section>
+
+<section class="panel">
+<h2>4. Musical staff</h2>
+<div class="staff-wrap"><svg id="staff" viewBox="0 0 900 230" role="img" aria-label="Musical staff with transcribed notes"></svg></div>
+<p class="hint">Notes are displayed on a five-line staff. This is a prototype notation display; full key-signature engraving, rests, ties and advanced rhythmic notation are planned for later versions.</p>
+</section>
+
+<section class="panel">
+<h2>5. Transcribed notes</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>#</th><th>Note</th><th>Duration</th><th>Frequency</th><th>Action</th></tr></thead>
+<tbody id="noteRows"><tr><td colspan="5">No notes captured yet.</td></tr></tbody>
+</table>
+</div>
+<div class="row" style="margin-top:12px">
+ <div class="field">
+  <label>Manual note</label>
+  <select id="manualNote"></select>
+ </div>
+ <div class="field">
+  <label>Duration</label>
+  <select id="manualDuration">
+   <option value="1">Whole</option>
+   <option value="2">Half</option>
+   <option value="4" selected>Quarter</option>
+   <option value="8">Eighth</option>
+   <option value="16">Sixteenth</option>
+  </select>
+ </div>
+ <button id="addManual" class="primary">Add Note</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>6. Save and backup</h2>
+<div class="row">
+ <button class="primary" id="saveBtn">Save on this device</button>
+ <button id="exportBtn">Export JSON</button>
+ <button id="importBtn">Import JSON</button>
+ <input id="fileInput" type="file" accept=".json,application/json" hidden>
+</div>
+<div class="status" id="saveStatus">Your transcription is stored locally when you save.</div>
+</section>
+</main>
+<footer>JWT · Music Director Studio · Musical Transcriber V2</footer>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const names = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+let notes = [];
+let audioContext = null;
+let analyser = null;
+let microphone = null;
+let source = null;
+let recording = false;
+let animationId = null;
+let candidateMidi = null;
+let candidateSince = 0;
+let activeMidi = null;
+let activeStart = 0;
+let lastSeen = 0;
+let lastSaved = null;
+let frequencies = [];
+let frameCounter = 0;
+
+function noteName(midi){
+ const octave = Math.floor(midi/12)-1;
+ return names[((midi%12)+12)%12]+octave;
+}
+function frequencyToMidi(freq){
+ return Math.round(69+12*Math.log2(freq/440));
+}
+function midiToFrequency(midi){
+ return 440*Math.pow(2,(midi-69)/12);
+}
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function initialiseManual(){
+ const sel=$("manualNote");
+ for(let m=36;m<=84;m++){
+  const op=document.createElement("option");
+  op.value=m;op.textContent=noteName(m);
+  if(m===60)op.selected=true;
+  sel.appendChild(op);
+ }
+}
+initialiseManual();
+
+function addNote(midi,duration=4,freq=null){
+ if(!Number.isFinite(midi)||midi<24||midi>96)return;
+ notes.push({midi:Number(midi),duration:Number(duration),frequency:freq?Number(freq):midiToFrequency(midi)});
+ render();
+ updateKey();
+}
+function render(){
+ const body=$("noteRows");
+ if(!notes.length){
+  body.innerHTML='<tr><td colspan="5">No notes captured yet.</td></tr>';
+ }else{
+  body.innerHTML=notes.map((n,i)=>`
+   <tr>
+    <td>${i+1}</td>
+    <td><select data-pitch="${i}">${Array.from({length:73},(_,j)=>j+24).map(m=>`<option value="${m}" ${m===n.midi?"selected":""}>${noteName(m)}</option>`).join("")}</select></td>
+    <td><select data-duration="${i}">
+     ${[[1,"Whole"],[2,"Half"],[4,"Quarter"],[8,"Eighth"],[16,"Sixteenth"]].map(([v,t])=>`<option value="${v}" ${v===n.duration?"selected":""}>${t}</option>`).join("")}
+    </select></td>
+    <td>${n.frequency.toFixed(1)} Hz</td>
+    <td><button data-delete="${i}" class="danger">Delete</button></td>
+   </tr>`).join("");
+ }
+ body.querySelectorAll("[data-pitch]").forEach(el=>el.addEventListener("change",()=>{
+  const i=Number(el.dataset.pitch);notes[i].midi=Number(el.value);notes[i].frequency=midiToFrequency(notes[i].midi);render();updateKey();
+ }));
+ body.querySelectorAll("[data-duration]").forEach(el=>el.addEventListener("change",()=>{
+  notes[Number(el.dataset.duration)].duration=Number(el.value);render();
+ }));
+ body.querySelectorAll("[data-delete]").forEach(el=>el.addEventListener("click",()=>{
+  notes.splice(Number(el.dataset.delete),1);render();updateKey();
+ }));
+ drawStaff();
+}
+
+function drawStaff(){
+ const svg=$("staff");
+ const clef=$("clef").value;
+ const top=clef==="treble"?70:70;
+ const bottom=top+40;
+ const step=5;
+ let html="";
+ for(let i=0;i<5;i++){
+  const y=top+i*10;
+  html+=`<line x1="35" y1="${y}" x2="865" y2="${y}" stroke="#26332f" stroke-width="1.5"/>`;
+ }
+ html+=`<text x="42" y="55" font-size="42" fill="#26332f">${clef==="treble"?"𝄞":"𝄢"}</text>`;
+ html+=`<text x="42" y="35" font-size="12" fill="#26332f">${clef==="treble"?"TREBLE":"BASS"}</text>`;
+ const baseMidi=clef==="treble"?64:43;
+ notes.forEach((n,i)=>{
+  const x=125+(i%16)*45;
+  const row=Math.floor(i/16);
+  const yOffset=row*105;
+  const y=bottom-((n.midi-baseMidi)*5)-yOffset;
+  if(i>0&&i%16===0){
+   // New staff system: five additional lines.
+   for(let k=0;k<5;k++){
+    const yy=top+k*10+yOffset;
+    html+=`<line x1="35" y1="${yy}" x2="865" y2="${yy}" stroke="#26332f" stroke-width="1.5"/>`;
+   }
+  }
+  html+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${x} ${y})" fill="#26332f"/>`;
+  if(n.duration!==1){
+   html+=`<line x1="${x+6}" y1="${y}" x2="${x+6}" y2="${y-27}" stroke="#26332f" stroke-width="1.8"/>`;
+   if(n.duration>=8)html+=`<path d="M${x+6} ${y-27} q13 8 3 17" fill="none" stroke="#26332f" stroke-width="2"/>`;
+  }
+  html+=`<text x="${x}" y="${y+19}" font-size="10" text-anchor="middle" fill="#26332f">${escapeHtml(noteName(n.midi))}</text>`;
+ });
+ svg.innerHTML=html;
+}
+
+function estimateDuration(ms){
+ const bpm=Math.max(40,Math.min(240,Number($("tempo").value)||100));
+ const beat=60000/bpm;
+ const beats=ms/beat;
+ const choices=[{v:1,b:4},{v:2,b:2},{v:4,b:1},{v:8,b:.5},{v:16,b:.25}];
+ return choices.reduce((best,x)=>Math.abs(x.b-beats)<Math.abs(best.b-beats)?x:best,choices[2]).v;
+}
+
+// Autocorrelation pitch detector for a single dominant sustained tone.
+function detectPitch(buffer,sampleRate){
+ let rms=0;
+ for(let i=0;i<buffer.length;i++)rms+=buffer[i]*buffer[i];
+ rms=Math.sqrt(rms/buffer.length);
+ if(rms<0.012)return null;
+
+ const minFreq=65,maxFreq=1000;
+ const minLag=Math.floor(sampleRate/maxFreq);
+ const maxLag=Math.min(Math.floor(sampleRate/minFreq),buffer.length/2);
+ let bestLag=-1,best=-1;
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let sum=0;
+  for(let i=0;i<buffer.length-lag;i+=2)sum+=buffer[i]*buffer[i+lag];
+  const score=sum/(buffer.length-lag);
+  if(score>best){best=score;bestLag=lag;}
+ }
+ if(bestLag<0)return null;
+ const freq=sampleRate/bestLag;
+ if(freq<minFreq||freq>maxFreq)return null;
+ return {freq,midi:frequencyToMidi(freq),rms,score:best};
+}
+
+async function startRecording(){
+ if(recording)return;
+ try{
+  microphone=await navigator.mediaDevices.getUserMedia({audio:{
+   echoCancellation:false,noiseSuppression:false,autoGainControl:false
+  }});
+  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  await audioContext.resume();
+  analyser=audioContext.createAnalyser();
+  analyser.fftSize=4096;
+  source=audioContext.createMediaStreamSource(microphone);
+  source.connect(analyser);
+  recording=true;
+  candidateMidi=null;activeMidi=null;frequencies=[];
+  $("startBtn").disabled=true;$("stopBtn").disabled=false;
+  $("status").textContent="Recording. Sing or play a clear single-note melody.";
+  const buffer=new Float32Array(analyser.fftSize);
+  function loop(){
+   if(!recording)return;
+   analyser.getFloatTimeDomainData(buffer);
+   const result=detectPitch(buffer,audioContext.sampleRate);
+   const now=performance.now();
+   if(result){
+    $("liveNote").textContent=noteName(result.midi);
+    $("liveFrequency").textContent="Frequency: "+result.freq.toFixed(1)+" Hz";
+    lastSeen=now;
+    if(result.score>0.02)frequencies.push(result.midi%12);
+    if(result.midi!==candidateMidi){
+     candidateMidi=result.midi;candidateSince=now;
+    }
+    if(now-candidateSince>150){
+     if(activeMidi===null){
+      activeMidi=candidateMidi;activeStart=candidateSince;
+     }else if(candidateMidi!==activeMidi){
+      commitActive(candidateSince);
+      activeMidi=candidateMidi;activeStart=candidateSince;
+     }
+    }
+   }else{
+    if(activeMidi!==null&&now-lastSeen>240){
+     commitActive(lastSeen);
+     activeMidi=null;candidateMidi=null;
+     $("liveNote").textContent="—";
+     $("liveFrequency").textContent="Waiting for note…";
+    }
+   }
+   animationId=requestAnimationFrame(loop);
+  }
+  loop();
+ }catch(err){
+  $("status").textContent="Microphone error: "+(err.message||err.name)+". Check browser permission and microphone availability.";
+  stopRecording();
+ }
+}
+
+function commitActive(endTime){
+ if(activeMidi===null)return;
+ const ms=Math.max(100,endTime-activeStart);
+ const duration=estimateDuration(ms);
+ addNote(activeMidi,duration,midiToFrequency(activeMidi));
+ activeMidi=null;
+ $("status").textContent="Captured "+noteName(notes[notes.length-1].midi)+". Continue singing.";
+}
+
+function stopRecording(){
+ if(recording&&activeMidi!==null)commitActive(performance.now());
+ recording=false;
+ if(animationId)cancelAnimationFrame(animationId);
+ if(microphone)microphone.getTracks().forEach(t=>t.stop());
+ if(audioContext){audioContext.close().catch(()=>{});}
+ microphone=null;audioContext=null;analyser=null;source=null;
+ $("startBtn").disabled=false;$("stopBtn").disabled=true;
+ $("status").textContent="Recording stopped. Review your notes and analyse the key.";
+ $("liveNote").textContent="—";
+ $("liveFrequency").textContent="Microphone stopped.";
+ updateKey();
+}
+$("startBtn").addEventListener("click",startRecording);
+$("stopBtn").addEventListener("click",stopRecording);
+$("resetBtn").addEventListener("click",()=>{
+ if(recording)stopRecording();
+ notes=[];frequencies=[];$("songKey").textContent="Not analysed";
+ $("keyConfidence").textContent="Record a melody to estimate its key.";
+ render();$("status").textContent="Melody cleared.";
+});
+$("clef").addEventListener("change",drawStaff);
+$("addManual").addEventListener("click",()=>{
+ addNote(Number($("manualNote").value),Number($("manualDuration").value));
+});
+
+const majorProfile=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+const minorProfile=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+
+function pearson(a,b){
+ const ma=a.reduce((x,y)=>x+y,0)/a.length;
+ const mb=b.reduce((x,y)=>x+y,0)/b.length;
+ let num=0,da=0,db=0;
+ for(let i=0;i<a.length;i++){
+  num+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2;
+ }
+ return num/Math.sqrt(da*db||1);
+}
+function estimateKey(){
+ if(notes.length<8){
+  $("songKey").textContent="Insufficient notes";
+  $("keyConfidence").textContent="Capture at least 8 notes for an initial estimate; a complete melody is better.";
+  return;
+ }
+ const histogram=Array(12).fill(0);
+ notes.forEach(n=>histogram[((n.midi%12)+12)%12]+=1);
+ let best={score:-Infinity,name:""};
+ let scores=[];
+ for(let root=0;root<12;root++){
+  const rotated=histogram.map((_,i)=>histogram[(i+root)%12]);
+  const maj=pearson(rotated,majorProfile);
+  const min=pearson(rotated,minorProfile);
+  scores.push(maj,min);
+  if(maj>best.score)best={score:maj,name:names[root]+" major"};
+  if(min>best.score)best={score:min,name:names[root]+" minor"};
+ }
+ const sorted=scores.slice().sort((a,b)=>b-a);
+ const margin=best.score-sorted[1];
+ const confidence=Math.max(0,Math.min(99,Math.round((best.score+1)*35+margin*25)));
+ $("songKey").textContent=best.name;
+ $("keyConfidence").textContent="Relative estimate: "+confidence+"% indicator · "+notes.length+" notes analysed. Confirm against the full song and chords.";
+}
+function updateKey(){if(notes.length>=8)estimateKey();}
+$("analyseBtn").addEventListener("click",estimateKey);
+
+function save(){
+ const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ localStorage.setItem("jwt_transcriber_v2",JSON.stringify(data));
+ $("saveStatus").textContent="Saved locally on this device.";
+}
+$("saveBtn").addEventListener("click",save);
+$("exportBtn").addEventListener("click",()=>{
+ const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="JWT-Melody-Transcription-V2.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("saveStatus").textContent="JSON backup export requested.";
+});
+$("importBtn").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>2*1024*1024)throw new Error("File exceeds 2 MB.");
+  const data=JSON.parse(await file.text());
+  if(!data||!Array.isArray(data.notes)||data.notes.length>2000)throw new Error("Invalid transcription file.");
+  const clean=data.notes.map(n=>{
+   const midi=Number(n.midi),duration=Number(n.duration);
+   if(!Number.isInteger(midi)||midi<24||midi>96||![1,2,4,8,16].includes(duration))throw new Error("Invalid note data.");
+   return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi)};
+  });
+  notes=clean;
+  if(data.tempo)$("tempo").value=Math.max(40,Math.min(240,Number(data.tempo)));
+  if(["treble","bass"].includes(data.clef))$("clef").value=data.clef;
+  render();updateKey();$("saveStatus").textContent="Transcription imported successfully.";
+ }catch(err){$("saveStatus").textContent="Import failed: "+err.message;}
+ e.target.value="";
+});
+
+try{
+ const saved=JSON.parse(localStorage.getItem("jwt_transcriber_v2")||"null");
+ if(saved&&Array.isArray(saved.notes)){
+  notes=saved.notes.filter(n=>Number.isInteger(n.midi)&&n.midi>=24&&n.midi<=96&&[1,2,4,8,16].includes(Number(n.duration)));
+  if(saved.tempo)$("tempo").value=saved.tempo;
+  if(["treble","bass"].includes(saved.clef))$("clef").value=saved.clef;
+ }
+}catch(e){}
+render();
+if(notes.length)updateKey();
+</script>
+</body>
+</html>
