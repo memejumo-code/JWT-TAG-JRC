@@ -288,193 +288,532 @@ button:active{
 
 </main>
 <script>
-(()=>{const $=x=>document.getElementById(x),notes=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];let songs=JSON.parse(localStorage.getItem('jwt_songs_v1')||'[]'),chords=[],editId=null,current=null,editingChordIndex=null,prefs=JSON.parse(localStorage.getItem('jwt_songprefs')||'{"theme":"","layout":"above","size":"18"}');
+(()=>{
+'use strict';
+
+const $=id=>document.getElementById(id);
+const chromaticNotes=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
+const naturalRoots=['C','D','E','F','G','A','B'];
+
+function readJSON(key,fallback){
+  try{
+    const value=JSON.parse(localStorage.getItem(key)||'null');
+    return value===null?fallback:value;
+  }catch(error){
+    console.warn('JWT: Could not read '+key,error);
+    return fallback;
+  }
+}
+
+let savedSongs=readJSON('jwt_songs_v1',[]);
+let songs=Array.isArray(savedSongs)?savedSongs:[];
+let chords=[];
+let editId=null;
+let current=null;
+let editingChordIndex=null;
+let previewReturnPage='editor';
+
+let prefs={
+  theme:localStorage.getItem('jwt_theme')||'emerald',
+  layout:'above',
+  size:'18',
+  ...readJSON('jwt_songprefs',{})
+};
+
+function esc(value){
+  return String(value??'').replace(/[&<>"']/g,char=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
+}
+
+function saveData(){
+  localStorage.setItem('jwt_songs_v1',JSON.stringify(songs));
+}
+
+function savePrefs(){
+  localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
+}
+
 function applyGlobalTheme(theme){
   const allowed=['emerald','blue','dark','light','mono'];
   const active=allowed.includes(theme)?theme:'emerald';
-
   document.body.className='theme-'+active;
   localStorage.setItem('jwt_theme',active);
-  $('theme').value=active;
+
+  const themeSelect=$('theme');
+  if(themeSelect)themeSelect.value=active;
 
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta){
-    meta.content=active==='light'?'#edf1ed':
-      active==='blue'?'#102d4a':
-      active==='mono'?'#111111':
-      active==='dark'?'#101817':'#123c32';
+    meta.content={
+      emerald:'#123c32',
+      blue:'#102d4a',
+      dark:'#101817',
+      light:'#edf1ed',
+      mono:'#111111'
+    }[active];
   }
-} function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function saveData(){localStorage.setItem('jwt_songs_v1',JSON.stringify(songs))}
-function page(id){['library','editor','display','previewPage'].forEach(x=>$(x).classList.toggle('hide',x!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
-function lines(){return $('lyrics').value.split(/\r?\n/)}function refreshLines(){let s=$('line'),old=Number(s.value||0);s.innerHTML='';lines().forEach((v,i)=>s.add(new Option((i+1)+': '+(v||'[blank]').slice(0,40),i)));s.value=Math.min(old,lines().length-1)}
+}
+
+function page(id){
+  ['library','editor','display','previewPage'].forEach(sectionId=>{
+    $(sectionId).classList.toggle('hide',sectionId!==id);
+  });
+  document.querySelectorAll('[data-tab]').forEach(button=>{
+    button.classList.toggle('active',button.dataset.tab===id);
+  });
+}
+
+function lines(){
+  return $('lyrics').value.split(/\r?\n/);
+}
+
+function updatePositionLimit(){
+  const selectedLine=Number($('line').value)||0;
+  const lyric=lines()[selectedLine]||'';
+  $('pos').max=String(lyric.length);
+  if(Number($('pos').value)>lyric.length)$('pos').value=lyric.length;
+}
+
+function refreshLines(){
+  const select=$('line');
+  const previous=Number(select.value)||0;
+  select.innerHTML='';
+  lines().forEach((lyric,index)=>{
+    const label=(index+1)+': '+(lyric||'[blank]').slice(0,40);
+    select.add(new Option(label,String(index)));
+  });
+  select.value=String(Math.min(previous,Math.max(0,lines().length-1)));
+  updatePositionLimit();
+}
+
+function chordSuffix(quality,extension){
+  if(extension==='m7')return 'm7';
+  if(extension==='dim7')return 'dim7';
+  return quality+extension;
+}
+
+function symbol(){
+  const root=$('root').value;
+  const accidental=$('acc').value;
+  const quality=$('quality').value;
+  const extension=$('ext').value;
+  const bass=$('bass').value;
+  return root+accidental+chordSuffix(quality,extension)+(bass?'/'+bass:'');
+}
+
 function loadChordName(name){
   const match=String(name).match(/^([A-G])([#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
   if(!match)return false;
 
-  const [,root,acc,rest,bass]=match;
+  const [,root,accidental,suffix,bass]=match;
+  const qualities=[...$('quality').options].map(option=>option.value);
+  const extensions=[...$('ext').options].map(option=>option.value);
+  let found=null;
 
-  const qualities=[...$('quality').options]
-    .map(o=>o.value)
-    .filter(Boolean)
-    .sort((a,b)=>b.length-a.length);
-
-  const extensions=[...$('ext').options].map(o=>o.value);
-
-  let choice=null;
-
-  for(const q of qualities){
-    for(const ex of extensions){
-      if(q+ex===rest){
-        choice={quality:q,ext:ex};
+  for(const quality of qualities){
+    for(const extension of extensions){
+      if(chordSuffix(quality,extension)===suffix){
+        found={quality,extension};
         break;
       }
     }
-    if(choice)break;
+    if(found)break;
   }
 
-  if(!choice){
-    if(extensions.includes(rest)){
-      choice={quality:'',ext:rest};
-    }else{
-      return false;
-    }
-  }
-
+  if(!found)return false;
   $('root').value=root;
-  $('acc').value=acc;
-  $('quality').value=choice.quality;
-  $('ext').value=choice.ext;
+  $('acc').value=accidental;
+  $('quality').value=found.quality;
+  $('ext').value=found.extension;
   $('bass').value=bass||'';
-
   return true;
 }
+
+function resetChordEdit(){
+  editingChordIndex=null;
+  $('place').textContent='＋ Place chord';
+}
+
 function placed(){
   $('placed').innerHTML=chords.length
-    ?chords.map((c,i)=>`<button type="button" class="pill" data-chord="${i}">${i+1}. Line ${c.line+1}, pos ${c.pos}: ${esc(c.name)} ✎</button>`).join('')
+    ?chords.map((chord,index)=>
+      `<button type="button" class="pill" data-chord="${index}">
+        ${index+1}. Line ${chord.line+1}, pos ${chord.pos}: ${esc(chord.name)} ✎
+      </button>`
+    ).join('')
     :'No chords placed.';
-}$('placed').onclick=e=>{
-  const btn=e.target.closest('[data-chord]');
+}
 
-  if(!btn)return;
+$('placed').onclick=event=>{
+  const button=event.target.closest('[data-chord]');
+  if(!button)return;
 
-  const i=Number(btn.dataset.chord);
-  const c=chords[i];
+  const index=Number(button.dataset.chord);
+  const chord=chords[index];
+  if(!chord)return;
 
-  if(!c)return;
-
-  // Load and validate the existing chord symbol
-  if(!loadChordName(c.name)){
+  if(!loadChordName(chord.name)){
     alert('This chord cannot be edited with the current chord builder.');
     return;
   }
 
-  // Enter editing mode
-  editingChordIndex=i;
-
-  // Restore the chord's lyric position
-  $('line').value=String(c.line);
-  $('line').dispatchEvent(new Event('change'));
-
-  $('pos').value=c.pos;
-
-  // Change button label
+  editingChordIndex=index;
+  $('line').value=String(chord.line);
+  updatePositionLimit();
+  $('pos').value=String(chord.pos);
   $('place').textContent='Update chord';
-
-  alert('Selected '+c.name+' for editing.');
 };
-function render(s,layout){let out=`<h2>${esc(s.title)}</h2><div class="hint">${esc(s.key)} · ${esc(s.bpm)} BPM · ${esc(s.language)} · ${esc(s.category)}</div>`;s.lyrics.split(/\r?\n/).forEach((l,i)=>{let h=l.match(/^\[(.+)\]$/);if(h){out+=`<div class="section">${esc(h[1])}</div>`;return}let cc=(s.chords||[]).filter(c=>c.line===i).sort((a,b)=>a.pos-b.pos);if(layout==='above'){let row='',p=0;cc.forEach(c=>{let at=Math.max(p,Math.min(c.pos,l.length));row+=' '.repeat(at-p)+esc(c.name);p=at+c.name.length});out+=`<div class="line"><div class="chordrow">${row||' '}</div>${esc(l)||'&nbsp;'}</div>`}else{let byPos=new Map();cc.forEach(c=>{let p=Math.max(0,Math.min(Number(c.pos)||0,l.length));if(!byPos.has(p))byPos.set(p,[]);byPos.get(p).push(c.name)});let count=Math.max(l.length,1),cells='';for(let p=0;p<count;p++){let names=byPos.get(p)||[];cells+=`<span class="chordtag" style="grid-column:${p+1}">${names.length?names.map(esc).join(' / '):'&nbsp;'}</span>`}for(let p=0;p<l.length;p++){let ch=l[p]===' '?' ':l[p];cells+=`<span class="lyric-char" style="grid-column:${p+1}">${esc(ch)}</span>`}if(!l.length)cells+='<span class="lyric-char" style="grid-column:1">&nbsp;</span>';out+=`<div class="line"><div class="syllable-grid" style="--char-count:${count}">${cells}</div></div>`}});if(s.notes)out+=`<hr><div class="section">MD ARRANGEMENT NOTES</div><p>${esc(s.notes).replace(/\n/g,'<br>')}</p>`;return out}
-function list(){let q=$('search').value.toLowerCase(),a=songs.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q));$('list').innerHTML=a.length?a.map(s=>`<div class="panel song"><div><b>${esc(s.title)}</b><small>${esc(s.key)} · ${esc(s.bpm)} BPM · ${esc(s.category)}</small></div><div><button data-open="${s.id}">Open</button> <button data-edit="${s.id}">Edit</button></div></div>`).join(''):'<div class="empty">No songs yet. Add your first song.</div>'}
-function fresh(){
-  editingChordIndex=null;
-  $('place').textContent='＋ Place chord';
 
+function render(song,layout){
+  let output=`<h2>${esc(song.title)}</h2>
+    <div class="hint">${esc(song.key||'')} · ${esc(song.bpm||'')} BPM ·
+    ${esc(song.language||'')} · ${esc(song.category||'')}</div>`;
+
+  String(song.lyrics||'').split(/\r?\n/).forEach((lyric,index)=>{
+    const heading=lyric.match(/^\[(.+)\]$/);
+    if(heading){
+      output+=`<div class="section">${esc(heading[1])}</div>`;
+      return;
+    }
+
+    const lineChords=(song.chords||[])
+      .filter(chord=>Number(chord.line)===index)
+      .sort((a,b)=>Number(a.pos)-Number(b.pos));
+
+    if(layout==='above'){
+      let chordRow='';
+      let cursor=0;
+      lineChords.forEach(chord=>{
+        const position=Math.max(cursor,Math.min(Number(chord.pos)||0,lyric.length));
+        chordRow+=' '.repeat(position-cursor)+String(chord.name||'');
+        cursor=position+String(chord.name||'').length;
+      });
+      output+=`<div class="line">
+        <div class="chordrow">${esc(chordRow)||' '}</div>
+        ${esc(lyric)||'&nbsp;'}
+      </div>`;
+    }else{
+      const byPosition=new Map();
+      lineChords.forEach(chord=>{
+        const position=Math.max(0,Math.min(Number(chord.pos)||0,lyric.length));
+        if(!byPosition.has(position))byPosition.set(position,[]);
+        byPosition.get(position).push(String(chord.name||''));
+      });
+
+      const count=Math.max(lyric.length,1);
+      let cells='';
+      for(let position=0;position<count;position++){
+        const names=byPosition.get(position)||[];
+        cells+=`<span class="chordtag" style="grid-column:${position+1}">
+          ${names.length?names.map(esc).join(' / '):'&nbsp;'}
+        </span>`;
+      }
+      for(let position=0;position<lyric.length;position++){
+        cells+=`<span class="lyric-char" style="grid-column:${position+1}">
+          ${esc(lyric[position])}
+        </span>`;
+      }
+      if(!lyric.length){
+        cells+='<span class="lyric-char" style="grid-column:1">&nbsp;</span>';
+      }
+      output+=`<div class="line">
+        <div class="syllable-grid" style="--char-count:${count}">${cells}</div>
+      </div>`;
+    }
+  });
+
+  if(song.notes){
+    output+='<hr><div class="section">MD ARRANGEMENT NOTES</div>';
+    output+=`<p>${esc(song.notes).replace(/\r?\n/g,'<br>')}</p>`;
+  }
+  return output;
+}
+
+function list(){
+  const query=$('search').value.trim().toLowerCase();
+  const filtered=songs.filter(song=>
+    ((song.title||'')+' '+(song.artist||'')).toLowerCase().includes(query)
+  );
+
+  $('list').innerHTML=filtered.length
+    ?filtered.map(song=>`
+      <div class="panel song">
+        <div>
+          <b>${esc(song.title||'Untitled song')}</b>
+          <small>${esc(song.key||'')} · ${esc(song.bpm||'')} BPM · ${esc(song.category||'')}</small>
+        </div>
+        <div>
+          <button type="button" data-open="${esc(song.id)}">Open</button>
+          <button type="button" data-edit="${esc(song.id)}">Edit</button>
+        </div>
+      </div>
+    `).join('')
+    :'<div class="empty">No songs yet. Add your first song.</div>';
+}
+
+function fresh(){
+  resetChordEdit();
   editId=null;
   chords=[];
-
   $('heading').textContent='New song';
-
-  ['title','artist','lyrics','notes'].forEach(x=>$(x).value='');
-
+  ['title','artist','lyrics','notes'].forEach(id=>$(id).value='');
   $('key').value='C';
-  $('bpm').value=90;
-
+  $('bpm').value='90';
+  $('language').value='Swahili';
+  $('category').value='Worship';
   refreshLines();
   placed();
   page('editor');
 }
 
 function edit(id){
-  editingChordIndex=null;
-  $('place').textContent='＋ Place chord';
+  const song=songs.find(item=>String(item.id)===String(id));
+  if(!song)return;
 
-  let s=songs.find(x=>x.id===id);
-  if(!s)return;
-
-  editId=id;
-  chords=JSON.parse(JSON.stringify(s.chords||[]));
-
+  resetChordEdit();
+  editId=song.id;
+  chords=JSON.parse(JSON.stringify(song.chords||[]));
   $('heading').textContent='Edit song';
 
-  ['title','artist','lyrics','notes'].forEach(x=>$(x).value=s[x]||'');
+  ['title','artist','lyrics','notes'].forEach(field=>{
+    $(field).value=song[field]||'';
+  });
 
-  $('key').value=s.key;
-  $('bpm').value=s.bpm;
-  $('language').value=s.language;
-  $('category').value=s.category;
+  $('key').value=song.key||'C';
+  $('bpm').value=song.bpm||90;
+  $('language').value=song.language||'Swahili';
+  $('category').value=song.category||'Worship';
 
   refreshLines();
   placed();
   page('editor');
 }
-function draft(){return{id:editId||'s'+Date.now(),title:$('title').value.trim(),artist:$('artist').value,key:$('key').value,bpm:Number($('bpm').value)||90,language:$('language').value,category:$('category').value,lyrics:$('lyrics').value,notes:$('notes').value,chords,layout:prefs.layout}}
-function preview(){current=draft();$('songLayout').value=current.layout;$('book').innerHTML=render(current,current.layout);$('book').style.fontSize=prefs.size+'px';page('previewPage')}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>page(b.dataset.tab));$('new').onclick=fresh;$('cancel').onclick=()=>page('library');$('lyrics').oninput=refreshLines;$('line').onchange=()=>{$('pos').max=(lines()[+$('line').value]||'').length};
-$('place').onclick=()=>{
-  let li=+$('line').value||0;
-  let p=+$('pos').value||0;
 
-  if(p>(lines()[li]||'').length){
-    alert('Position is beyond the lyric line.');
+function draft(){
+  return {
+    id:editId||'s'+Date.now(),
+    title:$('title').value.trim(),
+    artist:$('artist').value.trim(),
+    key:$('key').value,
+    bpm:Number($('bpm').value)||90,
+    language:$('language').value,
+    category:$('category').value,
+    lyrics:$('lyrics').value,
+    notes:$('notes').value,
+    chords:JSON.parse(JSON.stringify(chords)),
+    layout:prefs.layout||'above'
+  };
+}
+
+function showPreview(song,layout,returnPage){
+  current=song;
+  previewReturnPage=returnPage;
+  const selectedLayout=layout||song.layout||prefs.layout||'above';
+  $('songLayout').value=selectedLayout;
+  $('book').innerHTML=render(song,selectedLayout);
+  $('book').style.fontSize=(prefs.size||'18')+'px';
+  page('previewPage');
+}
+
+function previewDraft(){
+  const song=draft();
+  if(!song.title){
+    alert('Enter the song title before previewing.');
+    $('title').focus();
+    return;
+  }
+  showPreview(song,song.layout,'editor');
+}
+
+/* Main navigation */
+document.querySelectorAll('[data-tab]').forEach(button=>{
+  button.onclick=()=>page(button.dataset.tab);
+});
+$('new').onclick=fresh;
+$('cancel').onclick=()=>page('library');
+$('back').onclick=()=>page(previewReturnPage);
+
+/* Lyric line and chord placement */
+$('lyrics').oninput=refreshLines;
+$('line').onchange=updatePositionLimit;
+
+$('place').onclick=()=>{
+  const lineIndex=Number($('line').value)||0;
+  const position=Number($('pos').value)||0;
+  const lyric=lines()[lineIndex]||'';
+
+  if(position<0||position>lyric.length){
+    alert('Position is beyond the selected lyric line.');
     return;
   }
 
   const chord={
-    line:li,
-    pos:p,
+    line:lineIndex,
+    pos:position,
     name:symbol()
   };
 
   if(editingChordIndex!==null){
     chords[editingChordIndex]=chord;
-    editingChordIndex=null;
-    $('place').textContent='＋ Place chord';
   }else{
     chords.push(chord);
   }
 
+  resetChordEdit();
   placed();
 };
-$('saveDisplay').onclick=()=>{
-  localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
-  applyGlobalTheme($('theme').value);
 
+$('undo').onclick=()=>{
+  if(editingChordIndex!==null){
+    resetChordEdit();
+    placed();
+    return;
+  }
+  if(!chords.length){
+    alert('There are no chords to undo.');
+    return;
+  }
+  chords.pop();
+  placed();
+};
+
+/* Save or update song */
+$('save').onclick=()=>{
+  const song=draft();
+
+  if(!song.title){
+    alert('Please enter a song title.');
+    $('title').focus();
+    return;
+  }
+  if(!song.lyrics.trim()){
+    alert('Please enter the song lyrics.');
+    $('lyrics').focus();
+    return;
+  }
+
+  if(editId!==null){
+    const index=songs.findIndex(item=>String(item.id)===String(editId));
+    if(index>=0)songs[index]=song;
+    else songs.push(song);
+  }else{
+    songs.push(song);
+  }
+
+  saveData();
+  list();
+  resetChordEdit();
+  alert('Song saved successfully.');
+  page('library');
+};
+
+/* Preview and per-song layout */
+$('preview').onclick=previewDraft;
+$('songLayout').onchange=()=>{
+  if(!current)return;
+  current.layout=$('songLayout').value;
+  $('book').innerHTML=render(current,current.layout);
+  $('book').style.fontSize=(prefs.size||'18')+'px';
+};
+
+/* Open/edit songs from library */
+$('search').oninput=list;
+$('list').onclick=event=>{
+  const editButton=event.target.closest('[data-edit]');
+  const openButton=event.target.closest('[data-open]');
+
+  if(editButton){
+    edit(editButton.dataset.edit);
+    return;
+  }
+  if(openButton){
+    const song=songs.find(item=>String(item.id)===String(openButton.dataset.open));
+    if(song)showPreview(song,song.layout||prefs.layout,'library');
+  }
+};
+
+/* Display preferences */
+$('saveDisplay').onclick=()=>{
+  prefs.theme=$('theme').value;
+  prefs.layout=$('layout').value;
+  prefs.size=$('size').value;
+  savePrefs();
+  applyGlobalTheme(prefs.theme);
   alert('Display settings saved.');
 };
-$('search').oninput=list;$('list').onclick=e=>{if(e.target.dataset.edit)edit(e.target.dataset.edit);if(e.target.dataset.open){current=songs.find(s=>s.id===e.target.dataset.open);$('songLayout').value=current.layout||prefs.layout;$('book').innerHTML=render(current,$('songLayout').value);$('book').style.fontSize=prefs.size+'px';page('previewPage')}};
-$('export').onclick=()=>{if(!songs.length){alert('There are no saved songs to export yet.');return}let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({format:'JWT-Songbook',version:1,exportedAt:new Date().toISOString(),songs},null,2)],{type:'application/json'}));a.href=u;a.download='JWT-Song-Library-Backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);alert('Backup exported. Check your Downloads folder for JWT-Song-Library-Backup.json.');};
-$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{if(!e.target.files[0])return;let d=JSON.parse(await e.target.files[0].text()),arr=Array.isArray(d)?d:d.songs;if(!Array.isArray(arr))throw Error('This is not a valid JWT song backup.');if(!confirm('Import '+arr.length+' song(s)? Existing songs with matching IDs will be kept; new songs will be added.'))return;let added=0;arr.forEach(s=>{if(s&&s.id&&!songs.some(x=>x.id===s.id)){songs.push(s);added++}});saveData();list();alert('Import complete. Added '+added+' new song(s).');}catch(x){alert('Import failed: '+x.message)}finally{e.target.value=''}};
-notes.forEach(n=>{
-  $('key').add(new Option(n,n));
-  $('bass').add(new Option(n,n));
-});
 
-['C','D','E','F','G','A','B'].forEach(n=>{
-  $('root').add(new Option(n,n));
-});$('root').value='C';$('theme').value=localStorage.getItem('jwt_theme')||'emerald';
+/* Export library backup */
+$('export').onclick=()=>{
+  const backup={
+    format:'JWT-Songbook',
+    version:1,
+    exportedAt:new Date().toISOString(),
+    songs
+  };
+  const url=URL.createObjectURL(new Blob(
+    [JSON.stringify(backup,null,2)],
+    {type:'application/json'}
+  ));
+  const anchor=document.createElement('a');
+  anchor.href=url;
+  anchor.download='JWT-Song-Library-Backup.json';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+/* Import library backup without duplicating existing IDs */
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async event=>{
+  try{
+    const file=event.target.files&&event.target.files[0];
+    if(!file)return;
+
+    const data=JSON.parse(await file.text());
+    const imported=Array.isArray(data)?data:data.songs;
+    if(!Array.isArray(imported))throw new Error('Invalid JWT song backup.');
+
+    if(!confirm('Import '+imported.length+' song(s)? Existing IDs will not be duplicated.')){
+      return;
+    }
+
+    let added=0;
+    imported.forEach(song=>{
+      if(song&&song.id&&!songs.some(existing=>String(existing.id)===String(song.id))){
+        songs.push(song);
+        added++;
+      }
+    });
+
+    saveData();
+    list();
+    alert('Import complete. Added '+added+' new song(s).');
+  }catch(error){
+    alert('Import failed: '+error.message);
+  }finally{
+    event.target.value='';
+  }
+};
+
+/* Populate musical selectors */
+chromaticNotes.forEach(note=>{
+  $('key').add(new Option(note,note));
+  $('bass').add(new Option(note,note));
+});
+naturalRoots.forEach(note=>$('root').add(new Option(note,note)));
+
+$('root').value='C';
+$('theme').value=prefs.theme||'emerald';
 $('layout').value=prefs.layout||'above';
 $('size').value=prefs.size||'18';
+
 applyGlobalTheme($('theme').value);
-  refreshLines();
+refreshLines();
+placed();
 list();
+
 })();
+
 </script></body></html>
