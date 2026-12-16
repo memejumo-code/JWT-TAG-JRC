@@ -1,0 +1,433 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c32">
+<title>JWT Projector Control</title>
+<style>
+:root{--bg:#123c32;--ink:#fff;--gold:#d4af62;--panel:#1d5143;--muted:#c6d4cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+body.theme-blue{--bg:#102d4a;--panel:#1d5277;--gold:#b9d8f4}
+body.theme-dark{--bg:#101817;--panel:#202b28;--gold:#d4af62}
+body.theme-light{--bg:#edf1ed;--panel:#fff;--ink:#17251f;--gold:#9a742c;--muted:#59665f}
+body.theme-mono{--bg:#111;--panel:#252525;--ink:#fff;--gold:#fff;--muted:#ccc}
+button,select{font:inherit;padding:11px 13px;border:1px solid #ffffff44;border-radius:10px;background:var(--panel);color:var(--ink);min-height:44px}
+button{font-weight:700;cursor:pointer}
+button.primary{background:var(--gold);color:var(--bg);border:0}
+#console{max-width:900px;margin:auto;padding:18px}
+h1,h2{color:var(--gold)}
+.panel{background:var(--panel);border:1px solid #ffffff30;border-radius:16px;padding:16px;margin:14px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls>*{flex:1}
+label{display:block;color:var(--muted);font-size:12px;font-weight:bold;margin:10px 0 5px}
+select{width:100%}
+.status{color:var(--muted);font-size:13px}
+#screen{display:none;min-height:100vh;padding:5vh 5vw;align-items:center;justify-content:center;text-align:center;background:var(--bg)}
+#screenContent{width:100%;max-width:1500px}
+#screenTitle{color:var(--gold);font-size:clamp(20px,3vw,42px);margin:0 0 12px}
+#screenSection{color:var(--gold);font-size:clamp(18px,2vw,30px);margin:0 0 24px;letter-spacing:2px}
+#screenLyrics{font-size:clamp(28px,4.2vw,64px);line-height:1.45;font-weight:600;white-space:pre-wrap}
+.project-line{margin:0 0 .35em}
+.project-chords{font-size:.42em;line-height:1.2;color:var(--gold);font-weight:700;white-space:pre;min-height:1.2em}
+#screenHint{position:fixed;bottom:16px;right:20px;color:var(--muted);font-size:12px;opacity:.65}
+#blankMessage{display:none;font-size:clamp(30px,5vw,70px);color:var(--gold)}
+body.blank #screenContent{display:none}
+body.blank #blankMessage{display:block}
+@media(max-width:600px){
+#console{padding:12px}
+.controls>*{min-width:42%}
+#screen{padding:4vh 5vw}
+}
+</style>
+</head>
+<body>
+
+<div id="console">
+<header>
+<h1>JWT Projector Control</h1>
+<p class="status">Operator console · Projection screen runs in a separate window.</p>
+</header>
+
+<div class="panel">
+<label for="songSelect">SELECT SONG</label>
+<select id="songSelect">
+<option value="">Loading song library…</option>
+</select>
+
+<div class="controls" style="margin-top:12px">
+<button class="primary" id="openScreen">Open projection screen</button>
+<button id="refresh">Refresh song list</button>
+</div>
+
+<p class="status" id="status">Waiting for song selection.</p>
+</div>
+
+<div class="panel">
+<h2>Slide controls</h2>
+
+<div class="controls">
+<button id="previous">← Previous</button>
+<button class="primary" id="next">Next →</button>
+</div>
+
+<div class="controls" style="margin-top:8px">
+<button id="blank">Blank screen</button>
+<button id="restore">Restore projection</button>
+</div>
+
+<label for="fontSize">LYRIC SIZE</label>
+<select id="fontSize">
+<option value="36">Small</option>
+<option value="48" selected>Standard</option>
+<option value="60">Large</option>
+<option value="72">Extra large</option>
+</select>
+
+<label>
+<input type="checkbox" id="showChords" checked>
+Show chords
+</label>
+
+<p class="status" id="slideStatus">No slide selected.</p>
+</div>
+
+<div class="panel">
+<h2>Phase 4.1</h2>
+<p class="status">
+This first version provides local, same-computer projection control.
+MD phone emergency control and operator editing permissions will be added
+in later steps after the local projection workflow is tested.
+</p>
+</div>
+</div>
+
+<div id="screen">
+<div id="screenContent">
+<h1 id="screenTitle">JWT</h1>
+<div id="screenSection">READY FOR WORSHIP</div>
+<div id="screenLyrics">Waiting for the Music Director or projector operator.</div>
+</div>
+<div id="blankMessage">JWT</div>
+<div id="screenHint">JWT · Jerusalem Worship Team</div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+
+const $=id=>document.getElementById(id);
+const screenMode=new URLSearchParams(location.search).get('screen')==='1';
+
+const channel=('BroadcastChannel' in window)
+?new BroadcastChannel('jwt_projector_v1')
+:null;
+
+let songs=[];
+let slides=[];
+let slideIndex=0;
+let activeSong=null;
+let screenWindow=null;
+
+function theme(){
+const t=localStorage.getItem('jwt_theme')||'emerald';
+
+document.body.classList.remove(
+'theme-blue','theme-dark','theme-light','theme-mono'
+);
+
+if(t!=='emerald'){
+document.body.classList.add('theme-'+t);
+}
+}
+
+function loadSongs(){
+try{
+const value=JSON.parse(
+localStorage.getItem('jwt_songs_v1')||'[]'
+);
+songs=Array.isArray(value)?value:[];
+}catch(e){
+songs=[];
+}
+
+const select=$('songSelect');
+if(!select)return;
+
+const old=select.value;
+select.innerHTML='<option value="">Choose a song…</option>';
+
+songs.forEach((song,i)=>{
+select.add(new Option(song.title||'Untitled song',String(i)));
+});
+
+if(old&&Number(old)<songs.length){
+select.value=old;
+}
+
+$('status').textContent=
+songs.length+' song(s) found in this browser’s JWT library.';
+}
+
+function makeSlides(song){
+const lines=String(song.lyrics||'').split(/\r?\n/);
+const sections=[];
+let current={heading:'SONG',lines:[]};
+
+lines.forEach((line,index)=>{
+const m=line.match(/^\[(.+)\]$/);
+
+if(m){
+if(current.lines.length||sections.length){
+sections.push(current);
+}
+current={heading:m[1],lines:[]};
+}else if(line.trim()){
+current.lines.push({text:line,index});
+}
+});
+
+if(current.lines.length||!sections.length){
+sections.push(current);
+}
+
+return sections;
+}
+
+function chordRow(song,lineIndex,lyric){
+const list=(song.chords||[])
+.filter(c=>Number(c.line)===lineIndex)
+.sort((a,b)=>Number(a.pos)-Number(b.pos));
+
+let row='';
+let cursor=0;
+
+list.forEach(c=>{
+const p=Math.max(
+cursor,
+Math.min(Number(c.pos)||0,lyric.length)
+);
+
+row+=' '.repeat(p-cursor)+String(c.name||'');
+cursor=p+String(c.name||'').length;
+});
+
+return row;
+}
+
+function payload(){
+if(!activeSong||!slides.length){
+return {ready:false};
+}
+
+const slide=slides[slideIndex];
+const showChords=$('showChords')?.checked??true;
+
+return {
+ready:true,
+title:activeSong.title||'JWT Song',
+section:slide.heading,
+lines:slide.lines.map(item=>({
+text:item.text,
+chords:showChords
+?chordRow(activeSong,item.index,item.text)
+:''
+})),
+fontSize:Number($('fontSize')?.value||48),
+theme:localStorage.getItem('jwt_theme')||'emerald',
+blank:document.body.classList.contains('blank')
+};
+}
+
+function send(){
+const data=payload();
+
+if(channel){
+channel.postMessage(data);
+}
+
+if(screenMode){
+draw(data);
+}
+
+if(!screenMode&&$('slideStatus')){
+$('slideStatus').textContent=data.ready
+?'Slide '+(slideIndex+1)+' of '+slides.length+' · '+data.section
+:'No slide selected.';
+}
+}
+
+function draw(data){
+if(!data||!data.ready){
+$('screenTitle').textContent='JWT';
+$('screenSection').textContent='READY FOR WORSHIP';
+$('screenLyrics').textContent=
+'Waiting for the Music Director or projector operator.';
+return;
+}
+
+const t=data.theme||'emerald';
+
+document.body.classList.remove(
+'theme-blue','theme-dark','theme-light','theme-mono'
+);
+
+if(t!=='emerald'){
+document.body.classList.add('theme-'+t);
+}
+
+document.body.classList.toggle('blank',!!data.blank);
+
+$('screenTitle').textContent=data.title;
+$('screenSection').textContent=data.section;
+
+$('screenLyrics').style.fontSize=
+'clamp(28px, '+(Number(data.fontSize)||48)+'px, 7vw)';
+
+$('screenLyrics').innerHTML=data.lines.map(line=>
+'<div class="project-line">'+
+'<div class="project-chords">'+
+(line.chords?esc(line.chords):'&nbsp;')+
+'</div>'+
+esc(line.text)+
+'</div>'
+).join('');
+}
+
+function esc(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function chooseSong(){
+const index=Number($('songSelect').value);
+
+activeSong=songs[index]||null;
+slides=activeSong?makeSlides(activeSong):[];
+slideIndex=0;
+
+if(activeSong){
+$('status').textContent='Selected: '+activeSong.title;
+}
+
+send();
+}
+
+function move(delta){
+if(!slides.length)return;
+
+slideIndex=Math.max(
+0,
+Math.min(slides.length-1,slideIndex+delta)
+);
+
+send();
+}
+
+if(screenMode){
+
+$('console').style.display='none';
+$('screen').style.display='flex';
+
+theme();
+
+if(channel){
+channel.onmessage=e=>draw(e.data);
+}
+
+$('screen').addEventListener('click',()=>{
+if(document.fullscreenElement){
+document.exitFullscreen?.();
+}else{
+document.documentElement.requestFullscreen?.().catch(()=>{});
+}
+});
+
+window.addEventListener('storage',theme);
+
+}else{
+
+theme();
+loadSongs();
+
+$('refresh').onclick=loadSongs;
+$('songSelect').onchange=chooseSong;
+
+$('openScreen').onclick=()=>{
+screenWindow=window.open(
+location.pathname+'?screen=1',
+'JWTProjection',
+'popup=yes,width=1200,height=800'
+);
+
+if(!screenWindow){
+$('status').textContent=
+'Popup blocked. Allow pop-ups for this site and try again.';
+return;
+}
+
+setTimeout(send,700);
+};
+
+$('previous').onclick=()=>move(-1);
+$('next').onclick=()=>move(1);
+
+$('blank').onclick=()=>{
+document.body.classList.add('blank');
+send();
+};
+
+$('restore').onclick=()=>{
+document.body.classList.remove('blank');
+send();
+};
+
+$('fontSize').onchange=send;
+$('showChords').onchange=send;
+
+document.addEventListener('keydown',e=>{
+if(['INPUT','SELECT','TEXTAREA'].includes(
+document.activeElement.tagName
+))return;
+
+if(e.key==='ArrowRight'||e.key===' '){
+e.preventDefault();
+move(1);
+}
+
+if(e.key==='ArrowLeft'){
+e.preventDefault();
+move(-1);
+}
+
+if(e.key.toLowerCase()==='b'){
+$('blank').click();
+}
+
+if(e.key.toLowerCase()==='r'){
+$('restore').click();
+}
+});
+
+window.addEventListener('storage',e=>{
+if(e.key==='jwt_theme'){
+theme();
+}
+if(e.key==='jwt_songs_v1'){
+loadSongs();
+}
+});
+
+}
+
+})();
+</script>
+</body>
+</html>
