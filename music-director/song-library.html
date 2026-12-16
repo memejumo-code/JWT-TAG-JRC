@@ -1,292 +1,221 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c32"><title>JWT Song Library</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c32">
+<title>JWT Song Library</title>
 <style>
-:root{--bg:#123c32;--panel:rgba(255,255,255,.1);--ink:#f5f0e5;--muted:#c6d4cc;--gold:#d4af62;--line:rgba(255,255,255,.2)}*{box-sizing:border-box}body{margin:0;padding:16px;background:linear-gradient(145deg,var(--bg),#1d5143);color:var(--ink);font:16px/1.5 Arial,sans-serif}body.light{--bg:#f1f3f0;--panel:#fff;--ink:#17251f;--muted:#59665f;--gold:#9a742c;--line:#ccd4ce;background:#edf1ed}body.dark{--bg:#101817;--panel:#202b28;--ink:#f5f5ef;--muted:#b9c4bf;--line:#394640;background:#101817}body.blue{--bg:#102d4a;--panel:rgba(255,255,255,.1);--ink:#f3f7fc;--muted:#c7d7e7;--gold:#b9d8f4;--line:rgba(255,255,255,.2);background:linear-gradient(145deg,#102d4a,#1d5277)}
+:root{--bg:#123c32;--panel:rgba(255,255,255,.1);--ink:#f5f0e5;--muted:#c6d4cc;--gold:#d4af62;--line:rgba(255,255,255,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:linear-gradient(145deg,var(--bg),#1d5143);color:var(--ink);font:16px/1.5 Arial,sans-serif}
 body.theme-emerald{--bg:#123c32;--panel:rgba(255,255,255,.1);--ink:#f5f0e5;--muted:#c6d4cc;--gold:#d4af62;--line:rgba(255,255,255,.2);background:linear-gradient(145deg,#123c32,#1d5143);color:var(--ink)}
 body.theme-blue{--bg:#102d4a;--panel:rgba(255,255,255,.1);--ink:#f3f7fc;--muted:#c7d7e7;--gold:#b9d8f4;--line:rgba(255,255,255,.2);background:linear-gradient(145deg,#102d4a,#1d5277);color:var(--ink)}
 body.theme-dark{--bg:#101817;--panel:#202b28;--ink:#f5f5ef;--muted:#b9c4bf;--gold:#d4af62;--line:#394640;background:#101817;color:var(--ink)}
 body.theme-light{--bg:#f1f3f0;--panel:#fff;--ink:#17251f;--muted:#59665f;--gold:#9a742c;--line:#ccd4ce;background:#edf1ed;color:var(--ink)}
-body.theme-mono{--bg:#111;--panel:#252525;--ink:#fff;--muted:#ccc;--gold:#fff;--line:#555;background:#111;color:#fff}header{text-align:center;padding:8px 0 20px}header b{font: bold 34px Georgia;color:var(--gold);letter-spacing:5px}header small{display:block;letter-spacing:2px}header em{display:block;color:var(--gold);margin-top:6px}main{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(15px)}h1{font: bold 24px Georgia;color:var(--gold);margin:4px 0 12px}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}button{cursor:pointer;font-weight:bold}button.primary{background:var(--gold);color:#17251f;border:0}.active{background:var(--gold);color:#17251f}.panel{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0}.hide{display:none}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:bold}.field input,.field select,.field textarea{width:100%}textarea{min-height:120px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.chords{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.muted,.hint{color:var(--muted);font-size:12px}.song{display:flex;justify-content:space-between;align-items:center;gap:8px}.song small{display:block;color:var(--muted)}.book{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.book h2{margin:0;color:var(--gold);font: bold 22px Georgia}.section{color:var(--gold);font-size:12px;letter-spacing:1px;font-weight:bold;margin-top:18px}.line{margin:10px 0 18px;white-space:pre-wrap;line-height:2;font-size:18px}.chordrow{white-space:pre;font-weight:bold;color:var(--gold);font-size:13px;line-height:1.2}.syllable-grid{display:grid;grid-template-columns:repeat(var(--char-count),max-content);grid-template-rows:auto auto;align-items:end;justify-content:start;column-gap:0;row-gap:0;min-height:2.7em;line-height:1.35}.syllable-grid .lyric-char{grid-row:2;white-space:pre}.syllable-grid .chordtag{grid-row:1;color:var(--gold);font-weight:bold;font-size:13px;white-space:nowrap;align-self:end;padding-right:5px;min-height:1.2em}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin:3px;font-size:12px}.empty{padding:20px;text-align:center;color:var(--muted)}
-
-/* SONG LIBRARY INTERFACE REFINEMENT */
-.tabs{
-  position:sticky;
-  top:0;
-  z-index:5;
-  display:flex;
-  gap:8px;
-  padding:10px 0;
-  margin:10px 0 18px;
-  background:var(--bg);
-  border-bottom:1px solid var(--line);
-}
-
-.tabs button{
-  flex:1;
-  min-height:44px;
-  border-radius:12px;
-  transition:background .2s ease;
-}
-
-.tabs button.active{
-  background:var(--gold);
-  color:var(--bg);
-  border-color:var(--gold);
-}
-
-#library>.panel{
-  padding:18px;
-  border-radius:18px;
-  background:var(--panel);
-  box-shadow:0 8px 24px rgba(0,0,0,.12);
-}
-
-#library>.panel h3{
-  margin:0 0 6px;
-  color:var(--gold);
-}
-
-#library>.panel .actions button{
-  flex:1;
-  min-height:44px;
-}
-
-#new{
-  width:100%;
-  min-height:48px;
-  margin:8px 0;
-  border-radius:13px;
-}
-
-#search{
-  min-height:48px;
-  border-radius:13px;
-  padding:12px 14px;
-}
-
-#search:focus,
-input:focus,
-select:focus,
-textarea:focus{
-  outline:2px solid var(--gold);
-  outline-offset:2px;
-}
-
-#list{
-  display:grid;
-  gap:10px;
-  margin-top:12px;
-}
-
-.song{
-  padding:14px;
-  border:1px solid var(--line);
-  border-radius:15px;
-  background:var(--panel);
-  transition:transform .2s ease;
-}
-
-.song small{
-  margin-top:4px;
-}
-
-.song button{
-  min-height:40px;
-}
-
-button{
-  transition:opacity .2s ease, transform .2s ease;
-}
-
-button:active{
-  transform:scale(.98);
-}
-
+body.theme-mono{--bg:#111;--panel:#252525;--ink:#fff;--muted:#ccc;--gold:#fff;--line:#555;background:#111;color:#fff}
+header{text-align:center;padding:8px 0 20px}
+header b{font:bold 34px Georgia;color:var(--gold);letter-spacing:5px}
+header small{display:block;letter-spacing:2px}
+header em{display:block;color:var(--gold);margin-top:6px}
+main{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(15px)}
+h1{font:bold 24px Georgia;color:var(--gold);margin:4px 0 12px}
+h2{color:var(--gold)}
+.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs{position:sticky;top:0;z-index:5;padding:10px 0;margin:10px 0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:44px;border-radius:12px}
+.tabs button.active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}
+button{cursor:pointer;font-weight:bold;transition:opacity .2s ease,transform .2s ease}
+button:active{transform:scale(.98)}
+button.primary{background:var(--gold);color:#17251f;border:0}
+.active{background:var(--gold);color:#17251f}
+.panel{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0}
+.hide{display:none}
+.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.field label{font-size:12px;color:var(--muted);font-weight:bold}
+.field input,.field select,.field textarea{width:100%}
+textarea{min-height:120px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.chords{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.muted,.hint{color:var(--muted);font-size:12px}
+.song{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.song small{display:block;color:var(--muted);margin-top:4px}
+.song button{min-height:40px}
+.book{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
+.book h2{margin:0;color:var(--gold);font:bold 22px Georgia}
+.section{color:var(--gold);font-size:12px;letter-spacing:1px;font-weight:bold;margin-top:18px}
+.line{margin:10px 0 18px;white-space:pre-wrap;line-height:2;font-size:18px}
+.chordrow{white-space:pre;font-weight:bold;color:var(--gold);font-size:13px;line-height:1.2}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin:3px;font-size:12px}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.syllable-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.syllable-grid{display:grid;grid-template-columns:repeat(var(--char-count),.62em);grid-template-rows:auto auto;align-items:end;justify-content:start;column-gap:0;row-gap:0;width:max-content;min-height:2.7em;line-height:1.35;font-family:Consolas,'Courier New',monospace;font-size:18px}
+.syllable-grid .lyric-char{grid-row:2;display:block;width:.62em;white-space:pre;text-align:center}
+.syllable-grid .chordtag{grid-row:1;color:var(--gold);font-family:Arial,sans-serif;font-weight:bold;font-size:13px;white-space:nowrap;justify-self:start;align-self:end;padding:0;min-height:1.2em;line-height:1.2}
+#library>.panel{padding:18px;border-radius:18px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#library>.panel h3{margin:0 0 6px;color:var(--gold)}
+#library>.panel .actions button{flex:1;min-height:44px}
+#new{width:100%;min-height:48px;margin:8px 0;border-radius:13px}
+#search{min-height:48px;border-radius:13px;padding:12px 14px}
+#search:focus,input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:2px}
+#list{display:grid;gap:10px;margin-top:12px}
+#editor{padding-top:8px}
+#editor h2{font:bold 24px Georgia,serif;margin:8px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#editor>.grid{gap:12px}
+#editor .field{margin:12px 0}
+#editor .field label{letter-spacing:.5px}
+#editor input,#editor select,#editor textarea{border-radius:12px;min-height:44px}
+#editor textarea{min-height:150px;line-height:1.7;resize:vertical}
+#editor #lyrics{min-height:260px;font-family:Arial,sans-serif;font-size:16px}
+#editor>.panel{padding:18px;border-radius:18px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.10)}
+#editor>.panel h3{color:var(--gold);margin:0 0 6px;font:bold 20px Georgia,serif}
+#editor .chords{gap:10px}
+#editor #placed{padding:10px;border:1px dashed var(--line);border-radius:10px;margin-top:10px}
+#editor .actions{gap:10px}
+#editor .actions button{min-height:46px;flex:1}
+#editor #save{min-width:140px}
 @media(max-width:520px){
-  body{padding:10px}
-  main{padding:12px;border-radius:17px}
-  header b{font-size:29px}
-  .grid{grid-template-columns:1fr}
-  .chords{grid-template-columns:repeat(2,1fr)}
-  .tabs button{padding:9px 5px;font-size:13px}
-  .song{align-items:flex-start;flex-wrap:wrap}
-  .song>div:last-child{
-    display:flex;
-    gap:6px;
-    width:100%;
-  }
-  .song button{flex:1}
+body{padding:10px}
+main{padding:12px;border-radius:17px}
+header b{font-size:29px}
+.grid{grid-template-columns:1fr}
+.chords{grid-template-columns:repeat(2,1fr)}
+.tabs button{padding:9px 5px;font-size:13px}
+.song{align-items:flex-start;flex-wrap:wrap}
+.song>div:last-child{display:flex;gap:6px;width:100%}
+.song button{flex:1}
+#editor #lyrics{min-height:220px}
+#editor>.panel{padding:13px}
+#editor .actions button{min-width:100%}
 }
+</style>
+</head>
+<body>
+<header>
+<b>JWT</b>
+<small>JERUSALEM WORSHIP TEAM</small>
+<em>Worship in Spirit and Truth. · John 4:23</em>
+<small>TAG – Jerusalem Revival Centre</small>
+</header>
 
-/* PHASE 2 — SONG EDITOR WORKSPACE */
-#editor{
-  padding-top:8px;
-}
+<main>
+<h1>Song Library</h1>
+<div class="tabs">
+<button class="active" data-tab="library">My Songs</button>
+<button data-tab="editor">Song Editor</button>
+<button data-tab="display">Display</button>
+</div>
 
-#editor h2{
-  color:var(--gold);
-  font: bold 24px Georgia,serif;
-  margin:8px 0 16px;
-  padding-bottom:10px;
-  border-bottom:1px solid var(--line);
-}
+<section id="library">
+<div class="panel">
+<h3>Song Library Backup</h3>
+<p class="hint">Save all your songs to a JSON file, or restore songs from a previous backup. Keep a backup before replacing or updating this app.</p>
+<div class="actions">
+<button class="primary" id="export">Export Library JSON</button>
+<button id="import">Import Library JSON</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+</div>
+<button class="primary" id="new">＋ New song</button>
+<div class="field">
+<label>SEARCH SONGS</label>
+<input id="search" placeholder="Search song title…">
+</div>
+<div id="list"></div>
+</section>
 
-#editor>.grid{
-  gap:12px;
-}
+<section id="editor" class="hide">
+<h2 id="heading">New song</h2>
+<div class="grid">
+<div class="field"><label>SONG TITLE</label><input id="title"></div>
+<div class="field"><label>ARTIST / SOURCE</label><input id="artist"></div>
+<div class="field"><label>KEY</label><select id="key"></select></div>
+<div class="field"><label>TEMPO (BPM)</label><input id="bpm" type="number" value="90"></div>
+<div class="field"><label>LANGUAGE</label><select id="language"><option>Swahili</option><option>English</option><option>Other</option></select></div>
+<div class="field"><label>CATEGORY</label><select id="category"><option>Worship</option><option>Praise</option><option>Hymn</option><option>Communion</option><option>Offering</option><option>Special</option><option>Other</option></select></div>
+</div>
 
-#editor .field{
-  margin:12px 0;
-}
+<div class="field">
+<label>LYRICS — add section headings in square brackets</label>
+<textarea id="lyrics" placeholder="[Verse 1]&#10;Write lyric line here&#10;[Chorus]&#10;Write chorus here"></textarea>
+</div>
 
-#editor .field label{
-  letter-spacing:.5px;
-}
+<div class="panel">
+<h3>Chord builder</h3>
+<p class="hint">Select the lyric line and character position, then build the chord using musical options. Example: C♯dim7 or G/B.</p>
+<div class="field"><label>LYRIC LINE</label><select id="line"></select></div>
+<div class="field"><label>CHARACTER POSITION (0 = first character; use spaces to align)</label><input id="pos" type="number" min="0" value="0"></div>
+<div class="chords">
+<div class="field"><label>ROOT</label><select id="root"></select></div>
+<div class="field"><label>ACCIDENTAL</label><select id="acc"><option value="">Natural</option><option value="#">Sharp ♯</option><option value="b">Flat ♭</option></select></div>
+<div class="field"><label>QUALITY</label><select id="quality"><option value="">Major</option><option value="m">Minor</option><option value="dim">Diminished</option><option value="aug">Augmented</option><option value="sus2">Sus2</option><option value="sus4">Sus4</option></select></div>
+<div class="field"><label>EXTENSION</label><select id="ext"><option value="">None</option><option>7</option><option>maj7</option><option>m7</option><option>9</option><option>add9</option><option>6</option><option>dim7</option><option>7sus4</option></select></div>
+<div class="field"><label>BASS NOTE (OPTIONAL)</label><select id="bass"><option value="">None</option></select></div>
+</div>
+<div class="actions">
+<button class="primary" id="place">＋ Place chord</button>
+<button id="undo">Undo last chord</button>
+</div>
+<div id="placed" class="hint">No chords placed.</div>
+</div>
 
-#editor input,
-#editor select,
-#editor textarea{
-  border-radius:12px;
-  min-height:44px;
-}
-
-#editor textarea{
-  min-height:150px;
-  line-height:1.7;
-  resize:vertical;
-}
-
-#editor #lyrics{
-  min-height:260px;
-  font-family:Arial,sans-serif;
-  font-size:16px;
-}
-
-#editor>.panel{
-  padding:18px;
-  border-radius:18px;
-  background:var(--panel);
-  box-shadow:0 6px 20px rgba(0,0,0,.10);
-}
-
-#editor>.panel h3{
-  color:var(--gold);
-  margin:0 0 6px;
-  font: bold 20px Georgia,serif;
-}
-
-#editor .chords{
-  gap:10px;
-}
-
-#editor #placed{
-  padding:10px;
-  border:1px dashed var(--line);
-  border-radius:10px;
-  margin-top:10px;
-}
-
-#editor .actions{
-  gap:10px;
-}
-
-#editor .actions button{
-  min-height:46px;
-  flex:1;
-}
-
-#editor #save{
-  min-width:140px;
-}
-
-@media(max-width:520px){
-  #editor #lyrics{
-    min-height:220px;
-  }
-
-  #editor>.panel{
-    padding:13px;
-  }
-
-  #editor .actions button{
-    min-width:100%;
-  }
-}
-
-</style></head><body>
-<header><b>JWT</b><small>JERUSALEM WORSHIP TEAM</small><em>Worship in Spirit and Truth. · John 4:23</em><small>TAG – Jerusalem Revival Centre</small></header>
-<main><h1>Song Library</h1><div class="tabs"><button class="active" data-tab="library">My Songs</button><button data-tab="editor">Song Editor</button><button data-tab="display">Display</button></div>
-<section id="library"><div class="panel"><h3>Song Library Backup</h3><p class="hint">Save all your songs to a JSON file, or restore songs from a previous backup. Keep a backup before replacing or updating this app.</p><div class="actions"><button class="primary" id="export">Export Library JSON</button><button id="import">Import Library JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div></div><button class="primary" id="new">＋ New song</button><div class="field"><label>SEARCH SONGS</label><input id="search" placeholder="Search song title…"></div><div id="list"></div></section>
-<section id="editor" class="hide"><h2 id="heading">New song</h2><div class="grid">
-<div class="field"><label>SONG TITLE</label><input id="title"></div><div class="field"><label>ARTIST / SOURCE</label><input id="artist"></div>
-<div class="field"><label>KEY</label><select id="key"></select></div><div class="field"><label>TEMPO (BPM)</label><input id="bpm" type="number" value="90"></div>
-<div class="field"><label>LANGUAGE</label><select id="language"><option>Swahili</option><option>English</option><option>Other</option></select></div><div class="field"><label>CATEGORY</label><select id="category"><option>Worship</option><option>Praise</option><option>Hymn</option><option>Communion</option><option>Offering</option><option>Special</option><option>Other</option></select></div></div>
-<div class="field"><label>LYRICS — add section headings in square brackets</label><textarea id="lyrics" placeholder="[Verse 1]&#10;Write lyric line here&#10;[Chorus]&#10;Write chorus here"></textarea></div>
-<div class="panel"><h3>Chord builder</h3><p class="hint">Select the lyric line and character position, then build the chord using musical options. Example: C♯dim7 or G/B.</p>
-<div class="field"><label>LYRIC LINE</label><select id="line"></select></div><div class="field"><label>CHARACTER POSITION (0 = first character; use spaces to align)</label><input id="pos" type="number" min="0" value="0"></div>
-<div class="chords"><div class="field"><label>ROOT</label><select id="root"></select></div><div class="field"><label>ACCIDENTAL</label><select id="acc"><option value="">Natural</option><option value="#">Sharp ♯</option><option value="b">Flat ♭</option></select></div><div class="field"><label>QUALITY</label><select id="quality"><option value="">Major</option><option value="m">Minor</option><option value="dim">Diminished</option><option value="aug">Augmented</option><option value="sus2">Sus2</option><option value="sus4">Sus4</option></select></div><div class="field"><label>EXTENSION</label><select id="ext"><option value="">None</option><option>7</option><option>maj7</option><option>m7</option><option>9</option><option>add9</option><option>6</option><option>dim7</option><option>7sus4</option></select></div><div class="field"><label>BASS NOTE (OPTIONAL)</label><select id="bass"><option value="">None</option></select></div></div>
-<div class="actions"><button class="primary" id="place">＋ Place chord</button><button id="undo">Undo last chord</button></div><div id="placed" class="hint">No chords placed.</div></div>
-<div class="field"><label>ARRANGEMENT / MD NOTES</label><textarea id="notes" placeholder="Intro, progression, transitions, ending, instrumental guidance…"></textarea></div>
-<div class="actions"><button class="primary" id="save">Save song</button><button id="preview">Preview songbook</button><button id="cancel">Cancel</button></div></section>
+<div class="field">
+<label>ARRANGEMENT / MD NOTES</label>
+<textarea id="notes" placeholder="Intro, progression, transitions, ending, instrumental guidance…"></textarea>
+</div>
+<div class="actions">
+<button class="primary" id="save">Save song</button>
+<button id="preview">Preview songbook</button>
+<button id="cancel">Cancel</button>
+</div>
+</section>
 
 <section id="display" class="hide">
-
-  <h2>Songbook appearance</h2>
-
-  <div class="field">
-    <label>THEME</label>
-    <select id="theme">
-      <option value="emerald">Emerald</option>
-      <option value="blue">Blue</option>
-      <option value="dark">Dark</option>
-      <option value="light">Light</option>
-      <option value="mono">Monochrome</option>
-    </select>
-  </div>
-
-  <div class="field">
-    <label>DEFAULT CHORD LAYOUT</label>
-    <select id="layout">
-      <option value="above">Chords above lyric lines</option>
-      <option value="syllables">Chords above syllables</option>
-    </select>
-  </div>
-
-  <div class="field">
-    <label>LYRIC SIZE</label>
-    <select id="size">
-      <option value="16">Compact</option>
-      <option value="18">Standard</option>
-      <option value="21">Large</option>
-      <option value="24">Extra large</option>
-    </select>
-  </div>
-
-  <button class="primary" id="saveDisplay">
-    Save display settings
-  </button>
-
+<h2>Songbook appearance</h2>
+<div class="field">
+<label>THEME</label>
+<select id="theme">
+<option value="emerald">Emerald</option>
+<option value="blue">Blue</option>
+<option value="dark">Dark</option>
+<option value="light">Light</option>
+<option value="mono">Monochrome</option>
+</select>
+</div>
+<div class="field">
+<label>DEFAULT CHORD LAYOUT</label>
+<select id="layout">
+<option value="above">Chords above lyric lines</option>
+<option value="syllables">Chords above syllables</option>
+</select>
+</div>
+<div class="field">
+<label>LYRIC SIZE</label>
+<select id="size">
+<option value="16">Compact</option>
+<option value="18">Standard</option>
+<option value="21">Large</option>
+<option value="24">Extra large</option>
+</select>
+</div>
+<button class="primary" id="saveDisplay">Save display settings</button>
 </section>
 
 <section id="previewPage" class="hide">
-
-  <div class="actions">
-    <button id="back">← Back to editor</button>
-  </div>
-
-  <div class="field">
-    <label>CHORD LAYOUT FOR THIS SONG</label>
-    <select id="songLayout">
-      <option value="above">Chords above lyric lines</option>
-      <option value="syllables">Chords above syllables</option>
-    </select>
-  </div>
-
-  <div class="book" id="book"></div>
-
+<div class="actions"><button id="back">← Back to editor</button></div>
+<div class="field">
+<label>CHORD LAYOUT FOR THIS SONG</label>
+<select id="songLayout">
+<option value="above">Chords above lyric lines</option>
+<option value="syllables">Chords above syllables</option>
+</select>
+</div>
+<div class="book" id="book"></div>
 </section>
-
 </main>
+
 <script>
 (()=>{
 'use strict';
@@ -296,13 +225,13 @@ const chromaticNotes=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab
 const naturalRoots=['C','D','E','F','G','A','B'];
 
 function readJSON(key,fallback){
-  try{
-    const value=JSON.parse(localStorage.getItem(key)||'null');
-    return value===null?fallback:value;
-  }catch(error){
-    console.warn('JWT: Could not read '+key,error);
-    return fallback;
-  }
+try{
+const value=JSON.parse(localStorage.getItem(key)||'null');
+return value===null?fallback:value;
+}catch(error){
+console.warn('JWT: Could not read '+key,error);
+return fallback;
+}
 }
 
 let savedSongs=readJSON('jwt_songs_v1',[]);
@@ -314,321 +243,305 @@ let editingChordIndex=null;
 let previewReturnPage='editor';
 
 let prefs={
-  theme:localStorage.getItem('jwt_theme')||'emerald',
-  layout:'above',
-  size:'18',
-  ...readJSON('jwt_songprefs',{})
+theme:localStorage.getItem('jwt_theme')||'emerald',
+layout:'above',
+size:'18',
+...readJSON('jwt_songprefs',{})
 };
 
 function esc(value){
-  return String(value??'').replace(/[&<>"']/g,char=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[char]));
+return String(value??'').replace(/[&<>"']/g,char=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[char]));
 }
 
 function saveData(){
-  localStorage.setItem('jwt_songs_v1',JSON.stringify(songs));
+localStorage.setItem('jwt_songs_v1',JSON.stringify(songs));
 }
 
 function savePrefs(){
-  localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
+localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
 }
 
 function applyGlobalTheme(theme){
-  const allowed=['emerald','blue','dark','light','mono'];
-  const active=allowed.includes(theme)?theme:'emerald';
-  document.body.className='theme-'+active;
-  localStorage.setItem('jwt_theme',active);
-
-  const themeSelect=$('theme');
-  if(themeSelect)themeSelect.value=active;
-
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta){
-    meta.content={
-      emerald:'#123c32',
-      blue:'#102d4a',
-      dark:'#101817',
-      light:'#edf1ed',
-      mono:'#111111'
-    }[active];
-  }
+const allowed=['emerald','blue','dark','light','mono'];
+const active=allowed.includes(theme)?theme:'emerald';
+document.body.className='theme-'+active;
+localStorage.setItem('jwt_theme',active);
+const themeSelect=$('theme');
+if(themeSelect)themeSelect.value=active;
+const meta=document.querySelector('meta[name="theme-color"]');
+if(meta){
+meta.content={
+emerald:'#123c32',blue:'#102d4a',dark:'#101817',
+light:'#edf1ed',mono:'#111111'
+}[active];
+}
 }
 
 function page(id){
-  ['library','editor','display','previewPage'].forEach(sectionId=>{
-    $(sectionId).classList.toggle('hide',sectionId!==id);
-  });
-  document.querySelectorAll('[data-tab]').forEach(button=>{
-    button.classList.toggle('active',button.dataset.tab===id);
-  });
+['library','editor','display','previewPage'].forEach(sectionId=>{
+$(sectionId).classList.toggle('hide',sectionId!==id);
+});
+document.querySelectorAll('[data-tab]').forEach(button=>{
+button.classList.toggle('active',button.dataset.tab===id);
+});
 }
 
 function lines(){
-  return $('lyrics').value.split(/\r?\n/);
+return $('lyrics').value.split(/\r?\n/);
 }
 
 function updatePositionLimit(){
-  const selectedLine=Number($('line').value)||0;
-  const lyric=lines()[selectedLine]||'';
-  $('pos').max=String(lyric.length);
-  if(Number($('pos').value)>lyric.length)$('pos').value=lyric.length;
+const selectedLine=Number($('line').value)||0;
+const lyric=lines()[selectedLine]||'';
+$('pos').max=String(lyric.length);
+if(Number($('pos').value)>lyric.length)$('pos').value=lyric.length;
 }
 
 function refreshLines(){
-  const select=$('line');
-  const previous=Number(select.value)||0;
-  select.innerHTML='';
-  lines().forEach((lyric,index)=>{
-    const label=(index+1)+': '+(lyric||'[blank]').slice(0,40);
-    select.add(new Option(label,String(index)));
-  });
-  select.value=String(Math.min(previous,Math.max(0,lines().length-1)));
-  updatePositionLimit();
+const select=$('line');
+const previous=Number(select.value)||0;
+select.innerHTML='';
+lines().forEach((lyric,index)=>{
+const label=(index+1)+': '+(lyric||'[blank]').slice(0,40);
+select.add(new Option(label,String(index)));
+});
+select.value=String(Math.min(previous,Math.max(0,lines().length-1)));
+updatePositionLimit();
 }
 
 function chordSuffix(quality,extension){
-  if(extension==='m7')return 'm7';
-  if(extension==='dim7')return 'dim7';
-  return quality+extension;
+if(extension==='m7')return 'm7';
+if(extension==='dim7')return 'dim7';
+return quality+extension;
 }
 
 function symbol(){
-  const root=$('root').value;
-  const accidental=$('acc').value;
-  const quality=$('quality').value;
-  const extension=$('ext').value;
-  const bass=$('bass').value;
-  return root+accidental+chordSuffix(quality,extension)+(bass?'/'+bass:'');
+const root=$('root').value;
+const accidental=$('acc').value;
+const quality=$('quality').value;
+const extension=$('ext').value;
+const bass=$('bass').value;
+return root+accidental+chordSuffix(quality,extension)+(bass?'/'+bass:'');
 }
 
 function loadChordName(name){
-  const match=String(name).match(/^([A-G])([#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
-  if(!match)return false;
-
-  const [,root,accidental,suffix,bass]=match;
-  const qualities=[...$('quality').options].map(option=>option.value);
-  const extensions=[...$('ext').options].map(option=>option.value);
-  let found=null;
-
-  for(const quality of qualities){
-    for(const extension of extensions){
-      if(chordSuffix(quality,extension)===suffix){
-        found={quality,extension};
-        break;
-      }
-    }
-    if(found)break;
-  }
-
-  if(!found)return false;
-  $('root').value=root;
-  $('acc').value=accidental;
-  $('quality').value=found.quality;
-  $('ext').value=found.extension;
-  $('bass').value=bass||'';
-  return true;
+const match=String(name).match(/^([A-G])([#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
+if(!match)return false;
+const [,root,accidental,suffix,bass]=match;
+const qualities=[...$('quality').options].map(option=>option.value);
+const extensions=[...$('ext').options].map(option=>option.value);
+let found=null;
+for(const quality of qualities){
+for(const extension of extensions){
+if(chordSuffix(quality,extension)===suffix){
+found={quality,extension};
+break;
+}
+}
+if(found)break;
+}
+if(!found)return false;
+$('root').value=root;
+$('acc').value=accidental;
+$('quality').value=found.quality;
+$('ext').value=found.extension;
+$('bass').value=bass||'';
+return true;
 }
 
 function resetChordEdit(){
-  editingChordIndex=null;
-  $('place').textContent='＋ Place chord';
+editingChordIndex=null;
+$('place').textContent='＋ Place chord';
 }
 
 function placed(){
-  $('placed').innerHTML=chords.length
-    ?chords.map((chord,index)=>
-      `<button type="button" class="pill" data-chord="${index}">
-        ${index+1}. Line ${chord.line+1}, pos ${chord.pos}: ${esc(chord.name)} ✎
-      </button>`
-    ).join('')
-    :'No chords placed.';
+$('placed').innerHTML=chords.length
+?chords.map((chord,index)=>
+`<button type="button" class="pill" data-chord="${index}">
+${index+1}. Line ${chord.line+1}, pos ${chord.pos}: ${esc(chord.name)} ✎
+</button>`).join('')
+:'No chords placed.';
 }
 
 $('placed').onclick=event=>{
-  const button=event.target.closest('[data-chord]');
-  if(!button)return;
-
-  const index=Number(button.dataset.chord);
-  const chord=chords[index];
-  if(!chord)return;
-
-  if(!loadChordName(chord.name)){
-    alert('This chord cannot be edited with the current chord builder.');
-    return;
-  }
-
-  editingChordIndex=index;
-  $('line').value=String(chord.line);
-  updatePositionLimit();
-  $('pos').value=String(chord.pos);
-  $('place').textContent='Update chord';
+const button=event.target.closest('[data-chord]');
+if(!button)return;
+const index=Number(button.dataset.chord);
+const chord=chords[index];
+if(!chord)return;
+if(!loadChordName(chord.name)){
+alert('This chord cannot be edited with the current chord builder.');
+return;
+}
+editingChordIndex=index;
+$('line').value=String(chord.line);
+updatePositionLimit();
+$('pos').value=String(chord.pos);
+$('place').textContent='Update chord';
 };
 
 function render(song,layout){
-  let output=`<h2>${esc(song.title)}</h2>
-    <div class="hint">${esc(song.key||'')} · ${esc(song.bpm||'')} BPM ·
-    ${esc(song.language||'')} · ${esc(song.category||'')}</div>`;
+let output=`<h2>${esc(song.title)}</h2>
+<div class="hint">${esc(song.key||'')} · ${esc(song.bpm||'')} BPM ·
+${esc(song.language||'')} · ${esc(song.category||'')}</div>`;
 
-  String(song.lyrics||'').split(/\r?\n/).forEach((lyric,index)=>{
-    const heading=lyric.match(/^\[(.+)\]$/);
-    if(heading){
-      output+=`<div class="section">${esc(heading[1])}</div>`;
-      return;
-    }
+String(song.lyrics||'').split(/\r?\n/).forEach((lyric,index)=>{
+const heading=lyric.match(/^\[(.+)\]$/);
+if(heading){
+output+=`<div class="section">${esc(heading[1])}</div>`;
+return;
+}
 
-    const lineChords=(song.chords||[])
-      .filter(chord=>Number(chord.line)===index)
-      .sort((a,b)=>Number(a.pos)-Number(b.pos));
+const lineChords=(song.chords||[])
+.filter(chord=>Number(chord.line)===index)
+.sort((a,b)=>Number(a.pos)-Number(b.pos));
 
-    if(layout==='above'){
-      let chordRow='';
-      let cursor=0;
-      lineChords.forEach(chord=>{
-        const position=Math.max(cursor,Math.min(Number(chord.pos)||0,lyric.length));
-        chordRow+=' '.repeat(position-cursor)+String(chord.name||'');
-        cursor=position+String(chord.name||'').length;
-      });
-      output+=`<div class="line">
-        <div class="chordrow">${esc(chordRow)||' '}</div>
-        ${esc(lyric)||'&nbsp;'}
-      </div>`;
-    }else{
-      const byPosition=new Map();
-      lineChords.forEach(chord=>{
-        const position=Math.max(0,Math.min(Number(chord.pos)||0,lyric.length));
-        if(!byPosition.has(position))byPosition.set(position,[]);
-        byPosition.get(position).push(String(chord.name||''));
-      });
+if(layout==='above'){
+let chordRow='';
+let cursor=0;
+lineChords.forEach(chord=>{
+const position=Math.max(cursor,Math.min(Number(chord.pos)||0,lyric.length));
+chordRow+=' '.repeat(position-cursor)+String(chord.name||'');
+cursor=position+String(chord.name||'').length;
+});
+output+=`<div class="line">
+<div class="chordrow">${esc(chordRow)||' '}</div>
+${esc(lyric)||'&nbsp;'}
+</div>`;
+}else{
+const byPosition=new Map();
+lineChords.forEach(chord=>{
+const position=Math.max(0,Math.min(Number(chord.pos)||0,lyric.length));
+if(!byPosition.has(position))byPosition.set(position,[]);
+byPosition.get(position).push(String(chord.name||''));
+});
 
-      const count=Math.max(lyric.length,1);
-      let cells='';
-      for(let position=0;position<count;position++){
-        const names=byPosition.get(position)||[];
-        cells+=`<span class="chordtag" style="grid-column:${position+1}">
-          ${names.length?names.map(esc).join(' / '):'&nbsp;'}
-        </span>`;
-      }
-      for(let position=0;position<lyric.length;position++){
-        cells+=`<span class="lyric-char" style="grid-column:${position+1}">
-          ${esc(lyric[position])}
-        </span>`;
-      }
-      if(!lyric.length){
-        cells+='<span class="lyric-char" style="grid-column:1">&nbsp;</span>';
-      }
-      output+=`<div class="line">
-        <div class="syllable-grid" style="--char-count:${count}">${cells}</div>
-      </div>`;
-    }
-  });
+const count=Math.max(lyric.length,1);
+let cells='';
+for(let position=0;position<count;position++){
+const names=byPosition.get(position)||[];
+cells+=`<span class="chordtag" style="grid-column:${position+1}">
+${names.length?names.map(esc).join(' / '):'&nbsp;'}
+</span>`;
+}
+for(let position=0;position<lyric.length;position++){
+cells+=`<span class="lyric-char" style="grid-column:${position+1}">
+${esc(lyric[position])}
+</span>`;
+}
+if(!lyric.length){
+cells+='<span class="lyric-char" style="grid-column:1">&nbsp;</span>';
+}
+output+=`<div class="line syllable-line">
+<div class="syllable-scroll">
+<div class="syllable-grid" style="--char-count:${count}">${cells}</div>
+</div>
+</div>`;
+}
+});
 
-  if(song.notes){
-    output+='<hr><div class="section">MD ARRANGEMENT NOTES</div>';
-    output+=`<p>${esc(song.notes).replace(/\r?\n/g,'<br>')}</p>`;
-  }
-  return output;
+if(song.notes){
+output+='<hr><div class="section">MD ARRANGEMENT NOTES</div>';
+output+=`<p>${esc(song.notes).replace(/\r?\n/g,'<br>')}</p>`;
+}
+return output;
 }
 
 function list(){
-  const query=$('search').value.trim().toLowerCase();
-  const filtered=songs.filter(song=>
-    ((song.title||'')+' '+(song.artist||'')).toLowerCase().includes(query)
-  );
-
-  $('list').innerHTML=filtered.length
-    ?filtered.map(song=>`
-      <div class="panel song">
-        <div>
-          <b>${esc(song.title||'Untitled song')}</b>
-          <small>${esc(song.key||'')} · ${esc(song.bpm||'')} BPM · ${esc(song.category||'')}</small>
-        </div>
-        <div>
-          <button type="button" data-open="${esc(song.id)}">Open</button>
-          <button type="button" data-edit="${esc(song.id)}">Edit</button>
-        </div>
-      </div>
-    `).join('')
-    :'<div class="empty">No songs yet. Add your first song.</div>';
+const query=$('search').value.trim().toLowerCase();
+const filtered=songs.filter(song=>
+((song.title||'')+' '+(song.artist||'')).toLowerCase().includes(query)
+);
+$('list').innerHTML=filtered.length
+?filtered.map(song=>`
+<div class="panel song">
+<div>
+<b>${esc(song.title||'Untitled song')}</b>
+<small>${esc(song.key||'')} · ${esc(song.bpm||'')} BPM · ${esc(song.category||'')}</small>
+</div>
+<div>
+<button type="button" data-open="${esc(song.id)}">Open</button>
+<button type="button" data-edit="${esc(song.id)}">Edit</button>
+</div>
+</div>`).join('')
+:'<div class="empty">No songs yet. Add your first song.</div>';
 }
 
 function fresh(){
-  resetChordEdit();
-  editId=null;
-  chords=[];
-  $('heading').textContent='New song';
-  ['title','artist','lyrics','notes'].forEach(id=>$(id).value='');
-  $('key').value='C';
-  $('bpm').value='90';
-  $('language').value='Swahili';
-  $('category').value='Worship';
-  refreshLines();
-  placed();
-  page('editor');
+resetChordEdit();
+editId=null;
+chords=[];
+$('heading').textContent='New song';
+['title','artist','lyrics','notes'].forEach(id=>$(id).value='');
+$('key').value='C';
+$('bpm').value='90';
+$('language').value='Swahili';
+$('category').value='Worship';
+refreshLines();
+placed();
+page('editor');
 }
 
 function edit(id){
-  const song=songs.find(item=>String(item.id)===String(id));
-  if(!song)return;
-
-  resetChordEdit();
-  editId=song.id;
-  chords=JSON.parse(JSON.stringify(song.chords||[]));
-  $('heading').textContent='Edit song';
-
-  ['title','artist','lyrics','notes'].forEach(field=>{
-    $(field).value=song[field]||'';
-  });
-
-  $('key').value=song.key||'C';
-  $('bpm').value=song.bpm||90;
-  $('language').value=song.language||'Swahili';
-  $('category').value=song.category||'Worship';
-
-  refreshLines();
-  placed();
-  page('editor');
+const song=songs.find(item=>String(item.id)===String(id));
+if(!song)return;
+resetChordEdit();
+editId=song.id;
+chords=JSON.parse(JSON.stringify(song.chords||[]));
+$('heading').textContent='Edit song';
+['title','artist','lyrics','notes'].forEach(field=>{
+$(field).value=song[field]||'';
+});
+$('key').value=song.key||'C';
+$('bpm').value=song.bpm||90;
+$('language').value=song.language||'Swahili';
+$('category').value=song.category||'Worship';
+refreshLines();
+placed();
+page('editor');
 }
 
 function draft(){
-  return {
-    id:editId||'s'+Date.now(),
-    title:$('title').value.trim(),
-    artist:$('artist').value.trim(),
-    key:$('key').value,
-    bpm:Number($('bpm').value)||90,
-    language:$('language').value,
-    category:$('category').value,
-    lyrics:$('lyrics').value,
-    notes:$('notes').value,
-    chords:JSON.parse(JSON.stringify(chords)),
-    layout:prefs.layout||'above'
-  };
+return{
+id:editId||'s'+Date.now(),
+title:$('title').value.trim(),
+artist:$('artist').value.trim(),
+key:$('key').value,
+bpm:Number($('bpm').value)||90,
+language:$('language').value,
+category:$('category').value,
+lyrics:$('lyrics').value,
+notes:$('notes').value,
+chords:JSON.parse(JSON.stringify(chords)),
+layout:prefs.layout||'above'
+};
 }
 
 function showPreview(song,layout,returnPage){
-  current=song;
-  previewReturnPage=returnPage;
-  const selectedLayout=layout||song.layout||prefs.layout||'above';
-  $('songLayout').value=selectedLayout;
-  $('book').innerHTML=render(song,selectedLayout);
-  $('book').style.fontSize=(prefs.size||'18')+'px';
-  page('previewPage');
+current=song;
+previewReturnPage=returnPage;
+const selectedLayout=layout||song.layout||prefs.layout||'above';
+$('songLayout').value=selectedLayout;
+$('book').innerHTML=render(song,selectedLayout);
+$('book').style.fontSize=(prefs.size||'18')+'px';
+page('previewPage');
 }
 
 function previewDraft(){
-  const song=draft();
-  if(!song.title){
-    alert('Enter the song title before previewing.');
-    $('title').focus();
-    return;
-  }
-  showPreview(song,song.layout,'editor');
+const song=draft();
+if(!song.title){
+alert('Enter the song title before previewing.');
+$('title').focus();
+return;
+}
+showPreview(song,song.layout,'editor');
 }
 
 /* Main navigation */
 document.querySelectorAll('[data-tab]').forEach(button=>{
-  button.onclick=()=>page(button.dataset.tab);
+button.onclick=()=>page(button.dataset.tab);
 });
 $('new').onclick=fresh;
 $('cancel').onclick=()=>page('library');
@@ -639,168 +552,154 @@ $('lyrics').oninput=refreshLines;
 $('line').onchange=updatePositionLimit;
 
 $('place').onclick=()=>{
-  const lineIndex=Number($('line').value)||0;
-  const position=Number($('pos').value)||0;
-  const lyric=lines()[lineIndex]||'';
-
-  if(position<0||position>lyric.length){
-    alert('Position is beyond the selected lyric line.');
-    return;
-  }
-
-  const chord={
-    line:lineIndex,
-    pos:position,
-    name:symbol()
-  };
-
-  if(editingChordIndex!==null){
-    chords[editingChordIndex]=chord;
-  }else{
-    chords.push(chord);
-  }
-
-  resetChordEdit();
-  placed();
+const lineIndex=Number($('line').value)||0;
+const position=Number($('pos').value)||0;
+const lyric=lines()[lineIndex]||'';
+if(position<0||position>lyric.length){
+alert('Position is beyond the selected lyric line.');
+return;
+}
+const chord={
+line:lineIndex,
+pos:position,
+name:symbol()
+};
+if(editingChordIndex!==null){
+chords[editingChordIndex]=chord;
+}else{
+chords.push(chord);
+}
+resetChordEdit();
+placed();
 };
 
 $('undo').onclick=()=>{
-  if(editingChordIndex!==null){
-    resetChordEdit();
-    placed();
-    return;
-  }
-  if(!chords.length){
-    alert('There are no chords to undo.');
-    return;
-  }
-  chords.pop();
-  placed();
+if(editingChordIndex!==null){
+resetChordEdit();
+placed();
+return;
+}
+if(!chords.length){
+alert('There are no chords to undo.');
+return;
+}
+chords.pop();
+placed();
 };
 
 /* Save or update song */
 $('save').onclick=()=>{
-  const song=draft();
-
-  if(!song.title){
-    alert('Please enter a song title.');
-    $('title').focus();
-    return;
-  }
-  if(!song.lyrics.trim()){
-    alert('Please enter the song lyrics.');
-    $('lyrics').focus();
-    return;
-  }
-
-  if(editId!==null){
-    const index=songs.findIndex(item=>String(item.id)===String(editId));
-    if(index>=0)songs[index]=song;
-    else songs.push(song);
-  }else{
-    songs.push(song);
-  }
-
-  saveData();
-  list();
-  resetChordEdit();
-  alert('Song saved successfully.');
-  page('library');
+const song=draft();
+if(!song.title){
+alert('Please enter a song title.');
+$('title').focus();
+return;
+}
+if(!song.lyrics.trim()){
+alert('Please enter the song lyrics.');
+$('lyrics').focus();
+return;
+}
+if(editId!==null){
+const index=songs.findIndex(item=>String(item.id)===String(editId));
+if(index>=0)songs[index]=song;
+else songs.push(song);
+}else{
+songs.push(song);
+}
+saveData();
+list();
+resetChordEdit();
+alert('Song saved successfully.');
+page('library');
 };
 
 /* Preview and per-song layout */
 $('preview').onclick=previewDraft;
 $('songLayout').onchange=()=>{
-  if(!current)return;
-  current.layout=$('songLayout').value;
-  $('book').innerHTML=render(current,current.layout);
-  $('book').style.fontSize=(prefs.size||'18')+'px';
+if(!current)return;
+current.layout=$('songLayout').value;
+$('book').innerHTML=render(current,current.layout);
+$('book').style.fontSize=(prefs.size||'18')+'px';
 };
 
 /* Open/edit songs from library */
 $('search').oninput=list;
 $('list').onclick=event=>{
-  const editButton=event.target.closest('[data-edit]');
-  const openButton=event.target.closest('[data-open]');
-
-  if(editButton){
-    edit(editButton.dataset.edit);
-    return;
-  }
-  if(openButton){
-    const song=songs.find(item=>String(item.id)===String(openButton.dataset.open));
-    if(song)showPreview(song,song.layout||prefs.layout,'library');
-  }
+const editButton=event.target.closest('[data-edit]');
+const openButton=event.target.closest('[data-open]');
+if(editButton){
+edit(editButton.dataset.edit);
+return;
+}
+if(openButton){
+const song=songs.find(item=>String(item.id)===String(openButton.dataset.open));
+if(song)showPreview(song,song.layout||prefs.layout,'library');
+}
 };
 
 /* Display preferences */
 $('saveDisplay').onclick=()=>{
-  prefs.theme=$('theme').value;
-  prefs.layout=$('layout').value;
-  prefs.size=$('size').value;
-  savePrefs();
-  applyGlobalTheme(prefs.theme);
-  alert('Display settings saved.');
+prefs.theme=$('theme').value;
+prefs.layout=$('layout').value;
+prefs.size=$('size').value;
+savePrefs();
+applyGlobalTheme(prefs.theme);
+alert('Display settings saved.');
 };
 
 /* Export library backup */
 $('export').onclick=()=>{
-  const backup={
-    format:'JWT-Songbook',
-    version:1,
-    exportedAt:new Date().toISOString(),
-    songs
-  };
-  const url=URL.createObjectURL(new Blob(
-    [JSON.stringify(backup,null,2)],
-    {type:'application/json'}
-  ));
-  const anchor=document.createElement('a');
-  anchor.href=url;
-  anchor.download='JWT-Song-Library-Backup.json';
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+const backup={
+format:'JWT-Songbook',
+version:1,
+exportedAt:new Date().toISOString(),
+songs
+};
+const url=URL.createObjectURL(new Blob(
+[JSON.stringify(backup,null,2)],
+{type:'application/json'}
+));
+const anchor=document.createElement('a');
+anchor.href=url;
+anchor.download='JWT-Song-Library-Backup.json';
+document.body.appendChild(anchor);
+anchor.click();
+anchor.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
 /* Import library backup without duplicating existing IDs */
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async event=>{
-  try{
-    const file=event.target.files&&event.target.files[0];
-    if(!file)return;
-
-    const data=JSON.parse(await file.text());
-    const imported=Array.isArray(data)?data:data.songs;
-    if(!Array.isArray(imported))throw new Error('Invalid JWT song backup.');
-
-    if(!confirm('Import '+imported.length+' song(s)? Existing IDs will not be duplicated.')){
-      return;
-    }
-
-    let added=0;
-    imported.forEach(song=>{
-      if(song&&song.id&&!songs.some(existing=>String(existing.id)===String(song.id))){
-        songs.push(song);
-        added++;
-      }
-    });
-
-    saveData();
-    list();
-    alert('Import complete. Added '+added+' new song(s).');
-  }catch(error){
-    alert('Import failed: '+error.message);
-  }finally{
-    event.target.value='';
-  }
+try{
+const file=event.target.files&&event.target.files[0];
+if(!file)return;
+const data=JSON.parse(await file.text());
+const imported=Array.isArray(data)?data:data.songs;
+if(!Array.isArray(imported))throw new Error('Invalid JWT song backup.');
+if(!confirm('Import '+imported.length+' song(s)? Existing IDs will not be duplicated.'))return;
+let added=0;
+imported.forEach(song=>{
+if(song&&song.id&&!songs.some(existing=>String(existing.id)===String(song.id))){
+songs.push(song);
+added++;
+}
+});
+saveData();
+list();
+alert('Import complete. Added '+added+' new song(s).');
+}catch(error){
+alert('Import failed: '+error.message);
+}finally{
+event.target.value='';
+}
 };
 
 /* Populate musical selectors */
 chromaticNotes.forEach(note=>{
-  $('key').add(new Option(note,note));
-  $('bass').add(new Option(note,note));
+$('key').add(new Option(note,note));
+$('bass').add(new Option(note,note));
 });
 naturalRoots.forEach(note=>$('root').add(new Option(note,note)));
 
@@ -815,5 +714,6 @@ placed();
 list();
 
 })();
-
-</script></body></html>
+</script>
+</body>
+</html>
