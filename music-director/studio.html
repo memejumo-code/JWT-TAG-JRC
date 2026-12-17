@@ -396,60 +396,43 @@ footer{
 <!-- HOME -->
 
 <section class="section active" id="home">
-
- <h2>Welcome to your musical workspace</h2>
- <p>Choose a workspace to continue.</p>
-
- <div class="grid">
-
-  <a class="tool" href="musical-transcriber.html">
-   <span class="symbol">♫</span>
-   <strong>Musical Transcriber V1</strong>
-   <small>Manual note entry, staff notation and MIDI input.</small>
-  </a>
-
-  <a class="tool" href="musical-transcriber-v2.html">
-   <span class="symbol">〰</span>
-   <strong>Automatic Melody Transcriber V2</strong>
-   <small>Capture a single dominant melody through the microphone.</small>
-  </a>
-
-  <a class="tool" href="key-detector.html">
-   <span class="symbol">🎤</span>
-   <strong>Vocal Key Detector</strong>
-   <small>Estimate the musical key from a vocal melody.</small>
-  </a>
-
-  <a class="tool" href="precision-pitch.html">
-   <span class="symbol">◎</span>
-   <strong>Precision Pitch Detector</strong>
-   <small>Check pitch, frequency and tuning deviation.</small>
-  </a>
-
-  <button class="tool" onclick="openSection('arrangements')">
-   <span class="symbol">♬</span>
-   <strong>Arrangement Workspace</strong>
-   <small>Document the roles of each instrument and vocal section.</small>
-  </button>
-
-  <button class="tool" onclick="openSection('rehearsal')">
-   <span class="symbol">▤</span>
-   <strong>Rehearsal Notes</strong>
-   <small>Record observations and corrective actions.</small>
-  </button>
-
- </div>
-
- <div class="panel">
-  <h3>Studio development principle</h3>
+  <h2>JWT Musician's Studio</h2>
   <p>
-   Use the tools to support musical judgement and team development.
-   Automated pitch and key estimates should be checked against
-   a reliable musical reference before being adopted for an
-   official arrangement.
+    Welcome to the Jerusalem Worship Team musical workspace.
+    Select a workspace below to continue.
   </p>
- </div>
 
+  <div class="grid">
+
+    <button class="tile" onclick="openSection('tools')">
+      <strong>🎹 Musical Tools</strong>
+      <span>Transcription, pitch detection, key detection and metronome.</span>
+    </button>
+
+    <button class="tile" onclick="openSection('arrangements')">
+      <strong>🎼 Arrangements</strong>
+      <span>Create, view, edit and manage song arrangements.</span>
+    </button>
+
+    <button class="tile" onclick="openSection('rehearsal')">
+      <strong>📝 Rehearsal Notes</strong>
+      <span>Record rehearsal observations and improvement areas.</span>
+    </button>
+
+    <button class="tile" onclick="openSection('training')">
+      <strong>🎓 Musical Training</strong>
+      <span>Develop musicianship and track musical progress.</span>
+    </button>
+
+  </div>
+
+  <div class="panel">
+    <h3>JWT Musical Development</h3>
+    <p>
+      A central workspace for musical preparation, technical development,
+      arrangement management and worship team coordination.
+    </p>
+  </div>
 </section>
 
 <!-- MUSICAL TOOLS -->
