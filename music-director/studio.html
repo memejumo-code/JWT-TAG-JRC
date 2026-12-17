@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,127 +5,347 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123C32">
 <title>JWT | Musician's Studio</title>
+
 <style>
-:root{
- --bg:#123C32;--bg2:#205848;--text:#F5F0E5;
- --gold:#D4AF62;--muted:rgba(255,255,255,.72);
- --glass:rgba(255,255,255,.10);--line:rgba(255,255,255,.18);
- --control:rgba(0,0,0,.16);--font:Inter,Roboto,Arial,sans-serif;
+:root {
+ --bg:#123C32;
+ --bg2:#205848;
+ --gold:#D4AF62;
+ --text:#F5F0E5;
+ --muted:rgba(255,255,255,.72);
+ --glass:rgba(255,255,255,.10);
+ --line:rgba(255,255,255,.18);
+ --control-bg:rgba(0,0,0,.16);
  --primary-text:#18362d;
+ --font:Inter,Roboto,Arial,sans-serif;
 }
+
 *{box-sizing:border-box}
+
 body{
- margin:0;min-height:100vh;color:var(--text);
+ margin:0;
+ min-height:100vh;
+ color:var(--text);
  background:linear-gradient(145deg,var(--bg),var(--bg2));
- font-family:var(--font);transition:.25s;
+ font-family:var(--font);
+ transition:.25s;
 }
+
+/* JWT DASHBOARD THEMES — MATCHED PALETTES */
+
 body.theme-emerald{
- --bg:#123C32;--bg2:#205848;--text:#F5F0E5;
- --gold:#D4AF62;--muted:rgba(255,255,255,.72);
- --glass:rgba(255,255,255,.10);--line:rgba(255,255,255,.18);
- --control:rgba(0,0,0,.16);--primary-text:#18362d;
+ --bg:#123C32;
+ --bg2:#205848;
+ --text:#F5F0E5;
+ --gold:#D4AF62;
+ --primary-text:#18362d;
+ --muted:rgba(255,255,255,.72);
+ --glass:rgba(255,255,255,.10);
+ --line:rgba(255,255,255,.18);
+ --control-bg:rgba(0,0,0,.16);
 }
+
 body.theme-blue{
- --bg:#102C4C;--bg2:#1C496E;--text:#F4F7FA;
- --gold:#8CCBD0;--muted:rgba(244,247,250,.76);
- --glass:rgba(255,255,255,.11);--line:rgba(255,255,255,.20);
- --control:rgba(0,0,0,.18);--primary-text:#102C4C;
+ --bg:#102C4C;
+ --bg2:#1C496E;
+ --text:#F4F7FA;
+ --gold:#8CCBD0;
+ --primary-text:#102C4C;
+ --muted:rgba(244,247,250,.76);
+ --glass:rgba(255,255,255,.11);
+ --line:rgba(255,255,255,.20);
+ --control-bg:rgba(0,0,0,.18);
 }
+
 body.theme-dark{
- --bg:#101820;--bg2:#1C2A33;--text:#F3F5F6;
- --gold:#D4AF62;--muted:rgba(243,245,246,.72);
- --glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18);
- --control:rgba(0,0,0,.22);--primary-text:#18231f;
+ --bg:#101820;
+ --bg2:#1C2A33;
+ --text:#F3F5F6;
+ --gold:#D4AF62;
+ --primary-text:#18231f;
+ --muted:rgba(243,245,246,.72);
+ --glass:rgba(255,255,255,.09);
+ --line:rgba(255,255,255,.18);
+ --control-bg:rgba(0,0,0,.22);
 }
+
 body.theme-light{
- --bg:#F5F0E5;--bg2:#E7E1D4;--text:#26332F;
- --gold:#98732D;--muted:#59645E;
- --glass:rgba(255,255,255,.72);--line:rgba(38,51,47,.16);
- --control:rgba(38,51,47,.07);--primary-text:#FFFFFF;
+ --bg:#F5F0E5;
+ --bg2:#E7E1D4;
+ --text:#26332F;
+ --gold:#98732D;
+ --primary-text:#FFFFFF;
+ --muted:#59645E;
+ --glass:rgba(255,255,255,.72);
+ --line:rgba(38,51,47,.16);
+ --control-bg:rgba(38,51,47,.07);
 }
+
 body.theme-mono{
- --bg:#111111;--bg2:#292929;--text:#F5F5F5;
- --gold:#FFFFFF;--muted:#C8C8C8;
- --glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.20);
- --control:rgba(255,255,255,.07);--primary-text:#111111;
+ --bg:#111111;
+ --bg2:#292929;
+ --text:#F5F5F5;
+ --gold:#FFFFFF;
+ --primary-text:#111111;
+ --muted:#C8C8C8;
+ --glass:rgba(255,255,255,.08);
+ --line:rgba(255,255,255,.20);
+ --control-bg:rgba(255,255,255,.07);
 }
-header{padding:18px 16px 12px;text-align:center}
+
+/* HEADER */
+
+header{
+ padding:22px 16px 14px;
+ text-align:center;
+}
+
 .topbar{
- max-width:1100px;margin:auto;display:flex;align-items:center;
- justify-content:space-between;gap:12px;flex-wrap:wrap;
+ max-width:1100px;
+ margin:auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
 }
+
 .brand{text-align:left}
-.brand strong{display:block;letter-spacing:3px;color:var(--gold);font-size:20px}
-.brand small{color:var(--muted);letter-spacing:1.5px}
+
+.brand strong{
+ display:block;
+ letter-spacing:3px;
+ color:var(--gold);
+ font-size:20px;
+}
+
+.brand small{
+ color:var(--muted);
+ letter-spacing:1.5px;
+}
+
 .back{
- text-decoration:none;color:var(--text);border:1px solid var(--line);
- padding:10px 14px;border-radius:12px;background:var(--glass);
+ text-decoration:none;
+ color:var(--text);
+ border:1px solid var(--line);
+ padding:10px 14px;
+ border-radius:12px;
+ background:var(--glass);
 }
-.tagline{font:italic 14px Georgia,serif;color:var(--gold);margin-top:15px}
-main{max-width:1100px;margin:18px auto;padding:0 14px 35px}
+
+.tagline{
+ font:italic 14px Georgia,serif;
+ color:var(--gold);
+ margin-top:15px;
+}
+
+/* MAIN LAYOUT */
+
+main{
+ max-width:1100px;
+ margin:18px auto;
+ padding:0 14px 35px;
+}
+
 .hero{
- padding:25px;border-radius:26px;border:1px solid var(--line);
- background:var(--glass);backdrop-filter:blur(18px);
- box-shadow:0 18px 45px rgba(0,0,0,.18),inset 0 1px 1px rgba(255,255,255,.16);
+ padding:25px;
+ border-radius:26px;
+ border:1px solid var(--line);
+ background:var(--glass);
+ backdrop-filter:blur(18px);
+ box-shadow:0 18px 45px rgba(0,0,0,.18),
+ inset 0 1px 1px rgba(255,255,255,.16);
 }
-h1{font-size:clamp(25px,5vw,38px);margin:0 0 8px;color:var(--gold)}
-h2{font-size:21px;color:var(--gold);margin:0 0 12px}
-h3{font-size:16px;margin:0 0 7px}
-p{line-height:1.55;color:var(--muted)}
+
+h1{
+ font-size:clamp(25px,5vw,38px);
+ margin:0 0 8px;
+ color:var(--gold);
+}
+
+h2{
+ font-size:21px;
+ color:var(--gold);
+ margin:0 0 12px;
+}
+
+h3{
+ font-size:16px;
+ margin:0 0 7px;
+}
+
+p{
+ line-height:1.55;
+ color:var(--muted);
+}
+
+/* NAVIGATION */
+
 .nav{
- display:flex;gap:8px;overflow-x:auto;padding:15px 0;
- position:sticky;top:0;z-index:5;
- background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ padding:15px 0;
+ position:sticky;
+ top:0;
+ z-index:5;
+ background:var(--bg);
+ background:color-mix(in srgb,var(--bg) 90%,transparent);
 }
+
 .nav button{
- white-space:nowrap;border:1px solid var(--line);
- background:var(--glass);color:var(--text);
- padding:11px 15px;border-radius:12px;
+ white-space:nowrap;
+ border:1px solid var(--line);
+ background:var(--glass);
+ color:var(--text);
+ padding:11px 15px;
+ border-radius:12px;
 }
-.nav button.active{background:var(--gold);color:var(--primary-text);font-weight:bold}
+
+.nav button.active{
+ background:var(--gold);
+ color:var(--primary-text);
+ font-weight:bold;
+}
+
+/* SECTIONS AND CARDS */
+
 .section{
- display:none;padding:22px;border:1px solid var(--line);
- border-radius:23px;background:var(--glass);
+ display:none;
+ padding:22px;
+ border:1px solid var(--line);
+ border-radius:23px;
+ background:var(--glass);
  box-shadow:0 12px 30px rgba(0,0,0,.10);
 }
+
 .section.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+
 .tool{
- display:block;text-decoration:none;color:var(--text);
- border:1px solid var(--line);background:var(--glass);
- border-radius:18px;padding:19px;min-height:120px;
+ display:block;
+ text-decoration:none;
+ color:var(--text);
+ border:1px solid var(--line);
+ background:var(--glass);
+ border-radius:18px;
+ padding:19px;
+ min-height:120px;
  transition:transform .15s;
 }
+
 .tool:active{transform:scale(.98)}
-.tool .symbol{font-size:25px;color:var(--gold);display:block;margin-bottom:10px}
-.tool small{display:block;color:var(--muted);line-height:1.45;margin-top:6px}
-.panel{
- border:1px solid var(--line);background:var(--glass);
- border-radius:17px;padding:17px;margin:14px 0;
+
+.tool .symbol{
+ font-size:25px;
+ color:var(--gold);
+ display:block;
+ margin-bottom:10px;
 }
-label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+
+.tool small{
+ display:block;
+ color:var(--muted);
+ line-height:1.45;
+ margin-top:6px;
+}
+
+.panel{
+ border:1px solid var(--line);
+ background:var(--glass);
+ border-radius:17px;
+ padding:17px;
+ margin:14px 0;
+}
+
+/* FORMS */
+
+label{
+ display:block;
+ font-size:12px;
+ color:var(--muted);
+ margin:12px 0 6px;
+}
+
 input,select,textarea{
- width:100%;padding:12px;border:1px solid var(--line);
- border-radius:10px;background:var(--control);color:var(--text);
+ width:100%;
+ padding:12px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:var(--control-bg);
+ color:var(--text);
  font:inherit;
 }
-textarea{resize:vertical;min-height:90px}
+
+input[type=checkbox]{
+ width:auto;
+}
+
+textarea{
+ resize:vertical;
+ min-height:90px;
+}
+
 button{font:inherit;cursor:pointer}
+
 .action{
- padding:11px 15px;border:1px solid var(--line);
- background:var(--glass);color:var(--text);border-radius:11px;
-}
-.primary{background:var(--gold);color:var(--primary-text);border:0;font-weight:bold}
-.danger{
- border-color:var(--line);
+ padding:11px 15px;
+ border:1px solid var(--line);
+ background:var(--glass);
  color:var(--text);
+ border-radius:11px;
 }
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
-.entry{border-top:1px solid var(--line);padding:13px 0}
-.entry p{white-space:pre-wrap;margin:6px 0}
-.muted{color:var(--muted);font-size:12px}
-.empty{color:var(--muted);font-style:italic}
-footer{text-align:center;color:var(--muted);padding:25px;font:italic 13px Georgia,serif}
+
+.primary{
+ background:var(--gold);
+ color:var(--primary-text);
+ border:0;
+ font-weight:bold;
+}
+
+.actions{
+ display:flex;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-top:13px;
+}
+
+.entry{
+ border-top:1px solid var(--line);
+ padding:13px 0;
+}
+
+.entry p{
+ white-space:pre-wrap;
+ margin:6px 0;
+}
+
+.muted{
+ color:var(--muted);
+ font-size:12px;
+}
+
+.empty{
+ color:var(--muted);
+ font-style:italic;
+}
+
+.hidden{display:none!important}
+
+.status{min-height:18px}
+
+footer{
+ text-align:center;
+ color:var(--muted);
+ padding:25px;
+ font:italic 13px Georgia,serif;
+}
+
 @media(max-width:600px){
  .grid{grid-template-columns:1fr}
  .hero{padding:19px}
@@ -135,6 +354,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font:italic 13px Georgi
 }
 </style>
 </head>
+
 <body class="theme-emerald">
 
 <header>
@@ -145,389 +365,942 @@ footer{text-align:center;color:var(--muted);padding:25px;font:italic 13px Georgi
   </div>
   <a class="back" href="index.html">← Main Dashboard</a>
  </div>
- <div class="tagline">Worship in Spirit and Truth. · John 4:23</div>
+
+ <div class="tagline">
+  Worship in Spirit and Truth. · John 4:23
+ </div>
 </header>
 
 <main>
- <section class="hero">
-  <h1>Musician's Studio</h1>
-  <p>A dedicated workspace for musical development, melody analysis, pitch accuracy, arrangements and rehearsal preparation.</p>
-  <div class="muted">TAG – Jerusalem Revival Centre</div>
- </section>
 
- <nav class="nav" aria-label="Studio navigation">
-  <button class="active" data-section="home">Studio Home</button>
-  <button data-section="tools">Musical Tools</button>
-  <button data-section="arrangements">Arrangements</button>
-  <button data-section="rehearsal">Rehearsal Notes</button>
-  <button data-section="training">Musical Training</button>
-  <button data-section="settings">Settings</button>
- </nav>
+<section class="hero">
+ <h1>Musician's Studio</h1>
+ <p>
+ A dedicated workspace for musical development,
+ melody analysis, pitch accuracy, arrangements
+ and rehearsal preparation.
+ </p>
+ <div class="muted">TAG – Jerusalem Revival Centre</div>
+</section>
 
- <section class="section active" id="home">
-  <h2>Welcome to your musical workspace</h2>
-  <p>Choose a workspace to continue.</p>
-  <div class="grid">
-   <a class="tool" href="musical-transcriber.html">
-    <span class="symbol">♫</span>
-    <strong>Musical Transcriber V1</strong>
-    <small>Manual note entry, staff notation and MIDI input.</small>
-   </a>
-   <a class="tool" href="musical-transcriber-v2.html">
-    <span class="symbol">〰</span>
-    <strong>Automatic Melody Transcriber V2</strong>
-    <small>Capture a single dominant melody through the microphone.</small>
-   </a>
-   <a class="tool" href="key-detector.html">
-    <span class="symbol">🎤</span>
-    <strong>Vocal Key Detector</strong>
-    <small>Estimate the musical key from a vocal melody.</small>
-   </a>
-   <a class="tool" href="precision-pitch.html">
-    <span class="symbol">◎</span>
-    <strong>Precision Pitch Detector</strong>
-    <small>Check pitch, frequency and tuning deviation.</small>
-   </a>
-   <button class="tool" onclick="openSection('arrangements')">
-    <span class="symbol">♬</span>
-    <strong>Arrangement Workspace</strong>
-    <small>Document the roles of each instrument and vocal section.</small>
-   </button>
-   <button class="tool" onclick="openSection('rehearsal')">
-    <span class="symbol">▤</span>
-    <strong>Rehearsal Notes</strong>
-    <small>Record rehearsal observations and corrective actions.</small>
-   </button>
-  </div>
-  <div class="panel">
-   <h3>Studio development principle</h3>
-   <p>Use the tools to support musical judgement and team development. Automated pitch and key estimates should be checked against a reliable musical reference before being adopted for an official arrangement.</p>
-  </div>
- </section>
+<nav class="nav" aria-label="Studio navigation">
+ <button class="active" data-section="home">Studio Home</button>
+ <button data-section="tools">Musical Tools</button>
+ <button data-section="arrangements">Arrangements</button>
+ <button data-section="rehearsal">Rehearsal Notes</button>
+ <button data-section="training">Musical Training</button>
+ <button data-section="settings">Settings</button>
+</nav>
 
- <section class="section" id="tools">
-  <h2>Musical Tools</h2>
-  <p>Open an existing JWT musical tool.</p>
-  <div class="grid">
-   <a class="tool" href="musical-transcriber.html">
-    <span class="symbol">♫</span><strong>Musical Transcriber V1</strong>
-    <small>Manual note capture and editing.</small>
-   </a>
-   <a class="tool" href="musical-transcriber-v2.html">
-    <span class="symbol">〰</span><strong>Automatic Melody Transcriber V2</strong>
-    <small>Microphone-based melody capture.</small>
-   </a>
-   <a class="tool" href="key-detector.html">
-    <span class="symbol">🎤</span><strong>Vocal Key Detector</strong>
-    <small>Vocal melody key estimation.</small>
-   </a>
-   <a class="tool" href="precision-pitch.html">
-    <span class="symbol">◎</span><strong>Precision Pitch Detector</strong>
-    <small>Frequency and tuning analysis.</small>
-   </a>
-  </div>
-  <div class="panel">
-   <h3>Tool limitations</h3>
-   <p>These are separate prototypes with different capabilities. They do not yet provide complete multi-instrument transcription, automatic chord recognition or production-grade music notation.</p>
-  </div>
- </section>
+<!-- HOME -->
 
- <section class="section" id="arrangements">
-  <h2>Arrangement Workspace</h2>
-  <p>Document the approved musical arrangement for a song.</p>
-  <label for="arrSong">Song title</label>
-  <input id="arrSong" placeholder="Enter song title">
-  <label for="arrKey">Song key</label>
-  <select id="arrKey">
-   <option value="">Select key</option>
-   <option>C</option><option>C♯ / D♭</option><option>D</option>
-   <option>D♯ / E♭</option><option>E</option><option>F</option>
-   <option>F♯ / G♭</option><option>G</option><option>G♯ / A♭</option>
-   <option>A</option><option>A♯ / B♭</option><option>B</option>
+<section class="section active" id="home">
+
+ <h2>Welcome to your musical workspace</h2>
+ <p>Choose a workspace to continue.</p>
+
+ <div class="grid">
+
+  <a class="tool" href="musical-transcriber.html">
+   <span class="symbol">♫</span>
+   <strong>Musical Transcriber V1</strong>
+   <small>Manual note entry, staff notation and MIDI input.</small>
+  </a>
+
+  <a class="tool" href="musical-transcriber-v2.html">
+   <span class="symbol">〰</span>
+   <strong>Automatic Melody Transcriber V2</strong>
+   <small>Capture a single dominant melody through the microphone.</small>
+  </a>
+
+  <a class="tool" href="key-detector.html">
+   <span class="symbol">🎤</span>
+   <strong>Vocal Key Detector</strong>
+   <small>Estimate the musical key from a vocal melody.</small>
+  </a>
+
+  <a class="tool" href="precision-pitch.html">
+   <span class="symbol">◎</span>
+   <strong>Precision Pitch Detector</strong>
+   <small>Check pitch, frequency and tuning deviation.</small>
+  </a>
+
+  <button class="tool" onclick="openSection('arrangements')">
+   <span class="symbol">♬</span>
+   <strong>Arrangement Workspace</strong>
+   <small>Document the roles of each instrument and vocal section.</small>
+  </button>
+
+  <button class="tool" onclick="openSection('rehearsal')">
+   <span class="symbol">▤</span>
+   <strong>Rehearsal Notes</strong>
+   <small>Record observations and corrective actions.</small>
+  </button>
+
+ </div>
+
+ <div class="panel">
+  <h3>Studio development principle</h3>
+  <p>
+   Use the tools to support musical judgement and team development.
+   Automated pitch and key estimates should be checked against
+   a reliable musical reference before being adopted for an
+   official arrangement.
+  </p>
+ </div>
+
+</section>
+
+<!-- MUSICAL TOOLS -->
+
+<section class="section" id="tools">
+
+ <h2>Musical Tools</h2>
+ <p>Open an existing JWT musical tool.</p>
+
+ <div class="grid">
+
+  <a class="tool" href="musical-transcriber.html">
+   <span class="symbol">♫</span>
+   <strong>Musical Transcriber V1</strong>
+   <small>Manual note capture and editing.</small>
+  </a>
+
+  <a class="tool" href="musical-transcriber-v2.html">
+   <span class="symbol">〰</span>
+   <strong>Automatic Melody Transcriber V2</strong>
+   <small>Microphone-based melody capture.</small>
+  </a>
+
+  <a class="tool" href="key-detector.html">
+   <span class="symbol">🎤</span>
+   <strong>Vocal Key Detector</strong>
+   <small>Vocal melody key estimation.</small>
+  </a>
+
+  <a class="tool" href="precision-pitch.html">
+   <span class="symbol">◎</span>
+   <strong>Precision Pitch Detector</strong>
+   <small>Frequency and tuning analysis.</small>
+  </a>
+
+ </div>
+
+ <div class="panel">
+  <h3>Tool limitations</h3>
+  <p>
+   These are separate tools with different capabilities.
+   They do not yet provide complete multi-instrument transcription,
+   automatic chord recognition or production-grade music notation.
+  </p>
+ </div>
+
+</section>
+
+<!-- ARRANGEMENTS -->
+
+<section class="section" id="arrangements">
+
+ <h2>Arrangement Workspace</h2>
+ <p>Document and manage the approved musical arrangement for a song.</p>
+
+ <input type="hidden" id="arrEditId">
+
+ <label for="arrSong">Song title</label>
+ <input id="arrSong" placeholder="Enter song title">
+
+ <label for="arrKey">Song key</label>
+ <select id="arrKey">
+  <option value="">Select key</option>
+  <option>C</option>
+  <option>C♯ / D♭</option>
+  <option>D</option>
+  <option>D♯ / E♭</option>
+  <option>E</option>
+  <option>F</option>
+  <option>F♯ / G♭</option>
+  <option>G</option>
+  <option>G♯ / A♭</option>
+  <option>A</option>
+  <option>A♯ / B♭</option>
+  <option>B</option>
+ </select>
+
+ <label for="arrTempo">Target tempo (BPM)</label>
+ <input id="arrTempo" type="number" min="30" max="300" placeholder="e.g. 96">
+
+ <label for="arrVocals">Vocal arrangement</label>
+ <textarea id="arrVocals" placeholder="Lead vocal, harmonies, backing vocals, entrances and dynamics..."></textarea>
+
+ <label for="arrKeys">Keyboard arrangement</label>
+ <textarea id="arrKeys" placeholder="Main keyboard, pads, piano, arpeggios, transitions..."></textarea>
+
+ <label for="arrGuitar">Guitar arrangement</label>
+ <textarea id="arrGuitar" placeholder="Acoustic/electric parts, rhythm, fills and effects..."></textarea>
+
+ <label for="arrBass">Bass arrangement</label>
+ <textarea id="arrBass" placeholder="Bass pattern, movement, fills and transitions..."></textarea>
+
+ <label for="arrDrums">Drums and percussion</label>
+ <textarea id="arrDrums" placeholder="Groove, tempo feel, dynamics, fills and percussion..."></textarea>
+
+ <label for="arrOther">Other instructions / MD cues</label>
+ <textarea id="arrOther" placeholder="Song structure, transitions, stops, cues and ending..."></textarea>
+
+ <div class="actions">
+  <button class="primary action" id="saveArrangement">Save Arrangement</button>
+  <button class="action" id="clearArrangement">Clear Form</button>
+  <button class="action hidden" id="cancelArrangement">Cancel Edit</button>
+ </div>
+
+ <p id="arrMessage" class="muted status" aria-live="polite"></p>
+
+ <div class="panel">
+  <h3>Saved arrangements</h3>
+  <div id="arrList"></div>
+ </div>
+
+</section>
+
+<!-- REHEARSAL -->
+
+<section class="section" id="rehearsal">
+
+ <h2>Rehearsal Notes</h2>
+ <p>Keep a record of observations, decisions and corrective measures.</p>
+
+ <label for="rehDate">Rehearsal date</label>
+ <input id="rehDate" type="date">
+
+ <label for="rehSong">Song / session</label>
+ <input id="rehSong" placeholder="Song title or rehearsal session">
+
+ <label for="rehObservation">Observation</label>
+ <textarea id="rehObservation" placeholder="What went well? What needs improvement?"></textarea>
+
+ <label for="rehAction">Corrective action / follow-up</label>
+ <textarea id="rehAction" placeholder="Specific action, responsible section or next rehearsal target..."></textarea>
+
+ <div class="actions">
+  <button class="primary action" id="saveRehearsal">Save Rehearsal Note</button>
+ </div>
+
+ <p id="rehMessage" class="muted status" aria-live="polite"></p>
+
+ <div class="panel">
+  <h3>Rehearsal record</h3>
+  <div id="rehList"></div>
+ </div>
+
+</section>
+
+<!-- TRAINING -->
+
+<section class="section" id="training">
+
+ <h2>Musical Training</h2>
+ <p>A practice area for developing musical listening and performance skills.</p>
+
+ <div class="panel">
+
+  <h3>1. Pitch recognition practice</h3>
+
+  <p>
+   Play a reference tone, sing or play the same note,
+   then check your result with the Precision Pitch Detector.
+  </p>
+
+  <label for="referenceNote">Reference note</label>
+
+  <select id="referenceNote">
+   <option value="261.63">C4</option>
+   <option value="293.66">D4</option>
+   <option value="329.63">E4</option>
+   <option value="349.23">F4</option>
+   <option value="392">G4</option>
+   <option value="440">A4</option>
+   <option value="493.88">B4</option>
+   <option value="523.25">C5</option>
   </select>
-  <label for="arrTempo">Target tempo (BPM)</label>
-  <input id="arrTempo" type="number" min="30" max="300" placeholder="e.g. 96">
-  <label for="arrVocals">Vocal arrangement</label>
-  <textarea id="arrVocals" placeholder="Lead vocal, harmonies, backing vocals, entrances and dynamics..."></textarea>
-  <label for="arrKeys">Keyboard arrangement</label>
-  <textarea id="arrKeys" placeholder="Main keyboard, pads, piano, arpeggios, transitions..."></textarea>
-  <label for="arrGuitar">Guitar arrangement</label>
-  <textarea id="arrGuitar" placeholder="Acoustic/electric parts, rhythm, fills and effects..."></textarea>
-  <label for="arrBass">Bass arrangement</label>
-  <textarea id="arrBass" placeholder="Bass pattern, movement, fills and transitions..."></textarea>
-  <label for="arrDrums">Drums and percussion</label>
-  <textarea id="arrDrums" placeholder="Groove, tempo feel, dynamics, fills and percussion..."></textarea>
-  <label for="arrOther">Other instructions / MD cues</label>
-  <textarea id="arrOther" placeholder="Song structure, transitions, stops, cues and ending..."></textarea>
+
   <div class="actions">
-   <button class="primary action" onclick="saveArrangement()">Save Arrangement</button>
-   <button class="action" onclick="clearArrangementForm()">Clear Form</button>
+   <button class="primary action" id="playTone">Play reference tone</button>
+   <button class="action" id="stopTone">Stop tone</button>
   </div>
-  <p id="arrMessage" class="muted" aria-live="polite"></p>
-  <div class="panel">
-   <h3>Saved arrangements</h3>
-   <div id="arrList"><p class="empty">No arrangements saved yet.</p></div>
-  </div>
- </section>
 
- <section class="section" id="rehearsal">
-  <h2>Rehearsal Notes</h2>
-  <p>Keep a record of observations, decisions and corrective measures.</p>
-  <label for="rehDate">Rehearsal date</label>
-  <input id="rehDate" type="date">
-  <label for="rehSong">Song / session</label>
-  <input id="rehSong" placeholder="Song title or rehearsal session">
-  <label for="rehObservation">Observation</label>
-  <textarea id="rehObservation" placeholder="What went well? What needs improvement?"></textarea>
-  <label for="rehAction">Corrective action / follow-up</label>
-  <textarea id="rehAction" placeholder="Specific action, responsible section or next rehearsal target..."></textarea>
-  <div class="actions">
-   <button class="primary action" onclick="saveRehearsal()">Save Rehearsal Note</button>
-  </div>
-  <p id="rehMessage" class="muted" aria-live="polite"></p>
-  <div class="panel">
-   <h3>Rehearsal record</h3>
-   <div id="rehList"><p class="empty">No rehearsal notes saved yet.</p></div>
-  </div>
- </section>
+  <p id="toneMessage" class="muted status">
+   Select a note and play its reference tone.
+  </p>
 
- <section class="section" id="training">
-  <h2>Musical Training</h2>
-  <p>A starter practice area for developing musical listening and performance skills.</p>
-  <div class="panel">
-   <h3>1. Pitch recognition practice</h3>
-   <p>Listen to a reference tone, sing or play the same note, then check your result with the Precision Pitch Detector.</p>
-   <label for="referenceNote">Choose a reference note</label>
-   <select id="referenceNote">
-    <option value="261.63">C4</option><option value="293.66">D4</option>
-    <option value="329.63">E4</option><option value="349.23">F4</option>
-    <option value="392">G4</option><option value="440">A4</option>
-    <option value="493.88">B4</option><option value="523.25">C5</option>
-   </select>
-   <div class="actions">
-    <button class="primary action" onclick="playReference()">Play reference tone</button>
-    <button class="action" onclick="stopReference()">Stop tone</button>
-   </div>
-   <p id="toneMessage" class="muted" aria-live="polite">Select a note and play its reference tone.</p>
-  </div>
-  <div class="panel">
-   <h3>2. Practice checklist</h3>
-   <p>Mark each exercise when completed. Your progress is saved on this device.</p>
-   <div id="trainingChecks">
-    <label><input type="checkbox" data-task="scale" style="width:auto"> Practise major scales slowly.</label>
-    <label><input type="checkbox" data-task="minor" style="width:auto"> Practise natural minor scales.</label>
-    <label><input type="checkbox" data-task="interval" style="width:auto"> Practise recognising musical intervals.</label>
-    <label><input type="checkbox" data-task="rhythm" style="width:auto"> Practise with a metronome.</label>
-    <label><input type="checkbox" data-task="harmony" style="width:auto"> Practise vocal or instrumental harmony.</label>
-    <label><input type="checkbox" data-task="listening" style="width:auto"> Transcribe a short melody by ear.</label>
-   </div>
-   <p id="trainingProgress" class="muted"></p>
-  </div>
-  <div class="panel">
-   <h3>3. Future training modules</h3>
-   <p>Planned development: interval ear training, chord recognition, rhythm exercises, scale practice, vocal harmony and instrument-specific exercises.</p>
-  </div>
- </section>
+ </div>
 
- <section class="section" id="settings">
-  <h2>Studio Settings</h2>
-  <p>The Studio uses the same theme preference saved by the main dashboard.</p>
-  <label for="studioTheme">Theme</label>
-  <select id="studioTheme" onchange="setTheme(this.value)">
-   <option value="emerald">JWT Emerald Glass</option>
-   <option value="blue">Contemporary Blue</option>
-   <option value="dark">Midnight Dark</option>
-   <option value="light">Classic Light</option>
-   <option value="mono">JWT Monochrome</option>
-  </select>
-    <label for="studioFont">Font family</label>
-  <select id="studioFont" onchange="setFont(this.value)">
-   <option value="Inter,Roboto,Arial,sans-serif">Inter / Roboto</option>
-   <option value="Arial,sans-serif">Arial</option>
-   <option value="Georgia,serif">Georgia</option>
-   <option value="Verdana,sans-serif">Verdana</option>
-  </select>
+ <div class="panel">
 
-  <label for="studioTextSize">Text size</label>
-  <select id="studioTextSize" onchange="setTextSize(this.value)">
-   <option value="14px">Compact</option>
-   <option value="16px" selected>Standard</option>
-   <option value="18px">Large</option>
-   <option value="20px">Extra large</option>
-  </select>
-  <p class="muted">Arrangement and rehearsal records are stored locally in this browser. They are not yet synchronised across members or devices. Export and backup features will be added in a later phase.</p>
- </section>
+  <h3>2. Practice checklist</h3>
+  <p>Mark each exercise when completed. Progress is saved on this device.</p>
+
+  <div id="trainingChecks">
+
+   <label><input type="checkbox" data-task="scale"> Practise major scales slowly.</label>
+
+   <label><input type="checkbox" data-task="minor"> Practise natural minor scales.</label>
+
+   <label><input type="checkbox" data-task="interval"> Practise recognising musical intervals.</label>
+
+   <label><input type="checkbox" data-task="rhythm"> Practise with a metronome.</label>
+
+   <label><input type="checkbox" data-task="harmony"> Practise vocal or instrumental harmony.</label>
+
+   <label><input type="checkbox" data-task="listening"> Transcribe a short melody by ear.</label>
+
+  </div>
+
+  <p id="trainingProgress" class="muted"></p>
+
+ </div>
+
+ <div class="panel">
+  <h3>3. Future training modules</h3>
+  <p>
+   Planned: interval ear training, chord recognition,
+   rhythm exercises, scale practice, vocal harmony
+   and instrument-specific exercises.
+  </p>
+ </div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section class="section" id="settings">
+
+ <h2>Studio Settings</h2>
+
+ <p>
+  These preferences use the same storage keys as the main
+  JWT dashboard.
+ </p>
+
+ <label for="studioTheme">Theme</label>
+
+ <select id="studioTheme">
+  <option value="emerald">JWT Emerald Glass</option>
+  <option value="blue">Contemporary Blue</option>
+  <option value="dark">Midnight Dark</option>
+  <option value="light">Classic Light</option>
+  <option value="mono">JWT Monochrome</option>
+ </select>
+
+ <label for="studioFont">Font family</label>
+
+ <select id="studioFont">
+  <option value="Inter,Roboto,Arial,sans-serif">Inter / Roboto</option>
+  <option value="Arial,sans-serif">Arial</option>
+  <option value="Georgia,serif">Georgia</option>
+  <option value="Verdana,sans-serif">Verdana</option>
+ </select>
+
+ <label for="studioTextSize">Text size</label>
+
+ <select id="studioTextSize">
+  <option value="14px">Compact</option>
+  <option value="16px">Standard</option>
+  <option value="18px">Large</option>
+  <option value="20px">Extra large</option>
+ </select>
+
+ <p class="muted">
+  Arrangement and rehearsal records are stored locally in this browser.
+  They are not yet synchronised across devices.
+ </p>
+
+</section>
+
 </main>
 
-<footer>JWT · Jerusalem Worship Team · Worship in Spirit and Truth · John 4:23</footer>
+<footer>
+ JWT · Jerusalem Worship Team · Worship in Spirit and Truth · John 4:23
+</footer>
 
 <script>
 "use strict";
 
-const $=id=>document.getElementById(id);
-const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}};
-const write=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
+const $ = id => document.getElementById(id);
+
+const KEYS = {
+ arrangements:"jwt_studio_arrangements",
+ rehearsals:"jwt_studio_rehearsals",
+ training:"jwt_studio_training"
+};
+
+function read(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){
+  return [];
+ }
+}
+
+function write(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ }catch(e){
+  alert("Unable to save. Browser storage may be full or unavailable.");
+  return false;
+ }
+}
+
+/* NAVIGATION */
 
 function openSection(id){
- document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
- document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===id));
+
+ document.querySelectorAll(".section").forEach(s=>{
+  s.classList.remove("active");
+ });
+
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.section===id);
+ });
+
  $(id).classList.add("active");
+
  if(id==="arrangements")renderArrangements();
  if(id==="rehearsal")renderRehearsals();
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 document.querySelectorAll(".nav button").forEach(b=>{
- b.addEventListener("click",()=>openSection(b.dataset.section));
+ b.addEventListener("click",()=>{
+  openSection(b.dataset.section);
+ });
 });
 
+/* GLOBAL THEMES */
+
 const themes=["emerald","blue","dark","light","mono"];
-function setTheme(value){
- const theme=themes.includes(value)?value:"emerald";
- document.body.className="theme-"+theme;
- localStorage.setItem("jwt_theme",theme);
- $("studioTheme").value=theme;
- const colors={emerald:"#123C32",blue:"#102C4C",dark:"#101820",light:"#F5F0E5",mono:"#111111"};
- document.querySelector('meta[name="theme-color"]').content=colors[theme];
-}
-function setFont(value){
- document.documentElement.style.setProperty("--font",value);
- localStorage.setItem("jwt_font",value);
- $("studioFont").value=value;
+
+const themeColors={
+ emerald:"#123C32",
+ blue:"#102C4C",
+ dark:"#101820",
+ light:"#F5F0E5",
+ mono:"#111111"
+};
+
+function applyTheme(value,save=true){
+
+ const safe=themes.includes(value)?value:"emerald";
+
+ document.body.className="theme-"+safe;
+
+ $("studioTheme").value=safe;
+
+ document.querySelector('meta[name="theme-color"]').content=
+  themeColors[safe];
+
+ if(save){
+  localStorage.setItem("jwt_theme",safe);
+ }
 }
 
-function setTextSize(value){
- document.documentElement.style.fontSize=value;
- localStorage.setItem("jwt_text_size",value);
- $("studioTextSize").value=value;
+const allowedFonts=[
+ "Inter,Roboto,Arial,sans-serif",
+ "Arial,sans-serif",
+ "Georgia,serif",
+ "Verdana,sans-serif"
+];
+
+function applyFont(value,save=true){
+
+ const safe=allowedFonts.includes(value)?value:allowedFonts[0];
+
+ document.documentElement.style.setProperty("--font",safe);
+
+ $("studioFont").value=safe;
+
+ if(save){
+  localStorage.setItem("jwt_font",safe);
+ }
 }
+
+const allowedSizes=["14px","16px","18px","20px"];
+
+function applyTextSize(value,save=true){
+
+ const safe=allowedSizes.includes(value)?value:"16px";
+
+ document.documentElement.style.fontSize=safe;
+
+ $("studioTextSize").value=safe;
+
+ if(save){
+  localStorage.setItem("jwt_text_size",safe);
+ }
+}
+
+$("studioTheme").addEventListener("change",e=>{
+ applyTheme(e.target.value);
+});
+
+$("studioFont").addEventListener("change",e=>{
+ applyFont(e.target.value);
+});
+
+$("studioTextSize").addEventListener("change",e=>{
+ applyTextSize(e.target.value);
+});
+
+/* CROSS-TAB PREFERENCE SYNCHRONIZATION */
+
+window.addEventListener("storage",e=>{
+
+ if(e.key==="jwt_theme"){
+  applyTheme(e.newValue||"emerald",false);
+ }
+
+ if(e.key==="jwt_font"){
+  applyFont(e.newValue||allowedFonts[0],false);
+ }
+
+ if(e.key==="jwt_text_size"){
+  applyTextSize(e.newValue||"16px",false);
+ }
+});
+
+/* ARRANGEMENT MANAGEMENT */
+
+const arrangementFields=[
+ "arrSong",
+ "arrKey",
+ "arrTempo",
+ "arrVocals",
+ "arrKeys",
+ "arrGuitar",
+ "arrBass",
+ "arrDrums",
+ "arrOther"
+];
+
+function clearArrangementForm(){
+
+ arrangementFields.forEach(id=>{
+  $(id).value="";
+ });
+
+ $("arrEditId").value="";
+
+ $("arrMessage").textContent="";
+
+ $("saveArrangement").textContent="Save Arrangement";
+
+ $("cancelArrangement").classList.add("hidden");
+}
+
+function saveArrangement(){
+
+ const title=$("arrSong").value.trim();
+
+ if(!title){
+  $("arrMessage").textContent="Please enter a song title.";
+  return;
+ }
+
+ const items=read(KEYS.arrangements);
+
+ const editId=$("arrEditId").value;
+
  const item={
-  id:Date.now(),title,key:$("arrKey").value,
+  id:editId?Number(editId):Date.now(),
+  title:title,
+  key:$("arrKey").value,
   tempo:$("arrTempo").value,
-  vocals:$("arrVocals").value,keys:$("arrKeys").value,
-  guitar:$("arrGuitar").value,bass:$("arrBass").value,
-  drums:$("arrDrums").value,other:$("arrOther").value,
+  vocals:$("arrVocals").value,
+  keys:$("arrKeys").value,
+  guitar:$("arrGuitar").value,
+  bass:$("arrBass").value,
+  drums:$("arrDrums").value,
+  other:$("arrOther").value,
   updatedAt:new Date().toISOString()
  };
- const items=read("jwt_studio_arrangements");
- items.push(item);write("jwt_studio_arrangements",items);
- $("arrMessage").textContent="Arrangement saved on this device.";
- clearArrangementForm(false);renderArrangements();
-}
-function clearArrangementForm(clearMessage=true){
- ["arrSong","arrTempo","arrVocals","arrKeys","arrGuitar","arrBass","arrDrums","arrOther"].forEach(id=>$(id).value="");
- $("arrKey").value="";
- if(clearMessage)$("arrMessage").textContent="";
-}
-function renderArrangements(){
- const box=$("arrList"),items=read("jwt_studio_arrangements");
- box.innerHTML="";
- if(!items.length){box.innerHTML='<p class="empty">No arrangements saved yet.</p>';return}
- items.slice().reverse().forEach(item=>{
-  const div=document.createElement("div");div.className="entry";
-  const h=document.createElement("h3");h.textContent=item.title;
-  const meta=document.createElement("div");meta.className="muted";
-  meta.textContent=[item.key||"Key not set",item.tempo?item.tempo+" BPM":""].filter(Boolean).join(" · ");
-  const details=[
-   ["Vocals",item.vocals],["Keyboard",item.keys],["Guitar",item.guitar],
-   ["Bass",item.bass],["Drums / Percussion",item.drums],["MD Cues",item.other]
-  ];
-  div.append(h,meta);
-  details.forEach(([label,value])=>{
-   if(value){const p=document.createElement("p");p.textContent=label+": "+value;div.append(p)}
-  });
-  const del=document.createElement("button");del.className="action danger";del.textContent="Delete";
-  del.onclick=()=>deleteArrangement(item.id);
-  div.append(del);box.append(div);
- });
-}
-function deleteArrangement(id){
- if(!confirm("Delete this arrangement?"))return;
- write("jwt_studio_arrangements",read("jwt_studio_arrangements").filter(x=>x.id!==id));
+
+ if(editId){
+
+  const index=items.findIndex(x=>x.id===Number(editId));
+
+  if(index<0){
+   $("arrMessage").textContent="Arrangement not found. Please save again.";
+   return;
+  }
+
+  items[index]=item;
+
+ }else{
+
+  items.push(item);
+
+ }
+
+ if(!write(KEYS.arrangements,items))return;
+
+ $("arrMessage").textContent=
+  editId?"Arrangement updated.":"Arrangement saved on this device.";
+
+ clearArrangementForm();
+
  renderArrangements();
 }
 
+function editArrangement(id){
+
+ const item=read(KEYS.arrangements).find(x=>x.id===id);
+
+ if(!item)return;
+
+ $("arrEditId").value=item.id;
+
+ $("arrSong").value=item.title||"";
+ $("arrKey").value=item.key||"";
+ $("arrTempo").value=item.tempo||"";
+ $("arrVocals").value=item.vocals||"";
+ $("arrKeys").value=item.keys||"";
+ $("arrGuitar").value=item.guitar||"";
+ $("arrBass").value=item.bass||"";
+ $("arrDrums").value=item.drums||"";
+ $("arrOther").value=item.other||"";
+
+ $("saveArrangement").textContent="Update Arrangement";
+
+ $("cancelArrangement").classList.remove("hidden");
+
+ $("arrMessage").textContent="Editing selected arrangement.";
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteArrangement(id){
+
+ if(!confirm("Delete this arrangement?"))return;
+
+ const updated=read(KEYS.arrangements).filter(x=>x.id!==id);
+
+ if(write(KEYS.arrangements,updated)){
+  renderArrangements();
+ }
+}
+
+function renderArrangements(){
+
+ const box=$("arrList");
+
+ const items=read(KEYS.arrangements);
+
+ box.innerHTML="";
+
+ if(!items.length){
+  box.innerHTML='<p class="empty">No arrangements saved yet.</p>';
+  return;
+ }
+
+ items.slice().reverse().forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="entry";
+
+  const h=document.createElement("h3");
+  h.textContent=item.title||"Untitled";
+
+  const meta=document.createElement("div");
+  meta.className="muted";
+
+  meta.textContent=[
+   item.key||"Key not set",
+   item.tempo?item.tempo+" BPM":""
+  ].filter(Boolean).join(" · ");
+
+  div.append(h,meta);
+
+  const details=[
+   ["Vocals",item.vocals],
+   ["Keyboard",item.keys],
+   ["Guitar",item.guitar],
+   ["Bass",item.bass],
+   ["Drums / Percussion",item.drums],
+   ["MD Cues",item.other]
+  ];
+
+  details.forEach(([label,value])=>{
+
+   if(value){
+
+    const p=document.createElement("p");
+
+    p.textContent=label+": "+value;
+
+    div.append(p);
+   }
+
+  });
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="action";
+  edit.textContent="Edit";
+  edit.addEventListener("click",()=>editArrangement(item.id));
+
+  const del=document.createElement("button");
+  del.className="action";
+  del.textContent="Delete";
+  del.addEventListener("click",()=>deleteArrangement(item.id));
+
+  actions.append(edit,del);
+
+  div.append(actions);
+
+  box.append(div);
+
+ });
+}
+
+$("saveArrangement").addEventListener("click",saveArrangement);
+
+$("clearArrangement").addEventListener("click",clearArrangementForm);
+
+$("cancelArrangement").addEventListener("click",clearArrangementForm);
+
+/* REHEARSAL NOTES */
+
 function saveRehearsal(){
+
  const song=$("rehSong").value.trim();
+
  const observation=$("rehObservation").value.trim();
- if(!song||!observation){alert("Enter the session/song and an observation.");return}
- const item={
-  id:Date.now(),date:$("rehDate").value,song,
-  observation,action:$("rehAction").value
- };
- const items=read("jwt_studio_rehearsals");
- items.push(item);write("jwt_studio_rehearsals",items);
+
+ if(!song||!observation){
+
+  $("rehMessage").textContent=
+   "Enter the session/song and an observation first.";
+
+  return;
+ }
+
+ const items=read(KEYS.rehearsals);
+
+ items.push({
+  id:Date.now(),
+  date:$("rehDate").value,
+  song:song,
+  observation:observation,
+  action:$("rehAction").value
+ });
+
+ if(!write(KEYS.rehearsals,items))return;
+
  $("rehMessage").textContent="Rehearsal note saved on this device.";
- $("rehSong").value="";$("rehObservation").value="";$("rehAction").value="";
+
+ $("rehSong").value="";
+ $("rehObservation").value="";
+ $("rehAction").value="";
+
  renderRehearsals();
 }
+
+function deleteRehearsal(id){
+
+ if(!confirm("Delete this rehearsal note?"))return;
+
+ const updated=read(KEYS.rehearsals).filter(x=>x.id!==id);
+
+ if(write(KEYS.rehearsals,updated)){
+  renderRehearsals();
+ }
+}
+
 function renderRehearsals(){
- const box=$("rehList"),items=read("jwt_studio_rehearsals");
+
+ const box=$("rehList");
+
+ const items=read(KEYS.rehearsals);
+
  box.innerHTML="";
- if(!items.length){box.innerHTML='<p class="empty">No rehearsal notes saved yet.</p>';return}
+
+ if(!items.length){
+  box.innerHTML='<p class="empty">No rehearsal notes saved yet.</p>';
+  return;
+ }
+
  items.slice().reverse().forEach(item=>{
-  const div=document.createElement("div");div.className="entry";
-  const h=document.createElement("h3");h.textContent=item.song;
-  const date=document.createElement("div");date.className="muted";date.textContent=item.date||"Date not specified";
-  const obs=document.createElement("p");obs.textContent="Observation: "+item.observation;
+
+  const div=document.createElement("div");
+  div.className="entry";
+
+  const h=document.createElement("h3");
+  h.textContent=item.song||"Rehearsal";
+
+  const date=document.createElement("div");
+  date.className="muted";
+  date.textContent=item.date||"Date not specified";
+
+  const obs=document.createElement("p");
+  obs.textContent="Observation: "+item.observation;
+
   div.append(h,date,obs);
-  if(item.action){const act=document.createElement("p");act.textContent="Action: "+item.action;div.append(act)}
-  const del=document.createElement("button");del.className="action danger";del.textContent="Delete";
-  del.onclick=()=>{
-   if(!confirm("Delete this rehearsal note?"))return;
-   write("jwt_studio_rehearsals",read("jwt_studio_rehearsals").filter(x=>x.id!==item.id));
-   renderRehearsals();
-  };
-  div.append(del);box.append(div);
+
+  if(item.action){
+
+   const act=document.createElement("p");
+
+   act.textContent="Action: "+item.action;
+
+   div.append(act);
+  }
+
+  const del=document.createElement("button");
+
+  del.className="action";
+  del.textContent="Delete";
+
+  del.addEventListener("click",()=>deleteRehearsal(item.id));
+
+  div.append(del);
+
+  box.append(div);
+
  });
 }
 
-let audioContext=null,oscillator=null;
-function playReference(){
- stopReference();
- try{
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  if(!Audio)throw new Error("Audio is not supported in this browser.");
-  audioContext=new Audio();
-  if(audioContext.state==="suspended")audioContext.resume();
-  oscillator=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-  oscillator.type="sine";
-  oscillator.frequency.value=Number($("referenceNote").value);
-  gain.gain.value=.12;
-  oscillator.connect(gain);gain.connect(audioContext.destination);
-  oscillator.start();
-  $("toneMessage").textContent="Playing reference tone. Stop it when finished.";
- }catch(e){$("toneMessage").textContent=e.message}
-}
+$("saveRehearsal").addEventListener("click",saveRehearsal);
+
+/* REFERENCE TONE */
+
+let audioContext=null;
+let oscillator=null;
+
 function stopReference(){
- if(oscillator){try{oscillator.stop()}catch(e){}oscillator=null}
- if(audioContext){audioContext.close();audioContext=null}
+
+ if(oscillator){
+
+  try{oscillator.stop();}catch(e){}
+
+  oscillator=null;
+ }
+
+ if(audioContext){
+
+  audioContext.close().catch(()=>{});
+
+  audioContext=null;
+ }
+
+ $("toneMessage").textContent="Reference tone stopped.";
 }
+
+function playReference(){
+
+ stopReference();
+
+ try{
+
+  const Audio=window.AudioContext||window.webkitAudioContext;
+
+  if(!Audio){
+   throw new Error("Audio is not supported in this browser.");
+  }
+
+  audioContext=new Audio();
+
+  if(audioContext.state==="suspended"){
+   audioContext.resume();
+  }
+
+  oscillator=audioContext.createOscillator();
+
+  const gain=audioContext.createGain();
+
+  oscillator.type="sine";
+
+  oscillator.frequency.value=Number($("referenceNote").value);
+
+  gain.gain.value=.12;
+
+  oscillator.connect(gain);
+
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+
+  $("toneMessage").textContent=
+   "Playing reference tone. Stop it when finished.";
+
+ }catch(e){
+
+  $("toneMessage").textContent=e.message;
+
+ }
+}
+
+$("playTone").addEventListener("click",playReference);
+
+$("stopTone").addEventListener("click",stopReference);
+
+/* TRAINING CHECKLIST */
+
 function renderTraining(){
- const done=read("jwt_studio_training");
- document.querySelectorAll("#trainingChecks input").forEach(c=>c.checked=done.includes(c.dataset.task));
- $("trainingProgress").textContent=done.length+" of 6 practice exercises completed.";
-}
-document.querySelectorAll("#trainingChecks input").forEach(c=>{
- c.addEventListener("change",()=>{
-  const done=[...document.querySelectorAll("#trainingChecks input:checked")].map(x=>x.dataset.task);
-  write("jwt_studio_training",done);renderTraining();
+
+ const done=read(KEYS.training);
+
+ document.querySelectorAll("#trainingChecks input").forEach(c=>{
+  c.checked=done.includes(c.dataset.task);
  });
+
+ $("trainingProgress").textContent=
+  done.length+" of 6 practice exercises completed.";
+}
+
+document.querySelectorAll("#trainingChecks input").forEach(c=>{
+
+ c.addEventListener("change",()=>{
+
+  const done=[
+   ...document.querySelectorAll("#trainingChecks input:checked")
+  ].map(x=>x.dataset.task);
+
+  if(write(KEYS.training,done)){
+   renderTraining();
+  }
+
+ });
+
 });
 
+/* INITIALIZATION */
+
 (function init(){
- const theme=localStorage.getItem("jwt_theme")||"emerald";
- setTheme(theme);
-  const font=localStorage.getItem("jwt_font")||"Inter,Roboto,Arial,sans-serif";
 
- setFont(font);
+ applyTheme(localStorage.getItem("jwt_theme")||"emerald",false);
 
- const size=localStorage.getItem("jwt_text_size")||"16px";
+ applyFont(
+  localStorage.getItem("jwt_font")||allowedFonts[0],
+  false
+ );
 
- setTextSize(size);
+ applyTextSize(
+  localStorage.getItem("jwt_text_size")||"16px",
+  false
+ );
 
- renderArrangements();renderRehearsals();renderTraining();
+ renderArrangements();
+
+ renderRehearsals();
+
+ renderTraining();
+
 })();
 </script>
+
 </body>
 </html>
