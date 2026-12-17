@@ -180,7 +180,54 @@ button{cursor:pointer}
  <hr>
  <p>Offline-first workspace. Your information is stored locally on this device. Back up important data regularly.</p>
 </section>
+<!-- LIVE WORSHIP -->
 
+<section class="panel hidden" id="live">
+
+ <button class="secondary" onclick="home()">← Dashboard</button>
+
+ <h2>Live Worship</h2>
+
+ <p>
+ Central workspace for service preparation, projection
+ operations and live worship coordination.
+ </p>
+
+ <div class="grid">
+
+  <a class="tile" href="projector.html">
+   <strong><span class="icon">▣</span>Projector Control</strong>
+   <span>Open the computer-based projector operator console.</span>
+  </a>
+
+  <button class="tile" onclick="show('transfer')">
+   <strong><span class="icon">⇧</span>Projection Transfer</strong>
+   <span>Import or export service programmes for the projection computer.</span>
+  </button>
+
+  <button class="tile" onclick="show('emergency')">
+   <strong><span class="icon">⚠</span>Emergency Projection</strong>
+   <span>Open the backup lyrics and instructions display.</span>
+  </button>
+
+  <button class="tile" onclick="show('planner')">
+   <strong><span class="icon">▤</span>Service Planner</strong>
+   <span>Prepare and organise the worship programme.</span>
+  </button>
+
+ </div>
+
+ <div class="panel">
+  <h3>Live Service Responsibilities</h3>
+  <p>
+   The Music Director coordinates the worship programme,
+   approved songs and musical arrangements.
+   The projector operator manages the computer-based
+   presentation.
+  </p>
+ </div>
+
+</section>
 <section class="panel hidden" id="planner">
  <button class="secondary" onclick="home()">← Dashboard</button>
  <h2>Service Planner</h2>
