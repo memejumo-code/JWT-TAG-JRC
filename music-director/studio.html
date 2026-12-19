@@ -568,6 +568,10 @@ footer{
 
  <div class="panel">
   <h3>Saved arrangements</h3>
+  <p class="muted">Export your saved arrangements as a JSON file for backup or transfer.</p>
+  <div class="actions">
+   <button type="button" class="action" id="exportArrangements">Export arrangements (JSON)</button>
+  </div>
   <div id="arrList"></div>
  </div>
 
@@ -1196,6 +1200,41 @@ function deleteArrangement(id){
   renderArrangements();
  }
 }
+
+/* ARRANGEMENT EXPORT
+   Exports a portable JSON snapshot without changing local records.
+*/
+function exportArrangements(){
+ const items=read(KEYS.arrangements);
+ if(!items.length){
+  $("arrMessage").textContent="There are no saved arrangements to export yet.";
+  return;
+ }
+
+ const backup={
+  format:"jwt-studio-arrangements",
+  version:1,
+  exportedAt:new Date().toISOString(),
+  count:items.length,
+  arrangements:items
+ };
+
+ const json=JSON.stringify(backup,null,2);
+ const blob=new Blob([json],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ const date=new Date().toISOString().slice(0,10);
+ link.href=url;
+ link.download="JWT-Arrangements-"+date+".json";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ URL.revokeObjectURL(url);
+
+ $("arrMessage").textContent=items.length+" arrangement(s) exported successfully.";
+}
+
+$("exportArrangements").addEventListener("click",exportArrangements);
 
 function renderArrangements(){
 
