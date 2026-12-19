@@ -771,6 +771,12 @@ list();
 
 <script type="module">
 import { auth, db } from "../firebase-config.js";
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("../sw.js").catch(error => {
+    console.warn("JWT offline support registration failed:", error);
+  });
+}
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   collection, doc, getDoc, onSnapshot, setDoc, serverTimestamp
