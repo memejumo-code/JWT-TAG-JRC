@@ -779,7 +779,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  collection, doc, getDoc, onSnapshot, setDoc, serverTimestamp
+  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
@@ -889,7 +889,7 @@ cloudButton.addEventListener("click", async () => {
         continue;
       }
       const songRef = doc(db, "songs", String(song.id));
-      const existing = await getDoc(songRef);
+      const existing = await getDocFromServer(songRef);
       if (existing.exists()) {
         skipped++;
         continue;
@@ -937,7 +937,7 @@ onAuthStateChanged(auth, async user => {
     unsubscribeSongs = onSnapshot(collection(db, "songs"), snapshot => {
       const cloudSongs = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       window.jwtLibraryMergeCloud?.(cloudSongs);
-      if (!migrationInProgress && Date.now() > syncStatusUntil) cloudStatus(cloudSongs.length + " cloud song(s) loaded. Local-only songs are preserved.");
+      if (!migrationInProgress && Date.now() > syncStatusUntil) cloudStatus(snapshot.metadata.fromCache ? cloudSongs.length + " cached cloud song(s) shown; waiting for server verification." : cloudSongs.length + " cloud song(s) confirmed by Firestore server. Local-only songs are preserved.");
       window.jwtLibrarySetCloudReady?.(isAdmin);
     }, error => {
       console.error("JWT cloud library listener failed:", error);
