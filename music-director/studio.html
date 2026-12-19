@@ -490,6 +490,7 @@ footer{
 
  <input type="hidden" id="arrEditId">
 <input type="hidden" id="arrSongId">
+<input type="hidden" id="arrSongTitle">
 
 <div class="panel">
   <h3>Official Song Library</h3>
@@ -512,7 +513,7 @@ footer{
     </button>
   </div>
 
-  <div id="arrSongReference" class="muted">
+  <div id="arrSongReference" class="muted" aria-live="polite">
     No library song loaded.
   </div>
 </div>
@@ -940,6 +941,124 @@ window.addEventListener("storage",e=>{
  }
 });
 
+/* OFFICIAL SONG LIBRARY INTEGRATION
+   Reads the shared official library without modifying its song records.
+   Both pages must be served from the same origin for localStorage sharing.
+*/
+
+function readLibrarySongs(){
+ try{
+  const stored=JSON.parse(localStorage.getItem("jwt_songs_v1")||"[]");
+  return Array.isArray(stored)
+   ?stored.filter(song=>song&&song.id!==undefined&&song.id!==null)
+   :[];
+ }catch(error){
+  console.warn("JWT Studio: unable to read the official song library.",error);
+  return [];
+ }
+}
+
+function libraryKeyToArrangementKey(key){
+ const map={
+  "C":"C","C#":"C♯ / D♭","Db":"C♯ / D♭",
+  "D":"D","D#":"D♯ / E♭","Eb":"D♯ / E♭",
+  "E":"E","F":"F","F#":"F♯ / G♭","Gb":"F♯ / G♭",
+  "G":"G","G#":"G♯ / A♭","Ab":"G♯ / A♭",
+  "A":"A","A#":"A♯ / B♭","Bb":"A♯ / B♭","B":"B"
+ };
+ return map[String(key||"").trim()]||"";
+}
+
+function refreshLibrarySongs(){
+ const select=$("arrLibrarySong");
+ if(!select)return;
+
+ const previousId=$("arrSongId").value||select.value;
+ const songs=readLibrarySongs();
+
+ select.innerHTML="";
+ select.add(new Option("Choose a song...",""));
+
+ songs.forEach(song=>{
+  const label=[
+   song.title||"Untitled song",
+   song.key||"Key not set",
+   song.bpm?song.bpm+" BPM":""
+  ].filter(Boolean).join(" · ");
+  select.add(new Option(label,String(song.id)));
+ });
+
+ const linkedId=$("arrSongId").value;
+ if(linkedId&&!songs.some(song=>String(song.id)===String(linkedId))){
+  const oldTitle=$("arrSongTitle").value||"Unavailable library song";
+  select.add(new Option(oldTitle+" · no longer in library",String(linkedId)));
+ }
+
+ if(previousId&&Array.from(select.options).some(option=>option.value===String(previousId))){
+  select.value=String(previousId);
+ }else{
+  select.value="";
+ }
+
+ if(linkedId){
+  const linked=songs.find(song=>String(song.id)===String(linkedId));
+  const title=linked?.title||$("arrSongTitle").value||"Unavailable library song";
+  $("arrSongReference").textContent="Linked to official library: "+title+" (ID: "+linkedId+").";
+ }else{
+  $("arrSongReference").textContent=songs.length
+   ?songs.length+" song(s) available in the official library. No song linked."
+   :"No songs found. Add songs in the Official Song Library, then refresh.";
+ }
+}
+
+function loadSelectedLibrarySong(){
+ const id=$("arrLibrarySong").value;
+ if(!id){
+  $("arrMessage").textContent="Select a song from the official library first.";
+  return;
+ }
+
+ const song=readLibrarySongs().find(item=>String(item.id)===String(id));
+ if(!song){
+  $("arrMessage").textContent="That song is no longer available in the official library. Refresh the list.";
+  refreshLibrarySongs();
+  return;
+ }
+
+ $("arrSongId").value=String(song.id);
+ $("arrSongTitle").value=String(song.title||"Untitled song");
+ $("arrSong").value=song.title||"";
+ $("arrKey").value=libraryKeyToArrangementKey(song.key);
+ $("arrTempo").value=song.bpm||"";
+ $("arrSongReference").textContent="Linked to official library: "+(song.title||"Untitled song")+
+  " · "+(song.key||"Key not set")+" · "+(song.bpm?song.bpm+" BPM":"Tempo not set")+
+  " · ID: "+song.id;
+ $("arrMessage").textContent="Song details loaded. Add the arrangement and save.";
+}
+
+$("refreshLibrarySongs").addEventListener("click",()=>{
+ refreshLibrarySongs();
+ $("arrMessage").textContent="Official song list refreshed.";
+});
+
+$("loadLibrarySong").addEventListener("click",loadSelectedLibrarySong);
+
+$("arrLibrarySong").addEventListener("change",()=>{
+ const selected=$("arrLibrarySong").value;
+ if(selected){
+  const song=readLibrarySongs().find(item=>String(item.id)===String(selected));
+  if(song){
+   $("arrSongReference").textContent="Selected: "+(song.title||"Untitled song")+
+    " · "+(song.key||"Key not set")+" · "+(song.bpm?song.bpm+" BPM":"Tempo not set")+
+    ". Select Load selected song to populate the form.";
+  }
+ }
+});
+
+window.addEventListener("storage",event=>{
+ if(event.key==="jwt_songs_v1")refreshLibrarySongs();
+});
+
 /* ARRANGEMENT MANAGEMENT */
 
 const arrangementFields=[
@@ -961,6 +1080,10 @@ function clearArrangementForm(){
  });
 
  $("arrEditId").value="";
+ $("arrSongId").value="";
+ $("arrSongTitle").value="";
+ $("arrLibrarySong").value="";
+ $("arrSongReference").textContent="No library song loaded.";
 
  $("arrMessage").textContent="";
 
@@ -993,6 +1116,8 @@ function saveArrangement(){
   bass:$("arrBass").value,
   drums:$("arrDrums").value,
   other:$("arrOther").value,
+  librarySongId:$("arrSongId").value||null,
+  librarySongTitle:$("arrSongTitle").value||null,
   updatedAt:new Date().toISOString()
  };
 
@@ -1030,6 +1155,8 @@ function editArrangement(id){
  if(!item)return;
 
  $("arrEditId").value=item.id;
+ $("arrSongId").value=item.librarySongId||item.songId||"";
+ $("arrSongTitle").value=item.librarySongTitle||"";
 
  $("arrSong").value=item.title||"";
  $("arrKey").value=item.key||"";
@@ -1040,6 +1167,15 @@ function editArrangement(id){
  $("arrBass").value=item.bass||"";
  $("arrDrums").value=item.drums||"";
  $("arrOther").value=item.other||"";
+
+ refreshLibrarySongs();
+ if($("arrSongId").value){
+  $("arrLibrarySong").value=$("arrSongId").value;
+  $("arrSongReference").textContent="Linked to official library: "+
+   ($("arrSongTitle").value||"Unavailable library song")+" (ID: "+$("arrSongId").value+").";
+ }else{
+  $("arrSongReference").textContent="This arrangement is not linked to an official library song.";
+ }
 
  $("saveArrangement").textContent="Update Arrangement";
 
@@ -1087,7 +1223,8 @@ function renderArrangements(){
 
   meta.textContent=[
    item.key||"Key not set",
-   item.tempo?item.tempo+" BPM":""
+   item.tempo?item.tempo+" BPM":"",
+   item.librarySongId?"Library: "+(item.librarySongTitle||"linked song"):"Not linked to library"
   ].filter(Boolean).join(" · ");
 
   div.append(h,meta);
@@ -1368,6 +1505,8 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
  renderRehearsals();
 
  renderTraining();
+
+ refreshLibrarySongs();
 
 })();
 </script>
