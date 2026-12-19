@@ -790,28 +790,76 @@ let isAdmin = false;
 let unsubscribeSongs = null;
 let migrationInProgress = false;
 let syncStatusUntil = 0;
+const OUTBOX_KEY = "jwt_song_sync_outbox_v1";
+let syncRunning = false;
+
+function readOutbox() {
+  try {
+    const value = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeOutbox(items) {
+  localStorage.setItem(OUTBOX_KEY, JSON.stringify(items));
+}
+
+function queueSong(song) {
+  const items = readOutbox().filter(item => String(item.id) !== String(song.id));
+  items.push({ ...song, _queuedAt: new Date().toISOString() });
+  writeOutbox(items);
+}
+
+async function flushSongOutbox() {
+  if (syncRunning || !navigator.onLine || !currentUser || !isAdmin) return;
+  const pending = readOutbox();
+  if (!pending.length) return;
+  syncRunning = true;
+  let synced = 0;
+  const remaining = [];
+  try {
+    for (const song of pending) {
+      try {
+        const payload = { ...song };
+        delete payload.id;
+        delete payload._queuedAt;
+        payload.status = payload.status || "approved";
+        payload.createdBy = payload.createdBy || currentUser.uid;
+        payload.updatedAt = serverTimestamp();
+        await setDoc(doc(db, "songs", String(song.id)), payload, { merge: true });
+        synced++;
+      } catch (error) {
+        console.warn("JWT queued song sync remains pending:", error);
+        remaining.push(song);
+      }
+    }
+    writeOutbox(remaining);
+    syncStatusUntil = Date.now() + 15000;
+    cloudStatus(remaining.length
+      ? synced + " song(s) synchronised; " + remaining.length + " remain queued until connection is restored."
+      : synced + " queued song(s) synchronised with the cloud.");
+  } finally {
+    syncRunning = false;
+  }
+}
 
 window.jwtLibrarySyncSongToCloud = async song => {
   if (!song || song.id === undefined || song.id === null) return;
+  queueSong(song);
   if (!currentUser || !isAdmin) {
-    cloudStatus("Song saved locally. Cloud sync requires an active Music Director session.");
+    cloudStatus("Song saved on this device. Cloud sync will run when the Music Director is online.");
     return;
   }
-  try {
-    const payload = { ...song };
-    delete payload.id;
-    payload.status = payload.status || "approved";
-    payload.createdBy = payload.createdBy || currentUser.uid;
-    payload.updatedAt = serverTimestamp();
-    await setDoc(doc(db, "songs", String(song.id)), payload, { merge: true });
-    syncStatusUntil = Date.now() + 10000;
-    cloudStatus("Song saved and synchronised with the cloud.");
-  } catch (error) {
-    console.error("JWT song cloud sync failed:", error);
-    syncStatusUntil = Date.now() + 10000;
-    cloudStatus("Song saved locally. Cloud sync pending or unavailable: " + (error.message || "connection issue"));
-  }
+  cloudStatus("Song saved locally and queued for cloud synchronisation…");
+  await flushSongOutbox();
 };
+
+window.addEventListener("online", () => {
+  cloudStatus("Internet restored. Synchronising queued songs…");
+  flushSongOutbox();
+});
 
 document.getElementById("jwtSignOut").addEventListener("click", async () => {
   await signOut(auth);
@@ -883,6 +931,7 @@ onAuthStateChanged(auth, async user => {
     cloudButton.disabled = true;
     accountLabel.textContent = (profile.displayName || user.email || "JWT member") + " · " + (profile.role || "member");
     document.body.classList.remove("jwt-auth-pending");
+    if (navigator.onLine) flushSongOutbox();
 
     if (unsubscribeSongs) unsubscribeSongs();
     unsubscribeSongs = onSnapshot(collection(db, "songs"), snapshot => {
