@@ -1,8 +1,8 @@
 
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d32"><link rel="manifest" href="manifest.webmanifest"><title>JWT — Jerusalem Worship Team</title><style>
 :root{--g:#123d32;--gold:#c99a25;--ink:#18332b;--muted:#65756d}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f8f3e9,#e9e1d1);color:var(--ink);font:15px system-ui,Segoe UI,Arial,sans-serif}header{background:linear-gradient(115deg,#103d32,#185b45);color:white;padding:22px 18px;border-bottom:4px solid var(--gold)}.brand{font:800 43px Georgia,serif;letter-spacing:2px}.full{font-size:13px;font-weight:800;letter-spacing:1.3px}.tagline{color:#f1d47c;font-style:italic;margin-top:6px}main{max-width:1000px;margin:auto;padding:18px 14px 55px}.welcome h1{margin:0;color:var(--g);font-size:24px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}.tile,.card{background:rgba(255,255,255,.82);border:1px solid #fff;border-radius:17px;padding:16px;box-shadow:0 6px 20px #143b3014}.tile{text-align:left;color:var(--g);font-size:16px;font-weight:750;cursor:pointer;border-bottom:3px solid var(--gold);min-height:110px}.tile b{display:block;font-size:25px;margin-bottom:7px}.tile small{display:block;color:var(--muted);font-weight:400;margin-top:5px}h2{color:var(--g);margin:4px 0 14px}h3{color:var(--g);margin:0 0 8px}button{border:0;border-radius:10px;padding:11px 15px;background:var(--g);color:white;font-weight:700;cursor:pointer;margin:3px}button.alt{background:#e8dfcb;color:var(--g)}button.gold{background:var(--gold);color:#1d2c25}button.red{background:#9d3931}input,select,textarea{width:100%;padding:11px;border:1px solid #d4d4c9;border-radius:10px;background:#fffdf8;font:inherit;margin:5px 0 12px;color:var(--ink)}textarea{min-height:100px}label{font-weight:700;color:var(--g);font-size:13px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.hidden{display:none!important}nav{position:sticky;bottom:0;background:#103d32;color:#fff;display:flex;justify-content:space-around;padding:8px;z-index:4}nav button{background:none;color:#fff;font-size:12px}nav button.active{color:#f3d16c}.song{padding:13px;margin:9px 0;border:1px solid #e4e0d5;border-radius:13px;background:#fffdf8}.note{padding:11px;background:#fff3d1;border-left:4px solid var(--gold);border-radius:8px;font-size:13px;margin:12px 0}#present{position:fixed;inset:0;background:#050907;color:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vw}#presentTitle{color:#f2d16b;font-size:clamp(22px,4vw,44px);margin:0 0 18px}#presentText{font-size:clamp(26px,5vw,66px);line-height:1.35;white-space:pre-wrap;max-width:1250px}#presentMeta{position:absolute;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;color:#c8c8c8;font-size:14px}#presentControls{position:absolute;bottom:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#presentControls button{font-size:15px;padding:13px 18px}@media(max-width:600px){.brand{font-size:36px}nav{position:fixed;left:0;right:0;bottom:0}body{padding-bottom:58px}}
-</style></head><body>
-<header><div class="brand">JWT</div><div class="full">JERUSALEM WORSHIP TEAM</div><div class="tagline">Worship in Spirit and Truth</div></header><main>
+.jwt-auth-pending{visibility:hidden}#jwtAccountBar{background:#0b2e26;color:#fff;padding:9px 16px;display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:13px}#jwtAccountBar button{margin:0;padding:7px 11px;background:#c99a25;color:#18332b}</style></head><body class="jwt-auth-pending">
+<div id="jwtAccountBar"><span id="jwtAccountLabel">Verifying JWT access…</span><button id="jwtSignOut" type="button">Sign out</button></div><header><div class="brand">JWT</div><div class="full">JERUSALEM WORSHIP TEAM</div><div class="tagline">Worship in Spirit and Truth</div></header><main>
 <section id="home"><div class="welcome"><h1>JWT Worship Workspace</h1><div class="muted">TAG-JRC · Offline-first prototype 0.2</div></div><div class="note"><b>Offline operation:</b> This version can run locally on the Windows 10 laptop without internet. Transfer approved data from the Music Director's phone using a backup file and USB or Bluetooth.</div><div class="grid">
 <button class="tile" onclick="show('songs')"><b>♫</b>Song Library<small>Add and manage songs, lyrics and chords</small></button><button class="tile" onclick="show('planner')"><b>▦</b>Service Planner<small>Build the ordered Sunday programme</small></button><button class="tile" onclick="show('operator')"><b>▣</b>Projection Operator<small>Import a programme and run presentation</small></button><button class="tile" onclick="show('backup')"><b>⇄</b>Transfer & Backup<small>Export from phone; import on laptop</small></button></div></section>
 <section id="songs" class="hidden"><div class="row between"><h2>Song Library</h2><button onclick="editSong()">＋ Add song</button></div><input id="search" placeholder="Search songs…" oninput="renderSongs()"><div id="songList"></div><div id="songForm" class="card hidden"><h3 id="formHeading">Add song</h3><input id="editId" type="hidden"><label>Song title</label><input id="title" placeholder="Song title"><div class="row"><div style="flex:1"><label>Language</label><select id="language"><option>Kiswahili</option><option>English</option><option>Other</option></select></div><div style="flex:1"><label>Category</label><select id="category"><option>Worship</option><option>Praise</option><option>Hymn</option><option>Thanksgiving</option><option>Other</option></select></div></div><div class="row"><div style="flex:1"><label>Key</label><select id="key"><option value="">Not set</option><option>C</option><option>C#</option><option>D</option><option>Eb</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>Ab</option><option>A</option><option>Bb</option><option>B</option></select></div><div style="flex:1"><label>Tempo (BPM)</label><input id="bpm" type="number" placeholder="90"></div></div><label>Lyrics — separate verses with a blank line</label><textarea id="lyrics"></textarea><label>Chords / musical notes</label><textarea id="chords"></textarea><button onclick="saveSong()">Save song</button><button class="alt" onclick="closeSongForm()">Cancel</button></div></section>
@@ -38,5 +38,37 @@ function previousSong(){if(songPosition>0){songPosition--;sectionPosition=0;chor
 function togglePresentChords(){chordMode=!chordMode;renderPresentation()}function endPresentation(){$('present').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if($('present').classList.contains('hidden'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSection()}if(e.key==='ArrowLeft'){e.preventDefault();previousSection()}if(e.key==='Escape')endPresentation()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});renderSongs();renderProgrammes();
-</script></body></html>
+</script>
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const accountLabel = document.getElementById("jwtAccountLabel");
+document.getElementById("jwtSignOut").addEventListener("click", async () => {
+  await signOut(auth);
+  location.replace("./login.html");
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.replace("./login.html");
+    return;
+  }
+  try {
+    const profileSnap = await getDoc(doc(db, "users", user.uid));
+    if (!profileSnap.exists()) throw new Error("No JWT member profile found.");
+    const profile = profileSnap.data();
+    if (profile.status !== "active") throw new Error("JWT membership is not active.");
+    accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + " · " + (profile.role || "member");
+    document.body.classList.remove("jwt-auth-pending");
+  } catch (error) {
+    accountLabel.textContent = error.message || "Access verification failed.";
+    await signOut(auth);
+    alert("JWT access could not be verified. Please contact the Music Director.");
+    location.replace("./login.html");
+  }
+});
+</script>
+</body></html>
  
