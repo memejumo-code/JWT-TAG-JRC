@@ -10,7 +10,8 @@
 import{auth,db}from"../firebase-config.js";
 import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{doc,getDoc,collection,query,where,onSnapshot,updateDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const $=id=>document.getElementById(id);\nlet toastTimer;function notify(message,isError=false){const t=$("toast");t.textContent=message;t.classList.toggle("error",isError);t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4500);}
+const $=id=>document.getElementById(id);
+let toastTimer;function notify(message,isError=false){const t=$("toast");t.textContent=message;t.classList.toggle("error",isError);t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4500);}
 const categories=[["vocalist","Singer / Vocalist"],["keyboardist","Keyboardist"],["lead_guitarist","Lead Guitarist"],["rhythm_guitarist","Rhythm Guitarist"],["bassist","Bassist"],["drummer","Drummer"],["projector_operator","Projector Operator"],["other","Other"]];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("signOut").onclick=async()=>{await signOut(auth);location.replace("../login.html");};
