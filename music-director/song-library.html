@@ -90,9 +90,19 @@ header b{font-size:29px}
 #editor>.panel{padding:13px}
 #editor .actions button{min-width:100%}
 }
+
+/* JWT account and authentication state */
+body.jwt-auth-pending header,body.jwt-auth-pending main{visibility:hidden}
+#jwtAccountBar{max-width:850px;margin:0 auto 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+#jwtAccountLabel{color:var(--ink)}
+#jwtSignOut{padding:8px 13px;border:1px solid var(--gold);color:var(--gold);background:transparent}
 </style>
 </head>
-<body>
+<body class="jwt-auth-pending">
+<div id="jwtAccountBar">
+  <span id="jwtAccountLabel">Checking account…</span>
+  <button id="jwtSignOut" type="button">Sign out</button>
+</div>
 <header>
 <b>JWT</b>
 <small>JERUSALEM WORSHIP TEAM</small>
@@ -266,7 +276,7 @@ localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
 function applyGlobalTheme(theme){
 const allowed=['emerald','blue','dark','light','mono'];
 const active=allowed.includes(theme)?theme:'emerald';
-document.body.className='theme-'+active;
+document.body.className='theme-'+active+(document.body.classList.contains('jwt-auth-pending')?' jwt-auth-pending':'');
 localStorage.setItem('jwt_theme',active);
 const themeSelect=$('theme');
 if(themeSelect)themeSelect.value=active;
@@ -714,6 +724,46 @@ placed();
 list();
 
 })();
+</script>
+
+<script type="module">
+import { auth, db } from "../firebase-config.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const accountLabel = document.getElementById("jwtAccountLabel");
+const signOutButton = document.getElementById("jwtSignOut");
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.replace("../login.html");
+    return;
+  }
+
+  try {
+    const profileSnap = await getDoc(doc(db, "users", user.uid));
+    if (!profileSnap.exists() || profileSnap.data().status !== "active") {
+      alert("Your JWT account is not active. Please contact the Music Director.");
+      await signOut(auth);
+      window.location.replace("../login.html");
+      return;
+    }
+
+    const profile = profileSnap.data();
+    accountLabel.textContent = (profile.displayName || user.email || "JWT member") +
+      " · " + (profile.role || "member");
+    document.body.classList.remove("jwt-auth-pending");
+  } catch (error) {
+    console.error("JWT account verification failed:", error);
+    accountLabel.textContent = "Account verification failed. Please refresh.";
+    document.body.classList.remove("jwt-auth-pending");
+  }
+});
+
+signOutButton.addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.replace("../login.html");
+});
 </script>
 </body>
 </html>
