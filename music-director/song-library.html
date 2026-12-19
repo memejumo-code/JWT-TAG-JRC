@@ -646,8 +646,9 @@ songs.push(song);
 }
 saveData();
 list();
+window.jwtLibrarySyncSongToCloud?.(song);
 resetChordEdit();
-alert('Song saved successfully.');
+alert('Song saved locally. Cloud synchronisation will be attempted automatically.');
 page('library');
 };
 
@@ -735,7 +736,12 @@ added++;
 });
 saveData();
 list();
-alert('Import complete. Added '+added+' new song(s).');
+imported.forEach(song=>{
+if(song&&song.id&&songs.some(saved=>String(saved.id)===String(song.id))){
+window.jwtLibrarySyncSongToCloud?.(songs.find(saved=>String(saved.id)===String(song.id)));
+}
+});
+alert('Import complete. Added '+added+' new song(s). Cloud synchronisation will be attempted automatically.');
 }catch(error){
 alert('Import failed: '+error.message);
 }finally{
