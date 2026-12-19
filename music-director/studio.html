@@ -489,7 +489,33 @@ footer{
  <p>Document and manage the approved musical arrangement for a song.</p>
 
  <input type="hidden" id="arrEditId">
+<input type="hidden" id="arrSongId">
 
+<div class="panel">
+  <h3>Official Song Library</h3>
+  <p class="muted">
+    Select a song from the official JWT library.
+    Its title, key and tempo will populate automatically.
+  </p>
+
+  <label for="arrLibrarySong">Select a library song</label>
+  <select id="arrLibrarySong">
+    <option value="">Choose a song...</option>
+  </select>
+
+  <div class="actions">
+    <button type="button" class="action" id="refreshLibrarySongs">
+      Refresh song list
+    </button>
+    <button type="button" class="primary action" id="loadLibrarySong">
+      Load selected song
+    </button>
+  </div>
+
+  <div id="arrSongReference" class="muted">
+    No library song loaded.
+  </div>
+</div>
  <label for="arrSong">Song title</label>
  <input id="arrSong" placeholder="Enter song title">
 
