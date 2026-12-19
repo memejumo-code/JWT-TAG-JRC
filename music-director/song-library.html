@@ -792,25 +792,35 @@ cloudButton.addEventListener("click", async () => {
     cloudStatus("There are no local songs to upload.");
     return;
   }
-  if (!confirm("Upload " + localSongs.length + " local song(s) to the JWT cloud library? Existing cloud documents with the same IDs will be updated.")) return;
+  if (!confirm("Safely migrate " + localSongs.length + " local song(s)? Existing cloud documents with matching IDs will be skipped and never overwritten.")) return;
 
   cloudButton.disabled = true;
   let uploaded = 0;
+  let skipped = 0;
   try {
     for (const song of localSongs) {
-      if (!song || song.id === undefined || song.id === null) continue;
+      if (!song || song.id === undefined || song.id === null) {
+        skipped++;
+        continue;
+      }
+      const songRef = doc(db, "songs", String(song.id));
+      const existing = await getDoc(songRef);
+      if (existing.exists()) {
+        skipped++;
+        continue;
+      }
       const payload = { ...song };
       delete payload.id;
       payload.status = payload.status || "approved";
-      payload.createdBy = payload.createdBy || currentUser.uid;
+      payload.createdBy = currentUser.uid;
       payload.updatedAt = serverTimestamp();
-      await setDoc(doc(db, "songs", String(song.id)), payload, { merge: true });
+      await setDoc(songRef, payload);
       uploaded++;
     }
-    cloudStatus(uploaded + " song(s) uploaded. Cloud updates are synchronising.");
+    cloudStatus("Migration complete: " + uploaded + " uploaded; " + skipped + " skipped (existing cloud IDs or invalid records). Local songs were preserved.");
   } catch (error) {
-    console.error("JWT cloud upload failed:", error);
-    cloudStatus("Cloud upload stopped after " + uploaded + " song(s): " + (error.message || "permission or network error"));
+    console.error("JWT cloud migration failed:", error);
+    cloudStatus("Migration stopped: " + uploaded + " uploaded; " + skipped + " skipped. " + (error.message || "permission or network error"));
   } finally {
     cloudButton.disabled = false;
   }
