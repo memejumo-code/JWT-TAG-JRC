@@ -1729,6 +1729,11 @@ onAuthStateChanged(auth, async user => {
     if (!profileSnap.exists()) throw new Error("No JWT member profile found.");
     const profile = profileSnap.data();
     if (profile.status !== "active") throw new Error("JWT membership is not active.");
+    const role = String(profile.role || "member").toLowerCase();
+    if (role !== "admin" && role !== "music_director") {
+      window.location.replace("../member-dashboard.html");
+      return;
+    }
     accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + " · " + (profile.role || "member");
     document.body.classList.remove("jwt-auth-pending");
   } catch (error) {
