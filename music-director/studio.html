@@ -352,11 +352,14 @@ footer{
  .section{padding:16px}
  .brand strong{font-size:17px}
 }
+
+.jwt-auth-pending{visibility:hidden}#jwtAccountBar{max-width:1100px;margin:10px auto 0;padding:10px 14px;display:flex;justify-content:flex-end;align-items:center;gap:12px;color:var(--text);font-size:13px}#jwtSignOut{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--gold);color:var(--primary-text);font-weight:700}
 </style>
 </head>
 
-<body class="theme-emerald">
+<body class="theme-emerald jwt-auth-pending">
 
+<div id="jwtAccountBar"><span id="jwtAccountLabel">Verifying JWT access…</span><button id="jwtSignOut" type="button">Sign out</button></div>
 <header>
  <div class="topbar">
   <div class="brand">
@@ -1704,5 +1707,37 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 })();
 </script>
 
+
+<script type="module">
+import { auth, db } from "../firebase-config.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const accountLabel = document.getElementById("jwtAccountLabel");
+document.getElementById("jwtSignOut").addEventListener("click", async () => {
+  await signOut(auth);
+  location.replace("../login.html");
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.replace("../login.html");
+    return;
+  }
+  try {
+    const profileSnap = await getDoc(doc(db, "users", user.uid));
+    if (!profileSnap.exists()) throw new Error("No JWT member profile found.");
+    const profile = profileSnap.data();
+    if (profile.status !== "active") throw new Error("JWT membership is not active.");
+    accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + " · " + (profile.role || "member");
+    document.body.classList.remove("jwt-auth-pending");
+  } catch (error) {
+    console.error("JWT Studio access verification failed:", error);
+    alert("JWT access could not be verified. Please sign in again or contact the Music Director.");
+    await signOut(auth);
+    location.replace("../login.html");
+  }
+});
+</script>
 </body>
 </html>
