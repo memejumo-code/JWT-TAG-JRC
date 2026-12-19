@@ -882,16 +882,20 @@ cloudButton.addEventListener("click", async () => {
   migrationInProgress = true;
   let uploaded = 0;
   let skipped = 0;
+  const verified = [];
   try {
     for (const song of localSongs) {
       if (!song || song.id === undefined || song.id === null) {
         skipped++;
+        verified.push("INVALID RECORD (missing ID)");
         continue;
       }
       const songRef = doc(db, "songs", String(song.id));
       const existing = await getDocFromServer(songRef);
       if (existing.exists()) {
         skipped++;
+        const cloudTitle = existing.data()?.title || "(no title)";
+        verified.push("EXISTS · " + (song.title || "(local no title)") + " · ID " + song.id + " · SERVER TITLE: " + cloudTitle);
         continue;
       }
       const payload = { ...song };
@@ -901,8 +905,10 @@ cloudButton.addEventListener("click", async () => {
       payload.updatedAt = serverTimestamp();
       await setDoc(songRef, payload);
       uploaded++;
+      verified.push("UPLOADED · " + (song.title || "(no title)") + " · ID " + song.id);
     }
-    cloudStatus("Migration complete: " + uploaded + " uploaded; " + skipped + " skipped (existing cloud IDs or invalid records). Local songs were preserved.");
+    console.info("JWT migration server verification:", verified);
+    cloudStatus("Migration complete: " + uploaded + " uploaded; " + skipped + " skipped. Open browser console for each song's server ID/title verification. Local songs were preserved.");
   } catch (error) {
     console.error("JWT cloud migration failed:", error);
     cloudStatus("Migration stopped: " + uploaded + " uploaded; " + skipped + " skipped. " + (error.message || "permission or network error"));
