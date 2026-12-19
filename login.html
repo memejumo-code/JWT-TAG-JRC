@@ -30,7 +30,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
   <div class="brand">JWT</div>
   <div class="sub">JERUSALEM WORSHIP TEAM · TAG-JRC</div>
   <h1>Secure sign in</h1>
-  <p>Sign in with your registered JWT account. Access is granted according to the role assigned by the Music Director.</p>
+  <p>Sign in with your registered JWT account. New members must register and wait for Music Director approval.</p>
 
   <form id="loginForm">
     <label for="email">Email address</label>
@@ -40,6 +40,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
     <button class="primary" type="submit">Sign in with email</button>
   </form>
 
+  <div class="links"><a href="register.html">New to JWT? Register for membership</a></div>
   <button id="googleBtn" class="google" type="button">Continue with Google</button>
   <button id="resetBtn" class="google" type="button">Send password reset email</button>
   <div id="status" class="status" role="status" aria-live="polite">Not signed in.</div>
@@ -74,7 +75,7 @@ async function verifyJwtProfile(user){
   const profile = profileSnap.data();
   if(profile.status !== "active"){
     await signOut(auth);
-    throw new Error("Your JWT membership is not active. Contact the Music Director.");
+    throw new Error(profile.status === "pending" ? "Your registration is awaiting Music Director approval. Please try again after approval." : "Your JWT membership is not active. Contact the Music Director.");
   }
   return profile;
 }
