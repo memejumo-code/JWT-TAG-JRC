@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d32">
+<title>JWT · Secure Sign In</title>
+<style>
+:root{--green:#123d32;--green2:#205848;--gold:#d4af62;--paper:#f7f2e8;--ink:#18332b;--muted:#64736b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,var(--green),var(--green2));font:15px system-ui,Arial,sans-serif;color:var(--ink)}
+.card{width:min(100%,440px);background:var(--paper);border-radius:22px;padding:28px;box-shadow:0 18px 55px #0004}
+.brand{text-align:center;color:var(--green);font:800 36px Georgia,serif;letter-spacing:5px}
+.sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+h1{font-size:22px;color:var(--green);margin:25px 0 8px}
+p{color:var(--muted);line-height:1.5}
+label{display:block;font-weight:700;font-size:13px;color:var(--green);margin:14px 0 6px}
+input{width:100%;padding:12px;border:1px solid #c9d0c8;border-radius:10px;font:inherit;background:white}
+button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:700 15px system-ui;cursor:pointer}
+.primary{background:var(--green);color:white}
+.google{background:white;border:1px solid #c9d0c8;color:var(--ink)}
+.status{min-height:42px;padding:10px;border-radius:9px;background:#e9e5d9;margin-top:15px;font-size:13px;white-space:pre-wrap}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.links a{flex:1;text-align:center;color:var(--green);font-weight:700;font-size:13px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">JWT</div>
+  <div class="sub">JERUSALEM WORSHIP TEAM · TAG-JRC</div>
+  <h1>Secure sign in</h1>
+  <p>Sign in with your registered JWT account. Access is granted according to the role assigned by the Music Director.</p>
+
+  <form id="loginForm">
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in with email</button>
+  </form>
+
+  <button id="googleBtn" class="google" type="button">Continue with Google</button>
+  <button id="resetBtn" class="google" type="button">Send password reset email</button>
+  <div id="status" class="status" role="status" aria-live="polite">Not signed in.</div>
+
+  <div id="memberLinks" class="links hidden">
+    <a href="music-director/studio.html">Musician's Studio</a>
+    <a href="music-director/song-library.html">Song Library</a>
+    <a href="index.html">Main dashboard</a>
+  </div>
+</main>
+
+<script type="module">
+import { auth, db, googleProvider } from "./firebase-config.js";
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+function message(text){ $("status").textContent = text; }
+async function verifyJwtProfile(user){
+  const profileRef = doc(db, "users", user.uid);
+  const profileSnap = await getDoc(profileRef);
+  if(!profileSnap.exists()){
+    await signOut(auth);
+    throw new Error("Your account is authenticated, but no JWT member profile exists. Contact the Music Director.");
+  }
+  const profile = profileSnap.data();
+  if(profile.status !== "active"){
+    await signOut(auth);
+    throw new Error("Your JWT membership is not active. Contact the Music Director.");
+  }
+  $("memberLinks").classList.remove("hidden");
+  return profile;
+}
+async function completeSignIn(user){
+  message("Signed in. Checking your JWT membership and permissions…");
+  try{
+    const profile = await verifyJwtProfile(user);
+    const role = String(profile.role || "member");
+    message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
+      ".\nRole: " + role + "\nYour account is active.");
+  }catch(error){
+    message(error.message || "Unable to verify your JWT profile.");
+  }
+}
+$("loginForm").addEventListener("submit", async event=>{
+  event.preventDefault();
+  message("Signing in…");
+  try{
+    const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    await completeSignIn(credential.user);
+  }catch(error){
+    message("Sign-in failed: " + (error.message || error.code));
+  }
+});
+$("googleBtn").addEventListener("click", async ()=>{
+  message("Opening Google sign-in…");
+  try{
+    const credential = await signInWithPopup(auth, googleProvider);
+    await completeSignIn(credential.user);
+  }catch(error){
+    message("Google sign-in failed: " + (error.message || error.code));
+  }
+});
+$("resetBtn").addEventListener("click", async ()=>{
+  const email = $("email").value.trim();
+  if(!email){ message("Enter your email address first."); return; }
+  try{
+    await sendPasswordResetEmail(auth, email);
+    message("If the address is registered, Firebase will send a password-reset email.");
+  }catch(error){
+    message("Unable to send reset email: " + (error.message || error.code));
+  }
+});
+onAuthStateChanged(auth, user=>{
+  if(user) completeSignIn(user);
+});
+</script>
+</body>
+</html>
