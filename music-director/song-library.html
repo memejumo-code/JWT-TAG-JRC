@@ -776,6 +776,7 @@ const cloudButton = document.getElementById("jwtCloudSync");
 let currentUser = null;
 let isAdmin = false;
 let unsubscribeSongs = null;
+let migrationInProgress = false;
 
 document.getElementById("jwtSignOut").addEventListener("click", async () => {
   await signOut(auth);
@@ -795,6 +796,7 @@ cloudButton.addEventListener("click", async () => {
   if (!confirm("Safely migrate " + localSongs.length + " local song(s)? Existing cloud documents with matching IDs will be skipped and never overwritten.")) return;
 
   cloudButton.disabled = true;
+  migrationInProgress = true;
   let uploaded = 0;
   let skipped = 0;
   try {
@@ -822,6 +824,7 @@ cloudButton.addEventListener("click", async () => {
     console.error("JWT cloud migration failed:", error);
     cloudStatus("Migration stopped: " + uploaded + " uploaded; " + skipped + " skipped. " + (error.message || "permission or network error"));
   } finally {
+    migrationInProgress = false;
     cloudButton.disabled = false;
   }
 });
@@ -850,7 +853,7 @@ onAuthStateChanged(auth, async user => {
     unsubscribeSongs = onSnapshot(collection(db, "songs"), snapshot => {
       const cloudSongs = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       window.jwtLibraryMergeCloud?.(cloudSongs);
-      cloudStatus(cloudSongs.length + " cloud song(s) loaded. Local-only songs are preserved.");
+      if (!migrationInProgress) cloudStatus(cloudSongs.length + " cloud song(s) loaded. Local-only songs are preserved.");
       window.jwtLibrarySetCloudReady?.(isAdmin);
     }, error => {
       console.error("JWT cloud library listener failed:", error);
