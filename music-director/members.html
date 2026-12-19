@@ -18,7 +18,7 @@ import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.
 import{doc,getDoc,collection,query,where,onSnapshot,updateDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 function syncJwtTheme(){const allowed=["emerald","blue","dark","light","mono"];const saved=localStorage.getItem("jwt_theme")||"emerald";const theme=allowed.includes(saved)?saved:"emerald";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+theme);document.querySelector('meta[name="theme-color"]').content=({emerald:"#123C32",blue:"#102C4C",dark:"#101820",light:"#F5F0E5",mono:"#111111"})[theme];}
-syncJwtTheme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")syncJwtTheme();});
+syncJwtTheme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")syncJwtTheme();});window.addEventListener("focus",syncJwtTheme);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncJwtTheme();});setInterval(syncJwtTheme,1000);
 let toastTimer;function notify(message,isError=false){const t=$("toast");t.textContent=message;t.classList.toggle("error",isError);t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4500);}
 const categories=[["vocalist","Singer / Vocalist"],["keyboardist","Keyboardist"],["lead_guitarist","Lead Guitarist"],["rhythm_guitarist","Rhythm Guitarist"],["bassist","Bassist"],["drummer","Drummer"],["projector_operator","Projector Operator"],["other","Other"]];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
