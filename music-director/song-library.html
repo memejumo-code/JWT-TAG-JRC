@@ -96,6 +96,7 @@ body.jwt-auth-pending header,body.jwt-auth-pending main{visibility:hidden}
 #jwtAccountBar{max-width:850px;margin:0 auto 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
 #jwtAccountLabel{color:var(--ink)}
 #jwtSignOut{padding:8px 13px;border:1px solid var(--gold);color:var(--gold);background:transparent}
+body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #import,body.jwt-readonly #file{display:none!important}
 </style>
 </head>
 <body class="jwt-auth-pending">
@@ -290,6 +291,10 @@ light:'#edf1ed',mono:'#111111'
 }
 
 function page(id){
+if(id==='editor'&&document.body.classList.contains('jwt-readonly')){
+alert('Only the Music Director can edit the official song library.');
+id='library';
+}
 ['library','editor','display','previewPage'].forEach(sectionId=>{
 $(sectionId).classList.toggle('hide',sectionId!==id);
 });
@@ -473,7 +478,7 @@ $('list').innerHTML=filtered.length
 </div>
 <div>
 <button type="button" data-open="${esc(song.id)}">Open</button>
-<button type="button" data-edit="${esc(song.id)}">Edit</button>
+${document.body.classList.contains('jwt-readonly')?'':`<button type="button" data-edit="${esc(song.id)}">Edit</button>`}
 </div>
 </div>`).join('')
 :'<div class="empty">No songs yet. Add your first song.</div>';
@@ -495,6 +500,10 @@ page('editor');
 }
 
 function edit(id){
+if(document.body.classList.contains('jwt-readonly')){
+alert('Only the Music Director can edit the official song library.');
+return;
+}
 const song=songs.find(item=>String(item.id)===String(id));
 if(!song)return;
 resetChordEdit();
@@ -599,6 +608,10 @@ placed();
 
 /* Save or update song */
 $('save').onclick=()=>{
+if(document.body.classList.contains('jwt-readonly')){
+alert('Only the Music Director can edit the official song library.');
+return;
+}
 const song=draft();
 if(!song.title){
 alert('Please enter a song title.');
@@ -680,9 +693,19 @@ setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
 /* Import library backup without duplicating existing IDs */
-$('import').onclick=()=>$('file').click();
+$('import').onclick=()=>{
+if(document.body.classList.contains('jwt-readonly')){
+alert('Only the Music Director can import songs into the official library.');
+return;
+}
+$('file').click();
+};
 $('file').onchange=async event=>{
 try{
+if(document.body.classList.contains('jwt-readonly')){
+alert('Only the Music Director can import songs into the official library.');
+return;
+}
 const file=event.target.files&&event.target.files[0];
 if(!file)return;
 const data=JSON.parse(await file.text());
@@ -750,6 +773,9 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     const profile = profileSnap.data();
+    const role = String(profile.role || "member").toLowerCase();
+    const canEditLibrary = role === "admin" || role === "music_director";
+    if (!canEditLibrary) document.body.classList.add("jwt-readonly");
     accountLabel.textContent = (profile.displayName || user.email || "JWT member") +
       " · " + (profile.role || "member");
     document.body.classList.remove("jwt-auth-pending");
