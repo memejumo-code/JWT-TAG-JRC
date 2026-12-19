@@ -778,6 +778,26 @@ let isAdmin = false;
 let unsubscribeSongs = null;
 let migrationInProgress = false;
 
+window.jwtLibrarySyncSongToCloud = async song => {
+  if (!song || song.id === undefined || song.id === null) return;
+  if (!currentUser || !isAdmin) {
+    cloudStatus("Song saved locally. Cloud sync requires an active Music Director session.");
+    return;
+  }
+  try {
+    const payload = { ...song };
+    delete payload.id;
+    payload.status = payload.status || "approved";
+    payload.createdBy = payload.createdBy || currentUser.uid;
+    payload.updatedAt = serverTimestamp();
+    await setDoc(doc(db, "songs", String(song.id)), payload, { merge: true });
+    cloudStatus("Song saved and synchronised with the cloud.");
+  } catch (error) {
+    console.error("JWT song cloud sync failed:", error);
+    cloudStatus("Song saved locally. Cloud sync pending or unavailable: " + (error.message || "connection issue"));
+  }
+};
+
 document.getElementById("jwtSignOut").addEventListener("click", async () => {
   await signOut(auth);
   window.location.replace("../login.html");
