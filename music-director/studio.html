@@ -567,10 +567,17 @@ footer{
  <p id="arrMessage" class="muted status" aria-live="polite"></p>
 
  <div class="panel">
-  <h3>Saved arrangements</h3>
-  <p class="muted">Export your saved arrangements as a JSON file for backup or transfer.</p>
+  <h3>Arrangement Backup & Restore</h3>
+  <p class="muted">Export a backup or safely merge arrangements from a previous JWT Studio JSON backup. Existing arrangements are never overwritten.</p>
   <div class="actions">
    <button type="button" class="action" id="exportArrangements">Export arrangements (JSON)</button>
+  </div>
+  <label for="importArrangementsFile">Choose a JWT arrangement backup (.json)</label>
+  <input type="file" id="importArrangementsFile" accept=".json,application/json">
+  <div id="importPreview" class="muted status" aria-live="polite">Choose a backup file to preview its contents.</div>
+  <div class="actions">
+   <button type="button" class="primary action" id="importArrangements" disabled>Import new arrangements</button>
+   <button type="button" class="action" id="cancelImport">Cancel</button>
   </div>
   <div id="arrList"></div>
  </div>
@@ -1235,6 +1242,153 @@ function exportArrangements(){
 }
 
 $("exportArrangements").addEventListener("click",exportArrangements);
+
+/* ARRANGEMENT IMPORT & RESTORE
+   Validates the exported backup format and merges only new arrangement IDs.
+   Existing local arrangements are never overwritten or deleted.
+*/
+let pendingArrangementImport=null;
+
+function resetArrangementImport(message){
+ pendingArrangementImport=null;
+ $("importArrangementsFile").value="";
+ $("importArrangements").disabled=true;
+ $("importPreview").textContent=message||"Choose a backup file to preview its contents.";
+}
+
+function validateArrangementRecord(item){
+ return !!item &&
+  typeof item==="object" &&
+  !Array.isArray(item) &&
+  ((typeof item.id==="number"&&Number.isFinite(item.id))||
+   (typeof item.id==="string"&&item.id.trim().length>0)) &&
+  typeof item.title==="string" &&
+  item.title.trim().length>0;
+}
+
+function previewArrangementImport(file){
+ pendingArrangementImport=null;
+ $("importArrangements").disabled=true;
+
+ if(!file){
+  $("importPreview").textContent="Choose a backup file to preview its contents.";
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  $("importPreview").textContent="File is too large. Choose a backup smaller than 5 MB.";
+  return;
+ }
+
+ if(!/\.json$/i.test(file.name)&&file.type!=="application/json"){
+  $("importPreview").textContent="Unsupported file. Please choose a JWT Studio .json backup.";
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const backup=JSON.parse(String(reader.result||""));
+   if(!backup||backup.format!=="jwt-studio-arrangements"||
+      backup.version!==1||!Array.isArray(backup.arrangements)){
+    throw new Error("This is not a supported JWT Studio arrangements backup.");
+   }
+
+   const incoming=backup.arrangements;
+   const existing=read(KEYS.arrangements);
+   const existingIds=new Set(existing.map(item=>String(item.id)));
+   const seenIds=new Set();
+   let valid=0;
+   let duplicates=0;
+   let invalid=0;
+
+   incoming.forEach(item=>{
+    if(!validateArrangementRecord(item)){
+     invalid++;
+     return;
+    }
+    const id=String(item.id);
+    if(existingIds.has(id)||seenIds.has(id)){
+     duplicates++;
+     return;
+    }
+    seenIds.add(id);
+    valid++;
+   });
+
+   pendingArrangementImport={
+    fileName:file.name,
+    records:incoming,
+    validCount:valid,
+    duplicateCount:duplicates,
+    invalidCount:invalid
+   };
+
+   $("importPreview").textContent=
+    "Backup preview: "+incoming.length+" record(s) found. "+
+    valid+" new arrangement(s) ready to import; "+
+    duplicates+" duplicate ID(s) will be skipped; "+
+    invalid+" invalid record(s) will be skipped.";
+   $("importArrangements").disabled=valid===0;
+  }catch(error){
+   pendingArrangementImport=null;
+   $("importPreview").textContent=error.message||"Unable to read this backup file.";
+  }
+ };
+
+ reader.onerror=()=>{
+  pendingArrangementImport=null;
+  $("importPreview").textContent="The selected file could not be read. Please try again.";
+ };
+
+ reader.readAsText(file);
+}
+
+$("importArrangementsFile").addEventListener("change",event=>{
+ previewArrangementImport(event.target.files&&event.target.files[0]);
+});
+
+$("importArrangements").addEventListener("click",()=>{
+ if(!pendingArrangementImport||pendingArrangementImport.validCount===0)return;
+
+ const current=read(KEYS.arrangements);
+ const existingIds=new Set(current.map(item=>String(item.id)));
+ const imported=[];
+ let skipped=0;
+
+ pendingArrangementImport.records.forEach(item=>{
+  if(!validateArrangementRecord(item)){
+   skipped++;
+   return;
+  }
+  const id=String(item.id);
+  if(existingIds.has(id)){
+   skipped++;
+   return;
+  }
+  existingIds.add(id);
+  imported.push(item);
+ });
+
+ if(!imported.length){
+  $("arrMessage").textContent="No new arrangements were imported; all records were duplicates or invalid.";
+  resetArrangementImport("Import complete. No new arrangements were added.");
+  return;
+ }
+
+ const merged=current.concat(imported);
+ if(!write(KEYS.arrangements,merged))return;
+
+ renderArrangements();
+ $("arrMessage").textContent=imported.length+
+  " arrangement(s) imported. "+skipped+" duplicate or invalid record(s) skipped.";
+ resetArrangementImport("Import complete: "+imported.length+
+  " arrangement(s) restored; "+skipped+" duplicate or invalid record(s) skipped.");
+});
+
+$("cancelImport").addEventListener("click",()=>{
+ resetArrangementImport("Import cancelled. Your saved arrangements were not changed.");
+});
 
 function renderArrangements(){
 
