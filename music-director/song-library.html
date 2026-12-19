@@ -783,6 +783,7 @@ let currentUser = null;
 let isAdmin = false;
 let unsubscribeSongs = null;
 let migrationInProgress = false;
+let syncStatusUntil = 0;
 
 window.jwtLibrarySyncSongToCloud = async song => {
   if (!song || song.id === undefined || song.id === null) return;
@@ -797,9 +798,11 @@ window.jwtLibrarySyncSongToCloud = async song => {
     payload.createdBy = payload.createdBy || currentUser.uid;
     payload.updatedAt = serverTimestamp();
     await setDoc(doc(db, "songs", String(song.id)), payload, { merge: true });
+    syncStatusUntil = Date.now() + 10000;
     cloudStatus("Song saved and synchronised with the cloud.");
   } catch (error) {
     console.error("JWT song cloud sync failed:", error);
+    syncStatusUntil = Date.now() + 10000;
     cloudStatus("Song saved locally. Cloud sync pending or unavailable: " + (error.message || "connection issue"));
   }
 };
@@ -879,7 +882,7 @@ onAuthStateChanged(auth, async user => {
     unsubscribeSongs = onSnapshot(collection(db, "songs"), snapshot => {
       const cloudSongs = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       window.jwtLibraryMergeCloud?.(cloudSongs);
-      if (!migrationInProgress) cloudStatus(cloudSongs.length + " cloud song(s) loaded. Local-only songs are preserved.");
+      if (!migrationInProgress && Date.now() > syncStatusUntil) cloudStatus(cloudSongs.length + " cloud song(s) loaded. Local-only songs are preserved.");
       window.jwtLibrarySetCloudReady?.(isAdmin);
     }, error => {
       console.error("JWT cloud library listener failed:", error);
