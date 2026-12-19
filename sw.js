@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v2';
+const CACHE = 'jwt-app-shell-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,14 @@ self.addEventListener('activate', event => {
   );
 });
 
+async function cachedAppPage(requestUrl) {
+  const cache = await caches.open(CACHE);
+  const path = new URL(requestUrl).pathname;
+  const keys = await cache.keys();
+  const match = keys.find(key => new URL(key.url).pathname === path);
+  return match ? cache.match(match) : undefined;
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -32,20 +40,25 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const isAppAsset = url.origin === self.location.origin;
   const isFirebaseSdk = url.origin === 'https://www.gstatic.com';
-
   if (!isAppAsset && !isFirebaseSdk) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).then(response => {
+      fetch(request).then(async response => {
         if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
+          const cache = await caches.open(CACHE);
+          await cache.put(request, response.clone());
         }
         return response;
       }).catch(async () => {
-        const cached = await caches.match(request);
-        return cached || caches.match('./index.html');
+        const exact = await caches.match(request);
+        if (exact) return exact;
+        const byPath = await cachedAppPage(request.url);
+        if (byPath) return byPath;
+        return new Response('JWT page is not available offline yet. Connect to the internet and open this page once.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
       })
     );
     return;
@@ -56,10 +69,9 @@ self.addEventListener('fetch', event => {
       if (cached) return cached;
       try {
         const response = await fetch(request);
-        if (response && response.ok && (isAppAsset || isFirebaseSdk)) {
-          const copy = response.clone();
+        if (response && response.ok) {
           const cache = await caches.open(CACHE);
-          await cache.put(request, copy);
+          await cache.put(request, response.clone());
         }
         return response;
       } catch (error) {
