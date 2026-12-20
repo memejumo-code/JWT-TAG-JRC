@@ -486,10 +486,11 @@ $('list').innerHTML=filtered.length
 <div>
 <b>${esc(song.title||'Untitled song')}</b>
 <small>${esc(song.key||'')} · ${esc(song.bpm||'')} BPM · ${esc(song.category||'')}</small>
+<small class="hint">${window.jwtLibrarySongLocks?.[String(song.id)]?.locked ? '🔒 This song is locked' : (window.jwtLibraryIsGloballyLocked ? '🔒 Library locked' : '🔓 Editing available')}</small>
 </div>
 <div>
 <button type="button" data-open="${esc(song.id)}">Open</button>
-${document.body.classList.contains('jwt-readonly')?'':`<button type="button" data-edit="${esc(song.id)}">Edit</button>`}
+${document.body.classList.contains('jwt-readonly')?'':`<button type="button" data-edit="${esc(song.id)}" ${window.jwtLibraryIsGloballyLocked || window.jwtLibrarySongLocks?.[String(song.id)]?.locked ? 'disabled' : ''}>Edit</button><button type="button" data-song-lock="${esc(song.id)}">${window.jwtLibrarySongLocks?.[String(song.id)]?.locked ? 'Unlock song' : 'Lock song'}</button>`}
 </div>
 </div>`).join('')
 :'<div class="empty">No songs yet. Add your first song.</div>';
@@ -510,7 +511,20 @@ window.jwtLibrarySetLockState=locked=>{
  ['new','import','jwtCloudSync'].forEach(id=>{const el=$(id);if(el)el.disabled=!!locked;});
  if(locked && !$('editor').classList.contains('hide')) page('library');
  list();
+}; 
+window.jwtLibrarySongLocks={};
+window.jwtLibrarySetSongLocks=locks=>{window.jwtLibrarySongLocks=locks||{};list();};
+window.jwtLibraryCanManageLocks=false;
+window.jwtLibraryToggleSongLock=async songId=>{
+ if(!window.jwtLibraryCanManageLocks)return;
+ const locked=!!window.jwtLibrarySongLocks[String(songId)]?.locked;
+ const reason=prompt(locked?'Reason for unlocking this song:':'Reason for locking this song:');
+ if(reason===null || reason.trim().length<3){alert('Enter a reason of at least 3 characters.');return;}
+ if(!confirm((locked?'Unlock':'Lock')+' this song?'))return;
+ try{await window.jwtLibraryWriteSongLock?.(String(songId),!locked,reason.trim());}
+ catch(error){alert('Song lock update failed: '+(error.message||error));}
 };
+
 window.jwtLibrarySetCloudReady=ready=>{$('jwtCloudSync').disabled=!ready;};
 
 function fresh(){
@@ -533,6 +547,7 @@ if(document.body.classList.contains('jwt-readonly')){
 alert('Only the Music Director can edit the official song library.');
 return;
 }
+if(window.jwtLibraryIsGloballyLocked || window.jwtLibrarySongLocks?.[String(id)]?.locked){alert('This song or the entire library is locked.');return;}
 const song=songs.find(item=>String(item.id)===String(id));
 if(!song)return;
 resetChordEdit();
@@ -685,6 +700,8 @@ if(editButton){
 edit(editButton.dataset.edit);
 return;
 }
+const lockButton=event.target.closest('[data-song-lock]');
+if(lockButton){window.jwtLibraryToggleSongLock?.(lockButton.dataset.songLock);return;}
 if(openButton){
 const song=songs.find(item=>String(item.id)===String(openButton.dataset.open));
 if(song)showPreview(song,song.layout||prefs.layout,'library');
@@ -871,6 +888,12 @@ let syncStatusUntil = 0;
 const OUTBOX_KEY = "jwt_song_sync_outbox_v1";
 let syncRunning = false;
 
+window.jwtLibraryWriteSongLock=async(songId,locked,reason)=>{
+ await setDoc(doc(db,"songLocks",songId),{locked,updatedAt:serverTimestamp(),updatedBy:currentUser.uid,reason});
+ await setDoc(doc(collection(db,"auditLogs")),{actorUid:currentUser.uid,action:locked?"SONG_LOCKED":"SONG_UNLOCKED",target:"songs/"+songId,details:{reason},createdAt:serverTimestamp()});
+};
+let unsubscribeSongLocks=null;
+
 function readOutbox() {
   try {
     const value = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]");
@@ -1011,6 +1034,7 @@ onAuthStateChanged(auth, async user => {
     const role = String(profile.role || "member").toLowerCase();
     isAdmin = role === "admin" || role === "music_director" || role === "super_admin";
     isSongManager = isAdmin;
+    window.jwtLibraryCanManageLocks=isSongManager;
     lockPanel.hidden = !isSongManager;
     if (!isAdmin) document.body.classList.add("jwt-readonly");
     cloudButton.hidden = !isAdmin;
@@ -1027,6 +1051,12 @@ unsubscribeSettings = onSnapshot(doc(db, "settings", "songLibrary"), snap => {
   window.jwtLibraryIsGloballyLocked = !snap.exists() || data.locked !== false || !globalUnlockExpiresAt || globalUnlockExpiresAt.toMillis() <= Date.now();
   renderLibraryLockState();
 }, error => { lockStatus.textContent = "Lock status unavailable: " + (error.message || error); window.jwtLibrarySetLockState?.(true); });
+
+if(unsubscribeSongLocks)unsubscribeSongLocks();
+unsubscribeSongLocks=onSnapshot(collection(db,"songLocks"),snapshot=>{
+ const locks={};snapshot.docs.forEach(item=>locks[item.id]=item.data());
+ window.jwtLibrarySetSongLocks?.(locks);
+},error=>console.warn("JWT song lock listener failed:",error));
 
 if (unsubscribeSongs) unsubscribeSongs();
     unsubscribeSongs = onSnapshot(collection(db, "songs"), snapshot => {
