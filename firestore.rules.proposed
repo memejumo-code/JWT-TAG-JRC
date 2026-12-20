@@ -135,13 +135,24 @@ service cloud.firestore {
     }
 
     // OFFICIAL SONG LIBRARY
+    function songWriteHasAudit(songId, expectedAction) {
+      return request.resource.data.auditId is string
+        && matchingAudit(request.resource.data.auditId, expectedAction, 'songs/' + songId);
+    }
+
     match /songs/{songId} {
       allow read: if activeMember()
         && (resource.data.status == 'approved' || canManageSongs());
 
-      // All song mutations require an explicit, unexpired global unlock and
-      // the individual song must not be locked. This applies to Super Admin too.
-      allow create, update, delete: if mayEditSong(songId);
+      // Every cloud create/update must be paired with an immutable audit event
+      // in the same atomic batch. Hard deletion is disabled; use archival status.
+      allow create: if mayEditSong(songId)
+        && songWriteHasAudit(songId, 'SONG_CREATED');
+
+      allow update: if mayEditSong(songId)
+        && songWriteHasAudit(songId, 'SONG_UPDATED');
+
+      allow delete: if false;
     }
 
     // GLOBAL LIBRARY LOCK / UNLOCK CONTROL
