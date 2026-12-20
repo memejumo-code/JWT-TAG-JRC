@@ -811,7 +811,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp
+  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
@@ -842,16 +842,20 @@ function renderLibraryLockState() {
   window.jwtLibrarySetLockState?.(locked);
 }
 
-async function recordLockAudit(action, target, details) {
-  await setDoc(doc(collection(db, "auditLogs")), { actorUid: currentUser.uid, action, target, details: details || {}, createdAt: serverTimestamp() });
+function createLockAudit(batch, action, target, details) {
+  const auditRef = doc(collection(db, "auditLogs"));
+  batch.set(auditRef, { actorUid: currentUser.uid, action, target, details: details || {}, createdAt: serverTimestamp() });
+  return auditRef.id;
 }
 
 initLockButton.addEventListener("click", async () => {
   if (!confirm("Initialize the official library in the LOCKED state?")) return;
   initLockButton.disabled = true;
   try {
-    await setDoc(doc(db, "settings", "songLibrary"), { locked: true, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason: "Initialised in fail-closed locked state" });
-    await recordLockAudit("GLOBAL_LIBRARY_INITIALIZED_LOCKED", "settings/songLibrary");
+    const batch = writeBatch(db);
+    const auditId = createLockAudit(batch, "GLOBAL_LIBRARY_INITIALIZED_LOCKED", "settings/songLibrary");
+    batch.set(doc(db, "settings", "songLibrary"), { locked: true, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason: "Initialised in fail-closed locked state", auditId });
+    await batch.commit();
   } catch (error) { alert("Initialization failed: " + (error.message || error)); }
   finally { initLockButton.disabled = false; }
 });
@@ -860,8 +864,10 @@ globalLockButton.addEventListener("click", async () => {
   if (!confirm("Lock the entire official song library? This blocks song edits, including administrator edits.")) return;
   globalLockButton.disabled = true;
   try {
-    await setDoc(doc(db, "settings", "songLibrary"), { locked: true, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason: "Manual global lock" });
-    await recordLockAudit("GLOBAL_LIBRARY_LOCKED", "settings/songLibrary");
+    const batch = writeBatch(db);
+    const auditId = createLockAudit(batch, "GLOBAL_LIBRARY_LOCKED", "settings/songLibrary");
+    batch.set(doc(db, "settings", "songLibrary"), { locked: true, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason: "Manual global lock", auditId });
+    await batch.commit();
   } catch (error) { alert("Could not lock library: " + (error.message || error)); }
   finally { globalLockButton.disabled = false; }
 });
@@ -874,8 +880,10 @@ globalUnlockButton.addEventListener("click", async () => {
   globalUnlockButton.disabled = true;
   try {
     const expiresAt = new Date(Date.now() + minutes * 60000);
-    await setDoc(doc(db, "settings", "songLibrary"), { locked: false, unlockExpiresAt: expiresAt, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason });
-    await recordLockAudit("GLOBAL_LIBRARY_UNLOCKED", "settings/songLibrary", { reason, durationMinutes: minutes, expiresAt: expiresAt.toISOString() });
+    const batch = writeBatch(db);
+    const auditId = createLockAudit(batch, "GLOBAL_LIBRARY_UNLOCKED", "settings/songLibrary", { reason, durationMinutes: minutes, expiresAt: expiresAt.toISOString() });
+    batch.set(doc(db, "settings", "songLibrary"), { locked: false, unlockExpiresAt: expiresAt, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason, auditId });
+    await batch.commit();
     lockReason.value = "";
   } catch (error) { alert("Could not unlock library: " + (error.message || error)); }
   finally { globalUnlockButton.disabled = false; }
@@ -889,8 +897,12 @@ const OUTBOX_KEY = "jwt_song_sync_outbox_v1";
 let syncRunning = false;
 
 window.jwtLibraryWriteSongLock=async(songId,locked,reason)=>{
- await setDoc(doc(db,"songLocks",songId),{locked,updatedAt:serverTimestamp(),updatedBy:currentUser.uid,reason});
- await setDoc(doc(collection(db,"auditLogs")),{actorUid:currentUser.uid,action:locked?"SONG_LOCKED":"SONG_UNLOCKED",target:"songs/"+songId,details:{reason},createdAt:serverTimestamp()});
+ const batch=writeBatch(db);
+ const action=locked?"SONG_LOCKED":"SONG_UNLOCKED";
+ const auditRef=doc(collection(db,"auditLogs"));
+ batch.set(auditRef,{actorUid:currentUser.uid,action,target:"songs/"+songId,details:{reason},createdAt:serverTimestamp()});
+ batch.set(doc(db,"songLocks",songId),{locked,updatedAt:serverTimestamp(),updatedBy:currentUser.uid,reason,auditId:auditRef.id});
+ await batch.commit();
 };
 let unsubscribeSongLocks=null;
 
