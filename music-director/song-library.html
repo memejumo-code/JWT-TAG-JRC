@@ -124,6 +124,15 @@ body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #
 <h3>Song Library Backup</h3>
 <p class="hint">Save all your songs to a JSON file, restore a backup, or synchronise your local library with the JWT cloud library.</p>
 <p id="jwtCloudStatus" class="hint" role="status">Connecting to JWT cloud library…</p>
+<div id="jwtLockPanel" class="panel" hidden>
+  <h3>Official Library Protection</h3>
+  <p id="jwtLockStatus" class="hint" role="status">Checking library lock status…</p>
+  <div class="actions"><button id="jwtInitLock" type="button">Initialize as Locked</button><button id="jwtGlobalLock" type="button">Lock Entire Library</button><button class="primary" id="jwtGlobalUnlock" type="button">Unlock for Editing</button></div>
+  <div id="jwtUnlockOptions" class="grid" hidden>
+    <div class="field"><label for="jwtUnlockDuration">UNLOCK DURATION</label><select id="jwtUnlockDuration"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="120">2 hours (maximum)</option></select></div>
+    <div class="field"><label for="jwtLockReason">REASON / AUTHORISATION NOTE</label><input id="jwtLockReason" maxlength="200" placeholder="Why is editing being enabled?"></div>
+  </div>
+</div>
 <div class="actions">
 <button id="jwtCloudSync" type="button">Upload local songs to cloud</button>
 <button class="primary" id="export">Export Library JSON</button>
@@ -785,6 +794,69 @@ import {
 const accountLabel = document.getElementById("jwtAccountLabel");
 const cloudStatus = message => window.jwtLibrarySetCloudStatus?.(message);
 const cloudButton = document.getElementById("jwtCloudSync");
+const lockPanel = document.getElementById("jwtLockPanel");
+const lockStatus = document.getElementById("jwtLockStatus");
+const initLockButton = document.getElementById("jwtInitLock");
+const globalLockButton = document.getElementById("jwtGlobalLock");
+const globalUnlockButton = document.getElementById("jwtGlobalUnlock");
+const unlockOptions = document.getElementById("jwtUnlockOptions");
+const lockReason = document.getElementById("jwtLockReason");
+const unlockDuration = document.getElementById("jwtUnlockDuration");
+let isSongManager = false;
+let globalSettingsExists = false;
+let globalUnlockExpiresAt = null;
+let unsubscribeSettings = null;
+
+function renderLibraryLockState() {
+  const expired = !!(globalUnlockExpiresAt && globalUnlockExpiresAt.toMillis && globalUnlockExpiresAt.toMillis() <= Date.now());
+  const locked = !globalSettingsExists || window.jwtLibraryIsGloballyLocked !== false || expired;
+  window.jwtLibraryIsGloballyLocked = locked;
+  lockStatus.textContent = !globalSettingsExists ? "NOT INITIALIZED · Protected by default. Initialize in the locked state." : locked ? (expired ? "LOCKED · The editing window has expired." : "LOCKED · Song changes are disabled.") : "UNLOCKED · Editing is temporarily enabled until " + globalUnlockExpiresAt.toDate().toLocaleString() + ".";
+  initLockButton.hidden = globalSettingsExists;
+  globalLockButton.hidden = !globalSettingsExists || locked;
+  globalUnlockButton.hidden = !globalSettingsExists || !locked;
+  unlockOptions.hidden = !globalSettingsExists || !locked;
+  window.jwtLibrarySetLockState?.(locked);
+}
+
+async function recordLockAudit(action, target, details) {
+  await setDoc(doc(collection(db, "auditLogs")), { actorUid: currentUser.uid, action, target, details: details || {}, createdAt: serverTimestamp() });
+}
+
+initLockButton.addEventListener("click", async () => {
+  if (!confirm("Initialize the official library in the LOCKED state?")) return;
+  initLockButton.disabled = true;
+  try {
+    await setDoc(doc(db, "settings", "songLibrary"), { locked: true, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason: "Initialised in fail-closed locked state" });
+    await recordLockAudit("GLOBAL_LIBRARY_INITIALIZED_LOCKED", "settings/songLibrary");
+  } catch (error) { alert("Initialization failed: " + (error.message || error)); }
+  finally { initLockButton.disabled = false; }
+});
+
+globalLockButton.addEventListener("click", async () => {
+  if (!confirm("Lock the entire official song library? This blocks song edits, including administrator edits.")) return;
+  globalLockButton.disabled = true;
+  try {
+    await setDoc(doc(db, "settings", "songLibrary"), { locked: true, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason: "Manual global lock" });
+    await recordLockAudit("GLOBAL_LIBRARY_LOCKED", "settings/songLibrary");
+  } catch (error) { alert("Could not lock library: " + (error.message || error)); }
+  finally { globalLockButton.disabled = false; }
+});
+
+globalUnlockButton.addEventListener("click", async () => {
+  const reason = lockReason.value.trim();
+  const minutes = Math.min(120, Math.max(15, Number(unlockDuration.value) || 60));
+  if (reason.length < 5) { alert("Enter a clear reason (at least 5 characters)."); return; }
+  if (!confirm("Unlock the library for " + minutes + " minutes? It will automatically relock when this window expires.")) return;
+  globalUnlockButton.disabled = true;
+  try {
+    const expiresAt = new Date(Date.now() + minutes * 60000);
+    await setDoc(doc(db, "settings", "songLibrary"), { locked: false, unlockExpiresAt: expiresAt, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason });
+    await recordLockAudit("GLOBAL_LIBRARY_UNLOCKED", "settings/songLibrary", { reason, durationMinutes: minutes, expiresAt: expiresAt.toISOString() });
+    lockReason.value = "";
+  } catch (error) { alert("Could not unlock library: " + (error.message || error)); }
+  finally { globalUnlockButton.disabled = false; }
+});
 let currentUser = null;
 let isAdmin = false;
 let unsubscribeSongs = null;
@@ -931,7 +1003,9 @@ onAuthStateChanged(auth, async user => {
     }
     const profile = profileSnap.data();
     const role = String(profile.role || "member").toLowerCase();
-    isAdmin = role === "admin" || role === "music_director";
+    isAdmin = role === "admin" || role === "music_director" || role === "super_admin";
+    isSongManager = isAdmin;
+    lockPanel.hidden = !isSongManager;
     if (!isAdmin) document.body.classList.add("jwt-readonly");
     cloudButton.hidden = !isAdmin;
     cloudButton.disabled = true;
@@ -939,7 +1013,16 @@ onAuthStateChanged(auth, async user => {
     document.body.classList.remove("jwt-auth-pending");
     if (navigator.onLine) flushSongOutbox();
 
-    if (unsubscribeSongs) unsubscribeSongs();
+    if (unsubscribeSettings) unsubscribeSettings();
+unsubscribeSettings = onSnapshot(doc(db, "settings", "songLibrary"), snap => {
+  globalSettingsExists = snap.exists();
+  const data = snap.exists() ? snap.data() : {};
+  globalUnlockExpiresAt = data.unlockExpiresAt || null;
+  window.jwtLibraryIsGloballyLocked = !snap.exists() || data.locked !== false || !globalUnlockExpiresAt || globalUnlockExpiresAt.toMillis() <= Date.now();
+  renderLibraryLockState();
+}, error => { lockStatus.textContent = "Lock status unavailable: " + (error.message || error); window.jwtLibrarySetLockState?.(true); });
+
+if (unsubscribeSongs) unsubscribeSongs();
     unsubscribeSongs = onSnapshot(collection(db, "songs"), snapshot => {
       const cloudSongs = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       window.jwtLibraryMergeCloud?.(cloudSongs);
