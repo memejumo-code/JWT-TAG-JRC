@@ -948,7 +948,21 @@ async function flushSongOutbox() {
         payload.status = payload.status || "approved";
         payload.createdBy = payload.createdBy || currentUser.uid;
         payload.updatedAt = serverTimestamp();
-        await setDoc(doc(db, "songs", String(song.id)), payload, { merge: true });
+        const songRef = doc(db, "songs", String(song.id));
+        const existing = await getDocFromServer(songRef);
+        const auditRef = doc(collection(db, "auditLogs"));
+        const action = existing.exists() ? "SONG_UPDATED" : "SONG_CREATED";
+        payload.auditId = auditRef.id;
+        const batch = writeBatch(db);
+        batch.set(auditRef, {
+          actorUid: currentUser.uid,
+          action,
+          target: "songs/" + String(song.id),
+          details: { title: payload.title || "" },
+          createdAt: serverTimestamp()
+        });
+        batch.set(songRef, payload, { merge: true });
+        await batch.commit();
         synced++;
       } catch (error) {
         console.warn("JWT queued song sync remains pending:", error);
@@ -1023,7 +1037,18 @@ cloudButton.addEventListener("click", async () => {
       payload.status = payload.status || "approved";
       payload.createdBy = currentUser.uid;
       payload.updatedAt = serverTimestamp();
-      await setDoc(songRef, payload);
+      const batch = writeBatch(db);
+      const auditRef = doc(collection(db, "auditLogs"));
+      payload.auditId = auditRef.id;
+      batch.set(auditRef, {
+        actorUid: currentUser.uid,
+        action: "SONG_CREATED",
+        target: "songs/" + String(song.id),
+        details: { title: payload.title || "", source: "local-library-migration" },
+        createdAt: serverTimestamp()
+      });
+      batch.set(songRef, payload);
+      await batch.commit();
       uploaded++;
       verified.push("UPLOADED · " + (song.title || "(no title)") + " · ID " + song.id);
     }
