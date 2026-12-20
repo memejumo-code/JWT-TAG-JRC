@@ -15,7 +15,8 @@ import {
   setDoc,
   updateDoc,
   where,
-  serverTimestamp
+  serverTimestamp,
+  writeBatch
 } from "firebase/firestore";
 
 const PROJECT_ID = "jwt-tag-jrc-rules-tests";
@@ -165,6 +166,83 @@ test("Music Directors cannot edit songs while the global library is locked", asy
 
   await assertFails(updateDoc(doc(db, "songs", "approved-song"), {
     title: "Should be blocked"
+  }));
+});
+
+
+test("Music Directors can update ordinary member status and assignments", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertSucceeds(updateDoc(doc(db, "users", "member-1"), {
+    status: "inactive",
+    memberTypes: ["worship_team"]
+  }));
+});
+
+test("Music Directors cannot promote a member to a privileged role", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    role: "super_admin"
+  }));
+});
+
+test("global library lock requires its matching audit record in the same batch", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const batch = writeBatch(db);
+  const auditId = "audit-global-lock";
+  batch.set(doc(db, "settings", "songLibrary"), {
+    locked: true,
+    updatedAt: serverTimestamp(),
+    updatedBy: "md-1",
+    reason: "Scheduled library maintenance",
+    auditId
+  });
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "md-1",
+    action: "GLOBAL_LIBRARY_INITIALIZED_LOCKED",
+    target: "settings/songLibrary",
+    details: "Scheduled library maintenance",
+    createdAt: serverTimestamp()
+  });
+
+  await assertSucceeds(batch.commit());
+});
+
+test("global library lock is rejected when its audit record is missing", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(setDoc(doc(db, "settings", "songLibrary"), {
+    locked: true,
+    updatedAt: serverTimestamp(),
+    updatedBy: "md-1",
+    reason: "Scheduled library maintenance",
+    auditId: "missing-audit"
+  }));
+});
+
+test("Music Directors can edit songs during a valid global unlock window", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "settings", "songLibrary"), {
+      locked: false,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+  });
+
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertSucceeds(updateDoc(doc(db, "songs", "approved-song"), {
+    title: "Updated during authorised window"
   }));
 });
 
