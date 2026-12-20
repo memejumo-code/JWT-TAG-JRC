@@ -1,0 +1,177 @@
+import { readFileSync } from "node:fs";
+import { before, after, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  initializeTestEnvironment,
+  assertSucceeds,
+  assertFails
+} from "@firebase/rules-unit-testing";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+  serverTimestamp
+} from "firebase/firestore";
+
+const PROJECT_ID = "jwt-tag-jrc-rules-tests";
+let testEnv;
+
+before(async () => {
+  testEnv = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    firestore: {
+      rules: readFileSync("firestore.rules.proposed", "utf8")
+    }
+  });
+});
+
+after(async () => {
+  await testEnv.cleanup();
+});
+
+beforeEach(async () => {
+  await testEnv.clearFirestore();
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users", "member-1"), {
+      displayName: "JWT Member",
+      email: "member@example.com",
+      role: "member",
+      status: "active",
+      memberTypes: []
+    });
+    await setDoc(doc(db, "users", "member-2"), {
+      displayName: "Inactive Member",
+      email: "inactive@example.com",
+      role: "member",
+      status: "inactive",
+      memberTypes: []
+    });
+    await setDoc(doc(db, "users", "md-1"), {
+      displayName: "Music Director",
+      email: "md@example.com",
+      role: "music_director",
+      status: "active",
+      memberTypes: []
+    });
+    await setDoc(doc(db, "songs", "approved-song"), {
+      title: "Approved Song",
+      status: "approved"
+    });
+    await setDoc(doc(db, "songs", "draft-song"), {
+      title: "Draft Song",
+      status: "draft"
+    });
+  });
+});
+
+test("active members can read approved songs", async () => {
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+
+  const approvedQuery = query(
+    collection(db, "songs"),
+    where("status", "==", "approved")
+  );
+  const result = await assertSucceeds(getDocs(approvedQuery));
+  assert.equal(result.size, 1);
+  assert.equal(result.docs[0].id, "approved-song");
+});
+
+test("ordinary members cannot query the entire song collection", async () => {
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+
+  await assertFails(getDocs(collection(db, "songs")));
+});
+
+test("Music Directors can read approved and draft songs", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  const result = await assertSucceeds(getDocs(collection(db, "songs")));
+  assert.equal(result.size, 2);
+});
+
+test("inactive members cannot read songs", async () => {
+  const db = testEnv.authenticatedContext("member-2", {
+    email: "inactive@example.com"
+  }).firestore();
+
+  await assertFails(getDocs(query(
+    collection(db, "songs"),
+    where("status", "==", "approved")
+  )));
+});
+
+test("registration can create only a pending ordinary member profile", async () => {
+  const db = testEnv.authenticatedContext("new-user", {
+    email: "new@example.com"
+  }).firestore();
+
+  await assertSucceeds(setDoc(doc(db, "users", "new-user"), {
+    displayName: "New Member",
+    email: "new@example.com",
+    role: "member",
+    status: "pending",
+    memberTypes: [],
+    createdAt: serverTimestamp()
+  }));
+});
+
+test("a member cannot grant themselves an elevated role", async () => {
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    role: "super_admin"
+  }));
+});
+
+test("ordinary members cannot create or edit songs", async () => {
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+
+  await assertFails(setDoc(doc(db, "songs", "member-created"), {
+    title: "Unauthorized",
+    status: "approved"
+  }));
+  await assertFails(updateDoc(doc(db, "songs", "approved-song"), {
+    title: "Tampered"
+  }));
+});
+
+test("Music Directors cannot edit songs while the global library is locked", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "settings", "songLibrary"), {
+      locked: true,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+  });
+
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "songs", "approved-song"), {
+    title: "Should be blocked"
+  }));
+});
+
+test("unmatched collections are denied", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(getDoc(doc(db, "privateData", "secret")));
+});
