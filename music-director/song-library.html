@@ -525,7 +525,7 @@ window.jwtLibraryToggleSongLock=async songId=>{
  catch(error){alert('Song lock update failed: '+(error.message||error));}
 };
 
-window.jwtLibrarySetCloudReady=ready=>{$('jwtCloudSync').disabled=!ready;};
+window.jwtLibrarySetCloudReady=ready=>{$('jwtCloudSync').disabled=!ready||!!window.jwtLibraryIsGloballyLocked;};
 
 function fresh(){
 resetChordEdit();
