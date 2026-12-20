@@ -206,7 +206,15 @@ service cloud.firestore {
     // Audit records are append-only. Client writes are attributed to the
     // authenticated actor; trusted server-side audit is recommended for production.
     match /auditLogs/{logId} {
-      allow read: if canManagePlatform();
+      // Music Directors may inspect music-library activity only.
+      // Platform administrators retain access to the complete audit history.
+      allow read: if canManagePlatform()
+        || (isMusicDirector()
+          && resource.data.action in [
+            'SONG_CREATED', 'SONG_UPDATED', 'SONG_LOCKED', 'SONG_UNLOCKED',
+            'GLOBAL_LIBRARY_INITIALIZED_LOCKED', 'GLOBAL_LIBRARY_LOCKED',
+            'GLOBAL_LIBRARY_UNLOCKED'
+          ]);
       allow create: if canManageSongs()
         && request.resource.data.keys().hasOnly(['actorUid', 'action', 'target', 'details', 'createdAt'])
         && request.resource.data.actorUid == request.auth.uid
