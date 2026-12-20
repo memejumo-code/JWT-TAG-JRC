@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c32"><title>JWT · Audit & Activity</title>
+<style>
+:root{--bg:#123c32;--panel:rgba(255,255,255,.1);--ink:#f5f0e5;--muted:#c6d4cc;--gold:#d4af62;--line:rgba(255,255,255,.2)}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:linear-gradient(145deg,var(--bg),#205848);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+main{max-width:950px;margin:20px auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px}
+h1{font: bold 28px Georgia;color:var(--gold);margin:0}p,.muted{color:var(--muted)}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+a,button,select,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}a{text-decoration:none}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}#records{display:grid;gap:10px}.record{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.record strong{color:var(--gold)}.meta{font-size:12px;color:var(--muted);margin-top:5px}.empty{padding:20px;text-align:center;color:var(--muted)}button{cursor:pointer}button.primary{background:var(--gold);color:#17362c;font-weight:bold}
+@media(max-width:600px){.controls{grid-template-columns:1fr}main{padding:15px}}
+</style></head><body><main>
+<div class="top"><div><h1>Audit & Activity</h1><div class="muted">JWT · Jerusalem Worship Team</div></div><a href="studio.html">← Back to Studio</a></div>
+<p>Immutable activity records for official song-library operations. This page is read-only.</p>
+<div class="controls"><label>Filter activity<select id="filter"><option value="all">All permitted activity</option><option value="song">Song changes</option><option value="locks">Library locks</option></select></label><label>Search records<input id="search" type="search" placeholder="Action, song ID or account UID"></label></div>
+<div class="top"><span id="status" class="muted">Verifying access…</span><button id="refresh" class="primary">Refresh</button></div><section id="records"><div class="empty">Loading audit history…</div></section>
+</main>
+<script type="module">
+import {auth,db} from "../firebase-config.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {collection,doc,getDoc,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const actions=["SONG_CREATED","SONG_UPDATED","SONG_LOCKED","SONG_UNLOCKED","GLOBAL_LIBRARY_INITIALIZED_LOCKED","GLOBAL_LIBRARY_LOCKED","GLOBAL_LIBRARY_UNLOCKED"];
+const songActions=["SONG_CREATED","SONG_UPDATED"],lockActions=actions.filter(x=>!songActions.includes(x));
+const $=id=>document.getElementById(id);let records=[],unsubscribe=null,role="";
+function render(){
+ const f=$("filter").value,t=$("search").value.trim().toLowerCase();
+ const found=records.filter(x=>(f==="all"||(f==="song"?songActions:lockActions).includes(x.action))&&(!t||[x.action,x.target,x.actorUid,JSON.stringify(x.details||{})].join(" ").toLowerCase().includes(t)));
+ $("records").replaceChildren();
+ if(!found.length){const e=document.createElement("div");e.className="empty";e.textContent="No matching audit records."; $("records").append(e);return;}
+ found.forEach(x=>{const card=document.createElement("article");card.className="record";const title=document.createElement("strong");title.textContent=String(x.action||"ACTIVITY").replaceAll("_"," ");const target=document.createElement("div");target.textContent="Target: "+(x.target||"—");const actor=document.createElement("div");actor.className="meta";actor.textContent="Actor UID: "+(x.actorUid||"—");const date=document.createElement("div");date.className="meta";date.textContent="Recorded: "+(x.createdAt?.toDate?x.createdAt.toDate().toLocaleString():"Timestamp unavailable");const details=document.createElement("div");details.className="meta";details.textContent="Details: "+JSON.stringify(x.details||{});card.append(title,target,actor,date,details);$("records").append(card);});
+}
+function subscribe(){if(unsubscribe)unsubscribe();$("status").textContent="Loading activity…";const base=collection(db,"auditLogs");const q=role==="admin"||role==="super_admin"?query(base,orderBy("createdAt","desc"),limit(100)):query(base,where("action","in",actions),orderBy("createdAt","desc"),limit(100));unsubscribe=onSnapshot(q,s=>{records=s.docs.map(d=>d.data());$("status").textContent=records.length+" recent record(s) · Read-only";render();},e=>{$("status").textContent="Unable to load audit history: "+e.message;$("records").textContent="Check permissions and connection.";});}
+$("filter").addEventListener("change",render);$("search").addEventListener("input",render);$("refresh").addEventListener("click",subscribe);
+onAuthStateChanged(auth,async user=>{if(!user){location.replace("../login.html");return;}try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().status!=="active")throw Error("Active JWT membership required.");role=String(s.data().role||"member").toLowerCase();if(!["admin","super_admin","music_director"].includes(role))throw Error("This page is for Music Directors and platform administrators.");subscribe();}catch(e){$("status").textContent=e.message;setTimeout(()=>location.replace("../member-dashboard.html"),1800);}});
+</script></body></html>
