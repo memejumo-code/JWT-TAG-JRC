@@ -241,8 +241,80 @@ test("Music Directors can edit songs during a valid global unlock window", async
     email: "md@example.com"
   }).firestore();
 
-  await assertSucceeds(updateDoc(doc(db, "songs", "approved-song"), {
-    title: "Updated during authorised window"
+  const batch = writeBatch(db);
+  const auditId = "audit-song-update-window";
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "md-1",
+    action: "SONG_UPDATED",
+    target: "songs/approved-song",
+    details: { title: "Updated during authorised window" },
+    createdAt: serverTimestamp()
+  });
+  batch.update(doc(db, "songs", "approved-song"), {
+    title: "Updated during authorised window",
+    auditId
+  });
+  await assertSucceeds(batch.commit());
+});
+
+test("Music Directors cannot create a cloud song without a matching audit event", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "settings", "songLibrary"), {
+      locked: false,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+  });
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(setDoc(doc(db, "songs", "unaudited-create"), {
+    title: "Unaudited song",
+    status: "approved"
+  }));
+});
+
+test("Music Directors can create a cloud song with a matching audit event", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "settings", "songLibrary"), {
+      locked: false,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+  });
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const batch = writeBatch(db);
+  const auditId = "audit-song-create";
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "md-1",
+    action: "SONG_CREATED",
+    target: "songs/audited-create",
+    details: { title: "Audited song" },
+    createdAt: serverTimestamp()
+  });
+  batch.set(doc(db, "songs", "audited-create"), {
+    title: "Audited song",
+    status: "approved",
+    auditId
+  });
+
+  await assertSucceeds(batch.commit());
+});
+
+test("Music Directors cannot update a cloud song without a matching audit event", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "settings", "songLibrary"), {
+      locked: false,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+  });
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "songs", "approved-song"), {
+    title: "Unaudited update"
   }));
 });
 
