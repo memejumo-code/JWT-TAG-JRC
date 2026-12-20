@@ -61,6 +61,21 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/songLocks/$(songId)).data.locked == false;
     }
 
+    
+    // Require the matching audit document in the same atomic write batch.
+    function matchingAudit(auditId, expectedAction, expectedTarget) {
+      return auditId is string
+        && existsAfter(/databases/$(database)/documents/auditLogs/$(auditId))
+        && getAfter(/databases/$(database)/documents/auditLogs/$(auditId)).data.actorUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/auditLogs/$(auditId)).data.action == expectedAction
+        && getAfter(/databases/$(database)/documents/auditLogs/$(auditId)).data.target == expectedTarget
+        && getAfter(/databases/$(database)/documents/auditLogs/$(auditId)).data.createdAt == request.time;
+    }
+
+    function validReason(data) {
+      return data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 200;
+    }
+
     function mayEditSong(songId) {
       return canManageSongs()
         && globalLibraryUnlocked()
@@ -133,23 +148,26 @@ service cloud.firestore {
     match /settings/songLibrary {
       allow read: if activeMember();
 
-      // Locking and unlocking are deliberate admin actions. Unlocks must expire.
+      // Every state change must include its audit record in the same batch.
       allow create, update: if canManageSongs()
         && request.resource.data.keys().hasOnly([
-          'locked', 'unlockExpiresAt', 'updatedAt', 'updatedBy', 'reason'
+          'locked', 'unlockExpiresAt', 'updatedAt', 'updatedBy', 'reason', 'auditId'
         ])
         && request.resource.data.locked is bool
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid
+        && validReason(request.resource.data)
         && (
-          request.resource.data.locked == true
-          || (
-            request.resource.data.unlockExpiresAt is timestamp
+          (request.resource.data.locked == true
+            && matchingAudit(request.resource.data.auditId,
+              resource == null ? 'GLOBAL_LIBRARY_INITIALIZED_LOCKED' : 'GLOBAL_LIBRARY_LOCKED',
+              'settings/songLibrary'))
+          ||
+          (request.resource.data.locked == false
+            && request.resource.data.unlockExpiresAt is timestamp
             && request.resource.data.unlockExpiresAt > request.time
             && request.resource.data.unlockExpiresAt <= request.time + duration.value(2, 'h')
-            && request.resource.data.reason is string
-            && request.resource.data.reason.size() > 0
-          )
+            && matchingAudit(request.resource.data.auditId, 'GLOBAL_LIBRARY_UNLOCKED', 'settings/songLibrary'))
         );
 
       allow delete: if false;
@@ -161,18 +179,15 @@ service cloud.firestore {
 
       allow create, update: if canManageSongs()
         && request.resource.data.keys().hasOnly([
-          'locked', 'updatedAt', 'updatedBy', 'reason'
+          'locked', 'updatedAt', 'updatedBy', 'reason', 'auditId'
         ])
         && request.resource.data.locked is bool
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid
-        && (
-          request.resource.data.locked == true
-          || (
-            request.resource.data.reason is string
-            && request.resource.data.reason.size() > 0
-          )
-        );
+        && validReason(request.resource.data)
+        && matchingAudit(request.resource.data.auditId,
+          request.resource.data.locked ? 'SONG_LOCKED' : 'SONG_UNLOCKED',
+          'songs/' + songId);
 
       allow delete: if false;
     }
@@ -182,6 +197,7 @@ service cloud.firestore {
     match /auditLogs/{logId} {
       allow read: if canManagePlatform();
       allow create: if canManageSongs()
+        && request.resource.data.keys().hasOnly(['actorUid', 'action', 'target', 'details', 'createdAt'])
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.action is string
         && request.resource.data.target is string
