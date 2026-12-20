@@ -830,8 +830,10 @@ let isSongManager = false;
 let globalSettingsExists = false;
 let globalUnlockExpiresAt = null;
 let unsubscribeSettings = null;
+let libraryExpiryTimer = null;
 
 function renderLibraryLockState() {
+  if (libraryExpiryTimer) clearTimeout(libraryExpiryTimer);
   const expired = !!(globalUnlockExpiresAt && globalUnlockExpiresAt.toMillis && globalUnlockExpiresAt.toMillis() <= Date.now());
   const locked = !globalSettingsExists || window.jwtLibraryIsGloballyLocked !== false || expired;
   window.jwtLibraryIsGloballyLocked = locked;
@@ -841,6 +843,10 @@ function renderLibraryLockState() {
   globalUnlockButton.hidden = !globalSettingsExists || !locked;
   unlockOptions.hidden = !globalSettingsExists || !locked;
   window.jwtLibrarySetLockState?.(locked);
+  if (!locked && globalUnlockExpiresAt && globalUnlockExpiresAt.toMillis) {
+    const remaining = globalUnlockExpiresAt.toMillis() - Date.now();
+    if (remaining > 0) libraryExpiryTimer = setTimeout(renderLibraryLockState, remaining + 50);
+  }
 }
 
 function createLockAudit(batch, action, target, details) {
