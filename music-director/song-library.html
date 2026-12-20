@@ -505,6 +505,12 @@ saveData();
 list();
 };
 window.jwtLibrarySetCloudStatus=message=>{$('jwtCloudStatus').textContent=message;};
+window.jwtLibrarySetLockState=locked=>{
+ window.jwtLibraryIsGloballyLocked=!!locked;
+ ['new','import','jwtCloudSync'].forEach(id=>{const el=$(id);if(el)el.disabled=!!locked;});
+ if(locked && !$('editor').classList.contains('hide')) page('library');
+ list();
+};
 window.jwtLibrarySetCloudReady=ready=>{$('jwtCloudSync').disabled=!ready;};
 
 function fresh(){
