@@ -656,6 +656,7 @@ if(document.body.classList.contains('jwt-readonly')){
 alert('Only the Music Director can edit the official song library.');
 return;
 }
+if(window.jwtLibraryIsGloballyLocked || (editId!==null && window.jwtLibrarySongLocks?.[String(editId)]?.locked)){alert('The library or this song is locked. Changes were not saved.');return;}
 const song=draft();
 if(!song.title){
 alert('Please enter a song title.');
