@@ -1,0 +1,197 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function activeMember() {
+      return hasProfile() && profile().status == 'active';
+    }
+
+    // Temporary migration compatibility: existing admin accounts retain
+    // their current access until they are explicitly migrated.
+    function isLegacyAdmin() {
+      return activeMember() && profile().role == 'admin';
+    }
+
+    function isSuperAdmin() {
+      return activeMember() && profile().role == 'super_admin';
+    }
+
+    function isMusicDirector() {
+      return activeMember() && profile().role == 'music_director';
+    }
+
+    function canManageMembers() {
+      return isSuperAdmin() || isMusicDirector() || isLegacyAdmin();
+    }
+
+    function canManagePlatform() {
+      return isSuperAdmin() || isLegacyAdmin();
+    }
+
+    function canManageSongs() {
+      return isSuperAdmin() || isMusicDirector() || isLegacyAdmin();
+    }
+
+    // A missing global settings document is treated as LOCKED (fail closed).
+    function globalLibraryUnlocked() {
+      return exists(/databases/$(database)/documents/settings/songLibrary)
+        && get(/databases/$(database)/documents/settings/songLibrary).data.locked == false
+        && get(/databases/$(database)/documents/settings/songLibrary).data.unlockExpiresAt is timestamp
+        && request.time < get(/databases/$(database)/documents/settings/songLibrary).data.unlockExpiresAt;
+    }
+
+    // A missing per-song lock document means no individual lock.
+    // A present lock document must explicitly say locked == false.
+    function songUnlocked(songId) {
+      return !exists(/databases/$(database)/documents/songLocks/$(songId))
+        || get(/databases/$(database)/documents/songLocks/$(songId)).data.locked == false;
+    }
+
+    function mayEditSong(songId) {
+      return canManageSongs()
+        && globalLibraryUnlocked()
+        && songUnlocked(songId);
+    }
+
+    // USER ACCOUNTS
+    match /users/{userId} {
+      allow read: if signedIn()
+        && (request.auth.uid == userId || canManageMembers());
+
+      // Public registration creates only a pending, ordinary member.
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'email', 'role', 'status', 'memberTypes', 'createdAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'member'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.memberTypes == []
+        && request.resource.data.createdAt == request.time;
+
+      // Super Admin (and temporary legacy admin) can appoint/replace leaders.
+      allow update: if canManagePlatform();
+
+      // Music Directors can approve/reject ordinary members and update
+      // ministry assignments, but cannot change role or protected identity fields.
+      allow update: if (isMusicDirector() || isLegacyAdmin())
+        && resource.data.role == 'member'
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'memberTypes', 'approvedAt'])
+        && (
+          !('status' in request.resource.data)
+          || request.resource.data.status in ['pending', 'active', 'rejected', 'inactive']
+        )
+        && (
+          !('memberTypes' in request.resource.data)
+          || request.resource.data.memberTypes is list
+        );
+
+      // Members may edit only their own display name.
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && resource.data.status == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80;
+
+      allow delete: if canManagePlatform();
+    }
+
+    // OFFICIAL SONG LIBRARY
+    match /songs/{songId} {
+      allow read: if activeMember()
+        && (resource.data.status == 'approved' || canManageSongs());
+
+      // All song mutations require an explicit, unexpired global unlock and
+      // the individual song must not be locked. This applies to Super Admin too.
+      allow create, update, delete: if mayEditSong(songId);
+    }
+
+    // GLOBAL LIBRARY LOCK / UNLOCK CONTROL
+    match /settings/songLibrary {
+      allow read: if activeMember();
+
+      // Locking and unlocking are deliberate admin actions. Unlocks must expire.
+      allow create, update: if canManageSongs()
+        && request.resource.data.keys().hasOnly([
+          'locked', 'unlockExpiresAt', 'updatedAt', 'updatedBy', 'reason'
+        ])
+        && request.resource.data.locked is bool
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && (
+          request.resource.data.locked == true
+          || (
+            request.resource.data.unlockExpiresAt is timestamp
+            && request.resource.data.unlockExpiresAt > request.time
+            && request.resource.data.unlockExpiresAt <= request.time + duration.value(2, 'h')
+            && request.resource.data.reason is string
+            && request.resource.data.reason.size() > 0
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // INDIVIDUAL SONG LOCKS
+    match /songLocks/{songId} {
+      allow read: if activeMember();
+
+      allow create, update: if canManageSongs()
+        && request.resource.data.keys().hasOnly([
+          'locked', 'updatedAt', 'updatedBy', 'reason'
+        ])
+        && request.resource.data.locked is bool
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && (
+          request.resource.data.locked == true
+          || (
+            request.resource.data.reason is string
+            && request.resource.data.reason.size() > 0
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Audit records are append-only. Client writes are attributed to the
+    // authenticated actor; trusted server-side audit is recommended for production.
+    match /auditLogs/{logId} {
+      allow read: if canManagePlatform();
+      allow create: if canManageSongs()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.target is string
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Deny all collections not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
