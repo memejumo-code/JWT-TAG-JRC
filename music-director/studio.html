@@ -1732,7 +1732,7 @@ onAuthStateChanged(auth, async user => {
     const profile = profileSnap.data();
     if (profile.status !== "active") throw new Error("JWT membership is not active.");
     const role = String(profile.role || "member").toLowerCase();
-    if (role !== "admin" && role !== "music_director") {
+    if (role !== "admin" && role !== "music_director" && role !== "super_admin") {
       window.location.replace("../member-dashboard.html");
       return;
     }
