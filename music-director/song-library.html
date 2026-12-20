@@ -812,7 +812,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, writeBatch
+  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, writeBatch, query, where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
@@ -1078,7 +1078,13 @@ unsubscribeSongLocks=onSnapshot(collection(db,"songLocks"),snapshot=>{
 },error=>console.warn("JWT song lock listener failed:",error));
 
 if (unsubscribeSongs) unsubscribeSongs();
-    unsubscribeSongs = onSnapshot(collection(db, "songs"), snapshot => {
+    // Members must query only approved songs because Firestore rules are not filters.
+    // Song managers retain full library visibility for drafting and administration.
+    const songsCollection = collection(db, "songs");
+    const songsQuery = isAdmin
+      ? songsCollection
+      : query(songsCollection, where("status", "==", "approved"));
+    unsubscribeSongs = onSnapshot(songsQuery, snapshot => {
       const cloudSongs = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       window.jwtLibraryMergeCloud?.(cloudSongs);
       if (!migrationInProgress && Date.now() > syncStatusUntil) cloudStatus(snapshot.metadata.fromCache ? cloudSongs.length + " cached cloud song(s) shown; waiting for server verification." : cloudSongs.length + " cloud song(s) confirmed by Firestore server. Local-only songs are preserved.");
