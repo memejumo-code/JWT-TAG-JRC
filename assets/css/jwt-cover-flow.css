@@ -1,19 +1,27 @@
-/* JWT Cover Flow — shared visual system */
-.jwt-coverflow{--cf-card:var(--panel,#173f34);--cf-ink:var(--ink,#f7f3e8);--cf-muted:var(--muted,#c9d6ce);--cf-accent:var(--gold,#d4af62);--cf-radius:20px;position:relative;width:100%;color:var(--cf-ink);font:inherit;touch-action:pan-y;user-select:none}
-.jwt-coverflow__stage{position:relative;min-height:270px;display:flex;align-items:center;justify-content:center;perspective:1100px;overflow:hidden;padding:18px 8px 12px;touch-action:pan-y;overscroll-behavior:contain}
-.jwt-coverflow__track{position:relative;width:100%;max-width:720px;height:230px;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;isolation:isolate}
-.jwt-coverflow__card{position:absolute;left:50%;top:50%;width:min(58%,260px);min-width:0;height:190px;transform-style:preserve-3d;transform:translate(-50%,-50%);border:1px solid color-mix(in srgb,var(--cf-accent) 45%,transparent);border-radius:var(--cf-radius);background:linear-gradient(145deg,color-mix(in srgb,var(--cf-card) 94%,white),var(--cf-card));box-shadow:0 18px 38px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .35s,filter .35s;cursor:pointer;overflow:hidden}
-.jwt-coverflow__card::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff18,transparent 42%,#0002);pointer-events:none}
-.jwt-coverflow__card[aria-current="true"]{border-color:var(--cf-accent);box-shadow:0 22px 48px #0007,0 0 0 1px var(--cf-accent);filter:none!important}\n.jwt-coverflow__card:hover{border-color:var(--cf-accent)}\n.jwt-coverflow__controls button:disabled{opacity:.38;cursor:not-allowed}\n.jwt-coverflow__controls button:not(:disabled):active{transform:translateY(1px) scale(.97)}
-.jwt-coverflow__title{font-size:clamp(17px,2.6vw,23px);font-weight:800;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
-.jwt-coverflow__meta{font-size:12px;color:var(--cf-muted);margin-top:10px;letter-spacing:.04em}
-.jwt-coverflow__index{font-size:11px;color:var(--cf-accent);margin-top:14px;letter-spacing:.12em}
-.jwt-coverflow__controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
-.jwt-coverflow__controls button{min-width:44px;min-height:42px;border:1px solid var(--cf-accent);border-radius:12px;background:var(--cf-card);color:var(--cf-ink);font:inherit;font-weight:700;padding:8px 14px;cursor:pointer}
-.jwt-coverflow__controls button:focus-visible,.jwt-coverflow__card:focus-visible{outline:3px solid var(--cf-accent);outline-offset:4px}
-.jwt-coverflow__position{min-width:74px;text-align:center;color:var(--cf-muted);font-size:13px}
+/* JWT Cover Flow — immersive album carousel */
+.jwt-coverflow{--cf-card:var(--panel,#173f34);--cf-ink:var(--ink,#f7f3e8);--cf-muted:var(--muted,#c9d6ce);--cf-accent:var(--gold,#d4af62);position:relative;width:100%;color:var(--cf-ink);font:inherit;user-select:none}
+.jwt-coverflow__stage{position:relative;min-height:340px;display:flex;align-items:center;justify-content:center;perspective:1500px;overflow:hidden;padding:24px 0 18px;isolation:isolate;touch-action:pan-y;overscroll-behavior:contain}
+.jwt-coverflow__stage:before{content:"";position:absolute;inset:8% 4%;z-index:-2;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--cf-accent) 20%,transparent),transparent 57%);filter:blur(16px);pointer-events:none}
+.jwt-coverflow__stage:after{content:"";position:absolute;left:4%;right:4%;bottom:23px;height:28px;z-index:-1;background:radial-gradient(ellipse,#0008,transparent 70%);filter:blur(9px);pointer-events:none}
+.jwt-coverflow__track{position:relative;width:100%;max-width:900px;height:290px;transform-style:preserve-3d;isolation:isolate}
+.jwt-coverflow__card{position:absolute;left:50%;top:48%;width:clamp(154px,27%,238px);height:250px;transform:translate(-50%,-50%);transform-style:preserve-3d;border:1px solid color-mix(in srgb,var(--cf-accent) 48%,transparent);border-radius:17px;background:linear-gradient(145deg,color-mix(in srgb,var(--cf-card) 94%,white),var(--cf-card));color:var(--cf-ink);box-shadow:0 22px 48px #0007;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:18px 14px 20px;transition:transform .72s cubic-bezier(.18,.78,.22,1),opacity .58s ease,filter .58s ease,box-shadow .58s ease;cursor:pointer;overflow:hidden;backface-visibility:hidden}
+.jwt-coverflow__card:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,var(--cover-a,#315b4c),var(--cover-b,#101c19));opacity:.96;z-index:-2}
+.jwt-coverflow__card:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#ffffff35,transparent 35%,transparent 68%,#0005);pointer-events:none;z-index:2}
+.jwt-coverflow__art{position:absolute;inset:0 0 30%;display:grid;place-items:center;overflow:hidden;z-index:0}
+.jwt-coverflow__art:before{content:"";width:72%;aspect-ratio:1;border-radius:50%;border:1px solid #ffffff55;background:repeating-radial-gradient(circle at center,#ffffff18 0 2px,transparent 3px 9px);box-shadow:0 0 34px #0005,inset 0 0 28px #ffffff18}
+.jwt-coverflow__art:after{content:"";position:absolute;width:42%;aspect-ratio:1;border-radius:50%;border:1px solid #ffffff55;background:radial-gradient(circle,#ffffffaa 0 3%,#ffffff20 4% 10%,transparent 11%);transform:rotate(-24deg)}
+.jwt-coverflow__monogram{position:absolute;top:13px;left:14px;font-size:11px;letter-spacing:.22em;font-weight:800;color:#ffffffc9;z-index:1}
+.jwt-coverflow__title{position:relative;z-index:3;font-size:clamp(15px,2vw,19px);font-weight:800;line-height:1.2;overflow-wrap:anywhere;max-width:100%;text-shadow:0 2px 8px #0008}
+.jwt-coverflow__meta{position:relative;z-index:3;font-size:11px;color:#ffffffc9;margin-top:8px;letter-spacing:.06em}
+.jwt-coverflow__index{position:relative;z-index:3;font-size:10px;color:var(--cf-accent);margin-top:11px;letter-spacing:.16em}
+.jwt-coverflow__card[aria-current=true]{border-color:var(--cf-accent);box-shadow:0 28px 65px #0009,0 0 0 1px var(--cf-accent),0 0 36px color-mix(in srgb,var(--cf-accent) 28%,transparent)}
+.jwt-coverflow__card:focus-visible,.jwt-coverflow__controls button:focus-visible{outline:3px solid var(--cf-accent);outline-offset:4px}
+.jwt-coverflow__controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:2px}
+.jwt-coverflow__controls button{min-width:46px;min-height:44px;border:1px solid var(--cf-accent);border-radius:50%;background:var(--cf-card);color:var(--cf-ink);font:inherit;font-size:20px;font-weight:700;padding:7px 13px;cursor:pointer;transition:transform .2s,background .2s}
+.jwt-coverflow__controls button:disabled{opacity:.35;cursor:not-allowed}
+.jwt-coverflow__controls button:not(:disabled):active{transform:scale(.92)}
+.jwt-coverflow__position{min-width:78px;text-align:center;color:var(--cf-muted);font-size:13px;font-variant-numeric:tabular-nums}
 .jwt-coverflow__empty{padding:34px;text-align:center;color:var(--cf-muted)}
-@media(max-width:600px){.jwt-coverflow__stage{min-height:238px;padding:12px 2px 8px;perspective:850px}.jwt-coverflow__track{height:205px}.jwt-coverflow__card{width:64%;height:168px;padding:15px;border-radius:16px}.jwt-coverflow__card[data-distance="1"]{opacity:.58}.jwt-coverflow__controls{gap:9px}.jwt-coverflow__controls button{min-width:46px;min-height:46px;padding:8px 12px}}
-@media(max-width:360px){.jwt-coverflow__card{width:70%;height:158px;padding:12px}.jwt-coverflow__title{font-size:16px}.jwt-coverflow__meta{font-size:11px}.jwt-coverflow__stage{min-height:225px}.jwt-coverflow__track{height:190px}}
-@media(min-width:900px){.jwt-coverflow__stage{perspective:1250px}.jwt-coverflow__card{height:200px}}
-@media(prefers-reduced-motion:reduce){.jwt-coverflow__card,.jwt-coverflow__controls button{transition:none;animation:none}}
+@media(max-width:600px){.jwt-coverflow__stage{min-height:290px;padding:14px 0 12px;perspective:1100px}.jwt-coverflow__track{height:250px}.jwt-coverflow__card{width:clamp(142px,47%,190px);height:218px;border-radius:15px;padding:14px 11px 17px}.jwt-coverflow__art{inset:0 0 29%}.jwt-coverflow__controls{gap:10px}.jwt-coverflow__controls button{min-width:46px;min-height:46px}}
+@media(max-width:360px){.jwt-coverflow__stage{min-height:270px}.jwt-coverflow__track{height:230px}.jwt-coverflow__card{height:202px;width:52%}}
+@media(prefers-reduced-motion:reduce){.jwt-coverflow__card,.jwt-coverflow__controls button{transition:none!important;animation:none!important}}
