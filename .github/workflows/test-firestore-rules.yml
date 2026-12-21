@@ -11,6 +11,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "firebase.json"
+      - "functions/**"
       - ".github/workflows/test-firestore-rules.yml"
   workflow_dispatch:
 
@@ -37,6 +38,11 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Check Firebase Functions syntax
+        run: |
+          npm install --prefix functions
+          npm run lint --prefix functions
 
       - name: Run Firestore Emulator rules tests
         run: npm run test:rules
