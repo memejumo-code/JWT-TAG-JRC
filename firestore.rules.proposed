@@ -263,7 +263,7 @@ service cloud.firestore {
           && resource.data.action in [
             'SONG_CREATED', 'SONG_UPDATED', 'SONG_LOCKED', 'SONG_UNLOCKED',
             'GLOBAL_LIBRARY_INITIALIZED_LOCKED', 'GLOBAL_LIBRARY_LOCKED',
-            'GLOBAL_LIBRARY_UNLOCKED'
+            'GLOBAL_LIBRARY_UNLOCKED', 'SERVICE_PLAYLIST_CREATED', 'SERVICE_PLAYLIST_UPDATED'
           ]);
       allow create: if canManageSongs()
         && request.resource.data.keys().hasOnly(['actorUid', 'action', 'target', 'details', 'createdAt'])
@@ -272,6 +272,66 @@ service cloud.firestore {
         && request.resource.data.target is string
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
+    }
+
+    // SHARED SERVICE PLAYLISTS
+    // Published programmes are visible to active JWT members and authorised
+    // projector accounts. Only the active Music Director may create or change them.
+    function validServicePlaylist(data) {
+      return data.keys().hasOnly([
+          'title', 'date', 'theme', 'songIds', 'status',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt', 'auditId'
+        ])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && data.date is string
+        && data.date.size() <= 20
+        && data.theme is string
+        && data.theme.size() <= 200
+        && data.songIds is list
+        && data.songIds.size() > 0
+        && data.songIds.size() <= 100
+        && data.status in ['draft', 'published', 'archived']
+        && data.createdBy is string
+        && data.updatedBy is string
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time
+        && data.auditId is string;
+    }
+
+    match /servicePlaylists/{playlistId} {
+      allow get, list: if activeMember()
+        && (resource.data.status == 'published' || isMusicDirector());
+
+      allow create: if isMusicDirector()
+        && validServicePlaylist(request.resource.data)
+        && request.resource.data.status == 'draft'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && matchingAudit(
+          request.resource.data.auditId,
+          'SERVICE_PLAYLIST_CREATED',
+          'servicePlaylists/' + playlistId
+        );
+
+      allow update: if isMusicDirector()
+        && validServicePlaylist(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'date', 'theme', 'songIds', 'status',
+          'updatedBy', 'updatedAt', 'auditId'
+        ])
+        && matchingAudit(
+          request.resource.data.auditId,
+          'SERVICE_PLAYLIST_UPDATED',
+          'servicePlaylists/' + playlistId
+        );
+
+      allow delete: if false;
     }
 
     // PROJECTOR PAIRING AND REMOTE CONTROL
