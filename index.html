@@ -43,7 +43,39 @@ function renderProgrammes(){$("programmeList").innerHTML=programmes.map(p=>'<div
 document.addEventListener("click",e=>{const b=e.target.closest("[data-programme-move]");if(!b||b.disabled)return;moveProgrammeSong(b.dataset.programmeMove,Number(b.dataset.index),Number(b.dataset.step));});
 function fillProgrammes(){let old=$('operatorProgramme').value;let ready=programmes.filter(p=>p.status!=='draft');$('operatorProgramme').innerHTML='<option value="">Select an approved programme…</option>'+ready.map(p=>`<option value="${p.id}">${esc(p.date)} — ${esc(p.title)}</option>`).join('');if(ready.some(p=>p.id===old))$('operatorProgramme').value=old;renderOperator()}
 function renderOperator(){let p=programmes.find(x=>x.id===$('operatorProgramme').value);$('operatorInfo').innerHTML=p?`<h3>${esc(p.title)}</h3><p class="muted">${esc(p.date||'')} · ${esc(p.theme||'')}</p><ol>${p.songIds.map(id=>songs.find(s=>s.id===id)).filter(Boolean).map(s=>`<li>${esc(s.title)}</li>`).join('')}</ol><p class="muted">${p.songIds.length} song entries</p>`:'<p class="muted">No programme selected.</p>'}
-function exportBackup(){let d={app:'JWT-TAG-JRC',version:'0.2',exportedAt:new Date().toISOString(),songs,programmes},b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='JWT-service-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function jwtBackupDigest(value){
+if(!globalThis.crypto?.subtle)throw new Error('Secure checksum support is unavailable in this browser. Open JWT over HTTPS and try again.');
+const bytes=new TextEncoder().encode(JSON.stringify(value));
+const digest=await crypto.subtle.digest('SHA-256',bytes);
+return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+async function exportBackup(){
+try{
+const payload={songs,programmes};
+const backup={
+app:'JWT-TAG-JRC',
+format:'jwt-service-backup',
+schemaVersion:1,
+version:'1.0',
+exportedAt:new Date().toISOString(),
+exportedFrom:'JWT Service Planner',
+metadata:{
+songCount:songs.length,
+programmeCount:programmes.length,
+approvedProgrammeCount:programmes.filter(p=>p?.status==='approved').length,
+draftProgrammeCount:programmes.filter(p=>(p?.status||'draft')==='draft').length
+},
+integrity:{algorithm:'SHA-256',digest:await jwtBackupDigest(payload)},
+...payload
+};
+const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob),anchor=document.createElement('a');
+anchor.href=url;anchor.download='JWT-service-backup-'+new Date().toISOString().slice(0,10)+'.json';
+document.body.appendChild(anchor);anchor.click();anchor.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1500);
+alert('Backup exported successfully. '+songs.length+' songs and '+programmes.length+' programmes included. Integrity checksum added.');
+}catch(error){alert('Backup export failed: '+(error.message||error));}
+}
 function importBackup(){
 const file=$('backupFile').files[0];
 if(!file)return alert('Choose a JWT JSON backup file first.');
@@ -52,6 +84,11 @@ reader.onload=()=>{
 try{
 const data=JSON.parse(reader.result);
 if(!data||data.app!=='JWT-TAG-JRC'||!Array.isArray(data.songs)||!Array.isArray(data.programmes))throw new Error('Unsupported backup structure.');
+if(data.integrity?.algorithm==='SHA-256'){
+const actualDigest=await jwtBackupDigest({songs:data.songs,programmes:data.programmes});
+if(typeof data.integrity.digest!=='string'||actualDigest!==data.integrity.digest)throw new Error('Backup integrity check failed. The file may have been changed or corrupted.');
+}else if(data.integrity)throw new Error('Unsupported backup integrity algorithm.');
+if(data.metadata&&(data.metadata.songCount!==undefined&&data.metadata.songCount!==data.songs.length||data.metadata.programmeCount!==undefined&&data.metadata.programmeCount!==data.programmes.length))throw new Error('Backup record counts do not match its contents.');
 const validSong=s=>s&&typeof s==='object'&&!Array.isArray(s)&&s.id!==undefined&&s.id!==null&&String(s.id).trim()&&typeof s.title==='string'&&s.title.trim();
 const validProgramme=p=>p&&typeof p==='object'&&!Array.isArray(p)&&p.id!==undefined&&p.id!==null&&String(p.id).trim()&&typeof p.title==='string'&&p.title.trim()&&Array.isArray(p.songIds)&&p.songIds.every(id=>id!==undefined&&id!==null);
 if(!data.songs.every(validSong)||!data.programmes.every(validProgramme))throw new Error('One or more records are incomplete.');
