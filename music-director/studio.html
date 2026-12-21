@@ -608,7 +608,7 @@ footer{
    <button type="button" class="primary action" id="importArrangements" disabled>Import new arrangements</button>
    <button type="button" class="action" id="cancelImport">Cancel</button>
   </div>
-  <div id="arrList"></div>
+  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="arrListMode">List view</button><button type="button" class="action" id="arrCoverMode">Cover Flow</button></div><div id="arrCoverPanel" hidden><div id="arrCoverFlow"></div><div class="panel" id="arrCoverDetails" aria-live="polite">Select an arrangement to view its details.</div><button type="button" class="primary action" id="arrCoverEdit" disabled>Edit selected arrangement</button></div><div id="arrList"></div>
  </div>
 
 </section>
@@ -706,7 +706,7 @@ footer{
 
  <div class="panel">
   <h3>Rehearsal record</h3>
-  <div id="rehList"></div>
+  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="rehListMode">List view</button><button type="button" class="action" id="rehCoverMode">Cover Flow</button></div><div id="rehCoverPanel" hidden><div id="rehCoverFlow"></div><div class="panel" id="rehCoverDetails" aria-live="polite">Select a rehearsal record.</div></div><div id="rehList"></div>
  </div>
 
 </section>
@@ -1492,7 +1492,7 @@ $("cancelImport").addEventListener("click",()=>{
  resetArrangementImport("Import cancelled. Your saved arrangements were not changed.");
 });
 
-function renderArrangements(){
+function renderArrangementList(){
 
  const box=$("arrList");
 
@@ -1568,6 +1568,60 @@ function renderArrangements(){
  });
 }
 
+/* SHARED COVER FLOW — ARRANGEMENTS & REHEARSAL RECORDS */
+let arrViewMode='list',arrCoverInstance=null,selectedCoverArrangement=null;
+let rehViewMode='list',rehCoverInstance=null;
+function showArrangementCoverDetails(item){
+ selectedCoverArrangement=item;
+ const host=$("arrCoverDetails");host.replaceChildren();
+ $("arrCoverEdit").disabled=!item;
+ if(!item){host.textContent="No arrangements saved yet.";return;}
+ const h=document.createElement("h3");h.textContent=item.title||"Untitled arrangement";
+ const meta=document.createElement("p");meta.className="muted";meta.textContent=[item.key||"Key not set",item.tempo?item.tempo+" BPM":"Tempo not set",item.librarySongId?"Linked to official song library":"Not linked"].join(" · ");
+ const sections=[["Vocals",item.vocals],["Keyboard",item.keys],["Guitar",item.guitar],["Bass",item.bass],["Drums / Percussion",item.drums],["MD Cues",item.other]];
+ host.append(h,meta);
+ sections.forEach(([label,value])=>{if(value){const p=document.createElement("p");p.textContent=label+": "+value;host.append(p);}});
+}
+function setArrangementView(mode){
+ arrViewMode=mode==="coverflow"?"coverflow":"list";
+ $("arrList").hidden=arrViewMode!=="list";$("arrCoverPanel").hidden=arrViewMode!=="coverflow";
+ $("arrListMode").setAttribute("aria-pressed",String(arrViewMode==="list"));$("arrCoverMode").setAttribute("aria-pressed",String(arrViewMode==="coverflow"));
+ renderArrangements();
+}
+$("arrListMode").addEventListener("click",()=>setArrangementView("list"));
+$("arrCoverMode").addEventListener("click",()=>setArrangementView("coverflow"));
+$("arrCoverEdit").addEventListener("click",()=>{if(selectedCoverArrangement)editArrangement(selectedCoverArrangement.id);});
+function renderArrangements(){
+ renderArrangementList();if(arrViewMode!=="coverflow")return;
+ const items=read(KEYS.arrangements).slice().reverse();
+ if(!arrCoverInstance)arrCoverInstance=JWT.createCoverFlow({root:$("arrCoverFlow"),items,getTitle:x=>x.title||"Untitled arrangement",getMeta:x=>(x.key||"Key not set")+" · "+(x.tempo?x.tempo+" BPM":"Tempo not set"),onSelect:showArrangementCoverDetails,emptyText:"No arrangements saved yet."});
+ else arrCoverInstance.setItems(items);
+ const index=Math.min(arrCoverInstance.getIndex(),items.length-1);showArrangementCoverDetails(items.length?items[Math.max(0,index)]:null);
+}
+function showRehearsalCoverDetails(item){
+ const host=$("rehCoverDetails");host.replaceChildren();
+ if(!item){host.textContent="No rehearsal notes saved yet.";return;}
+ const h=document.createElement("h3");h.textContent=item.song||"Rehearsal";
+ const date=document.createElement("p");date.className="muted";date.textContent=item.date||"Date not specified";
+ const obs=document.createElement("p");obs.textContent="Observation: "+(item.observation||"No observation recorded");
+ host.append(h,date,obs);
+ if(item.action){const action=document.createElement("p");action.textContent="Follow-up: "+item.action;host.append(action);}
+}
+function setRehearsalView(mode){
+ rehViewMode=mode==="coverflow"?"coverflow":"list";
+ $("rehList").hidden=rehViewMode!=="list";$("rehCoverPanel").hidden=rehViewMode!=="coverflow";
+ $("rehListMode").setAttribute("aria-pressed",String(rehViewMode==="list"));$("rehCoverMode").setAttribute("aria-pressed",String(rehViewMode==="coverflow"));
+ renderRehearsals();
+}
+$("rehListMode").addEventListener("click",()=>setRehearsalView("list"));
+$("rehCoverMode").addEventListener("click",()=>setRehearsalView("coverflow"));
+function renderRehearsals(){
+ renderRehearsalList();if(rehViewMode!=="coverflow")return;
+ const items=read(KEYS.rehearsals).slice().reverse();
+ if(!rehCoverInstance)rehCoverInstance=JWT.createCoverFlow({root:$("rehCoverFlow"),items,getTitle:x=>x.song||"Rehearsal",getMeta:x=>x.date||"Date not specified",onSelect:showRehearsalCoverDetails,emptyText:"No rehearsal notes saved yet."});
+ else rehCoverInstance.setItems(items);
+ const index=Math.min(rehCoverInstance.getIndex(),items.length-1);showRehearsalCoverDetails(items.length?items[Math.max(0,index)]:null);
+}
 $("saveArrangement").addEventListener("click",saveArrangement);
 
 $("clearArrangement").addEventListener("click",clearArrangementForm);
@@ -1622,7 +1676,7 @@ function deleteRehearsal(id){
  }
 }
 
-function renderRehearsals(){
+function renderRehearsalList(){
 
  const box=$("rehList");
 
