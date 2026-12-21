@@ -410,6 +410,53 @@ test("Super Admin can edit songs only while Music Director delegation is active"
   await assertSucceeds(batch.commit());
 });
 
+test("Music Director cannot grant Super Admin song-edit access beyond 24 hours", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const batch = writeBatch(db);
+  const auditId = "audit-delegation-too-long";
+  batch.set(doc(db, "settings", "songEditorAccess"), {
+    enabled: true,
+    reason: "Attempted delegation beyond maximum duration",
+    expiresAt: new Date(Date.now() + 25 * 60 * 60 * 1000),
+    updatedAt: serverTimestamp(),
+    updatedBy: "md-1",
+    auditId
+  });
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "md-1",
+    action: "SUPER_ADMIN_SONG_EDIT_ACCESS_GRANTED",
+    target: "settings/songEditorAccess",
+    details: "Attempted 25-hour delegation",
+    createdAt: serverTimestamp()
+  });
+  await assertFails(batch.commit());
+});
+
+test("Music Director cannot grant Super Admin song-edit access without an expiry timestamp", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const batch = writeBatch(db);
+  const auditId = "audit-delegation-no-expiry";
+  batch.set(doc(db, "settings", "songEditorAccess"), {
+    enabled: true,
+    reason: "Delegation missing expiry",
+    updatedAt: serverTimestamp(),
+    updatedBy: "md-1",
+    auditId
+  });
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "md-1",
+    action: "SUPER_ADMIN_SONG_EDIT_ACCESS_GRANTED",
+    target: "settings/songEditorAccess",
+    details: "Delegation without expiry",
+    createdAt: serverTimestamp()
+  });
+  await assertFails(batch.commit());
+});
+
 test("expired Super Admin song-edit delegation does not authorise song updates", async () => {
   await testEnv.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
