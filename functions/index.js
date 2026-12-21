@@ -1,0 +1,210 @@
+import { initializeApp } from "firebase-admin/app";
+import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { setGlobalOptions } from "firebase-functions/v2";
+import { createHash, randomInt, randomUUID } from "node:crypto";
+
+initializeApp();
+const db = getFirestore();
+
+setGlobalOptions({
+  region: "africa-south1",
+  maxInstances: 5
+});
+
+const PAIRING_TTL_MS = 5 * 60 * 1000;
+const CODE_ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
+const MAX_CODE_ATTEMPTS = 5;
+
+function requireAuth(request) {
+  if (!request.auth?.uid) {
+    throw new HttpsError("unauthenticated", "Sign in to JWT first.");
+  }
+  return request.auth.uid;
+}
+
+async function getActiveProfile(uid) {
+  const snap = await db.collection("users").doc(uid).get();
+  if (!snap.exists || snap.data()?.status !== "active") {
+    throw new HttpsError("permission-denied", "An active JWT membership is required.");
+  }
+  return snap.data();
+}
+
+async function requireMusicDirector(uid) {
+  const profile = await getActiveProfile(uid);
+  if (profile.role !== "music_director") {
+    throw new HttpsError("permission-denied", "Only the Music Director can pair or control the projector.");
+  }
+  return profile;
+}
+
+function hashCode(code) {
+  return createHash("sha256").update(String(code)).digest("hex");
+}
+
+/**
+ * Projector signs in with its own active JWT account and requests a short-lived
+ * pairing code. Only the hash is used as the Firestore document ID.
+ */
+export const createProjectorPairingCode = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const uid = requireAuth(request);
+    await getActiveProfile(uid);
+
+    const code = String(randomInt(0, 1000000)).padStart(6, "0");
+    const codeHash = hashCode(code);
+    const expiresAt = Timestamp.fromMillis(Date.now() + PAIRING_TTL_MS);
+    const codeRef = db.collection("projectorPairingCodes").doc(codeHash);
+    const userRef = db.collection("users").doc(uid);
+
+    await db.runTransaction(async (tx) => {
+      const userSnap = await tx.get(userRef);
+      const data = userSnap.data() || {};
+      const lastIssuedAt = data.projectorPairingIssuedAt?.toMillis?.() || 0;
+      if (Date.now() - lastIssuedAt < 30000) {
+        throw new HttpsError("resource-exhausted", "Please wait before requesting another pairing code.");
+      }
+      tx.set(codeRef, {
+        projectorUid: uid,
+        status: "pending",
+        createdAt: FieldValue.serverTimestamp(),
+        expiresAt
+      });
+      tx.update(userRef, { projectorPairingIssuedAt: FieldValue.serverTimestamp() });
+    });
+
+    return { code, expiresAt: expiresAt.toDate().toISOString() };
+  }
+);
+
+/**
+ * Music Director redeems the six-digit code. The code is single-use and
+ * short-lived. A successful redemption creates a session bound to both UIDs.
+ */
+export const pairProjector = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const mdUid = requireAuth(request);
+    await requireMusicDirector(mdUid);
+
+    const code = String(request.data?.code || "").trim();
+    if (!/^\d{6}$/.test(code)) {
+      throw new HttpsError("invalid-argument", "Enter the six-digit projector code.");
+    }
+
+    const codeHash = hashCode(code);
+    const codeRef = db.collection("projectorPairingCodes").doc(codeHash);
+    const sessionId = randomUUID();
+    const sessionRef = db.collection("projectorSessions").doc(sessionId);
+
+    await db.runTransaction(async (tx) => {
+      const codeSnap = await tx.get(codeRef);
+      if (!codeSnap.exists) {
+        throw new HttpsError("not-found", "Pairing code not found or expired.");
+      }
+      const pairing = codeSnap.data();
+      if (pairing.status !== "pending" || pairing.expiresAt.toMillis() <= Date.now()) {
+        throw new HttpsError("failed-precondition", "Pairing code has expired or was already used.");
+      }
+
+      tx.update(codeRef, {
+        status: "paired",
+        pairedBy: mdUid,
+        pairedAt: FieldValue.serverTimestamp(),
+        sessionId
+      });
+      tx.create(sessionRef, {
+        status: "active",
+        mdUid,
+        projectorUid: pairing.projectorUid,
+        createdAt: FieldValue.serverTimestamp(),
+        lastCommandSequence: 0
+      });
+    });
+
+    return { sessionId, status: "paired" };
+  }
+);
+
+/**
+ * MD sends an allow-listed projector command. Projector clients will later
+ * subscribe to their own paired session and acknowledge command IDs.
+ */
+export const sendProjectorCommand = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const mdUid = requireAuth(request);
+    await requireMusicDirector(mdUid);
+
+    const sessionId = String(request.data?.sessionId || "");
+    const command = String(request.data?.command || "");
+    const allowed = new Set([
+      "PREVIOUS_SONG", "NEXT_SONG",
+      "PREVIOUS_SECTION", "NEXT_SECTION",
+      "TOGGLE_LYRICS_CHORDS", "BLACK_SCREEN", "RESUME_DISPLAY"
+    ]);
+    if (!sessionId || !allowed.has(command)) {
+      throw new HttpsError("invalid-argument", "Invalid projector session or command.");
+    }
+
+    const sessionRef = db.collection("projectorSessions").doc(sessionId);
+    const commandRef = sessionRef.collection("commands").doc();
+    await db.runTransaction(async (tx) => {
+      const sessionSnap = await tx.get(sessionRef);
+      if (!sessionSnap.exists) {
+        throw new HttpsError("not-found", "Projector session not found.");
+      }
+      const session = sessionSnap.data();
+      if (session.status !== "active" || session.mdUid !== mdUid) {
+        throw new HttpsError("permission-denied", "This projector session is not controlled by your account.");
+      }
+      const sequence = Number(session.lastCommandSequence || 0) + 1;
+      tx.update(sessionRef, {
+        lastCommandSequence: sequence,
+        lastCommandAt: FieldValue.serverTimestamp()
+      });
+      tx.create(commandRef, {
+        command,
+        sequence,
+        status: "pending",
+        issuedBy: mdUid,
+        createdAt: FieldValue.serverTimestamp()
+      });
+    });
+
+    return { accepted: true, commandId: commandRef.id };
+  }
+);
+
+/**
+ * MD revokes a session immediately. Projector listeners must stop accepting
+ * commands when status changes from active.
+ */
+export const revokeProjectorSession = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const mdUid = requireAuth(request);
+    await requireMusicDirector(mdUid);
+
+    const sessionId = String(request.data?.sessionId || "");
+    if (!sessionId) {
+      throw new HttpsError("invalid-argument", "A projector session is required.");
+    }
+
+    const sessionRef = db.collection("projectorSessions").doc(sessionId);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(sessionRef);
+      if (!snap.exists || snap.data()?.mdUid !== mdUid) {
+        throw new HttpsError("not-found", "Projector session not found.");
+      }
+      tx.update(sessionRef, {
+        status: "revoked",
+        revokedAt: FieldValue.serverTimestamp(),
+        revokedBy: mdUid
+      });
+    });
+    return { revoked: true };
+  }
+);
