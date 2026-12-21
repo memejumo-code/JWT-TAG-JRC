@@ -25,3 +25,6 @@
 @media(max-width:600px){.jwt-coverflow__stage{min-height:290px;padding:14px 0 12px;perspective:1100px}.jwt-coverflow__track{height:250px}.jwt-coverflow__card{width:clamp(142px,47%,190px);height:218px;border-radius:15px;padding:14px 11px 17px}.jwt-coverflow__art{inset:0 0 29%}.jwt-coverflow__controls{gap:10px}.jwt-coverflow__controls button{min-width:46px;min-height:46px}}
 @media(max-width:360px){.jwt-coverflow__stage{min-height:270px}.jwt-coverflow__track{height:230px}.jwt-coverflow__card{height:202px;width:52%}}
 @media(prefers-reduced-motion:reduce){.jwt-coverflow__card,.jwt-coverflow__controls button{transition:none!important;animation:none!important}}
+
+/* Newly introduced covers fade into their assigned 3D positions. */
+.jwt-coverflow__card.jwt-coverflow__entering{opacity:0!important;transition:none!important;transform:translate(-50%,-50%) scale(.82)!important}
