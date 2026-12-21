@@ -826,6 +826,16 @@ footer{
   <p id="songEditDelegationStatus" class="muted" role="status">Checking permission status…</p>
   <label for="songEditDelegationReason">Reason / authorisation note</label>
   <input id="songEditDelegationReason" maxlength="200" placeholder="Enter the reason for granting or revoking access">
+  <label for="songEditDelegationDuration">Delegation duration</label>
+  <select id="songEditDelegationDuration">
+   <option value="15">15 minutes</option>
+   <option value="30">30 minutes</option>
+   <option value="60" selected>1 hour</option>
+   <option value="120">2 hours</option>
+   <option value="240">4 hours</option>
+   <option value="480">8 hours</option>
+   <option value="1440">24 hours (maximum)</option>
+  </select>
   <div class="actions">
    <button type="button" class="primary action" id="grantSongEditAccess">Grant Super Admin editing</button>
    <button type="button" class="action" id="revokeSongEditAccess">Revoke Super Admin editing</button>
@@ -1889,7 +1899,7 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 <script type="module">
 import { auth, db } from "../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { doc, getDoc, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, getDoc, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
 const delegationPanel = document.getElementById("songEditDelegationPanel");
@@ -1965,10 +1975,14 @@ function startPendingMemberNotifications() {
 async function refreshSongEditDelegation() {
   try {
     const snap = await getDoc(doc(db, "settings", "songEditorAccess"));
-    const enabled = snap.exists() && snap.data().enabled === true;
+    const data = snap.exists() ? snap.data() : {};
+    const enabled = data.enabled === true
+      && data.expiresAt?.toMillis?.() > Date.now();
     delegationStatus.textContent = enabled
-      ? "STATUS: GRANTED — Super Admin may edit songs while the library is unlocked."
-      : "STATUS: NOT GRANTED — Super Admin cannot edit official songs.";
+      ? "STATUS: GRANTED — expires " + new Date(data.expiresAt.toMillis()).toLocaleString() + "."
+      : data.enabled === true
+        ? "STATUS: EXPIRED — Super Admin cannot edit official songs."
+        : "STATUS: NOT GRANTED — Super Admin cannot edit official songs.";
     document.getElementById("grantSongEditAccess").disabled = enabled;
     document.getElementById("revokeSongEditAccess").disabled = !enabled;
   } catch (error) {
@@ -1991,9 +2005,14 @@ async function setSongEditDelegation(enabled) {
     : "SUPER_ADMIN_SONG_EDIT_ACCESS_REVOKED";
   const auditRef = doc(collection(db, "auditLogs"));
   const batch = writeBatch(db);
+  const durationMinutes = Number(document.getElementById("songEditDelegationDuration").value) || 60;
+  const expiresAt = enabled
+    ? Timestamp.fromMillis(Date.now() + Math.min(Math.max(durationMinutes, 15), 1440) * 60 * 1000)
+    : Timestamp.fromMillis(Date.now());
   batch.set(doc(db, "settings", "songEditorAccess"), {
     enabled,
     reason,
+    expiresAt,
     updatedAt: serverTimestamp(),
     updatedBy: currentUser.uid,
     auditId: auditRef.id
