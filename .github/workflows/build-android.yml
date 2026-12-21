@@ -184,11 +184,19 @@ jobs:
           from pathlib import Path
           p = Path("app/src/main/assets/index.html")
           s = p.read_text(encoding="utf-8")
-          old = "function exportBackup(){let d={app:'JWT-TAG-JRC',version:'0.2',exportedAt:new Date().toISOString(),songs,programmes},b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='JWT-service-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}"
-          new = """function exportBackup(){let d={app:'JWT-TAG-JRC',version:'0.2',exportedAt:new Date().toISOString(),songs,programmes},name='JWT-service-backup-'+new Date().toISOString().slice(0,10)+'.json',raw=unescape(encodeURIComponent(JSON.stringify(d,null,2))),encoded=btoa(raw);if(window.JWTAndroid&&JWTAndroid.saveBackup){JWTAndroid.saveBackup(encoded,name)}else{let b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}"""
-          if old not in s:
-              raise SystemExit("Could not find the expected exportBackup function in index.html")
-          p.write_text(s.replace(old, new), encoding="utf-8")
+          old = "const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});"
+          new = """const json=JSON.stringify(backup,null,2);
+          if(window.JWTAndroid&&typeof JWTAndroid.saveBackup==='function'){
+          const encoded=btoa(unescape(encodeURIComponent(json)));
+          JWTAndroid.saveBackup(encoded,'JWT-service-backup-'+new Date().toISOString().slice(0,10)+'.json');
+          recordBackupActivity('Export initiated',{songCount:songs.length,programmeCount:programmes.length,filename:'JWT-service-backup-'+new Date().toISOString().slice(0,10)+'.json'});
+          alert('Backup export requested. '+songs.length+' songs and '+programmes.length+' programmes included.');
+          return;
+          }
+          const blob=new Blob([json],{type:'application/json'});"""
+          if s.count(old) != 1:
+              raise SystemExit("Could not uniquely locate the current exportBackup blob creation")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8")
           PY
 
       - name: Build debug APK
