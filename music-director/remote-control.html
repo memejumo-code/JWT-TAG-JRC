@@ -77,12 +77,13 @@ document.getElementById("connectionDetail").textContent=connected?"Secure remote
 commandButtons.forEach(button=>button.disabled=!connected);
 document.getElementById("revokeButton").disabled=!connected;
 }
-function stopSessionWatch(){if(sessionExpiryTimer)clearTimeout(sessionExpiryTimer);sessionExpiryTimer=null;if(sessionUnsubscribe)sessionUnsubscribe();if(commandUnsubscribe)commandUnsubscribe();sessionUnsubscribe=null;commandUnsubscribe=null;activeSessionId=null;setConnected(false);}
-function showSessionExpired(){stopSessionWatch();document.getElementById("connectionTitle").textContent="Projector session expired";document.getElementById("connectionDetail").textContent="Pair the projector again to reconnect.";}
+function clearActiveSession(){if(sessionExpiryTimer)clearTimeout(sessionExpiryTimer);sessionExpiryTimer=null;if(commandUnsubscribe)commandUnsubscribe();commandUnsubscribe=null;activeSessionId=null;setConnected(false);}
+function stopSessionWatch(){clearActiveSession();if(sessionUnsubscribe)sessionUnsubscribe();sessionUnsubscribe=null;}
+function showSessionExpired(){clearActiveSession();document.getElementById("connectionTitle").textContent="Projector session expired";document.getElementById("connectionDetail").textContent="Pair the projector again to reconnect.";}
 function watchSessions(uid){
 const q=query(collection(db,"projectorSessions"),where("mdUid","==",uid),where("status","==","active"));
 sessionUnsubscribe=onSnapshot(q,snapshot=>{
-if(snapshot.empty){stopSessionWatch();return;}
+if(snapshot.empty){clearActiveSession();document.getElementById("connectionDetail").textContent="No active paired projector session.";return;}
 const session=snapshot.docs[0];
 const expiresAt=session.data().expiresAt?.toMillis?.();
 if(!expiresAt||expiresAt<=Date.now()){showSessionExpired();return;}
