@@ -528,9 +528,17 @@ $('libraryListMode').addEventListener('click',()=>setLibraryView('list'));
 $('libraryCoverMode').addEventListener('click',()=>setLibraryView('coverflow'));
 window.jwtLibraryGetLocalSongs=()=>JSON.parse(JSON.stringify(songs));
 window.jwtLibraryMergeCloud=cloudSongs=>{
+const queuedIds=new Set(readOutbox().map(item=>String(item.id)));
 const byId=new Map();
-(cloudSongs||[]).forEach(song=>byId.set(String(song.id),song));
-songs.forEach(song=>{if(!byId.has(String(song.id)))byId.set(String(song.id),song);});
+// Keep locally queued edits visible until they are synchronised or reviewed.
+(cloudSongs||[]).forEach(song=>{
+  if(!queuedIds.has(String(song.id)))byId.set(String(song.id),song);
+});
+songs.forEach(song=>{
+  if(queuedIds.has(String(song.id)) || !byId.has(String(song.id))) {
+    byId.set(String(song.id),song);
+  }
+});
 songs=Array.from(byId.values());
 saveData();
 list();
@@ -998,6 +1006,20 @@ async function flushSongOutbox() {
         payload.updatedAt = serverTimestamp();
         const songRef = doc(db, "songs", String(song.id));
         const existing = await getDocFromServer(songRef);
+        // A remote update newer than this queued edit is a conflict.
+        // Keep both versions locally; never silently overwrite the cloud copy.
+        if (existing.exists() && existing.data()?.updatedAt?.toMillis) {
+          const cloudUpdatedAt = existing.data().updatedAt.toMillis();
+          const queuedAt = Date.parse(song._queuedAt || "");
+          if (Number.isFinite(queuedAt) && cloudUpdatedAt > queuedAt) {
+            remaining.push({
+              ...song,
+              _syncConflict: true,
+              _syncConflictDetectedAt: new Date().toISOString()
+            });
+            continue;
+          }
+        }
         const auditRef = doc(collection(db, "auditLogs"));
         const action = existing.exists() ? "SONG_UPDATED" : "SONG_CREATED";
         payload.auditId = auditRef.id;
