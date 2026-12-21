@@ -115,8 +115,16 @@ finally{document.getElementById("pairButton").disabled=false;}
 async function sendCommand(command,button){
 if(!activeSessionId)return;
 button.disabled=true;
-try{const result=await sendCall({sessionId:activeSessionId,command});document.getElementById("commandMessage").textContent="Command accepted. Waiting for projector acknowledgement…";}
-catch(error){document.getElementById("commandMessage").textContent=error.message||"Command could not be sent.";}
+const sessionId=activeSessionId;
+const requestKey="jwt_projector_request_"+sessionId+"_"+command;
+let requestId=sessionStorage.getItem(requestKey);
+if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(requestKey,requestId);}
+try{
+await sendCall({sessionId,command,requestId});
+sessionStorage.removeItem(requestKey);
+document.getElementById("commandMessage").textContent="Command accepted. Waiting for projector acknowledgement…";
+}
+catch(error){document.getElementById("commandMessage").textContent=(error.message||"Command could not be sent.")+" Retry safely; duplicate commands are prevented.";}
 finally{button.disabled=false;}
 }
 async function revoke(){
