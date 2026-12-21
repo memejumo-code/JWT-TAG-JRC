@@ -307,7 +307,7 @@ light:'#edf1ed',mono:'#111111'
 
 function page(id){
 if(id==='editor'&&document.body.classList.contains('jwt-readonly')){
-alert('Only the Music Director can edit the official song library.');
+alert('Your account does not have official song-library editing permission.');
 id='library';
 }
 ['library','editor','display','previewPage'].forEach(sectionId=>{
@@ -773,7 +773,7 @@ setTimeout(()=>URL.revokeObjectURL(url),1000);
 /* Import library backup without duplicating existing IDs */
 $('import').onclick=()=>{
 if(document.body.classList.contains('jwt-readonly')){
-alert('Only the Music Director can import songs into the official library.');
+alert('Your account does not have permission to import into the official song library.');
 return;
 }
 $('file').click();
@@ -1032,7 +1032,7 @@ document.getElementById("jwtSignOut").addEventListener("click", async () => {
 
 cloudButton.addEventListener("click", async () => {
   if (!currentUser || !isAdmin) {
-    cloudStatus("Only the Music Director can upload local songs.");
+    cloudStatus("Your account does not have permission to upload official library songs.");
     return;
   }
   const localSongs = window.jwtLibraryGetLocalSongs?.() || [];
@@ -1106,8 +1106,18 @@ onAuthStateChanged(auth, async user => {
     }
     const profile = profileSnap.data();
     const role = String(profile.role || "member").toLowerCase();
-    isAdmin = role === "admin" || role === "music_director" || role === "super_admin";
-    isSongManager = isAdmin;
+    // Song editing follows Firestore's canManageSongs() policy:
+    // Music Director, or Super Admin only while MD delegation is enabled.
+    let superAdminSongEditEnabled = false;
+    if (role === "super_admin") {
+      const delegationSnap = await getDoc(doc(db, "settings", "songEditorAccess"));
+      superAdminSongEditEnabled = delegationSnap.exists()
+        && delegationSnap.data().enabled === true;
+    }
+    isAdmin = role === "music_director"
+      || (role === "super_admin" && superAdminSongEditEnabled);
+    // Lock management remains Music Director-only in Firestore rules.
+    isSongManager = role === "music_director";
     window.jwtLibraryCanManageLocks=isSongManager;
     lockPanel.hidden = !isSongManager;
     if (!isAdmin) document.body.classList.add("jwt-readonly");
