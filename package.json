@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:rules": "firebase emulators:exec --project jwt-tag-jrc-rules-tests --only firestore \"node --test tests/firestore.rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --project jwt-tag-jrc-rules-tests --only firestore \"node --test tests/firestore.rules.test.mjs\"",
+    "test:projector-functions": "firebase emulators:exec --project jwt-tag-jrc-functions-tests --only auth,firestore,functions \"node --test tests/projector.functions.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "3.0.3",
