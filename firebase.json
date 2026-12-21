@@ -2,9 +2,20 @@
   "firestore": {
     "rules": "firestore.rules.proposed"
   },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs20"
+    }
+  ],
   "emulators": {
     "firestore": {
       "port": 8080,
+      "host": "127.0.0.1"
+    },
+    "functions": {
+      "port": 5001,
       "host": "127.0.0.1"
     },
     "ui": {
