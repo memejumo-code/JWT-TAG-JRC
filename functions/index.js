@@ -120,57 +120,53 @@ export const pairProjector = onCall(
         throw new HttpsError("resource-exhausted", "Too many pairing attempts. Wait ten minutes and try again.");
       }
 
+      if (!codeSnap.exists) {
+        pairingFailure = "not-found";
+      } else {
+        const pairing = codeSnap.data();
+        if (pairing.status !== "pending" || !pairing.expiresAt || pairing.expiresAt.toMillis() <= Date.now()) {
+          pairingFailure = "expired";
+        } else {
+          // Read all session documents before any transaction writes.
+          const projectorSessionsSnap = await tx.get(db.collection("projectorSessions")
+            .where("projectorUid", "==", pairing.projectorUid)
+            .where("status", "==", "active"));
+          const sessionsToRevoke = new Map();
+          for (const sessionDoc of [...mdSessionsSnap.docs, ...projectorSessionsSnap.docs]) {
+            sessionsToRevoke.set(sessionDoc.id, sessionDoc);
+          }
+          for (const sessionDoc of sessionsToRevoke.values()) {
+            tx.update(sessionDoc.ref, {
+              status: "revoked",
+              revokedAt: FieldValue.serverTimestamp(),
+              revokedBy: mdUid,
+              revokeReason: "replaced_by_new_pairing"
+            });
+          }
+          tx.update(codeRef, {
+            status: "paired",
+            pairedBy: mdUid,
+            pairedAt: FieldValue.serverTimestamp(),
+            sessionId
+          });
+          tx.create(sessionRef, {
+            status: "active",
+            mdUid,
+            projectorUid: pairing.projectorUid,
+            createdAt: FieldValue.serverTimestamp(),
+            expiresAt: Timestamp.fromMillis(Date.now() + SESSION_TTL_MS),
+            lastCommandSequence: 0
+          });
+        }
+      }
+
       tx.set(mdUserRef, {
         projectorPairAttemptStartedAt: withinWindow
           ? mdData.projectorPairAttemptStartedAt
           : FieldValue.serverTimestamp(),
         projectorPairAttemptCount: attemptCount + 1
       }, { merge: true });
-
-      if (!codeSnap.exists) {
-        pairingFailure = "not-found";
-        return;
-      }
-      const pairing = codeSnap.data();
-      if (pairing.status !== "pending" || pairing.expiresAt.toMillis() <= Date.now()) {
-        pairingFailure = "expired";
-        return;
-      }
-
-      // A Music Director and a projector device may each have only one active
-      // remote session. Revoke stale sessions in the same transaction before
-      // creating the new binding, so clients never select an arbitrary session.
-      const projectorSessions = await tx.get(db.collection("projectorSessions")
-        .where("projectorUid", "==", pairing.projectorUid)
-        .where("status", "==", "active"));
-      const sessionsToRevoke = new Map();
-      for (const sessionDoc of [...mdSessionsSnap.docs, ...projectorSessions.docs]) {
-        sessionsToRevoke.set(sessionDoc.id, sessionDoc);
-      }
-      for (const sessionDoc of sessionsToRevoke.values()) {
-        tx.update(sessionDoc.ref, {
-          status: "revoked",
-          revokedAt: FieldValue.serverTimestamp(),
-          revokedBy: mdUid,
-          revokeReason: "replaced_by_new_pairing"
-        });
-      }
-
-      tx.update(codeRef, {
-        status: "paired",
-        pairedBy: mdUid,
-        pairedAt: FieldValue.serverTimestamp(),
-        sessionId
-      });
-      tx.create(sessionRef, {
-        status: "active",
-        mdUid,
-        projectorUid: pairing.projectorUid,
-        createdAt: FieldValue.serverTimestamp(),
-        expiresAt: Timestamp.fromMillis(Date.now() + SESSION_TTL_MS),
-        lastCommandSequence: 0
-      });
-    });
+    });;
 
     if (pairingFailure === "not-found") {
       throw new HttpsError("not-found", "Pairing code not found or expired.");
