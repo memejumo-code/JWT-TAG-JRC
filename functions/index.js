@@ -106,7 +106,13 @@ export const pairProjector = onCall(
 
     let pairingFailure = null;
     await db.runTransaction(async (tx) => {
-      const [codeSnap, mdUserSnap] = await Promise.all([tx.get(codeRef), tx.get(mdUserRef)]);
+      const [codeSnap, mdUserSnap, mdSessionsSnap, projectorSessionsSnap] = await Promise.all([
+        tx.get(codeRef),
+        tx.get(mdUserRef),
+        tx.get(db.collection("projectorSessions")
+          .where("mdUid", "==", mdUid).where("status", "==", "active")),
+        Promise.resolve(null)
+      ]);
       const mdData = mdUserSnap.data() || {};
       const attemptStartedAt = mdData.projectorPairAttemptStartedAt?.toMillis?.() || 0;
       const withinWindow = attemptStartedAt && Date.now() - attemptStartedAt <= CODE_ATTEMPT_WINDOW_MS;
@@ -130,6 +136,25 @@ export const pairProjector = onCall(
       if (pairing.status !== "pending" || pairing.expiresAt.toMillis() <= Date.now()) {
         pairingFailure = "expired";
         return;
+      }
+
+      // A Music Director and a projector device may each have only one active
+      // remote session. Revoke stale sessions in the same transaction before
+      // creating the new binding, so clients never select an arbitrary session.
+      const projectorSessions = await tx.get(db.collection("projectorSessions")
+        .where("projectorUid", "==", pairing.projectorUid)
+        .where("status", "==", "active"));
+      const sessionsToRevoke = new Map();
+      for (const sessionDoc of [...mdSessionsSnap.docs, ...projectorSessions.docs]) {
+        sessionsToRevoke.set(sessionDoc.id, sessionDoc);
+      }
+      for (const sessionDoc of sessionsToRevoke.values()) {
+        tx.update(sessionDoc.ref, {
+          status: "revoked",
+          revokedAt: FieldValue.serverTimestamp(),
+          revokedBy: mdUid,
+          revokeReason: "replaced_by_new_pairing"
+        });
       }
 
       tx.update(codeRef, {
