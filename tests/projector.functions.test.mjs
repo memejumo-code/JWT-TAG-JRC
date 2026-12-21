@@ -105,10 +105,28 @@ test("projector pairing, command acknowledgement and revocation enforce account 
   });
   assert.equal(ack.data.acknowledged, true);
 
-  await call(md, "revokeProjectorSession")({ sessionId: paired.data.sessionId });
+  // Pairing a replacement projector must revoke the previous active session.
+  const replacementProjector = await makeActor("projector-replacement", {
+    role: "member", status: "active", deviceType: "projector"
+  });
+  const replacementCode = await call(replacementProjector, "createProjectorPairingCode")({});
+  const replacementPair = await call(md, "pairProjector")({ code: replacementCode.data.code });
+  assert.ok(replacementPair.data.sessionId);
   await assert.rejects(
     call(md, "sendProjectorCommand")({
       sessionId: paired.data.sessionId, command: "NEXT_SONG"
+    }),
+    error => error.code === "functions/permission-denied"
+  );
+  const replacementCommand = await call(md, "sendProjectorCommand")({
+    sessionId: replacementPair.data.sessionId, command: "NEXT_SONG"
+  });
+  assert.equal(replacementCommand.data.sequence, 1);
+
+  await call(md, "revokeProjectorSession")({ sessionId: replacementPair.data.sessionId });
+  await assert.rejects(
+    call(md, "sendProjectorCommand")({
+      sessionId: replacementPair.data.sessionId, command: "NEXT_SONG"
     }),
     error => error.code === "functions/permission-denied"
   );
