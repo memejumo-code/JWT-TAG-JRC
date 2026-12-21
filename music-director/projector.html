@@ -251,7 +251,7 @@ function watchProjectorSessions(uid){
 const sessionsRef=collection(db,"projectorSessions");
 const q=query(sessionsRef,where("projectorUid","==",uid),where("status","==","active"));
 remoteSessionUnsubscribe=onSnapshot(q,snapshot=>{
-if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
+if(snapshot.empty){if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);remoteExpiryTimer=null;if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
 const session=snapshot.docs[0];
 const expiresAt=session.data().expiresAt?.toMillis?.()||0;
 if(expiresAt&&expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
