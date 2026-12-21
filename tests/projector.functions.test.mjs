@@ -70,7 +70,7 @@ test("projector pairing, command acknowledgement and revocation enforce account 
   );
 
   const issued = await call(projector, "createProjectorPairingCode")({});
-  assert.match(issued.data.code, /^\\d{6}$/);
+  assert.match(issued.data.code, /^\d{6}$/);
   assert.ok(Date.parse(issued.data.expiresAt) > Date.now());
 
   const paired = await call(md, "pairProjector")({ code: issued.data.code });
@@ -91,9 +91,6 @@ test("projector pairing, command acknowledgement and revocation enforce account 
   assert.ok(sent1.data.commandId);
   assert.ok(sent2.data.commandId);
 
-  const sessionRef = doc(testEnv.unauthenticatedContext().firestore(),
-    "projectorSessions", paired.data.sessionId);
-  const commandRef = doc(sessionRef, "commands", sent1.data.commandId);
   const commandSnap = await testEnv.withSecurityRulesDisabled(
     context => getDoc(doc(context.firestore(), "projectorSessions", paired.data.sessionId,
       "commands", sent1.data.commandId))
