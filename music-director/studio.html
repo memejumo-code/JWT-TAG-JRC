@@ -354,6 +354,20 @@ footer{
 }
 
 .jwt-auth-pending{visibility:hidden}#jwtAccountBar{max-width:1100px;margin:10px auto 0;padding:10px 14px;display:flex;justify-content:flex-end;align-items:center;gap:12px;color:var(--text);font-size:13px}#jwtSignOut{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--gold);color:var(--primary-text);font-weight:700}
+.md-mobile-overview{margin:18px 0 20px;padding:16px;border:1px solid var(--line);border-radius:19px;background:var(--glass)}
+.md-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.md-eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--muted)}
+.md-overview-heading h3{font-size:18px;margin:4px 0 0}
+.md-live-indicator{font-size:9px;letter-spacing:1px;font-weight:800;border:1px solid var(--line);padding:6px 8px;border-radius:20px;color:var(--muted)}
+.md-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.md-stat{min-width:0;padding:12px 10px;border:1px solid var(--line);border-radius:13px;background:var(--control-bg)}
+.md-stat span,.md-stat small{display:block;color:var(--muted);font-size:10px;line-height:1.35}
+.md-stat strong{display:block;font-size:25px;line-height:1.3;color:var(--gold);margin:3px 0}
+.md-quick-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.md-quick-actions button,.md-quick-actions a{font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--glass);color:var(--text)}
+.md-quick-actions .md-quick-primary{background:var(--gold);color:var(--primary-text);font-weight:800;border-color:transparent}
+.md-quick-actions a{margin-left:auto}
+@media(max-width:420px){.md-mobile-overview{padding:13px}.md-stat-grid{gap:6px}.md-stat{padding:10px 7px}.md-stat span,.md-stat small{font-size:9px}.md-stat strong{font-size:22px}.md-quick-actions a{margin-left:0}}
 </style>
 </head>
 
@@ -407,6 +421,15 @@ footer{
     Select a workspace below to continue.
   </p>
 
+  <div class="md-mobile-overview" aria-label="Music Director overview">
+    <div class="md-overview-heading"><div><span class="md-eyebrow">MUSIC DIRECTOR DESK</span><h3>Quick overview</h3></div><span class="md-live-indicator">WORKSPACE</span></div>
+    <div class="md-stat-grid">
+      <div class="md-stat"><span>Official songs</span><strong id="mdSongCount">—</strong><small>Library records</small></div>
+      <div class="md-stat"><span>Arrangements</span><strong id="mdArrangementCount">—</strong><small>Saved on this device</small></div>
+      <div class="md-stat"><span>Rehearsal notes</span><strong id="mdRehearsalCount">—</strong><small>Saved on this device</small></div>
+    </div>
+    <div class="md-quick-actions"><button type="button" class="md-quick-primary" onclick="openSection('arrangements')">＋ New arrangement</button><button type="button" onclick="openSection('rehearsal')">＋ Rehearsal note</button><a href="song-library.html">Open song library ↗</a></div>
+  </div>
   <div class="grid">
 
     <button class="tool" onclick="openSection('tools')">
@@ -853,6 +876,14 @@ function write(key,value){
 
 /* NAVIGATION */
 
+function updateMDOverview(){
+ const songCount=readLibrarySongs().length;
+ const arrangementCount=read(KEYS.arrangements).length;
+ const rehearsalCount=read(KEYS.rehearsals).length;
+ if($("mdSongCount"))$("mdSongCount").textContent=songCount;
+ if($("mdArrangementCount"))$("mdArrangementCount").textContent=arrangementCount;
+ if($("mdRehearsalCount"))$("mdRehearsalCount").textContent=rehearsalCount;
+}
 function openSection(id){
 
  document.querySelectorAll(".section").forEach(s=>{
@@ -864,6 +895,7 @@ function openSection(id){
  });
 
  $(id).classList.add("active");
+ updateMDOverview();
 
  if(id==="arrangements")renderArrangements();
  if(id==="rehearsal")renderRehearsals();
