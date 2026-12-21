@@ -15,6 +15,7 @@ import {
   setDoc,
   updateDoc,
   deleteField,
+  deleteDoc,
   where,
   serverTimestamp,
   writeBatch
@@ -876,6 +877,14 @@ test("Music Director cannot publish a playlist without a matching audit event", 
 });
 
 test("Music Director cannot delete a shared service playlist", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "servicePlaylists", "protected-1"), {
+      title: "Protected service", date: "2026-12-27", theme: "",
+      songIds: ["approved-song"], status: "published",
+      createdBy: "md-1", updatedBy: "md-1",
+      createdAt: new Date(), updatedAt: new Date(), auditId: "seed"
+    });
+  });
   const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
-  await assertFails(deleteField() && Promise.resolve());
+  await assertFails(deleteDoc(doc(db, "servicePlaylists", "protected-1")));
 });
