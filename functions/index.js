@@ -323,11 +323,14 @@ export const manageMusicDirector = onCall(
         throw new HttpsError("failed-precondition", "Projector devices and Super Admin accounts cannot be appointed as Music Director.");
       }
 
-      previousDirectorUids = directorsSnap.docs
+      const activeDirectorDocs = directorsSnap.docs.filter(
+        (docSnap) => docSnap.data()?.status === "active"
+      );
+      previousDirectorUids = activeDirectorDocs
         .map((docSnap) => docSnap.id)
         .filter((uid) => uid !== targetUid);
 
-      for (const directorDoc of directorsSnap.docs) {
+      for (const directorDoc of activeDirectorDocs) {
         if (directorDoc.id !== targetUid) {
           tx.update(directorDoc.ref, {
             role: "member",
