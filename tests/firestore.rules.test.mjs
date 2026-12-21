@@ -612,3 +612,52 @@ test("public registration cannot create a projector-authorised account", async (
     createdAt: serverTimestamp()
   }));
 });
+
+test("Music Director can assign multiple ministry team leadership responsibilities", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertSucceeds(updateDoc(doc(db, "users", "member-1"), {
+    ministryLeadership: ["sound_engineer", "media", "projector_operator"]
+  }));
+
+  const saved = await assertSucceeds(getDoc(doc(db, "users", "member-1")));
+  assert.deepEqual(saved.data().ministryLeadership, [
+    "sound_engineer", "media", "projector_operator"
+  ]);
+});
+
+test("ordinary members cannot assign ministry leadership to themselves", async () => {
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    ministryLeadership: ["worship_leader"]
+  }));
+});
+
+test("Super Admin cannot use platform authority to alter an ordinary member's ministry leadership", async () => {
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    ministryLeadership: ["music_teacher"]
+  }));
+});
+
+test("Music Director cannot assign more ministry leadership teams than the supported limit", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    ministryLeadership: [
+      "vocalist", "keyboardist", "lead_guitarist", "rhythm_guitarist",
+      "bassist", "drummer", "teacher", "sound_engineer", "media",
+      "projector_operator", "worship_leader", "choir_coordinator", "other"
+    ]
+  }));
+});
