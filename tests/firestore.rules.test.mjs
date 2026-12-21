@@ -53,6 +53,13 @@ beforeEach(async () => {
       status: "inactive",
       memberTypes: []
     });
+    await setDoc(doc(db, "users", "super-1"), {
+      displayName: "Super Admin",
+      email: "super@example.com",
+      role: "super_admin",
+      status: "active",
+      memberTypes: []
+    });
     await setDoc(doc(db, "users", "md-1"), {
       displayName: "Music Director",
       email: "md@example.com",
@@ -315,6 +322,113 @@ test("Music Directors cannot update a cloud song without a matching audit event"
 
   await assertFails(updateDoc(doc(db, "songs", "approved-song"), {
     title: "Unaudited update"
+  }));
+});
+
+test("Super Admin cannot edit songs without Music Director delegation", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "settings", "songLibrary"), {
+      locked: false,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+  });
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "songs", "approved-song"), {
+    title: "Super Admin without permission"
+  }));
+});
+
+test("Music Director can grant Super Admin song-edit permission with an audit record", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const batch = writeBatch(db);
+  const auditId = "audit-delegation-grant";
+  batch.set(doc(db, "settings", "songEditorAccess"), {
+    enabled: true,
+    reason: "Authorised support during rehearsal preparation",
+    updatedAt: serverTimestamp(),
+    updatedBy: "md-1",
+    auditId
+  });
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "md-1",
+    action: "SUPER_ADMIN_SONG_EDIT_ACCESS_GRANTED",
+    target: "settings/songEditorAccess",
+    details: "Temporary editing authority granted",
+    createdAt: serverTimestamp()
+  });
+  await assertSucceeds(batch.commit());
+});
+
+test("Super Admin can edit songs only while Music Director delegation is active", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "settings", "songLibrary"), {
+      locked: false,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+    await setDoc(doc(db, "settings", "songEditorAccess"), {
+      enabled: true,
+      reason: "MD-approved temporary support",
+      updatedAt: new Date(),
+      updatedBy: "md-1",
+      auditId: "seeded-grant"
+    });
+  });
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+  const batch = writeBatch(db);
+  const auditId = "audit-super-song-update";
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "super-1",
+    action: "SONG_UPDATED",
+    target: "songs/approved-song",
+    details: { title: "MD-authorised update" },
+    createdAt: serverTimestamp()
+  });
+  batch.update(doc(db, "songs", "approved-song"), {
+    title: "MD-authorised update",
+    auditId
+  });
+  await assertSucceeds(batch.commit());
+});
+
+test("Super Admin cannot grant or revoke their own song-edit permission", async () => {
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+  await assertFails(setDoc(doc(db, "settings", "songEditorAccess"), {
+    enabled: true,
+    reason: "Self-authorised access",
+    updatedAt: serverTimestamp(),
+    updatedBy: "super-1",
+    auditId: "self-grant"
+  }));
+});
+
+test("Super Admin cannot control global or individual library locks", async () => {
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+  await assertFails(setDoc(doc(db, "settings", "songLibrary"), {
+    locked: true,
+    updatedAt: serverTimestamp(),
+    updatedBy: "super-1",
+    reason: "Attempted lock control",
+    auditId: "super-lock"
+  }));
+  await assertFails(setDoc(doc(db, "songLocks", "approved-song"), {
+    locked: true,
+    updatedAt: serverTimestamp(),
+    updatedBy: "super-1",
+    reason: "Attempted individual lock",
+    auditId: "super-song-lock"
   }));
 });
 
