@@ -906,8 +906,10 @@ test("shared service playlists reject invalid titles, oversized themes and unexp
 });
 
 test("Music Director cannot publish a draft directly from the client", async () => {
-  const db = environment.authenticatedContext("md-1", { role: "music_director" }).firestore();
-  await seedPlaylist("publishable-1");
+  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+  await assertSucceeds(writePlaylistAsMusicDirector(
+    db, "publishable-1", playlistRecord(), "SERVICE_PLAYLIST_CREATED"
+  ));
   const batch = writeBatch(db);
   batch.update(doc(db, "servicePlaylists", "publishable-1"), {
     status: "published", updatedBy: "md-1",
