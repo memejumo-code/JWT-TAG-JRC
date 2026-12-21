@@ -16,10 +16,11 @@ $("registerForm").addEventListener("submit",async e=>{e.preventDefault();const n
 if(password!==confirm){$("status").textContent="The passwords do not match.";return;}
 if(name.length<2){$("status").textContent="Please enter your full name.";return;}
 const button=e.submitter;button.disabled=true;$("status").textContent="Creating your account and submitting your application…";
-try{const credential=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(credential.user,{displayName:name});
+let accountCreated=false;
+try{const credential=await createUserWithEmailAndPassword(auth,email,password);accountCreated=true;await updateProfile(credential.user,{displayName:name});
 await setDoc(doc(db,"users",credential.user.uid),{displayName:name,email:credential.user.email,role:"member",status:"pending",memberTypes:[],createdAt:serverTimestamp()});
-await signOut(auth);$("registerForm").reset();$("status").textContent="Registration submitted successfully. Your account is pending Music Director approval. You can sign in after approval.";
-}catch(error){console.error(error);$("status").textContent=error.code==="permission-denied"?"Your authentication account was created, but Firestore is not yet configured to accept pending self-registration. Please contact the administrator; do not register repeatedly.":("Registration could not be completed: "+(error.message||error.code));}
+await signOut(auth);accountCreated=false;$("registerForm").reset();$("status").textContent="Registration submitted successfully. Your account is pending Music Director approval. You can sign in after approval.";
+}catch(error){console.error(error);if(accountCreated){try{await signOut(auth);}catch(signOutError){console.error("Unable to clear the partially created registration session.",signOutError);}}$("status").textContent=error.code==="permission-denied"?"Your authentication account was created, but Firestore is not yet configured to accept pending self-registration. Please contact the administrator; do not register repeatedly.":("Registration could not be completed: "+(error.message||error.code));}
 finally{button.disabled=false;}
 });
 </script></body></html>
