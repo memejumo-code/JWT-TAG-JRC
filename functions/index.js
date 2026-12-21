@@ -210,6 +210,46 @@ export const sendProjectorCommand = onCall(
 );
 
 /**
+ * Paired projector acknowledges a command after processing it. The Admin SDK
+ * verifies the projector UID against the session; clients cannot forge ACKs.
+ */
+export const acknowledgeProjectorCommand = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const projectorUid = requireAuth(request);
+    const sessionId = String(request.data?.sessionId || "");
+    const commandId = String(request.data?.commandId || "");
+    if (!sessionId || !commandId) {
+      throw new HttpsError("invalid-argument", "Session and command IDs are required.");
+    }
+
+    const sessionRef = db.collection("projectorSessions").doc(sessionId);
+    const commandRef = sessionRef.collection("commands").doc(commandId);
+    await db.runTransaction(async (tx) => {
+      const [sessionSnap, commandSnap] = await Promise.all([
+        tx.get(sessionRef), tx.get(commandRef)
+      ]);
+      if (!sessionSnap.exists || sessionSnap.data()?.projectorUid !== projectorUid) {
+        throw new HttpsError("permission-denied", "This projector is not paired to the session.");
+      }
+      const session = sessionSnap.data();
+      if (session.status !== "active" || !session.expiresAt || session.expiresAt.toMillis() <= Date.now()) {
+        throw new HttpsError("failed-precondition", "Projector session is no longer active.");
+      }
+      if (!commandSnap.exists || commandSnap.data()?.status !== "pending") {
+        throw new HttpsError("not-found", "Pending command not found.");
+      }
+      tx.update(commandRef, {
+        status: "acknowledged",
+        acknowledgedAt: FieldValue.serverTimestamp(),
+        acknowledgedBy: projectorUid
+      });
+    });
+    return { acknowledged: true };
+  }
+);
+
+/**
  * MD revokes a session immediately. Projector listeners must stop accepting
  * commands when status changes from active.
  */
