@@ -905,16 +905,9 @@ test("shared service playlists reject invalid titles, oversized themes and unexp
   ));
 });
 
-test("Music Director can publish a draft with a matching audit record", async () => {
-  await testEnv.withSecurityRulesDisabled(async context => {
-    await setDoc(doc(context.firestore(), "servicePlaylists", "publishable-1"), {
-      title: "Sunday service", date: "2026-12-27", theme: "Thanksgiving",
-      songIds: ["approved-song"], status: "draft",
-      createdBy: "md-1", updatedBy: "md-1",
-      createdAt: new Date(), updatedAt: new Date(), auditId: "seed-draft"
-    });
-  });
-  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+test("Music Director cannot publish a draft directly from the client", async () => {
+  const db = environment.authenticatedContext("md-1", { role: "music_director" }).firestore();
+  await seedPlaylist("publishable-1");
   const batch = writeBatch(db);
   batch.update(doc(db, "servicePlaylists", "publishable-1"), {
     status: "published", updatedBy: "md-1",
@@ -925,9 +918,7 @@ test("Music Director can publish a draft with a matching audit record", async ()
     target: "servicePlaylists/publishable-1",
     details: { status: "published" }, createdAt: serverTimestamp()
   });
-  await assertSucceeds(batch.commit());
-  const published = await assertSucceeds(getDoc(doc(db, "servicePlaylists", "publishable-1")));
-  assert.equal(published.data().status, "published");
+  await assertFails(batch.commit());
 });
 
 test("ordinary members cannot update or publish a shared service playlist", async () => {
