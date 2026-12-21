@@ -427,3 +427,65 @@ export const manageMusicDirector = onCall(
     };
   }
 );
+
+
+/**
+ * Publish a shared service programme only after validating every song against
+ * the authoritative approved-song collection. Admin SDK writes bypass client
+ * rules, so the entire publication and audit event are committed atomically.
+ */
+export const publishServicePlaylist = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await requireMusicDirector(uid);
+    const playlistId = String(request.data?.playlistId || "").trim();
+    if (!playlistId || playlistId.length > 128 || playlistId.includes("/")) {
+      throw new HttpsError("invalid-argument", "A valid service programme ID is required.");
+    }
+
+    const playlistRef = db.collection("servicePlaylists").doc(playlistId);
+    const playlistSnap = await playlistRef.get();
+    if (!playlistSnap.exists) {
+      throw new HttpsError("not-found", "Service programme not found.");
+    }
+    const playlist = playlistSnap.data();
+    if (playlist.status !== "draft") {
+      throw new HttpsError("failed-precondition", "Only a draft programme can be published.");
+    }
+    const songIds = playlist.songIds;
+    if (!Array.isArray(songIds) || songIds.length < 1 || songIds.length > 100
+      || songIds.some(id => typeof id !== "string" || !id.trim() || id.includes("/"))
+      || new Set(songIds).size !== songIds.length) {
+      throw new HttpsError("invalid-argument", "The programme must contain 1–100 unique, valid song IDs.");
+    }
+
+    const songRefs = songIds.map(id => db.collection("songs").doc(id));
+    const songSnaps = await db.getAll(...songRefs);
+    const invalidSong = songSnaps.find((snap, index) =>
+      !snap.exists || snap.data()?.status !== "approved" || snap.id !== songIds[index]
+    );
+    if (invalidSong) {
+      throw new HttpsError("failed-precondition", "Every programme song must exist and be approved. Review the song selection before publishing.");
+    }
+
+    const auditRef = db.collection("auditLogs").doc(randomUUID());
+    const batch = db.batch();
+    batch.update(playlistRef, {
+      status: "published",
+      updatedBy: uid,
+      updatedAt: FieldValue.serverTimestamp(),
+      auditId: auditRef.id
+    });
+    batch.create(auditRef, {
+      actorUid: uid,
+      action: "SERVICE_PLAYLIST_UPDATED",
+      target: "servicePlaylists/" + playlistId,
+      details: { status: "published", songCount: songIds.length },
+      createdAt: FieldValue.serverTimestamp()
+    });
+    await batch.commit();
+    return { playlistId, status: "published", songCount: songIds.length };
+  }
+);
+
