@@ -76,7 +76,8 @@ body.blank #blankMessage{display:block}
 <div><label for="fontSize">LYRIC SIZE</label><select id="fontSize"><option value="36">Small</option><option value="48" selected>Standard</option><option value="60">Large</option><option value="72">Extra large</option></select></div>
 <div><label>CHORDS</label><button id="chordToggle">Hide chords (C)</button></div>
 </div>
-<p class="status" id="slideStatus">No slide selected.</p>
+<p class="status" id="slideStatus" aria-live="polite">No slide selected.</p>
+<p class="status" id="programmeProgress" aria-live="polite">No programme selected.</p>
 </div>
 <div class="panel">
 <h2>Background library</h2>
@@ -158,8 +159,8 @@ remoteSessionUnsubscribe=null;remoteCommandsUnsubscribe=null;remoteSessionId=nul
 }
 function executeRemoteCommand(command){
 switch(command){
-case "PREVIOUS_SONG": {const select=$("songSelect"),index=Number(select.value);if(Number.isInteger(index)&&index>0){select.value=String(index-1);chooseSong();}break;}
-case "NEXT_SONG": {const select=$("songSelect"),index=Number(select.value);if(Number.isInteger(index)&&index>=0&&index<songs.length-1){select.value=String(index+1);chooseSong();}break;}
+case "PREVIOUS_SONG": changeProgrammeSong(-1); break;
+case "NEXT_SONG": changeProgrammeSong(1); break;
 case "PREVIOUS_SECTION": move(-1); break;
 case "NEXT_SECTION": move(1); break;
 case "TOGGLE_LYRICS_CHORDS": toggleChords(); break;
@@ -321,8 +322,32 @@ else{video.pause();video.removeAttribute('src');video.style.display='none';$('ba
 }else{video.style.display='none';$('background').style.display='block';$('background').style.backgroundImage='';}}catch(e){console.warn('Media could not be loaded',e);}
 }else{video.pause();video.removeAttribute('src');video.style.display='none';$('background').style.display='block';$('background').style.backgroundImage='';}
 }
-function chooseSong(){const index=Number($('songSelect').value);activeSong=activeProgrammeSongs[index]||null;slides=activeSong?makeSlides(activeSong):[];slideIndex=0;if(activeSong)$('status').textContent='Selected: '+activeSong.title;send();}
-function move(delta){if(!slides.length)return;slideIndex=Math.max(0,Math.min(slides.length-1,slideIndex+delta));send();}
+function updateProgrammeProgress(){
+const index=Number($('songSelect').value),total=activeProgrammeSongs.length;
+$('programmeProgress').textContent=activeSong&&total?'Programme song '+(index+1)+' of '+total+' · '+activeSong.title:(total?total+' programme song(s) loaded':'No programme selected');
+}
+function chooseSong(){
+const index=Number($('songSelect').value);
+activeSong=activeProgrammeSongs[index]||null;
+slides=activeSong?makeSlides(activeSong):[];
+slideIndex=0;
+if(activeSong)$('status').textContent='Selected: '+activeSong.title;
+updateProgrammeProgress();send();
+}
+function changeProgrammeSong(delta){
+if(!activeSong){setRemoteStatus('Choose an approved programme and song first.');return;}
+const select=$('songSelect'),index=Number(select.value),next=index+delta;
+if(next<0){setRemoteStatus('Already at the first song in this programme.');return;}
+if(next>=activeProgrammeSongs.length){setRemoteStatus('End of the approved programme reached.');return;}
+select.value=String(next);chooseSong();
+}
+function move(delta){
+if(!slides.length)return;
+const next=slideIndex+delta;
+if(next<0){setRemoteStatus('Already at the first section of this song.');return;}
+if(next>=slides.length){setRemoteStatus('Last section reached. Use Next Song to continue the programme.');return;}
+slideIndex=next;send();
+}
 function setPreset(name){selectedPreset=name;selectedMediaId=null;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));send();}
 async function refreshMedia(){
 try{mediaRecords=await dbAll();$('mediaList').innerHTML='';mediaRecords.forEach(rec=>{const b=document.createElement('button');b.className='media-chip';b.textContent=(rec.type.startsWith('video/')?'▶ ':'▧ ')+rec.name;b.onclick=()=>{selectedMediaId=rec.id;selectedPreset='';document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('active'));send();};$('mediaList').appendChild(b);});$('mediaStatus').textContent=mediaRecords.length+' uploaded item(s) stored in this browser.';}catch(e){$('mediaStatus').textContent='Browser storage unavailable. Try another browser or clear storage space.';}
