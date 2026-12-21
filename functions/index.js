@@ -284,3 +284,82 @@ export const revokeProjectorSession = onCall(
     return { revoked: true };
   }
 );
+
+
+/**
+ * Super Admin appoints or replaces the single active Music Director.
+ * Role changes and the immutable audit event are committed atomically.
+ * Client-side Firestore role updates are denied by the proposed rules.
+ */
+export const manageMusicDirector = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const actorUid = requireAuth(request);
+    const actor = await getActiveProfile(actorUid);
+    if (actor.role !== "super_admin") {
+      throw new HttpsError("permission-denied", "Only a Super Admin can appoint or replace the Music Director.");
+    }
+
+    const targetUid = String(request.data?.targetUid || "").trim();
+    if (!targetUid || targetUid === actorUid || targetUid.length > 128) {
+      throw new HttpsError("invalid-argument", "Select a different active member to appoint as Music Director.");
+    }
+
+    const targetRef = db.collection("users").doc(targetUid);
+    const auditRef = db.collection("auditLogs").doc(randomUUID());
+    let previousDirectorUids = [];
+
+    await db.runTransaction(async (tx) => {
+      const [targetSnap, directorsSnap] = await Promise.all([
+        tx.get(targetRef),
+        tx.get(db.collection("users").where("role", "==", "music_director"))
+      ]);
+
+      if (!targetSnap.exists || targetSnap.data()?.status !== "active") {
+        throw new HttpsError("failed-precondition", "The selected account must be an active JWT member.");
+      }
+      const target = targetSnap.data();
+      if (target.deviceType === "projector" || target.role === "super_admin") {
+        throw new HttpsError("failed-precondition", "Projector devices and Super Admin accounts cannot be appointed as Music Director.");
+      }
+
+      previousDirectorUids = directorsSnap.docs
+        .map((docSnap) => docSnap.id)
+        .filter((uid) => uid !== targetUid);
+
+      for (const directorDoc of directorsSnap.docs) {
+        if (directorDoc.id !== targetUid) {
+          tx.update(directorDoc.ref, {
+            role: "member",
+            roleUpdatedAt: FieldValue.serverTimestamp(),
+            roleUpdatedBy: actorUid
+          });
+        }
+      }
+
+      tx.update(targetRef, {
+        role: "music_director",
+        roleUpdatedAt: FieldValue.serverTimestamp(),
+        roleUpdatedBy: actorUid
+      });
+
+      tx.create(auditRef, {
+        actorUid,
+        action: previousDirectorUids.length ? "MUSIC_DIRECTOR_REPLACED" : "MUSIC_DIRECTOR_APPOINTED",
+        target: "users/" + targetUid,
+        details: {
+          appointedUid: targetUid,
+          replacedUids: previousDirectorUids,
+          previousRole: target.role || "member"
+        },
+        createdAt: FieldValue.serverTimestamp()
+      });
+    });
+
+    return {
+      appointedUid: targetUid,
+      replacedUids: previousDirectorUids,
+      action: previousDirectorUids.length ? "replaced" : "appointed"
+    };
+  }
+);
