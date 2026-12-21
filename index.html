@@ -21,10 +21,65 @@
 </main><nav><button class="active" data-page="home" onclick="show('home')">⌂ Home</button><button data-page="songs" onclick="show('songs')">♫ Songs</button><button data-page="planner" onclick="show('planner')">▦ Planner</button><button data-page="operator" onclick="show('operator')">▣ Projector</button><button data-page="backup" onclick="show('backup')">⇄ Transfer</button></nav>
 <div id="present" class="hidden"><div id="presentMeta"><span id="serviceMeta">JWT · Worship Presentation</span><span id="songCounter"></span></div><h1 id="presentTitle"></h1><div id="presentText"></div><div id="presentProgress"><span id="presentProgressFill"></span></div><div id="presentControls"><button class="alt" onclick="previousSection()">← Back</button><button class="gold" onclick="nextSection()">Next section →</button><button onclick="previousSong()">Previous song</button><button onclick="nextSong()">Next song</button><button class="alt" onclick="togglePresentChords()">Lyrics / Chords</button><button class="alt" onclick="changePresentFont(-4)">A−</button><button class="alt" onclick="changePresentFont(4)">A+</button><button class="alt" onclick="togglePresentationFullscreen()">⛶ Fullscreen</button><button class="red" onclick="endPresentation()">Exit</button></div></div>
 <script>
-const $=id=>document.getElementById(id);let songs=JSON.parse(localStorage.getItem('jwt02_songs')||'[]'),programmes=JSON.parse(localStorage.getItem('jwt02_programmes')||'[]'),activeProgramme=null,songPosition=0,sectionPosition=0,chordMode=false;
+const $=id=>document.getElementById(id);
+function readLocalArray(key){
+try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[];}
+catch(error){console.warn('JWT could not parse '+key,error);return [];}
+}
+let songs=readLocalArray('jwt02_songs'),programmes=readLocalArray('jwt02_programmes'),activeProgramme=null,songPosition=0,sectionPosition=0,chordMode=false;
+let dataHealthReport={repaired:0,quarantined:0,warnings:[]};
+function quarantineLocalRecord(type,record,reason){
+try{
+const key='jwt02_data_quarantine',items=JSON.parse(localStorage.getItem(key)||'[]');
+const safe=Array.isArray(items)?items:[];
+safe.unshift({type,reason,quarantinedAt:new Date().toISOString(),record});
+localStorage.setItem(key,JSON.stringify(safe.slice(0,100)));
+dataHealthReport.quarantined++;
+}catch(error){dataHealthReport.warnings.push('Could not save a quarantine copy: '+error.message);}
+}
+function repairLocalData(){
+const cleanSongs=[],songIds=new Set();
+for(const source of songs){
+if(!source||typeof source!=='object'||Array.isArray(source)||source.id===undefined||source.id===null||!String(source.id).trim()||typeof source.title!=='string'||!source.title.trim()){
+quarantineLocalRecord('song',source,'Missing valid ID or title.');continue;
+}
+const song={...source,id:String(source.id).trim(),title:source.title.trim()};
+if(songIds.has(song.id)){quarantineLocalRecord('song',source,'Duplicate song ID.');continue;}
+songIds.add(song.id);
+for(const field of ['language','category','key','bpm','lyrics','chords'])if(song[field]===undefined||song[field]===null)song[field]=field==='lyrics'||field==='chords'?'':'';
+if(typeof song.lyrics!=='string')song.lyrics=String(song.lyrics??'');
+if(typeof song.chords!=='string'&&!Array.isArray(song.chords))song.chords='';
+if(song!==source)dataHealthReport.repaired++;
+cleanSongs.push(song);
+}
+const cleanProgrammes=[],programmeIds=new Set();
+for(const source of programmes){
+if(!source||typeof source!=='object'||Array.isArray(source)||source.id===undefined||source.id===null||!String(source.id).trim()||typeof source.title!=='string'||!source.title.trim()){
+quarantineLocalRecord('programme',source,'Missing valid ID or title.');continue;
+}
+const programme={...source,id:String(source.id).trim(),title:source.title.trim()};
+if(programmeIds.has(programme.id)){quarantineLocalRecord('programme',source,'Duplicate programme ID.');continue;}
+programmeIds.add(programme.id);
+if(!Array.isArray(programme.songIds)){quarantineLocalRecord('programme',source,'Programme song list was not an array.');continue;}
+programme.songIds=programme.songIds.filter(id=>id!==undefined&&id!==null).map(String);
+const missing=programme.songIds.filter(id=>!songIds.has(id));
+if(missing.length)dataHealthReport.warnings.push('Programme "'+programme.title+'" references '+missing.length+' missing song(s). References were preserved.');
+if(!programme.status)programme.status='draft';
+cleanProgrammes.push(programme);
+}
+songs=cleanSongs;programmes=cleanProgrammes;
+return dataHealthReport;
+}
 function persist(){localStorage.setItem('jwt02_songs',JSON.stringify(songs));localStorage.setItem('jwt02_programmes',JSON.stringify(programmes))}
+function showDataHealth(){
+const report=repairLocalData();
+if(report.repaired||report.quarantined||report.warnings.length){
+const lines=['JWT data check completed.','Records normalized: '+report.repaired,'Records quarantined: '+report.quarantined,...report.warnings];
+alert(lines.join('\\n'));
+}
+}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='songs')renderSongs();if(id==='planner')renderProgrammes();if(id==='operator')fillProgrammes();if(id==='backup'){renderRecoverySnapshots();renderBackupHistory()}}
+showDataHealth();\nfunction show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='songs')renderSongs();if(id==='planner')renderProgrammes();if(id==='operator')fillProgrammes();if(id==='backup'){renderRecoverySnapshots();renderBackupHistory()}}
 function editSong(s=null){$('songForm').classList.remove('hidden');$('formHeading').textContent=s?'Edit song':'Add song';$('editId').value=s?.id||'';$('title').value=s?.title||'';$('language').value=s?.language||'Kiswahili';$('category').value=s?.category||'Worship';$('key').value=s?.key||'';$('bpm').value=s?.bpm||'';$('lyrics').value=s?.lyrics||'';$('chords').value=s?.chords||'';window.scrollTo(0,0)}
 function closeSongForm(){$('songForm').classList.add('hidden')}
 function saveSong(){let title=$('title').value.trim();if(!title)return alert('Enter a song title.');let id=$('editId').value||'s'+Date.now(),obj={id,title,language:$('language').value,category:$('category').value,key:$('key').value,bpm:$('bpm').value,lyrics:$('lyrics').value,chords:$('chords').value},i=songs.findIndex(x=>x.id===id);if(i>=0)songs[i]=obj;else songs.push(obj);persist();closeSongForm();renderSongs();renderProgrammes()}
