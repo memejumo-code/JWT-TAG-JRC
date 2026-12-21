@@ -47,7 +47,7 @@ const functions=getFunctions(undefined,"africa-south1");
 const pairCall=httpsCallable(functions,"pairProjector");
 const sendCall=httpsCallable(functions,"sendProjectorCommand");
 const revokeCall=httpsCallable(functions,"revokeProjectorSession");
-let activeSessionId=null,sessionUnsubscribe=null,commandUnsubscribe=null;
+let activeSessionId=null,sessionUnsubscribe=null,commandUnsubscribe=null,sessionExpiryTimer=null;
 const commandButtons=[...document.querySelectorAll("[data-command]")];
 function setConnected(connected){
 document.getElementById("connectionTitle").textContent=connected?"Projector connected":"Projector not connected";
@@ -55,12 +55,17 @@ document.getElementById("connectionDetail").textContent=connected?"Secure remote
 commandButtons.forEach(button=>button.disabled=!connected);
 document.getElementById("revokeButton").disabled=!connected;
 }
-function stopSessionWatch(){if(sessionUnsubscribe)sessionUnsubscribe();if(commandUnsubscribe)commandUnsubscribe();sessionUnsubscribe=null;commandUnsubscribe=null;activeSessionId=null;setConnected(false);}
+function stopSessionWatch(){if(sessionExpiryTimer)clearTimeout(sessionExpiryTimer);sessionExpiryTimer=null;if(sessionUnsubscribe)sessionUnsubscribe();if(commandUnsubscribe)commandUnsubscribe();sessionUnsubscribe=null;commandUnsubscribe=null;activeSessionId=null;setConnected(false);}
+function showSessionExpired(){stopSessionWatch();document.getElementById("connectionTitle").textContent="Projector session expired";document.getElementById("connectionDetail").textContent="Pair the projector again to reconnect.";}
 function watchSessions(uid){
 const q=query(collection(db,"projectorSessions"),where("mdUid","==",uid),where("status","==","active"));
 sessionUnsubscribe=onSnapshot(q,snapshot=>{
 if(snapshot.empty){stopSessionWatch();return;}
 const session=snapshot.docs[0];
+const expiresAt=session.data().expiresAt?.toMillis?.();
+if(!expiresAt||expiresAt<=Date.now()){showSessionExpired();return;}
+if(sessionExpiryTimer)clearTimeout(sessionExpiryTimer);
+sessionExpiryTimer=setTimeout(showSessionExpired,Math.min(expiresAt-Date.now(),2147483647));
 if(activeSessionId!==session.id){
 if(commandUnsubscribe)commandUnsubscribe();
 activeSessionId=session.id;
