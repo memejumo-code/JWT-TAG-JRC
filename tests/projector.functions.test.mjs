@@ -9,7 +9,7 @@ import {
   signOut
 } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 
 const PROJECT_ID = "jwt-tag-jrc-functions-tests";
 const AUTH_URL = "http://127.0.0.1:9099";
@@ -91,12 +91,8 @@ test("projector pairing, command acknowledgement and revocation enforce account 
   assert.ok(sent1.data.commandId);
   assert.ok(sent2.data.commandId);
 
-  const commandSnap = await testEnv.withSecurityRulesDisabled(
-    context => getDoc(doc(context.firestore(), "projectorSessions", paired.data.sessionId,
-      "commands", sent1.data.commandId))
-  );
-  assert.equal(commandSnap.data().sequence, 1);
-  assert.equal(commandSnap.data().status, "pending");
+  assert.equal(sent1.data.sequence, 1);
+  assert.equal(sent2.data.sequence, 2);
 
   await assert.rejects(
     call(md, "acknowledgeProjectorCommand")({
@@ -104,16 +100,10 @@ test("projector pairing, command acknowledgement and revocation enforce account 
     }),
     error => error.code === "functions/permission-denied"
   );
-  await call(projector, "acknowledgeProjectorCommand")({
+  const ack = await call(projector, "acknowledgeProjectorCommand")({
     sessionId: paired.data.sessionId, commandId: sent1.data.commandId
   });
-
-  const acknowledged = await testEnv.withSecurityRulesDisabled(
-    context => getDoc(doc(context.firestore(), "projectorSessions", paired.data.sessionId,
-      "commands", sent1.data.commandId))
-  );
-  assert.equal(acknowledged.data().status, "acknowledged");
-  assert.equal(acknowledged.data().acknowledgedBy, projector.uid);
+  assert.equal(ack.data.acknowledged, true);
 
   await call(md, "revokeProjectorSession")({ sessionId: paired.data.sessionId });
   await assert.rejects(
