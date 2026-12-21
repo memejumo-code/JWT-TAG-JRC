@@ -208,6 +208,9 @@ try{localStorage.setItem(storageKey,JSON.stringify(recent));}
 catch(error){console.warn("Could not persist projector command history",error);}
 }
 async function processRemoteCommand(sessionId,storageKey,commandId,command){
+// A revoked/replaced session may still have work waiting in the local promise
+// chain. Never execute queued work after the active session has changed.
+if(remoteSessionId!==sessionId)return;
 if(processedRemoteCommands.has(commandId)){
 await acknowledgeCommandCall({sessionId,commandId}).catch(error=>console.error("Command acknowledgement retry failed",error));
 return;
