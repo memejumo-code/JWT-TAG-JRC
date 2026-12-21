@@ -45,8 +45,10 @@ select{width:100%}
 #screenProgressFill{height:100%;width:0;background:var(--gold);transition:width .25s ease}
 #screenHint{bottom:30px}
 @media(prefers-reduced-motion:reduce){#screenContent.transitioning #screenLyrics,#screenContent.transitioning #screenSection{animation:none}#screenProgressFill{transition:none}.preset-emerald,.preset-blue,.preset-purple,.preset-gold{animation:none}}
-.project-line{margin:0 0 .25em}
-.project-chords{font-size:.42em;line-height:1.2;color:var(--gold);font-weight:700;white-space:pre;min-height:1.2em}
+.project-line{margin:0 0 .28em}
+.project-lyric{line-height:1.28;overflow-wrap:anywhere}
+.project-chord-track{position:relative;height:.48em;line-height:1;font-size:.48em;color:var(--gold);font-weight:800}
+.project-chord{position:absolute;top:0;transform:translateX(-8%);white-space:nowrap;text-shadow:0 2px 5px #000}
 #screenHint{position:fixed;bottom:16px;right:20px;color:#fff;font-size:12px;opacity:.65;z-index:3}
 #blankMessage{display:none;position:relative;z-index:3;font-size:clamp(30px,5vw,70px);color:#fff}
 body.blank #screenContent,body.blank #screenHint,body.blank #screenProgress{display:none}
@@ -295,14 +297,24 @@ lines.forEach((line,index)=>{const m=line.match(/^\[(.+)\]$/);if(m){if(current.l
 if(current.lines.length||!sections.length)sections.push(current);return sections;
 }
 function chordRow(song,lineIndex,lyric){
-const list=(song.chords||[]).filter(c=>Number(c.line)===lineIndex).sort((a,b)=>Number(a.pos)-Number(b.pos));let row='',cursor=0;
-list.forEach(c=>{const p=Math.max(cursor,Math.min(Number(c.pos)||0,lyric.length));row+=' '.repeat(p-cursor)+String(c.name||'');cursor=p+String(c.name||'').length;});return row;
+const list=(song.chords||[]).filter(c=>Number(c.line)===lineIndex).sort((a,b)=>Number(a.pos)-Number(b.pos));
+return list.map(c=>({pos:Math.max(0,Math.min(Number(c.pos)||0,lyric.length)),name:String(c.name||'')})).filter(c=>c.name);
+}
+function splitLyricsForSlides(slide,maxLines=5,maxWords=38){
+const chunks=[];let current=[],words=0;
+for(const line of slide.lines){
+const count=String(line.text||'').trim().split(/\s+/).filter(Boolean).length;
+if(current.length&&(current.length>=maxLines||words+count>maxWords)){chunks.push({...slide,lines:current});current=[];words=0;}
+current.push(line);words+=count;
+}
+if(current.length)chunks.push({...slide,lines:current});
+return chunks.length?chunks:[{...slide,lines:[]}];
 }
 function payload(){
 if(!activeSong||!slides.length)return {ready:false};
 const slide=slides[slideIndex];
 return {ready:true,title:activeSong.title||'JWT Song',section:slide.heading,
-lines:slide.lines.map(item=>({text:item.text,chords:showChords?chordRow(activeSong,item.index,item.text):''})),
+lines:slide.lines.map(item=>({text:item.text,chords:showChords?chordRow(activeSong,item.index,item.text):[]})),
 fontSize:Number($('fontSize')?.value||48),theme:localStorage.getItem('jwt_theme')||'emerald',
 blank:document.body.classList.contains('blank'),preset:selectedPreset,mediaId:selectedMediaId,
 dim:Number($('dim')?.value||35),brightness:Number($('brightness')?.value||100),
@@ -321,9 +333,12 @@ const content=$('screenContent'),lyrics=$('screenLyrics');
 content.classList.remove('transitioning');void content.offsetWidth;content.classList.add('transitioning');
 const lines=Array.isArray(data.lines)?data.lines:[];
 lyrics.style.fontSize='clamp(24px, '+(Number(data.fontSize)||48)+'px, 7vw)';
-lyrics.innerHTML=lines.map(line=>'<div class="project-line"><div class="project-chords">'+(line.chords?esc(line.chords):'&nbsp;')+'</div>'+esc(line.text)+'</div>').join('');
-const lineCount=lines.reduce((n,line)=>n+String(line.text||'').split(/\\s+/).length,0);
-if(lineCount>42)lyrics.style.fontSize='clamp(22px, '+Math.max(26,(Number(data.fontSize)||48)*.78)+'px, 5.5vw)';
+lyrics.innerHTML=lines.map(line=>{
+const chordMarkup=Array.isArray(line.chords)&&line.chords.length?'<div class="project-chord-track">'+line.chords.map(chord=>'<span class="project-chord" style="left:'+Math.min(100,(chord.pos/Math.max(1,String(line.text||'').length))*100)+'%">'+esc(chord.name)+'</span>').join('')+'</div>':'<div class="project-chord-track"></div>';
+return '<div class="project-line">'+chordMarkup+'<div class="project-lyric">'+esc(line.text)+'</div></div>';
+}).join('');
+const lineCount=lines.length,wordCount=lines.reduce((n,line)=>n+String(line.text||'').split(/\\s+/).filter(Boolean).length,0);
+if(lineCount>5||wordCount>38)lyrics.style.fontSize='clamp(22px, '+Math.max(26,(Number(data.fontSize)||48)*.78)+'px, 5.5vw)';
 $('screenProgressFill').style.width=(Number(data.programmeProgress)||0)+'%';
 $('screen').style.setProperty('--shade',String(Math.max(0,Math.min(85,Number(data.dim)||0))/100));
 $('background').style.filter='brightness('+(Number(data.brightness)||100)+'%)';
@@ -344,7 +359,7 @@ $('programmeProgress').textContent=activeSong&&total?'Programme song '+(index+1)
 function chooseSong(){
 const index=Number($('songSelect').value);
 activeSong=activeProgrammeSongs[index]||null;
-slides=activeSong?makeSlides(activeSong):[];
+slides=activeSong?makeSlides(activeSong).flatMap(section=>splitLyricsForSlides(section)):[]; 
 slideIndex=0;
 if(activeSong)$('status').textContent='Selected: '+activeSong.title;
 updateProgrammeProgress();send();
