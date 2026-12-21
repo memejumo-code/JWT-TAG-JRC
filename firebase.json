@@ -1,6 +1,7 @@
 {
   "firestore": {
-    "rules": "firestore.rules.proposed"
+    "rules": "firestore.rules.proposed",
+    "indexes": "firestore.indexes.json"
   },
   "functions": [
     {
