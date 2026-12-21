@@ -191,26 +191,37 @@ export const sendProjectorCommand = onCall(
 
     const sessionId = String(request.data?.sessionId || "");
     const command = String(request.data?.command || "");
+    const requestId = String(request.data?.requestId || "");
     const allowed = new Set([
       "PREVIOUS_SONG", "NEXT_SONG",
       "PREVIOUS_SECTION", "NEXT_SECTION",
       "TOGGLE_LYRICS_CHORDS", "BLACK_SCREEN", "RESUME_DISPLAY"
     ]);
-    if (!sessionId || !allowed.has(command)) {
-      throw new HttpsError("invalid-argument", "Invalid projector session or command.");
+    if (!sessionId || !allowed.has(command) || !/^[a-zA-Z0-9_-]{16,80}$/.test(requestId)) {
+      throw new HttpsError("invalid-argument", "Invalid projector session, command or request ID.");
     }
 
     const sessionRef = db.collection("projectorSessions").doc(sessionId);
-    const commandRef = sessionRef.collection("commands").doc();
+    const commandRef = sessionRef.collection("commands").doc(requestId);
     let sequence = 0;
     await db.runTransaction(async (tx) => {
-      const sessionSnap = await tx.get(sessionRef);
+      const [sessionSnap, existingCommandSnap] = await Promise.all([
+        tx.get(sessionRef), tx.get(commandRef)
+      ]);
       if (!sessionSnap.exists) {
         throw new HttpsError("not-found", "Projector session not found.");
       }
       const session = sessionSnap.data();
       if (session.status !== "active" || session.mdUid !== mdUid || !session.expiresAt || session.expiresAt.toMillis() <= Date.now()) {
         throw new HttpsError("permission-denied", "This projector session is not controlled by your account.");
+      }
+      if (existingCommandSnap.exists) {
+        const existingCommand = existingCommandSnap.data();
+        if (existingCommand.issuedBy !== mdUid || existingCommand.command !== command) {
+          throw new HttpsError("already-exists", "This request ID has already been used for another command.");
+        }
+        sequence = Number(existingCommand.sequence || 0);
+        return;
       }
       sequence = Number(session.lastCommandSequence || 0) + 1;
       tx.update(sessionRef, {
