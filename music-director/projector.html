@@ -268,9 +268,25 @@ async function dbGet(id){const db=await openDB();return new Promise((resolve,rej
 async function dbAll(){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
 
 function readLocalArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
+function mergeSongLibraries(primary,legacy){
+const merged=[],positions=new Map();
+for(const song of [...legacy,...primary]){
+if(!song||typeof song!=='object')continue;
+const id=song.id===undefined||song.id===null?'':String(song.id);
+if(id&&positions.has(id)){
+const index=positions.get(id);
+merged[index]={...merged[index],...song};
+}else{
+if(id)positions.set(id,merged.length);
+merged.push(song);
+}
+}
+return merged;
+}
 function loadSongs(){
 const modernSongs=readLocalArray('jwt02_songs');
-songs=modernSongs.length?modernSongs:readLocalArray('jwt_songs_v1');
+const legacySongs=readLocalArray('jwt_songs_v1');
+songs=mergeSongLibraries(modernSongs,legacySongs);
 const programmes=readLocalArray('jwt02_programmes').filter(p=>p&&p.status==='approved');
 const programmeSelect=$('programmeSelect'),previousProgramme=programmeSelect.value;
 programmeSelect.innerHTML='<option value="">Choose an approved programme…</option>';
@@ -429,7 +445,7 @@ else if(e.key.toLowerCase()==='c')toggleChords();
 else if(e.key==='+'||e.key==='=')setFont(4);
 else if(e.key==='-'||e.key==='_')setFont(-4);
 });
-window.addEventListener('storage',e=>{if(e.key==='jwt_theme')theme();if(e.key==='jwt_songs_v1')loadSongs();});
+window.addEventListener('storage',e=>{if(e.key==='jwt_theme')theme();if(e.key==='jwt_songs_v1'||e.key==='jwt02_songs'||e.key==='jwt02_programmes')loadSongs();});
 }
 })();
 </script>
