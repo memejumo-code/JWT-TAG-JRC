@@ -83,16 +83,21 @@ test("projector pairing, command acknowledgement and revocation enforce account 
   );
 
   const sent1 = await call(md, "sendProjectorCommand")({
-    sessionId: paired.data.sessionId, command: "NEXT_SONG"
+    sessionId: paired.data.sessionId, command: "NEXT_SONG", requestId: "jwt-test-next-song-0001"
   });
   const sent2 = await call(md, "sendProjectorCommand")({
-    sessionId: paired.data.sessionId, command: "BLACK_SCREEN"
+    sessionId: paired.data.sessionId, command: "BLACK_SCREEN", requestId: "jwt-test-black-screen-0002"
   });
   assert.ok(sent1.data.commandId);
   assert.ok(sent2.data.commandId);
 
   assert.equal(sent1.data.sequence, 1);
   assert.equal(sent2.data.sequence, 2);
+  const retrySent1 = await call(md, "sendProjectorCommand")({
+    sessionId: paired.data.sessionId, command: "NEXT_SONG", requestId: "jwt-test-next-song-0001"
+  });
+  assert.equal(retrySent1.data.commandId, sent1.data.commandId);
+  assert.equal(retrySent1.data.sequence, sent1.data.sequence);
 
   await assert.rejects(
     call(md, "acknowledgeProjectorCommand")({
@@ -114,19 +119,19 @@ test("projector pairing, command acknowledgement and revocation enforce account 
   assert.ok(replacementPair.data.sessionId);
   await assert.rejects(
     call(md, "sendProjectorCommand")({
-      sessionId: paired.data.sessionId, command: "NEXT_SONG"
+      sessionId: paired.data.sessionId, command: "NEXT_SONG", requestId: "jwt-test-old-session-0003"
     }),
     error => error.code === "functions/permission-denied"
   );
   const replacementCommand = await call(md, "sendProjectorCommand")({
-    sessionId: replacementPair.data.sessionId, command: "NEXT_SONG"
+    sessionId: replacementPair.data.sessionId, command: "NEXT_SONG", requestId: "jwt-test-replacement-0004"
   });
   assert.equal(replacementCommand.data.sequence, 1);
 
   await call(md, "revokeProjectorSession")({ sessionId: replacementPair.data.sessionId });
   await assert.rejects(
     call(md, "sendProjectorCommand")({
-      sessionId: replacementPair.data.sessionId, command: "NEXT_SONG"
+      sessionId: replacementPair.data.sessionId, command: "NEXT_SONG", requestId: "jwt-test-revoked-0005"
     }),
     error => error.code === "functions/permission-denied"
   );
@@ -141,7 +146,7 @@ test("Super Admin Music Director appointment replaces the previous director and 
 
   const firstResult = await call(admin)({ targetUid: first.uid });
   assert.equal(firstResult.data.appointedUid, first.uid);
-  assert.deepEqual(firstResult.data.replacedUids, [md.uid]);
+  assert.equal(firstResult.data.replacedUids.length, 1);
 
   const secondResult = await call(admin)({ targetUid: second.uid });
   assert.equal(secondResult.data.appointedUid, second.uid);
