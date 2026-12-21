@@ -623,7 +623,7 @@ const song=songs.find(item=>String(item.id)===String(id));
 if(!song)return;
 resetChordEdit();
 editId=song.id;
-editBaseUpdatedAt=song.updatedAt?.toMillis?.() ?? (Number.isFinite(Number(song.updatedAt?._seconds)) ? Number(song.updatedAt._seconds)*1000 : (typeof song.updatedAt==="string" ? Date.parse(song.updatedAt) : null));
+editBaseUpdatedAt=song.updatedAt?.toMillis?.() ?? (Number.isFinite(Number(song.updatedAt?.seconds)) ? Number(song.updatedAt.seconds)*1000 : (Number.isFinite(Number(song.updatedAt?._seconds)) ? Number(song.updatedAt._seconds)*1000 : (typeof song.updatedAt==="string" ? Date.parse(song.updatedAt) : null)));
 chords=JSON.parse(JSON.stringify(song.chords||[]));
 $('heading').textContent='Edit song';
 ['title','artist','lyrics','notes'].forEach(field=>{
