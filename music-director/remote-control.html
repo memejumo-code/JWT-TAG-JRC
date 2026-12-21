@@ -84,7 +84,7 @@ document.getElementById("commandMessage").textContent=latest.status==="acknowled
 }
 async function pair(){
 const code=document.getElementById("pairingCode").value.trim();
-if(!/^\\d{6}$/.test(code)){document.getElementById("pairMessage").textContent="Enter the six-digit code shown on the projector.";return;}
+if(!/^\d{6}$/.test(code)){document.getElementById("pairMessage").textContent="Enter the six-digit code shown on the projector.";return;}
 document.getElementById("pairButton").disabled=true;
 try{const result=await pairCall({code});document.getElementById("pairMessage").textContent="Pairing successful. Waiting for projector connection…";document.getElementById("pairingCode").value="";}
 catch(error){document.getElementById("pairMessage").textContent=error.message||"Pairing failed.";}
@@ -105,7 +105,7 @@ try{await revokeCall({sessionId});document.getElementById("commandMessage").text
 catch(error){document.getElementById("commandMessage").textContent=error.message||"Could not disconnect projector.";}
 }
 document.getElementById("pairButton").addEventListener("click",pair);
-document.getElementById("pairingCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\\D/g,"").slice(0,6);});
+document.getElementById("pairingCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);});
 commandButtons.forEach(button=>button.addEventListener("click",()=>sendCommand(button.dataset.command,button)));
 document.getElementById("revokeButton").addEventListener("click",revoke);
 onAuthStateChanged(auth,async user=>{
@@ -117,7 +117,8 @@ onAuthStateChanged(auth,async user=>{
   if(profile.status!=="active")throw new Error("Your JWT membership is not active.");
   if(role!=="music_director"){document.getElementById("accessMessage").textContent="Access restricted: only the Music Director can operate this console.";document.getElementById("account").textContent=profile.displayName||user.email||"JWT member";return;}
   document.getElementById("account").textContent=(profile.displayName||user.displayName||user.email)+" · Music Director";
-  document.getElementById("accessMessage").textContent="Music Director access verified. Pair the projector using its six-digit code.";\n  watchSessions(user.uid);
+  document.getElementById("accessMessage").textContent="Music Director access verified. Pair the projector using its six-digit code.";
+  watchSessions(user.uid);
  }catch(error){document.getElementById("accessMessage").textContent=error.message;}
 });
 </script>
