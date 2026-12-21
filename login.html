@@ -86,7 +86,17 @@ async function completeSignIn(user){
     const role = String(profile.role || "member");
     message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
       ".\nRole: " + role + "\nOpening your JWT workspace…");
-    window.location.replace(profile.deviceType === "projector" ? "music-director/projector.html" : (role.toLowerCase() === "super_admin" ? "super-admin.html" : ((role.toLowerCase() === "admin" || role.toLowerCase() === "music_director") ? "music-director/studio.html" : "member-dashboard.html")));
+    const ministryLeader = Array.isArray(profile.ministryLeadership) && profile.ministryLeadership.length > 0;
+    const destination = profile.deviceType === "projector"
+      ? "music-director/projector.html"
+      : role.toLowerCase() === "super_admin"
+        ? "super-admin.html"
+        : (role.toLowerCase() === "admin" || role.toLowerCase() === "music_director")
+          ? "music-director/studio.html"
+          : ministryLeader
+            ? "ministry-leader.html"
+            : "member-dashboard.html";
+    window.location.replace(destination);
   }catch(error){
     message(error.message || "Unable to verify your JWT profile.");
   }
