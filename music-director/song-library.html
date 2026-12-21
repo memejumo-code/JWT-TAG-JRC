@@ -1138,7 +1138,7 @@ async function flushSongOutbox() {
         if (existing.exists() && !song._forceOverwrite) {
           const cloudUpdatedAt = existing.data()?.updatedAt?.toMillis?.() ?? null;
           const baseUpdatedAt = Number(song._baseUpdatedAt);
-          if (cloudUpdatedAt === null || !Number.isFinite(baseUpdatedAt) || cloudUpdatedAt > baseUpdatedAt) {
+          if (cloudUpdatedAt === null || song._baseUpdatedAt == null || !Number.isFinite(baseUpdatedAt) || cloudUpdatedAt > baseUpdatedAt) {
             remaining.push({
               ...song,
               _syncConflict: true,
