@@ -141,7 +141,7 @@ test("Super Admin Music Director appointment replaces the previous director and 
 
   const firstResult = await call(admin)({ targetUid: first.uid });
   assert.equal(firstResult.data.appointedUid, first.uid);
-  assert.deepEqual(firstResult.data.replacedUids, []);
+  assert.deepEqual(firstResult.data.replacedUids, [md.uid]);
 
   const secondResult = await call(admin)({ targetUid: second.uid });
   assert.equal(secondResult.data.appointedUid, second.uid);
