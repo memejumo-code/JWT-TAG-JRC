@@ -49,3 +49,6 @@ jobs:
 
       - name: Run Firestore Emulator rules tests
         run: npm run test:rules
+
+      - name: Run Projector Functions integration tests
+        run: npm run test:projector-functions
