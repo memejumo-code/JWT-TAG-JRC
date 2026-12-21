@@ -367,6 +367,7 @@ footer{
 .md-quick-actions button,.md-quick-actions a{font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--glass);color:var(--text)}
 .md-quick-actions .md-quick-primary{background:var(--gold);color:var(--primary-text);font-weight:800;border-color:transparent}
 .md-quick-actions a{margin-left:auto}
+.md-admin-panel{margin:18px 0}.md-admin-panel>.grid{margin:12px 0}.md-admin-panel .tool{min-height:105px}.md-admin-panel .panel{margin:15px 0 0}
 @media(max-width:420px){.md-mobile-overview{padding:13px}.md-stat-grid{gap:6px}.md-stat{padding:10px 7px}.md-stat span,.md-stat small{font-size:9px}.md-stat strong{font-size:22px}.md-quick-actions a{margin-left:0}}
 </style>
 <link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><script src="../assets/js/jwt-cover-flow.js"></script>
@@ -431,6 +432,22 @@ footer{
     </div>
     <div class="md-quick-actions"><button type="button" class="md-quick-primary" onclick="openSection('arrangements')">＋ New arrangement</button><button type="button" onclick="openSection('rehearsal')">＋ Rehearsal note</button><a href="song-library.html">Open song library ↗</a></div>
   </div>
+  <section class="panel md-admin-panel" aria-label="Music ministry administration">
+    <div class="md-overview-heading"><div><span class="md-eyebrow">MINISTRY LEADERSHIP</span><h3>Music Director administration</h3></div><span class="md-live-indicator">MD AUTHORITY</span></div>
+    <p class="muted">Coordinate the worship team, manage membership and maintain the official music programme from one place.</p>
+    <div class="grid">
+      <a class="tool" href="members.html"><span class="symbol">♙</span><strong>Members & ministry roles</strong><small>Review applications, approve members and assign ministry responsibilities.</small></a>
+      <a class="tool" href="audit.html"><span class="symbol">◷</span><strong>Audit & activity</strong><small>Review recorded administrative and library activity.</small></a>
+      <a class="tool" href="song-library.html"><span class="symbol">♫</span><strong>Official song library</strong><small>Maintain the approved JWT song collection and its arrangements.</small></a>
+      <a class="tool" href="../index.html"><span class="symbol">▤</span><strong>Service planning</strong><small>Prepare worship programmes and coordinate service selections.</small></a>
+    </div>
+    <div class="panel">
+      <h3>Leadership boundaries</h3>
+      <p class="muted">The Music Director administers the music ministry and controls official song-library editing. Super Admin platform authority does not automatically grant song-editing access; only the Music Director can explicitly delegate or revoke that access in Studio Settings.</p>
+      <div class="actions"><button type="button" class="action" onclick="openSection('settings')">Review delegation & studio settings</button></div>
+    </div>
+  </section>
+
   <div class="grid">
 
     <button class="tool" onclick="openSection('tools')">
