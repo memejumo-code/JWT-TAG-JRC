@@ -295,6 +295,7 @@ let savedSongs=readJSON('jwt_songs_v1',[]);
 let songs=Array.isArray(savedSongs)?savedSongs:[];
 let chords=[];
 let editId=null;
+let editBaseUpdatedAt=null;
 let current=null;
 let editingChordIndex=null;
 let previewReturnPage='editor';
@@ -599,6 +600,7 @@ window.jwtLibrarySetCloudReady=ready=>{$('jwtCloudSync').disabled=!ready||!!wind
 function fresh(){
 resetChordEdit();
 editId=null;
+editBaseUpdatedAt=null;
 chords=[];
 $('heading').textContent='New song';
 ['title','artist','lyrics','notes'].forEach(id=>$(id).value='');
@@ -621,6 +623,7 @@ const song=songs.find(item=>String(item.id)===String(id));
 if(!song)return;
 resetChordEdit();
 editId=song.id;
+editBaseUpdatedAt=song.updatedAt?.toMillis?.() ?? (Number.isFinite(Number(song.updatedAt?._seconds)) ? Number(song.updatedAt._seconds)*1000 : (typeof song.updatedAt==="string" ? Date.parse(song.updatedAt) : null));
 chords=JSON.parse(JSON.stringify(song.chords||[]));
 $('heading').textContent='Edit song';
 ['title','artist','lyrics','notes'].forEach(field=>{
@@ -638,6 +641,7 @@ page('editor');
 function draft(){
 return{
 id:editId||'s'+Date.now(),
+_baseUpdatedAt:editBaseUpdatedAt,
 title:$('title').value.trim(),
 artist:$('artist').value.trim(),
 key:$('key').value,
@@ -1062,7 +1066,7 @@ function renderSyncConflicts() {
         String(entry.id) === String(item.id) && entry._queuedByUid === currentUser.uid
       );
       if (!target) return;
-      target._queuedAt = new Date().toISOString();
+      target._forceOverwrite = true;
       delete target._syncConflict;
       delete target._syncConflictDetectedAt;
       writeOutbox(entries);
@@ -1119,17 +1123,22 @@ async function flushSongOutbox() {
         delete payload.id;
         delete payload._queuedAt;
         delete payload._queuedByUid;
+        delete payload._baseUpdatedAt;
+        delete payload._forceOverwrite;
+        delete payload._syncConflict;
+        delete payload._syncConflictDetectedAt;
         payload.status = payload.status || "approved";
         payload.createdBy = payload.createdBy || currentUser.uid;
         payload.updatedAt = serverTimestamp();
         const songRef = doc(db, "songs", String(song.id));
         const existing = await getDocFromServer(songRef);
-        // A remote update newer than this queued edit is a conflict.
-        // Keep both versions locally; never silently overwrite the cloud copy.
-        if (existing.exists() && existing.data()?.updatedAt?.toMillis) {
-          const cloudUpdatedAt = existing.data().updatedAt.toMillis();
-          const queuedAt = Date.parse(song._queuedAt || "");
-          if (Number.isFinite(queuedAt) && cloudUpdatedAt > queuedAt) {
+        // Compare against the cloud version observed when editing began,
+        // not the device clock at queue time. Missing base versions conflict
+        // safely when a cloud record already exists.
+        if (existing.exists() && !song._forceOverwrite) {
+          const cloudUpdatedAt = existing.data()?.updatedAt?.toMillis?.() ?? null;
+          const baseUpdatedAt = Number(song._baseUpdatedAt);
+          if (cloudUpdatedAt === null || !Number.isFinite(baseUpdatedAt) || cloudUpdatedAt > baseUpdatedAt) {
             remaining.push({
               ...song,
               _syncConflict: true,
