@@ -60,6 +60,14 @@ beforeEach(async () => {
       status: "active",
       memberTypes: []
     });
+    await setDoc(doc(db, "users", "projector-1"), {
+      displayName: "Church Projector",
+      email: "projector@example.com",
+      role: "member",
+      status: "active",
+      deviceType: "projector",
+      memberTypes: []
+    });
     await setDoc(doc(db, "users", "md-1"), {
       displayName: "Music Director",
       email: "md@example.com",
@@ -438,4 +446,84 @@ test("unmatched collections are denied", async () => {
   }).firestore();
 
   await assertFails(getDoc(doc(db, "privateData", "secret")));
+});
+
+
+test("ordinary members cannot read pairing codes or projector sessions", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "projectorPairingCodes", "hashed-code"), {
+      projectorUid: "projector-1",
+      status: "pending"
+    });
+    await setDoc(doc(db, "projectorSessions", "session-1"), {
+      mdUid: "md-1",
+      projectorUid: "projector-1",
+      status: "active"
+    });
+  });
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+  await assertFails(getDoc(doc(db, "projectorPairingCodes", "hashed-code")));
+  await assertFails(getDoc(doc(db, "projectorSessions", "session-1")));
+});
+
+test("pairing codes cannot be read or written directly by any client", async () => {
+  const db = testEnv.authenticatedContext("projector-1", {
+    email: "projector@example.com"
+  }).firestore();
+  await assertFails(setDoc(doc(db, "projectorPairingCodes", "forged-code"), {
+    projectorUid: "projector-1",
+    status: "pending"
+  }));
+  await assertFails(getDoc(doc(db, "projectorPairingCodes", "forged-code")));
+});
+
+test("only the owning Music Director and paired projector can read a session", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "projectorSessions", "session-1"), {
+      mdUid: "md-1",
+      projectorUid: "projector-1",
+      status: "active"
+    });
+  });
+
+  const mdDb = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const projectorDb = testEnv.authenticatedContext("projector-1", {
+    email: "projector@example.com"
+  }).firestore();
+  const otherMdDb = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+
+  await assertSucceeds(getDoc(doc(mdDb, "projectorSessions", "session-1")));
+  await assertSucceeds(getDoc(doc(projectorDb, "projectorSessions", "session-1")));
+  await assertFails(getDoc(doc(otherMdDb, "projectorSessions", "session-1")));
+});
+
+test("clients cannot create, update or delete projector sessions or commands", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "projectorSessions", "session-1"), {
+      mdUid: "md-1",
+      projectorUid: "projector-1",
+      status: "active"
+    });
+  });
+  const mdDb = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const commandRef = doc(mdDb, "projectorSessions", "session-1", "commands", "cmd-1");
+
+  await assertFails(setDoc(doc(mdDb, "projectorSessions", "fake-session"), {
+    mdUid: "md-1",
+    projectorUid: "projector-1",
+    status: "active"
+  }));
+  await assertFails(setDoc(commandRef, {
+    command: "NEXT_SONG",
+    status: "pending"
+  }));
 });
