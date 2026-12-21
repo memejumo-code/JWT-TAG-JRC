@@ -155,8 +155,8 @@ remoteSessionUnsubscribe=null;remoteCommandsUnsubscribe=null;remoteSessionId=nul
 }
 function executeRemoteCommand(command){
 switch(command){
-case "PREVIOUS_SONG": move(-1); break;
-case "NEXT_SONG": move(1); break;
+case "PREVIOUS_SONG": {const select=$("songSelect"),index=Number(select.value);if(Number.isInteger(index)&&index>0){select.value=String(index-1);chooseSong();}break;}
+case "NEXT_SONG": {const select=$("songSelect"),index=Number(select.value);if(Number.isInteger(index)&&index>=0&&index<songs.length-1){select.value=String(index+1);chooseSong();}break;}
 case "PREVIOUS_SECTION": move(-1); break;
 case "NEXT_SECTION": move(1); break;
 case "TOGGLE_LYRICS_CHORDS": toggleChords(); break;
@@ -167,16 +167,24 @@ default: throw new Error("Unsupported remote command");
 }
 function listenForRemoteCommands(sessionId){
 if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
+const storageKey="jwt_projector_processed_"+sessionId;
+try{processedRemoteCommands=new Set(JSON.parse(sessionStorage.getItem(storageKey)||"[]"));}catch{processedRemoteCommands=new Set();}
 const commandsRef=collection(db,"projectorSessions",sessionId,"commands");
 const q=query(commandsRef,where("status","==","pending"),orderBy("sequence","asc"));
 remoteCommandsUnsubscribe=onSnapshot(q,async snapshot=>{
 for(const change of snapshot.docChanges()){
 if(change.type!=="added")continue;
 const commandId=change.doc.id;
-if(processedRemoteCommands.has(commandId))continue;
+if(processedRemoteCommands.has(commandId)){
+await acknowledgeCommandCall({sessionId,commandId}).catch(error=>console.error("Command acknowledgement retry failed",error));
+continue;
+}
+try{
+executeRemoteCommand(change.doc.data().command);
 processedRemoteCommands.add(commandId);
-try{executeRemoteCommand(change.doc.data().command);await acknowledgeCommandCall({sessionId,commandId});}
-catch(error){console.error("Remote command failed",error);setRemoteStatus("A remote command could not be completed.");}
+sessionStorage.setItem(storageKey,JSON.stringify([...processedRemoteCommands]));
+await acknowledgeCommandCall({sessionId,commandId});
+}catch(error){console.error("Remote command failed",error);setRemoteStatus("A remote command could not be completed. Check the projector console.");}
 }
 },error=>{console.error("Remote command listener",error);setRemoteStatus("Remote command connection interrupted.");});
 }
@@ -186,6 +194,8 @@ const q=query(sessionsRef,where("projectorUid","==",uid),where("status","==","ac
 remoteSessionUnsubscribe=onSnapshot(q,snapshot=>{
 if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
 const session=snapshot.docs[0];
+const expiresAt=session.data().expiresAt?.toMillis?.()||0;
+if(expiresAt&&expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
 if(remoteSessionId!==session.id){remoteSessionId=session.id;listenForRemoteCommands(remoteSessionId);}
 setRemoteStatus("Connected to Music Director remote control.");
 },error=>{console.error("Projector session listener",error);setRemoteStatus("Unable to monitor remote session.");});
