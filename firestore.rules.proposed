@@ -275,7 +275,15 @@ service cloud.firestore {
           || (profile().deviceType == 'projector'
             && resource.data.projectorUid == request.auth.uid)
         );
-      allow list, create, update, delete: if false;
+      // Session listeners use filtered collection queries. Firestore evaluates
+      // each returned document against this ownership condition.
+      allow list: if activeMember()
+        && (
+          (isMusicDirector() && resource.data.mdUid == request.auth.uid)
+          || (profile().deviceType == 'projector'
+            && resource.data.projectorUid == request.auth.uid)
+        );
+      allow create, update, delete: if false;
 
       match /commands/{commandId} {
         // MD can inspect commands in their own session. Projector reads its
