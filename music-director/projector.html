@@ -141,7 +141,7 @@ const DB_NAME='jwt_projector_media_v1',STORE='media';
 let songs=[],slides=[],slideIndex=0,activeSong=null,screenWindow=null;
 let selectedMediaId=null,selectedPreset='emerald',showChords=true,videoLoop=true,videoMuted=true,backgroundOnly=false,hiddenControls=false;
 let mediaUrl=null,mediaRecords=[];
-let remoteSessionUnsubscribe=null,remoteCommandsUnsubscribe=null,remoteSessionId=null;
+let remoteSessionUnsubscribe=null,remoteCommandsUnsubscribe=null,remoteSessionId=null,remoteExpiryTimer=null;
 let processedRemoteCommands=new Set();
 const functions=getFunctions(undefined,"africa-south1");
 const createPairingCodeCall=httpsCallable(functions,"createProjectorPairingCode");
@@ -149,6 +149,7 @@ const acknowledgeCommandCall=httpsCallable(functions,"acknowledgeProjectorComman
 
 function setRemoteStatus(message){const el=$("remoteStatus");if(el)el.textContent=message;}
 function stopRemoteListeners(){
+if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);remoteExpiryTimer=null;
 if(remoteSessionUnsubscribe)remoteSessionUnsubscribe();
 if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
 remoteSessionUnsubscribe=null;remoteCommandsUnsubscribe=null;remoteSessionId=null;
@@ -196,6 +197,8 @@ if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remo
 const session=snapshot.docs[0];
 const expiresAt=session.data().expiresAt?.toMillis?.()||0;
 if(expiresAt&&expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
+if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);
+if(expiresAt)remoteExpiryTimer=setTimeout(()=>{if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");},Math.max(0,expiresAt-Date.now()));
 if(remoteSessionId!==session.id){remoteSessionId=session.id;listenForRemoteCommands(remoteSessionId);}
 setRemoteStatus("Connected to Music Director remote control.");
 },error=>{console.error("Projector session listener",error);setRemoteStatus("Unable to monitor remote session.");});
