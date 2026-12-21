@@ -104,28 +104,32 @@ export const pairProjector = onCall(
     const sessionRef = db.collection("projectorSessions").doc(sessionId);
     const mdUserRef = db.collection("users").doc(mdUid);
 
+    let pairingFailure = null;
     await db.runTransaction(async (tx) => {
       const [codeSnap, mdUserSnap] = await Promise.all([tx.get(codeRef), tx.get(mdUserRef)]);
       const mdData = mdUserSnap.data() || {};
       const attemptStartedAt = mdData.projectorPairAttemptStartedAt?.toMillis?.() || 0;
-      const attemptCount = Date.now() - attemptStartedAt > CODE_ATTEMPT_WINDOW_MS
-        ? 0
-        : Number(mdData.projectorPairAttemptCount || 0);
+      const withinWindow = attemptStartedAt && Date.now() - attemptStartedAt <= CODE_ATTEMPT_WINDOW_MS;
+      const attemptCount = withinWindow ? Number(mdData.projectorPairAttemptCount || 0) : 0;
       if (attemptCount >= MAX_CODE_ATTEMPTS) {
         throw new HttpsError("resource-exhausted", "Too many pairing attempts. Wait ten minutes and try again.");
       }
+
       tx.set(mdUserRef, {
-        projectorPairAttemptStartedAt: attemptStartedAt && Date.now() - attemptStartedAt <= CODE_ATTEMPT_WINDOW_MS
+        projectorPairAttemptStartedAt: withinWindow
           ? mdData.projectorPairAttemptStartedAt
           : FieldValue.serverTimestamp(),
         projectorPairAttemptCount: attemptCount + 1
       }, { merge: true });
+
       if (!codeSnap.exists) {
-        throw new HttpsError("not-found", "Pairing code not found or expired.");
+        pairingFailure = "not-found";
+        return;
       }
       const pairing = codeSnap.data();
       if (pairing.status !== "pending" || pairing.expiresAt.toMillis() <= Date.now()) {
-        throw new HttpsError("failed-precondition", "Pairing code has expired or was already used.");
+        pairingFailure = "expired";
+        return;
       }
 
       tx.update(codeRef, {
@@ -143,6 +147,13 @@ export const pairProjector = onCall(
         lastCommandSequence: 0
       });
     });
+
+    if (pairingFailure === "not-found") {
+      throw new HttpsError("not-found", "Pairing code not found or expired.");
+    }
+    if (pairingFailure === "expired") {
+      throw new HttpsError("failed-precondition", "Pairing code has expired or was already used.");
+    }
 
     return { sessionId, status: "paired" };
   }
