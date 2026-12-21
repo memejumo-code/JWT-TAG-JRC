@@ -217,6 +217,10 @@ export const acknowledgeProjectorCommand = onCall(
   { enforceAppCheck: true },
   async (request) => {
     const projectorUid = requireAuth(request);
+    const projectorProfile = await getActiveProfile(projectorUid);
+    if (projectorProfile.deviceType !== "projector") {
+      throw new HttpsError("permission-denied", "An authorised active projector device is required.");
+    }
     const sessionId = String(request.data?.sessionId || "");
     const commandId = String(request.data?.commandId || "");
     if (!sessionId || !commandId) {
