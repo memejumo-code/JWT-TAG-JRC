@@ -15,6 +15,28 @@ body.theme-light{--bg:#f5f0e5;--bg2:#e7e1d4;--text:#26332f;--gold:#98732d;--mute
 header,main{max-width:900px;margin:auto;padding:18px 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand strong{display:block;color:var(--gold);letter-spacing:2px}.brand small,.muted{color:var(--muted)}a,.btn{color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--glass);border-radius:12px;padding:10px 13px}
 h1{color:var(--gold);font-size:clamp(27px,5vw,39px);margin:26px 0 8px}h2{color:var(--gold);font-size:19px}.panel{border:1px solid var(--line);background:var(--glass);border-radius:20px;padding:18px;margin:14px 0}.status{display:flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:#d49a42;box-shadow:0 0 0 4px rgba(212,154,66,.13)}.status strong{display:block}.status small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.control{min-height:88px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px}.control span{font-size:22px}.control:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(1)}.wide{grid-column:1/-1}.notice{border-left:3px solid var(--gold);padding:12px 14px;background:var(--control);color:var(--muted);line-height:1.5;border-radius:0 10px 10px 0}.account{font-size:13px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}.hidden{display:none!important}
 @media(max-width:480px){.grid{gap:8px}.control{min-height:80px;padding:10px 6px;font-size:13px}.panel{padding:14px}}
+
+/* JWT REMOTE CONTROL — consistent emerald glass and gold command hierarchy */
+body{background:radial-gradient(ellipse at 12% 0%,rgba(57,131,106,.24),transparent 38%),linear-gradient(145deg,var(--bg),var(--bg2));background-attachment:fixed}
+header,main{max-width:980px}
+header{padding-top:22px}
+header .top{padding:14px 17px;border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.brand strong{font: bold 22px Georgia,serif;letter-spacing:3px}
+.brand small{letter-spacing:1.5px}
+main{padding-top:8px}
+main>h1{font: bold clamp(29px,5vw,40px) Georgia,serif;letter-spacing:.2px;margin:22px 0 7px}
+.panel{background:linear-gradient(135deg,var(--glass),rgba(255,255,255,.035));border-color:var(--line);border-radius:19px;box-shadow:0 12px 30px rgba(0,0,0,.11),inset 0 1px rgba(255,255,255,.07)}
+.panel h2{font: bold 20px Georgia,serif}
+.control{border-radius:14px;min-height:94px;background:rgba(255,255,255,.045);border:1px solid var(--line);transition:transform .16s,border-color .16s,background .16s}
+.control:hover:not(:disabled){border-color:var(--gold);background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.control span{color:var(--gold)}
+input#pairingCode{min-height:52px;font-size:20px;letter-spacing:5px;text-align:center;background:var(--control)}
+#pairButton{min-height:52px;background:var(--gold);color:var(--bg);border-color:transparent}
+#revokeButton{border-color:var(--line);background:var(--control);color:var(--text)}
+.notice{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;background:var(--control)}
+.account{padding:9px 12px}
+@media(max-width:480px){header,main{padding-left:12px;padding-right:12px}.control{min-height:82px}.panel{padding:15px}}
+
 </style>
 </head>
 <body class="theme-mono">
