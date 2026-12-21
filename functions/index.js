@@ -365,6 +365,14 @@ export const manageMusicDirector = onCall(
         .map((docSnap) => docSnap.id)
         .filter((uid) => uid !== targetUid);
 
+      // Read every outgoing director's active projector sessions before
+      // writing any role or session changes in this transaction.
+      const outgoingSessionSnapshots = await Promise.all(previousDirectorUids.map(uid =>
+        tx.get(db.collection("projectorSessions")
+          .where("mdUid", "==", uid)
+          .where("status", "==", "active"))
+      ));
+
       for (const directorDoc of activeDirectorDocs) {
         if (directorDoc.id !== targetUid) {
           tx.update(directorDoc.ref, {
@@ -374,6 +382,15 @@ export const manageMusicDirector = onCall(
           });
         }
       }
+
+      outgoingSessionSnapshots.flatMap(snapshot => snapshot.docs).forEach(sessionDoc => {
+        tx.update(sessionDoc.ref, {
+          status: "revoked",
+          revokedAt: FieldValue.serverTimestamp(),
+          revokedBy: actorUid,
+          revokeReason: "music_director_replaced"
+        });
+      });
 
       tx.update(targetRef, {
         role: "music_director",
