@@ -369,6 +369,7 @@ footer{
 .md-quick-actions a{margin-left:auto}
 @media(max-width:420px){.md-mobile-overview{padding:13px}.md-stat-grid{gap:6px}.md-stat{padding:10px 7px}.md-stat span,.md-stat small{font-size:9px}.md-stat strong{font-size:22px}.md-quick-actions a{margin-left:0}}
 </style>
+<link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><script src="../assets/js/jwt-cover-flow.js"></script>
 </head>
 
 <body class="theme-emerald jwt-auth-pending">
@@ -818,6 +819,15 @@ footer{
   <option value="light">Classic Light</option>
   <option value="mono">JWT Monochrome</option>
  </select>
+ <div class="actions" style="margin:10px 0">
+  <button type="button" class="action" id="themeSelectList">Dropdown selector</button>
+  <button type="button" class="action" id="themeSelectFlow">Theme Cover Flow</button>
+ </div>
+ <div id="themeCoverPanel" hidden>
+  <div id="themeCoverFlow"></div>
+  <div class="panel" id="themeCoverDetails" aria-live="polite">Choose a theme to preview it.</div>
+  <button type="button" class="primary action" id="themeApplySelected">Apply selected theme</button>
+ </div>
 
  <label for="studioFont">Font family</label>
 
@@ -978,6 +988,39 @@ function applyTextSize(value,save=true){
  }
 }
 
+/* SHARED JWT THEME COVER FLOW */
+const jwtThemeOptions=[
+ {id:"emerald",title:"JWT Emerald Glass",meta:"Signature ministry palette",description:"Deep emerald, warm gold and translucent glass."},
+ {id:"blue",title:"Contemporary Blue",meta:"Calm and modern",description:"Deep blue with cool aqua highlights."},
+ {id:"dark",title:"Midnight Dark",meta:"Low-glare dark palette",description:"Charcoal and slate with gold accents."},
+ {id:"light",title:"Classic Light",meta:"Bright and readable",description:"Warm ivory with restrained bronze accents."},
+ {id:"mono",title:"JWT Monochrome",meta:"Minimal black and white",description:"High-contrast monochrome styling."}
+];
+let selectedJWTTheme=localStorage.getItem("jwt_theme")||"emerald";
+let jwtThemeFlow=null;
+function setThemeSelectorMode(mode){
+ const flow=mode==="flow";
+ $("studioTheme").hidden=flow;
+ $("themeCoverPanel").hidden=!flow;
+ $("themeSelectList").setAttribute("aria-pressed",String(!flow));
+ $("themeSelectFlow").setAttribute("aria-pressed",String(flow));
+ if(flow&&!jwtThemeFlow){
+  jwtThemeFlow=JWT.createCoverFlow({root:$("themeCoverFlow"),items:jwtThemeOptions,getTitle:t=>t.title,getMeta:t=>t.meta,onSelect:showJWTThemeDetails,emptyText:"No themes available."});
+  const current=jwtThemeOptions.findIndex(t=>t.id===selectedJWTTheme);
+  jwtThemeFlow.select(Math.max(0,current));
+ }else if(flow&&jwtThemeFlow){
+  const current=jwtThemeOptions.findIndex(t=>t.id===selectedJWTTheme);
+  jwtThemeFlow.select(Math.max(0,current));
+ }
+}
+function showJWTThemeDetails(theme){
+ if(!theme)return;
+ selectedJWTTheme=theme.id;
+ $("themeCoverDetails").innerHTML="<h3>"+theme.title+"</h3><p>"+theme.description+"</p><p class='muted'>Select Apply selected theme to use this palette across the Studio.</p>";
+}
+$("themeSelectList").addEventListener("click",()=>setThemeSelectorMode("list"));
+$("themeSelectFlow").addEventListener("click",()=>setThemeSelectorMode("flow"));
+$("themeApplySelected").addEventListener("click",()=>applyTheme(selectedJWTTheme));
 $("studioTheme").addEventListener("change",e=>{
  applyTheme(e.target.value);
 });
