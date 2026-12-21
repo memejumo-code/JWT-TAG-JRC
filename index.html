@@ -76,11 +76,28 @@ setTimeout(()=>URL.revokeObjectURL(url),1500);
 alert('Backup exported successfully. '+songs.length+' songs and '+programmes.length+' programmes included. Integrity checksum added.');
 }catch(error){alert('Backup export failed: '+(error.message||error));}
 }
+function savePreImportRecoverySnapshot(){
+const key='jwt02_import_recovery';
+const previous=JSON.parse(localStorage.getItem(key)||'[]');
+if(!Array.isArray(previous))throw new Error('Recovery storage is invalid. Export a manual backup before importing.');
+const snapshot={
+id:'recovery-'+Date.now(),
+createdAt:new Date().toISOString(),
+reason:'Before backup import',
+songCount:songs.length,
+programmeCount:programmes.length,
+songs:JSON.parse(JSON.stringify(songs)),
+programmes:JSON.parse(JSON.stringify(programmes))
+};
+const updated=[snapshot,...previous].slice(0,3);
+localStorage.setItem(key,JSON.stringify(updated));
+return snapshot;
+}
 function importBackup(){
 const file=$('backupFile').files[0];
 if(!file)return alert('Choose a JWT JSON backup file first.');
 const reader=new FileReader();
-reader.onload=()=>{
+reader.onload=async()=>{
 try{
 const data=JSON.parse(reader.result);
 if(!data||data.app!=='JWT-TAG-JRC'||!Array.isArray(data.songs)||!Array.isArray(data.programmes))throw new Error('Unsupported backup structure.');
@@ -110,6 +127,8 @@ const availableIds=new Set(mergedSongs.map(s=>String(s.id)));
 const missingReferences=mergedProgrammes.reduce((count,p)=>count+p.songIds.filter(id=>!availableIds.has(String(id))).length,0);
 const message='Backup contains '+data.songs.length+' songs and '+data.programmes.length+' programmes.\n\nNew songs: '+newSongs+' · Existing songs to update: '+updatedSongs+'\nNew programmes: '+newProgrammes+' · Existing programmes to update: '+updatedProgrammes+'\nUnresolved programme song references after import: '+missingReferences+'\n\nExisting records not included in this backup will be retained. Matching IDs will be updated from the backup. Continue?';
 if(!confirm(message))return;
+try{savePreImportRecoverySnapshot();}
+catch(recoveryError){throw new Error('Import was stopped because a recovery copy could not be saved: '+(recoveryError.message||recoveryError));}
 songs=mergedSongs;programmes=mergedProgrammes;
 persist();fillProgrammes();renderProgrammes();
 alert('Import complete. '+newSongs+' new songs and '+newProgrammes+' new programmes added; '+updatedSongs+' songs and '+updatedProgrammes+' programmes updated.'+(missingReferences?' '+missingReferences+' programme song reference(s) still need matching songs.':''));
