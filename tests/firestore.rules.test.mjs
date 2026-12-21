@@ -876,6 +876,35 @@ test("Music Director cannot publish a playlist without a matching audit event", 
   }));
 });
 
+test("shared service playlists reject empty song lists and excessive song counts", async () => {
+  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+  await assertFails(writePlaylistAsMusicDirector(
+    db, "empty-songs", playlistRecord({ songIds: [], auditId: "audit-empty" }), "SERVICE_PLAYLIST_CREATED"
+  ));
+  await assertFails(writePlaylistAsMusicDirector(
+    db, "too-many-songs",
+    playlistRecord({ songIds: Array.from({ length: 101 }, (_, i) => "song-" + i), auditId: "audit-too-many" }),
+    "SERVICE_PLAYLIST_CREATED"
+  ));
+});
+
+test("shared service playlists reject invalid titles, oversized themes and unexpected fields", async () => {
+  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+  await assertFails(writePlaylistAsMusicDirector(
+    db, "blank-title", playlistRecord({ title: "", auditId: "audit-blank-title" }), "SERVICE_PLAYLIST_CREATED"
+  ));
+  await assertFails(writePlaylistAsMusicDirector(
+    db, "long-theme",
+    playlistRecord({ theme: "x".repeat(201), auditId: "audit-long-theme" }),
+    "SERVICE_PLAYLIST_CREATED"
+  ));
+  await assertFails(writePlaylistAsMusicDirector(
+    db, "unexpected-field",
+    playlistRecord({ privateNote: "should not be accepted", auditId: "audit-extra-field" }),
+    "SERVICE_PLAYLIST_CREATED"
+  ));
+});
+
 test("Music Director can publish a draft with a matching audit record", async () => {
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), "servicePlaylists", "publishable-1"), {
