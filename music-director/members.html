@@ -9,7 +9,7 @@ body.theme-light{--bg:#F5F0E5;--bg2:#E7E1D4;--text:#26332F;--gold:#98732D;--mute
 body.theme-mono{--bg:#111111;--bg2:#292929;--text:#F5F5F5;--gold:#FFFFFF;--muted:#C8C8C8;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.20);--primary-text:#111111}
 body{background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);transition:background .25s,color .25s}
 </style></head><body class="jwt-auth-pending"><main class="wrap"><div class="top"><div><div class="brand">JWT · MEMBER MANAGEMENT</div><div class="sub">MUSIC DIRECTOR ADMINISTRATION</div></div><div><a class="btn" href="studio.html">← Studio</a> <button id="signOut">Sign out</button></div></div>
-<h1>Membership applications</h1><p class="muted">Review registrations, assign ministry responsibilities and activate approved members.</p>
+<h1>Membership applications</h1><p class="muted">Review registrations, assign ministry responsibilities and activate approved members. A member may hold multiple ministry assignments. These assignments do not change account permissions or administrator access.</p>
 <section class="panel"><h2>Pending registrations</h2><div id="pendingStatus" class="status">Loading pending applications…</div><div id="pendingList"></div></section>
 <section class="panel"><h2>Active members</h2><div id="activeStatus" class="status">Loading active members…</div><div id="activeList"></div></section></main><div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
@@ -20,12 +20,28 @@ const $=id=>document.getElementById(id);
 function syncJwtTheme(){const allowed=["emerald","blue","dark","light","mono"];const saved=localStorage.getItem("jwt_theme")||"emerald";const theme=allowed.includes(saved)?saved:"emerald";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+theme);document.querySelector('meta[name="theme-color"]').content=({emerald:"#123C32",blue:"#102C4C",dark:"#101820",light:"#F5F0E5",mono:"#111111"})[theme];}
 syncJwtTheme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")syncJwtTheme();});window.addEventListener("focus",syncJwtTheme);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncJwtTheme();});setInterval(syncJwtTheme,1000);
 let toastTimer;function notify(message,isError=false){const t=$("toast");t.textContent=message;t.classList.toggle("error",isError);t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4500);}
-const categories=[["vocalist","Singer / Vocalist"],["keyboardist","Keyboardist"],["lead_guitarist","Lead Guitarist"],["rhythm_guitarist","Rhythm Guitarist"],["bassist","Bassist"],["drummer","Drummer"],["projector_operator","Projector Operator"],["other","Other"]];
+// Ministry assignments describe a member's service responsibilities only.
+ // They do not grant account-level access or administrative permissions.
+const categories=[
+ ["vocalist","Singer / Vocalist"],
+ ["keyboardist","Keyboardist"],
+ ["lead_guitarist","Lead Guitarist"],
+ ["rhythm_guitarist","Rhythm Guitarist"],
+ ["bassist","Bassist"],
+ ["drummer","Drummer"],
+ ["teacher","Music Teacher"],
+ ["sound_engineer","Sound Engineer"],
+ ["media","Media Team"],
+ ["projector_operator","Projector Operator"],
+ ["worship_leader","Worship Leader"],
+ ["choir_coordinator","Choir Coordinator"],
+ ["other","Other"]
+];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("signOut").onclick=async()=>{await signOut(auth);location.replace("../login.html");};
 function categoryInputs(uid,selected=[]){return '<div class="types">'+categories.map(([value,label])=>'<label><input type="checkbox" value="'+value+'" data-member="'+esc(uid)+'" '+(selected.includes(value)?"checked":"")+'> '+label+'</label>').join("")+'</div>';}
 function deviceInput(uid,enabled=false){return '<div class="types"><label><input type="checkbox" data-projector-device="'+esc(uid)+'" '+(enabled?"checked":"")+'> Authorise this account as a Projector Device</label></div><p class="muted">Technical access for the church projector computer. This is separate from the “Projector Operator” ministry category.</p>';}
-function renderPending(items){$("pendingStatus").textContent=items.length+" pending application(s).";$("pendingList").innerHTML=items.length?items.map(u=>'<article class="member"><h3>'+esc(u.displayName||"Unnamed applicant")+'</h3><div class="member-meta">'+esc(u.email||"No email")+'</div><p class="muted">Select ministry responsibilities. Multiple selections are allowed.</p>'+categoryInputs(u.id,u.memberTypes||[])+deviceInput(u.id,u.deviceType==="projector")+'<div class="actions"><button class="primary" data-approve="'+esc(u.id)+'">Approve member</button><button class="danger" data-reject="'+esc(u.id)+'">Reject registration</button></div></article>').join(""):'<p class="muted">There are no pending applications.</p>';}
+function renderPending(items){$("pendingStatus").textContent=items.length+" pending application(s).";$("pendingList").innerHTML=items.length?items.map(u=>'<article class="member"><h3>'+esc(u.displayName||"Unnamed applicant")+'</h3><div class="member-meta">'+esc(u.email||"No email")+'</div><p class="muted">Select ministry responsibilities. Multiple selections are allowed. These are ministry assignments, not login or administrator roles.</p>'+categoryInputs(u.id,u.memberTypes||[])+deviceInput(u.id,u.deviceType==="projector")+'<div class="actions"><button class="primary" data-approve="'+esc(u.id)+'">Approve member</button><button class="danger" data-reject="'+esc(u.id)+'">Reject registration</button></div></article>').join(""):'<p class="muted">There are no pending applications.</p>';}
 function renderActive(items){$("activeStatus").textContent=items.length+" active member(s).";$("activeList").innerHTML=items.length?items.map(u=>'<article class="member"><h3>'+esc(u.displayName||"JWT member")+(u.deviceType==="projector"?" · Projector device authorised":"")+'</h3><div class="member-meta">'+esc(u.email||"No email")+' · '+esc((u.memberTypes||[]).map(x=>(categories.find(c=>c[0]===x)||[x,x])[1]).join(", ")||"No category assigned")+'</div>'+categoryInputs(u.id,u.memberTypes||[])+deviceInput(u.id,u.deviceType==="projector")+'<div class="actions"><button data-save="'+esc(u.id)+'">Save member settings</button></div></article>').join(""):'<p class="muted">No active members found.</p>';}
 function selected(uid){return [...document.querySelectorAll('input[data-member="'+CSS.escape(uid)+'"]:checked')].map(x=>x.value);}
 function projectorEnabled(uid){return !!document.querySelector('input[data-projector-device="'+CSS.escape(uid)+'"]')?.checked;}
