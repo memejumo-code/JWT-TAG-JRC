@@ -15,6 +15,7 @@ setGlobalOptions({
 const PAIRING_TTL_MS = 5 * 60 * 1000;
 const CODE_ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
 const MAX_CODE_ATTEMPTS = 5;
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 function requireAuth(request) {
   if (!request.auth?.uid) {
@@ -51,7 +52,10 @@ export const createProjectorPairingCode = onCall(
   { enforceAppCheck: true },
   async (request) => {
     const uid = requireAuth(request);
-    await getActiveProfile(uid);
+    const projectorProfile = await getActiveProfile(uid);
+    if (projectorProfile.deviceType !== "projector") {
+      throw new HttpsError("permission-denied", "This account is not registered as an authorised projector device.");
+    }
 
     const code = String(randomInt(0, 1000000)).padStart(6, "0");
     const codeHash = hashCode(code);
@@ -98,9 +102,24 @@ export const pairProjector = onCall(
     const codeRef = db.collection("projectorPairingCodes").doc(codeHash);
     const sessionId = randomUUID();
     const sessionRef = db.collection("projectorSessions").doc(sessionId);
+    const mdUserRef = db.collection("users").doc(mdUid);
 
     await db.runTransaction(async (tx) => {
-      const codeSnap = await tx.get(codeRef);
+      const [codeSnap, mdUserSnap] = await Promise.all([tx.get(codeRef), tx.get(mdUserRef)]);
+      const mdData = mdUserSnap.data() || {};
+      const attemptStartedAt = mdData.projectorPairAttemptStartedAt?.toMillis?.() || 0;
+      const attemptCount = Date.now() - attemptStartedAt > CODE_ATTEMPT_WINDOW_MS
+        ? 0
+        : Number(mdData.projectorPairAttemptCount || 0);
+      if (attemptCount >= MAX_CODE_ATTEMPTS) {
+        throw new HttpsError("resource-exhausted", "Too many pairing attempts. Wait ten minutes and try again.");
+      }
+      tx.set(mdUserRef, {
+        projectorPairAttemptStartedAt: attemptStartedAt && Date.now() - attemptStartedAt <= CODE_ATTEMPT_WINDOW_MS
+          ? mdData.projectorPairAttemptStartedAt
+          : FieldValue.serverTimestamp(),
+        projectorPairAttemptCount: attemptCount + 1
+      }, { merge: true });
       if (!codeSnap.exists) {
         throw new HttpsError("not-found", "Pairing code not found or expired.");
       }
@@ -120,6 +139,7 @@ export const pairProjector = onCall(
         mdUid,
         projectorUid: pairing.projectorUid,
         createdAt: FieldValue.serverTimestamp(),
+        expiresAt: Timestamp.fromMillis(Date.now() + SESSION_TTL_MS),
         lastCommandSequence: 0
       });
     });
@@ -157,7 +177,7 @@ export const sendProjectorCommand = onCall(
         throw new HttpsError("not-found", "Projector session not found.");
       }
       const session = sessionSnap.data();
-      if (session.status !== "active" || session.mdUid !== mdUid) {
+      if (session.status !== "active" || session.mdUid !== mdUid || !session.expiresAt || session.expiresAt.toMillis() <= Date.now()) {
         throw new HttpsError("permission-denied", "This projector session is not controlled by your account.");
       }
       const sequence = Number(session.lastCommandSequence || 0) + 1;
@@ -196,7 +216,7 @@ export const revokeProjectorSession = onCall(
     const sessionRef = db.collection("projectorSessions").doc(sessionId);
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(sessionRef);
-      if (!snap.exists || snap.data()?.mdUid !== mdUid) {
+      if (!snap.exists || snap.data()?.mdUid !== mdUid || snap.data()?.status !== "active") {
         throw new HttpsError("not-found", "Projector session not found.");
       }
       tx.update(sessionRef, {
