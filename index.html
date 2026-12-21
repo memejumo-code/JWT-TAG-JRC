@@ -17,14 +17,14 @@
 </section><section id="songs" class="hidden"><div class="row between"><h2>Song Library</h2><button onclick="editSong()">＋ Add song</button></div><input id="search" placeholder="Search songs…" oninput="renderSongs()"><div id="songList"></div><div id="songForm" class="card hidden"><h3 id="formHeading">Add song</h3><input id="editId" type="hidden"><label>Song title</label><input id="title" placeholder="Song title"><div class="row"><div style="flex:1"><label>Language</label><select id="language"><option>Kiswahili</option><option>English</option><option>Other</option></select></div><div style="flex:1"><label>Category</label><select id="category"><option>Worship</option><option>Praise</option><option>Hymn</option><option>Thanksgiving</option><option>Other</option></select></div></div><div class="row"><div style="flex:1"><label>Key</label><select id="key"><option value="">Not set</option><option>C</option><option>C#</option><option>D</option><option>Eb</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>Ab</option><option>A</option><option>Bb</option><option>B</option></select></div><div style="flex:1"><label>Tempo (BPM)</label><input id="bpm" type="number" placeholder="90"></div></div><label>Lyrics — separate verses with a blank line</label><textarea id="lyrics"></textarea><label>Chords / musical notes</label><textarea id="chords"></textarea><button onclick="saveSong()">Save song</button><button class="alt" onclick="closeSongForm()">Cancel</button></div></section>
 <section id="planner" class="hidden"><div class="row between"><h2>Service Planner</h2><button onclick="newProgramme()">＋ New programme</button></div><div id="programmeList"></div><div id="programmeForm" class="card hidden"><h3 id="programmeFormHeading">New service programme</h3><label>Service title</label><input id="progTitle" value="Sunday Worship Service"><label>Service date</label><input id="progDate" type="date"><label>Theme / Bible reference</label><input id="progTheme"><label>Select songs in service order</label><div id="songChoices"></div><button onclick="saveProgramme()">Save programme</button><button class="alt" onclick="$('programmeForm').classList.add('hidden')">Cancel</button></div></section>
 <section id="operator" class="hidden"><h2>Projection Operator</h2><div class="note">Import the approved programme first. Select it below and launch presentation. Use arrow keys or on-screen buttons to navigate.</div><label>Choose service programme</label><select id="operatorProgramme" onchange="renderOperator()"></select><div id="operatorInfo" class="card"><p class="muted">No programme selected.</p></div><button class="gold" onclick="startService()">Start service presentation</button></section>
-<section id="backup" class="hidden"><h2>Transfer & Backup</h2><div class="card"><h3>Export JWT backup</h3><p class="muted">On the Music Director's phone, export songs and programmes into one JSON file. Transfer it to the Windows laptop using USB or Bluetooth.</p><button onclick="exportBackup()">Export JWT backup</button></div><div class="card" style="margin-top:12px"><h3>Import on projector laptop</h3><p class="muted">Choose the JSON backup received from the Music Director.</p><input type="file" id="backupFile" accept=".json,application/json"><button onclick="importBackup()">Import backup</button></div><div class="note">Keep a separate copy of each backup. Clearing browser data may erase locally stored records.</div></section>
+<section id="backup" class="hidden"><h2>Transfer & Backup</h2><div class="card"><h3>Export JWT backup</h3><p class="muted">On the Music Director's phone, export songs and programmes into one JSON file. Transfer it to the Windows laptop using USB or Bluetooth.</p><button onclick="exportBackup()">Export JWT backup</button></div><div class="card" style="margin-top:12px"><h3>Import on projector laptop</h3><p class="muted">Choose the JSON backup received from the Music Director.</p><input type="file" id="backupFile" accept=".json,application/json"><button onclick="importBackup()">Import backup</button></div><div class="card" style="margin-top:12px"><h3>Local recovery points</h3><p class="muted">JWT keeps up to three snapshots made before backup imports. Restoring replaces the current song and programme lists. A fresh safety snapshot is created first.</p><div id="recoveryList" class="muted">No recovery snapshots found.</div><button class="alt" onclick="renderRecoverySnapshots()">Refresh recovery list</button></div><div class="note">Keep a separate copy of each backup. Clearing browser data may erase locally stored records.</div></section>
 </main><nav><button class="active" data-page="home" onclick="show('home')">⌂ Home</button><button data-page="songs" onclick="show('songs')">♫ Songs</button><button data-page="planner" onclick="show('planner')">▦ Planner</button><button data-page="operator" onclick="show('operator')">▣ Projector</button><button data-page="backup" onclick="show('backup')">⇄ Transfer</button></nav>
 <div id="present" class="hidden"><div id="presentMeta"><span id="serviceMeta">JWT · Worship Presentation</span><span id="songCounter"></span></div><h1 id="presentTitle"></h1><div id="presentText"></div><div id="presentProgress"><span id="presentProgressFill"></span></div><div id="presentControls"><button class="alt" onclick="previousSection()">← Back</button><button class="gold" onclick="nextSection()">Next section →</button><button onclick="previousSong()">Previous song</button><button onclick="nextSong()">Next song</button><button class="alt" onclick="togglePresentChords()">Lyrics / Chords</button><button class="alt" onclick="changePresentFont(-4)">A−</button><button class="alt" onclick="changePresentFont(4)">A+</button><button class="alt" onclick="togglePresentationFullscreen()">⛶ Fullscreen</button><button class="red" onclick="endPresentation()">Exit</button></div></div>
 <script>
 const $=id=>document.getElementById(id);let songs=JSON.parse(localStorage.getItem('jwt02_songs')||'[]'),programmes=JSON.parse(localStorage.getItem('jwt02_programmes')||'[]'),activeProgramme=null,songPosition=0,sectionPosition=0,chordMode=false;
 function persist(){localStorage.setItem('jwt02_songs',JSON.stringify(songs));localStorage.setItem('jwt02_programmes',JSON.stringify(programmes))}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='songs')renderSongs();if(id==='planner')renderProgrammes();if(id==='operator')fillProgrammes()}
+function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='songs')renderSongs();if(id==='planner')renderProgrammes();if(id==='operator')fillProgrammes();if(id==='backup')renderRecoverySnapshots()}
 function editSong(s=null){$('songForm').classList.remove('hidden');$('formHeading').textContent=s?'Edit song':'Add song';$('editId').value=s?.id||'';$('title').value=s?.title||'';$('language').value=s?.language||'Kiswahili';$('category').value=s?.category||'Worship';$('key').value=s?.key||'';$('bpm').value=s?.bpm||'';$('lyrics').value=s?.lyrics||'';$('chords').value=s?.chords||'';window.scrollTo(0,0)}
 function closeSongForm(){$('songForm').classList.add('hidden')}
 function saveSong(){let title=$('title').value.trim();if(!title)return alert('Enter a song title.');let id=$('editId').value||'s'+Date.now(),obj={id,title,language:$('language').value,category:$('category').value,key:$('key').value,bpm:$('bpm').value,lyrics:$('lyrics').value,chords:$('chords').value},i=songs.findIndex(x=>x.id===id);if(i>=0)songs[i]=obj;else songs.push(obj);persist();closeSongForm();renderSongs();renderProgrammes()}
@@ -92,6 +92,33 @@ programmes:JSON.parse(JSON.stringify(programmes))
 const updated=[snapshot,...previous].slice(0,3);
 localStorage.setItem(key,JSON.stringify(updated));
 return snapshot;
+}
+function getRecoverySnapshots(){
+try{const value=JSON.parse(localStorage.getItem('jwt02_import_recovery')||'[]');return Array.isArray(value)?value:[];}
+catch{return [];}
+}
+function renderRecoverySnapshots(){
+const host=$('recoveryList');if(!host)return;
+const snapshots=getRecoverySnapshots();
+if(!snapshots.length){host.innerHTML='<p class="muted">No recovery snapshots found on this browser.</p>';return;}
+host.innerHTML=snapshots.map(s=>{
+const safeId=esc(s.id||'');
+const date=s.createdAt?new Date(s.createdAt).toLocaleString():'Unknown date';
+return '<div class="card" style="margin:8px 0"><strong>'+esc(date)+'</strong><p class="muted">'+Number(s.songCount)||0+' songs · '+Number(s.programmeCount)||0+' programmes</p><button class="gold" onclick="restoreRecoverySnapshot(\''+safeId+'\')">Restore this snapshot</button></div>';
+}).join('');
+}
+function restoreRecoverySnapshot(snapshotId){
+const snapshots=getRecoverySnapshots();
+const snapshot=snapshots.find(s=>s.id===snapshotId);
+if(!snapshot||!Array.isArray(snapshot.songs)||!Array.isArray(snapshot.programmes))return alert('This recovery snapshot is missing or invalid.');
+if(!confirm('Restore this recovery point? Current songs and programmes will be replaced. JWT will first save the current state as a new recovery point.'))return;
+try{
+savePreImportRecoverySnapshot();
+songs=JSON.parse(JSON.stringify(snapshot.songs));
+programmes=JSON.parse(JSON.stringify(snapshot.programmes));
+persist();fillProgrammes();renderProgrammes();renderSongs();renderRecoverySnapshots();
+alert('Recovery completed. '+songs.length+' songs and '+programmes.length+' programmes restored.');
+}catch(error){alert('Recovery failed: '+(error.message||error));}
 }
 function importBackup(){
 const file=$('backupFile').files[0];
