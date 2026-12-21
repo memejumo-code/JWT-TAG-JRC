@@ -63,7 +63,8 @@ body.blank #blankMessage{display:block}
 <div id="console">
 <header><h1>JWT Projector Control</h1><p class="status">Operator console · Separate projection window · Offline-ready local media</p></header>
 <div class="panel">
-<label for="songSelect">SELECT SONG</label><select id="songSelect"><option value="">Loading song library…</option></select>
+<label for="programmeSelect">APPROVED SERVICE PROGRAMME</label><select id="programmeSelect"><option value="">Choose an approved programme…</option></select>
+<label for="songSelect">SONG (IN PROGRAMME ORDER)</label><select id="songSelect"><option value="">Loading song library…</option></select>
 <div class="controls" style="margin-top:10px"><button class="primary" id="openScreen">Open projection screen</button><button id="refresh">Refresh song list</button></div>
 <p class="status" id="status">Waiting for song selection.</p>
 </div>
@@ -138,7 +139,7 @@ const $=id=>document.getElementById(id);
 const screenMode=new URLSearchParams(location.search).get('screen')==='1';
 const channel=('BroadcastChannel' in window)?new BroadcastChannel('jwt_projector_v1'):null;
 const DB_NAME='jwt_projector_media_v1',STORE='media';
-let songs=[],slides=[],slideIndex=0,activeSong=null,screenWindow=null;
+let songs=[],slides=[],slideIndex=0,activeSong=null,screenWindow=null,activeProgrammeSongs=[];
 let selectedMediaId=null,selectedPreset='emerald',showChords=true,videoLoop=true,videoMuted=true,backgroundOnly=false,hiddenControls=false;
 let mediaUrl=null,mediaRecords=[];
 let remoteSessionUnsubscribe=null,remoteCommandsUnsubscribe=null,remoteSessionId=null,remoteExpiryTimer=null;
@@ -255,13 +256,30 @@ async function dbPut(record){const db=await openDB();return new Promise((resolve
 async function dbGet(id){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function dbAll(){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
 
+function readLocalArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
 function loadSongs(){
-try{const value=JSON.parse(localStorage.getItem('jwt_songs_v1')||'[]');songs=Array.isArray(value)?value:[];}catch(e){songs=[];}
-const select=$('songSelect');if(!select)return;
-const old=select.value;select.innerHTML='<option value="">Choose a song…</option>';
-songs.forEach((song,i)=>select.add(new Option(song.title||'Untitled song',String(i))));
-if(old&&Number(old)<songs.length)select.value=old;
-$('status').textContent=songs.length+' song(s) found in this browser’s JWT library.';
+const modernSongs=readLocalArray('jwt02_songs');
+songs=modernSongs.length?modernSongs:readLocalArray('jwt_songs_v1');
+const programmes=readLocalArray('jwt02_programmes').filter(p=>p&&p.status==='approved');
+const programmeSelect=$('programmeSelect'),previousProgramme=programmeSelect.value;
+programmeSelect.innerHTML='<option value="">Choose an approved programme…</option>';
+programmes.forEach(p=>programmeSelect.add(new Option((p.date?p.date+' — ':'')+(p.title||'Untitled programme'),p.id)));
+if(programmes.some(p=>p.id===previousProgramme))programmeSelect.value=previousProgramme;
+populateProgrammeSongs();
+$('status').textContent=songs.length+' song(s) found · '+programmes.length+' approved programme(s) available in this browser.';
+}
+function populateProgrammeSongs(){
+const programmeId=$('programmeSelect').value;
+const programmes=readLocalArray('jwt02_programmes');
+const programme=programmes.find(p=>p.id===programmeId&&p.status==='approved');
+const ordered=programme?programme.songIds.map(id=>songs.find(song=>song.id===id)).filter(Boolean):songs;
+activeProgrammeSongs=ordered;
+const select=$('songSelect'),previous=select.value;
+select.innerHTML='<option value="">Choose a song…</option>';
+ordered.forEach((song,i)=>select.add(new Option(song.title||'Untitled song',String(i))));
+if(previous&&Number(previous)<ordered.length)select.value=previous;
+else if(ordered.length){select.value='0';chooseSong();}
+else{activeSong=null;slides=[];slideIndex=0;send();}
 }
 function makeSlides(song){
 const lines=String(song.lyrics||'').split(/\r?\n/);const sections=[];let current={heading:'SONG',lines:[]};
@@ -304,7 +322,7 @@ else{video.pause();video.removeAttribute('src');video.style.display='none';$('ba
 }else{video.style.display='none';$('background').style.display='block';$('background').style.backgroundImage='';}}catch(e){console.warn('Media could not be loaded',e);}
 }else{video.pause();video.removeAttribute('src');video.style.display='none';$('background').style.display='block';$('background').style.backgroundImage='';}
 }
-function chooseSong(){const index=Number($('songSelect').value);activeSong=songs[index]||null;slides=activeSong?makeSlides(activeSong):[];slideIndex=0;if(activeSong)$('status').textContent='Selected: '+activeSong.title;send();}
+function chooseSong(){const index=Number($('songSelect').value);activeSong=activeProgrammeSongs[index]||null;slides=activeSong?makeSlides(activeSong):[];slideIndex=0;if(activeSong)$('status').textContent='Selected: '+activeSong.title;send();}
 function move(delta){if(!slides.length)return;slideIndex=Math.max(0,Math.min(slides.length-1,slideIndex+delta));send();}
 function setPreset(name){selectedPreset=name;selectedMediaId=null;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));send();}
 async function refreshMedia(){
@@ -327,7 +345,7 @@ window.addEventListener('storage',e=>{if(e.key==='jwt_theme')theme();});
 $('screen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
 }else{
 theme();loadSongs();refreshMedia();setPreset('emerald');initialiseRemoteControl();
-$('refresh').onclick=loadSongs;$('songSelect').onchange=chooseSong;
+$('refresh').onclick=loadSongs;$('programmeSelect').onchange=populateProgrammeSongs;$('songSelect').onchange=chooseSong;
 $('openScreen').onclick=()=>{screenWindow=window.open(location.pathname+'?screen=1','JWTProjection','popup=yes,width=1200,height=800');if(!screenWindow){$('status').textContent='Popup blocked. Allow pop-ups for this site and try again.';return;}setTimeout(send,800);};
 $('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('blank').onclick=()=>setBlank(true);$('restore').onclick=()=>setBlank(false);
