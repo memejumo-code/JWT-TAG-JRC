@@ -14,6 +14,7 @@ import {
   query,
   setDoc,
   updateDoc,
+  deleteField,
   where,
   serverTimestamp,
   writeBatch
@@ -577,3 +578,37 @@ test("ordinary members cannot list projector sessions", async () => {
   await assertFails(getDocs(collection(db, "projectorSessions")));
 });
 
+
+
+test("Music Director can authorise and remove a projector device designation", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const memberRef = doc(db, "users", "member-1");
+  await assertSucceeds(updateDoc(memberRef, { deviceType: "projector" }));
+  await assertSucceeds(updateDoc(memberRef, { deviceType: deleteField() }));
+});
+
+test("ordinary members cannot self-authorise as projector devices", async () => {
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    deviceType: "projector"
+  }));
+});
+
+test("public registration cannot create a projector-authorised account", async () => {
+  const db = testEnv.authenticatedContext("new-user", {
+    email: "new@example.com"
+  }).firestore();
+  await assertFails(setDoc(doc(db, "users", "new-user"), {
+    displayName: "New Applicant",
+    email: "new@example.com",
+    role: "member",
+    status: "pending",
+    memberTypes: [],
+    deviceType: "projector",
+    createdAt: serverTimestamp()
+  }));
+});
