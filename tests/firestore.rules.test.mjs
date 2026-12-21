@@ -527,3 +527,53 @@ test("clients cannot create, update or delete projector sessions or commands", a
     status: "pending"
   }));
 });
+
+test("Music Director can list only their own projector sessions", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "projectorSessions", "session-own"), {
+      mdUid: "md-1", projectorUid: "projector-1", status: "active"
+    });
+    await setDoc(doc(db, "projectorSessions", "session-other"), {
+      mdUid: "other-md", projectorUid: "projector-1", status: "active"
+    });
+  });
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+  const result = await assertSucceeds(getDocs(query(
+    collection(db, "projectorSessions"), where("mdUid", "==", "md-1"),
+    where("status", "==", "active")
+  )));
+  assert.equal(result.size, 1);
+  assert.equal(result.docs[0].id, "session-own");
+});
+
+test("projector can list only sessions paired to its device account", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "projectorSessions", "session-own"), {
+      mdUid: "md-1", projectorUid: "projector-1", status: "active"
+    });
+    await setDoc(doc(db, "projectorSessions", "session-other"), {
+      mdUid: "md-1", projectorUid: "another-projector", status: "active"
+    });
+  });
+  const db = testEnv.authenticatedContext("projector-1", {
+    email: "projector@example.com"
+  }).firestore();
+  const result = await assertSucceeds(getDocs(query(
+    collection(db, "projectorSessions"), where("projectorUid", "==", "projector-1"),
+    where("status", "==", "active")
+  )));
+  assert.equal(result.size, 1);
+  assert.equal(result.docs[0].id, "session-own");
+});
+
+test("ordinary members cannot list projector sessions", async () => {
+  const db = testEnv.authenticatedContext("member-1", {
+    email: "member@example.com"
+  }).firestore();
+  await assertFails(getDocs(collection(db, "projectorSessions")));
+});
+
