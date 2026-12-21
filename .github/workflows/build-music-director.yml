@@ -205,7 +205,7 @@ jobs:
                   });
 
                   setContentView(webView);
-                  webView.loadUrl("https://appassets.androidplatform.net/assets/music-director/index.html");
+                  webView.loadUrl("https://appassets.androidplatform.net/assets/login.html");
               }
 
               @Override
