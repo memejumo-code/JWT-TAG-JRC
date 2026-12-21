@@ -49,7 +49,7 @@ function hashCode(code) {
  * pairing code. Only the hash is used as the Firestore document ID.
  */
 export const createProjectorPairingCode = onCall(
-  { enforceAppCheck: true },
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
     const uid = requireAuth(request);
     const projectorProfile = await getActiveProfile(uid);
@@ -88,7 +88,7 @@ export const createProjectorPairingCode = onCall(
  * short-lived. A successful redemption creates a session bound to both UIDs.
  */
 export const pairProjector = onCall(
-  { enforceAppCheck: true },
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
     const mdUid = requireAuth(request);
     await requireMusicDirector(mdUid);
@@ -164,7 +164,7 @@ export const pairProjector = onCall(
  * subscribe to their own paired session and acknowledge command IDs.
  */
 export const sendProjectorCommand = onCall(
-  { enforceAppCheck: true },
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
     const mdUid = requireAuth(request);
     await requireMusicDirector(mdUid);
@@ -214,7 +214,7 @@ export const sendProjectorCommand = onCall(
  * verifies the projector UID against the session; clients cannot forge ACKs.
  */
 export const acknowledgeProjectorCommand = onCall(
-  { enforceAppCheck: true },
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
     const projectorUid = requireAuth(request);
     const projectorProfile = await getActiveProfile(projectorUid);
@@ -258,7 +258,7 @@ export const acknowledgeProjectorCommand = onCall(
  * commands when status changes from active.
  */
 export const revokeProjectorSession = onCall(
-  { enforceAppCheck: true },
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
     const mdUid = requireAuth(request);
     await requireMusicDirector(mdUid);
