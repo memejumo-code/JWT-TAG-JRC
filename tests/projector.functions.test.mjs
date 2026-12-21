@@ -161,7 +161,7 @@ test("Super Admin Music Director appointment replaces the previous director and 
     assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
   });
   assert.equal(firstResult.data.appointedUid, first.uid);
-  assert.equal(firstResult.data.replacedUids.length, 1);
+  assert.ok(firstResult.data.replacedUids.includes(outgoingDirector.uid));
 
   const secondResult = await call(admin)({ targetUid: second.uid });
   assert.equal(secondResult.data.appointedUid, second.uid);
