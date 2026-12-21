@@ -23,24 +23,86 @@ h1{color:var(--gold);font-size:clamp(27px,5vw,39px);margin:26px 0 8px}h2{color:v
 <h1>Remote Control Centre</h1>
 <p class="muted">Music Director console for controlling the live projector presentation.</p>
 <section class="panel status" aria-live="polite"><i class="dot"></i><div><strong id="connectionTitle">Projector not connected</strong><small id="connectionDetail">Remote pairing has not been configured.</small></div></section>
+<section class="panel"><h2>Pair projector</h2><p class="muted">Enter the six-digit code displayed on the authenticated church projector computer.</p><div class="grid"><input id="pairingCode" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Six-digit pairing code"><button class="btn control" id="pairButton">Pair projector</button></div><p class="muted" id="pairMessage">Waiting for pairing code.</p></section>
 <section class="panel"><h2>Presentation navigation</h2><div class="grid">
-<button class="btn control" disabled><span>⏮</span> Previous song</button>
-<button class="btn control" disabled><span>⏭</span> Next song</button>
-<button class="btn control" disabled><span>↑</span> Previous section</button>
-<button class="btn control" disabled><span>↓</span> Next section</button>
-<button class="btn control wide" disabled><span>♫</span> Switch lyrics / chords</button>
+<button class="btn control" data-command="PREVIOUS_SONG" disabled><span>⏮</span> Previous song</button>
+<button class="btn control" data-command="NEXT_SONG" disabled><span>⏭</span> Next song</button>
+<button class="btn control" data-command="PREVIOUS_SECTION" disabled><span>↑</span> Previous section</button>
+<button class="btn control" data-command="NEXT_SECTION" disabled><span>↓</span> Next section</button>
+<button class="btn control wide" data-command="TOGGLE_LYRICS_CHORDS" disabled><span>♫</span> Switch lyrics / chords</button>
 </div></section>
 <section class="panel"><h2>Projector display</h2><div class="grid">
-<button class="btn control" disabled><span>◼</span> Black screen</button>
-<button class="btn control" disabled><span>▶</span> Resume display</button>
-</div></section>
-<section class="panel"><h2>Connection setup</h2><div class="notice">This is the first interface component. The controls are intentionally disabled until secure Firebase pairing, command synchronisation, and projector acknowledgement are implemented. No command is being sent yet, and this page will not report a false connected status.</div><p class="muted" id="accessMessage">Checking account permissions…</p></section>
+<button class="btn control" data-command="BLACK_SCREEN" disabled><span>◼</span> Black screen</button>
+<button class="btn control" data-command="RESUME_DISPLAY" disabled><span>▶</span> Resume display</button>
+</div><p class="muted" id="commandMessage">No commands sent.</p><button class="btn" id="revokeButton" disabled>Disconnect projector</button></section>
+<section class="panel"><h2>Connection setup</h2><div class="notice">Commands are sent through authenticated Firebase Functions. Controls become available only after a valid pairing and active session are confirmed.</div><p class="muted" id="accessMessage">Checking account permissions…</p></section>
 </main><footer>JWT · TAG Jerusalem Revival Centre</footer>
 <script type="module">
 import {auth,db} from "../firebase-config.js";
 import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {collection,doc,getDoc,onSnapshot,orderBy,query,where} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 document.body.classList.add("theme-"+(localStorage.getItem("jwt_theme")||"mono"));
+const functions=getFunctions(undefined,"africa-south1");
+const pairCall=httpsCallable(functions,"pairProjector");
+const sendCall=httpsCallable(functions,"sendProjectorCommand");
+const revokeCall=httpsCallable(functions,"revokeProjectorSession");
+let activeSessionId=null,sessionUnsubscribe=null,commandUnsubscribe=null;
+const commandButtons=[...document.querySelectorAll("[data-command]")];
+function setConnected(connected){
+document.getElementById("connectionTitle").textContent=connected?"Projector connected":"Projector not connected";
+document.getElementById("connectionDetail").textContent=connected?"Secure remote session active.":"No active paired projector session.";
+commandButtons.forEach(button=>button.disabled=!connected);
+document.getElementById("revokeButton").disabled=!connected;
+}
+function stopSessionWatch(){if(sessionUnsubscribe)sessionUnsubscribe();if(commandUnsubscribe)commandUnsubscribe();sessionUnsubscribe=null;commandUnsubscribe=null;activeSessionId=null;setConnected(false);}
+function watchSessions(uid){
+const q=query(collection(db,"projectorSessions"),where("mdUid","==",uid),where("status","==","active"));
+sessionUnsubscribe=onSnapshot(q,snapshot=>{
+if(snapshot.empty){stopSessionWatch();return;}
+const session=snapshot.docs[0];
+if(activeSessionId!==session.id){
+if(commandUnsubscribe)commandUnsubscribe();
+activeSessionId=session.id;
+watchAcknowledgements(activeSessionId);
+}
+setConnected(true);
+},error=>{console.error(error);setConnected(false);document.getElementById("connectionDetail").textContent="Session monitoring interrupted.";});
+}
+function watchAcknowledgements(sessionId){
+const q=query(collection(db,"projectorSessions",sessionId,"commands"),orderBy("sequence","desc"));
+commandUnsubscribe=onSnapshot(q,snapshot=>{
+if(snapshot.empty)return;
+const latest=snapshot.docs[0].data();
+document.getElementById("commandMessage").textContent=latest.status==="acknowledged"?"Projector acknowledged command "+latest.sequence+".":"Latest command "+latest.sequence+": "+latest.status+".";
+},error=>console.error("Acknowledgement listener",error));
+}
+async function pair(){
+const code=document.getElementById("pairingCode").value.trim();
+if(!/^\\d{6}$/.test(code)){document.getElementById("pairMessage").textContent="Enter the six-digit code shown on the projector.";return;}
+document.getElementById("pairButton").disabled=true;
+try{const result=await pairCall({code});document.getElementById("pairMessage").textContent="Pairing successful. Waiting for projector connection…";document.getElementById("pairingCode").value="";}
+catch(error){document.getElementById("pairMessage").textContent=error.message||"Pairing failed.";}
+finally{document.getElementById("pairButton").disabled=false;}
+}
+async function sendCommand(command,button){
+if(!activeSessionId)return;
+button.disabled=true;
+try{const result=await sendCall({sessionId:activeSessionId,command});document.getElementById("commandMessage").textContent="Command accepted. Waiting for projector acknowledgement…";}
+catch(error){document.getElementById("commandMessage").textContent=error.message||"Command could not be sent.";}
+finally{button.disabled=false;}
+}
+async function revoke(){
+if(!activeSessionId)return;
+const sessionId=activeSessionId;
+document.getElementById("revokeButton").disabled=true;
+try{await revokeCall({sessionId});document.getElementById("commandMessage").textContent="Projector disconnected.";}
+catch(error){document.getElementById("commandMessage").textContent=error.message||"Could not disconnect projector.";}
+}
+document.getElementById("pairButton").addEventListener("click",pair);
+document.getElementById("pairingCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\\D/g,"").slice(0,6);});
+commandButtons.forEach(button=>button.addEventListener("click",()=>sendCommand(button.dataset.command,button)));
+document.getElementById("revokeButton").addEventListener("click",revoke);
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("../login.html");return;}
  try{
@@ -50,7 +112,7 @@ onAuthStateChanged(auth,async user=>{
   if(profile.status!=="active")throw new Error("Your JWT membership is not active.");
   if(role!=="music_director"){document.getElementById("accessMessage").textContent="Access restricted: only the Music Director can operate this console.";document.getElementById("account").textContent=profile.displayName||user.email||"JWT member";return;}
   document.getElementById("account").textContent=(profile.displayName||user.displayName||user.email)+" · Music Director";
-  document.getElementById("accessMessage").textContent="Music Director access verified. Remote controls remain locked until pairing is implemented.";
+  document.getElementById("accessMessage").textContent="Music Director access verified. Pair the projector using its six-digit code.";\n  watchSessions(user.uid);
  }catch(error){document.getElementById("accessMessage").textContent=error.message;}
 });
 </script>
