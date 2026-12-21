@@ -3,56 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="4;url=login.html">
 <meta name="theme-color" content="#111111">
-<title>JWT · Projector Device Sign In</title>
+<title>JWT · Use Standard Sign In</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#111,#292929);color:#fff;font:15px Arial,sans-serif}
-.card{width:min(100%,440px);padding:26px;border:1px solid #ffffff30;border-radius:20px;background:#ffffff0e}
-h1{color:#fff;margin:0 0 8px}p{color:#ccc;line-height:1.5}label{display:block;margin:15px 0 6px;font-weight:bold}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff40;background:#222;color:#fff;font:inherit}
-button,a{display:block;width:100%;margin-top:13px;padding:12px;border-radius:10px;text-align:center;font:700 14px Arial;text-decoration:none}
-button{border:0;background:#fff;color:#111;cursor:pointer}.secondary{border:1px solid #ffffff40;color:#fff;background:transparent}
-#status{min-height:45px;padding:10px;background:#ffffff12;border-radius:9px;color:#ddd;font-size:13px;white-space:pre-wrap}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#111,#292929);color:#fff;font:15px Arial,sans-serif}.card{width:min(100%,460px);padding:26px;border:1px solid #ffffff30;border-radius:20px;background:#ffffff0e}h1{color:#fff}p{color:#ccc;line-height:1.6}a{display:inline-block;margin-top:12px;padding:12px 16px;border-radius:10px;background:#fff;color:#111;text-decoration:none;font-weight:700}
 </style>
 </head>
-<body>
-<main class="card">
-<h1>JWT Projector Device</h1>
-<p>Sign in using the dedicated projector-device account created for this church computer. Ordinary member accounts cannot activate projector pairing.</p>
-<form id="deviceLogin">
-<label for="email">Projector account email</label>
-<input id="email" type="email" autocomplete="username" required>
-<label for="password">Password</label>
-<input id="password" type="password" autocomplete="current-password" required>
-<button id="submit" type="submit">Authenticate projector device</button>
-</form>
-<p id="status" role="status" aria-live="polite">Not authenticated.</p>
-<a class="secondary" href="login.html">Return to member sign in</a>
-</main>
-<script type="module">
-import {auth,db} from "./firebase-config.js";
-import {signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const $=id=>document.getElementById(id);
-async function verifyDevice(user){
-const snap=await getDoc(doc(db,"users",user.uid));
-if(!snap.exists())throw new Error("No JWT profile exists for this account.");
-const profile=snap.data();
-if(profile.status!=="active"||profile.deviceType!=="projector")throw new Error("Access denied. This is not an active authorised projector-device account.");
-return profile;
-}
-$("deviceLogin").addEventListener("submit",async event=>{
-event.preventDefault();$("submit").disabled=true;$("status").textContent="Authenticating device…";
-try{
-const credential=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
-const profile=await verifyDevice(credential.user);
-$("status").textContent="Projector device verified. Opening operator console…";
-location.replace("music-director/projector.html");
-}catch(error){
-await signOut(auth).catch(()=>{});
-$("status").textContent=error.message||"Projector sign-in failed.";
-}finally{$("submit").disabled=false;}
-});
-</script>
-</body>
-</html>
+<body><main class="card">
+<h1>One JWT sign-in system</h1>
+<p>Projector operators register through the normal JWT membership page. After the Music Director approves the account and authorises it as a Projector Device, sign in through the standard JWT login page. The projector console will open automatically.</p>
+<p>Redirecting to standard sign in…</p>
+<a href="login.html">Continue to JWT sign in</a>
+</main></body></html>
