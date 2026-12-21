@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v6';
+const CACHE = 'jwt-app-shell-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,10 @@ const ASSETS = [
   './firebase-config.js',
   './music-director/song-library.html',
   './music-director/studio.html',
-  './music-director/members.html'
+  './music-director/members.html',
+  './music-director/audit.html',
+  './music-director/projector.html',
+  './music-director/remote-control.html'
 ];
 
 self.addEventListener('install', event => {
