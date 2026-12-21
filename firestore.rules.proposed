@@ -47,7 +47,9 @@ service cloud.firestore {
     function superAdminSongEditDelegated() {
       return isSuperAdmin()
         && exists(/databases/$(database)/documents/settings/songEditorAccess)
-        && get(/databases/$(database)/documents/settings/songEditorAccess).data.enabled == true;
+        && get(/databases/$(database)/documents/settings/songEditorAccess).data.enabled == true
+        && get(/databases/$(database)/documents/settings/songEditorAccess).data.expiresAt is timestamp
+        && request.time < get(/databases/$(database)/documents/settings/songEditorAccess).data.expiresAt;
     }
 
     function canManageSongs() {
@@ -159,9 +161,13 @@ service cloud.firestore {
       // The change and its immutable audit event must be committed atomically.
       allow create, update: if isMusicDirector()
         && request.resource.data.keys().hasOnly([
-          'enabled', 'reason', 'updatedAt', 'updatedBy', 'auditId'
+          'enabled', 'reason', 'updatedAt', 'updatedBy', 'auditId', 'expiresAt'
         ])
         && request.resource.data.enabled is bool
+        && request.resource.data.expiresAt is timestamp
+        && (request.resource.data.enabled == false
+          || (request.resource.data.expiresAt > request.time
+            && request.resource.data.expiresAt <= request.time + duration.value(24, 'h')))
         && validReason(request.resource.data)
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid
