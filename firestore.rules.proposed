@@ -42,8 +42,16 @@ service cloud.firestore {
       return isSuperAdmin() || isLegacyAdmin();
     }
 
+    // Super Admin receives song-edit capability only through an explicit,
+    // revocable delegation issued by the active Music Director.
+    function superAdminSongEditDelegated() {
+      return isSuperAdmin()
+        && exists(/databases/$(database)/documents/settings/songEditorAccess)
+        && get(/databases/$(database)/documents/settings/songEditorAccess).data.enabled == true;
+    }
+
     function canManageSongs() {
-      return isSuperAdmin() || isMusicDirector() || isLegacyAdmin();
+      return isMusicDirector() || superAdminSongEditDelegated();
     }
 
     // A missing global settings document is treated as LOCKED (fail closed).
@@ -134,6 +142,31 @@ service cloud.firestore {
       allow delete: if canManagePlatform();
     }
 
+    // MUSIC DIRECTOR CONTROLLED SUPER ADMIN SONG-EDIT DELEGATION
+    match /settings/songEditorAccess {
+      allow read: if activeMember();
+
+      // Only the Music Director may grant or revoke this temporary authority.
+      // The change and its immutable audit event must be committed atomically.
+      allow create, update: if isMusicDirector()
+        && request.resource.data.keys().hasOnly([
+          'enabled', 'reason', 'updatedAt', 'updatedBy', 'auditId'
+        ])
+        && request.resource.data.enabled is bool
+        && validReason(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && matchingAudit(
+          request.resource.data.auditId,
+          request.resource.data.enabled
+            ? 'SUPER_ADMIN_SONG_EDIT_ACCESS_GRANTED'
+            : 'SUPER_ADMIN_SONG_EDIT_ACCESS_REVOKED',
+          'settings/songEditorAccess'
+        );
+
+      allow delete: if false;
+    }
+
     // OFFICIAL SONG LIBRARY
     function songWriteHasAudit(songId, expectedAction) {
       return request.resource.data.auditId is string
@@ -160,7 +193,8 @@ service cloud.firestore {
       allow read: if activeMember();
 
       // Every state change must include its audit record in the same batch.
-      allow create, update: if canManageSongs()
+      // Lock/unlock authority remains exclusively with the Music Director.
+      allow create, update: if isMusicDirector()
         && request.resource.data.keys().hasOnly([
           'locked', 'unlockExpiresAt', 'updatedAt', 'updatedBy', 'reason', 'auditId'
         ])
@@ -188,7 +222,8 @@ service cloud.firestore {
     match /songLocks/{songId} {
       allow read: if activeMember();
 
-      allow create, update: if canManageSongs()
+      // Individual song lock authority remains exclusively with the Music Director.
+      allow create, update: if isMusicDirector()
         && request.resource.data.keys().hasOnly([
           'locked', 'updatedAt', 'updatedBy', 'reason', 'auditId'
         ])
