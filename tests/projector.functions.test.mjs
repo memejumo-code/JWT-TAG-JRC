@@ -148,32 +148,33 @@ test("Super Admin Music Director appointment replaces the previous director and 
   const second = await makeActor("second-director", { role: "member", status: "active" });
   const call = actor => httpsCallable(actor.functions, "manageMusicDirector");
   const outgoingSessionId = "outgoing-md-session";
+
+  // Use one privileged test context for seeding and all post-call assertions.
+  // Repeatedly creating rules-disabled Firestore contexts in this test can
+  // collide with emulator SDK initialization between callback invocations.
   await testEnv.withSecurityRulesDisabled(async context => {
-    await setDoc(doc(context.firestore(), "projectorSessions", outgoingSessionId), {
+    const firestore = context.firestore();
+    await setDoc(doc(firestore, "projectorSessions", outgoingSessionId), {
       mdUid: outgoingDirector.uid, projectorUid: outgoingProjector.uid, status: "active"
     });
-  });
 
-  const firstResult = await call(admin)({ targetUid: first.uid });
-  await testEnv.withSecurityRulesDisabled(async context => {
-    const outgoingSession = await context.firestore().doc("projectorSessions/" + outgoingSessionId).get();
+    const firstResult = await call(admin)({ targetUid: first.uid });
+    const outgoingSession = await firestore.doc("projectorSessions/" + outgoingSessionId).get();
     assert.equal(outgoingSession.data().status, "revoked");
     assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
-  });
-  assert.equal(firstResult.data.appointedUid, first.uid);
-  assert.ok(firstResult.data.replacedUids.includes(outgoingDirector.uid));
+    assert.equal(firstResult.data.appointedUid, first.uid);
+    assert.ok(firstResult.data.replacedUids.includes(outgoingDirector.uid));
 
-  const secondResult = await call(admin)({ targetUid: second.uid });
-  assert.equal(secondResult.data.appointedUid, second.uid);
-  assert.deepEqual(secondResult.data.replacedUids, [first.uid]);
+    const secondResult = await call(admin)({ targetUid: second.uid });
+    assert.equal(secondResult.data.appointedUid, second.uid);
+    assert.deepEqual(secondResult.data.replacedUids, [first.uid]);
 
-  await testEnv.withSecurityRulesDisabled(async context => {
-    const firstProfile = await context.firestore().doc("users/" + first.uid).get();
-    const secondProfile = await context.firestore().doc("users/" + second.uid).get();
+    const firstProfile = await firestore.doc("users/" + first.uid).get();
+    const secondProfile = await firestore.doc("users/" + second.uid).get();
     assert.equal(firstProfile.data().role, "member");
     assert.equal(secondProfile.data().role, "music_director");
 
-    const audit = await getDocs(collection(context.firestore(), "auditLogs"));
+    const audit = await getDocs(collection(firestore, "auditLogs"));
     assert.ok(audit.docs.some(docSnap =>
       docSnap.data().action === "MUSIC_DIRECTOR_APPOINTED"
       && docSnap.data().details?.appointedUid === first.uid
