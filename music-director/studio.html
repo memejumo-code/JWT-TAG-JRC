@@ -367,6 +367,7 @@ footer{
 .md-quick-actions button,.md-quick-actions a{font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--glass);color:var(--text)}
 .md-quick-actions .md-quick-primary{background:var(--gold);color:var(--primary-text);font-weight:800;border-color:transparent}
 .md-quick-actions a{margin-left:auto}
+.md-member-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:13px 15px;border:1px solid var(--gold);border-radius:14px;background:var(--control-bg)}.md-member-alert strong{color:var(--gold)}.md-member-alert .count{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 7px;border-radius:30px;background:var(--gold);color:var(--primary-text);font-weight:900}.md-member-alert .muted{margin:3px 0 0}.md-member-alert-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.md-member-alert-actions a,.md-member-alert-actions button{font:inherit;font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--glass);color:var(--text);cursor:pointer}.md-member-alert-actions a{background:var(--gold);color:var(--primary-text);font-weight:800}#mdMemberToast{position:fixed;right:18px;bottom:18px;z-index:9999;width:min(390px,calc(100% - 36px));padding:15px 17px;border:1px solid var(--gold);border-radius:14px;background:var(--bg);color:var(--text);box-shadow:0 12px 35px #0005;display:none}#mdMemberToast.show{display:block}#mdMemberToast strong{color:var(--gold)}
 .md-admin-panel{margin:18px 0}.md-admin-panel>.grid{margin:12px 0}.md-admin-panel .tool{min-height:105px}.md-admin-panel .panel{margin:15px 0 0}
 @media(max-width:420px){.md-mobile-overview{padding:13px}.md-stat-grid{gap:6px}.md-stat{padding:10px 7px}.md-stat span,.md-stat small{font-size:9px}.md-stat strong{font-size:22px}.md-quick-actions a{margin-left:0}}
 </style>
@@ -432,6 +433,10 @@ footer{
     </div>
     <div class="md-quick-actions"><button type="button" class="md-quick-primary" onclick="openSection('arrangements')">＋ New arrangement</button><button type="button" onclick="openSection('rehearsal')">＋ Rehearsal note</button><a href="song-library.html">Open song library ↗</a></div>
   </div>
+  <section class="md-member-alert" id="mdMemberAlert" hidden aria-live="polite">
+    <div><strong>Membership approvals <span class="count" id="mdPendingMemberCount">0</span></strong><p class="muted" id="mdPendingMemberText">Checking for pending applications…</p></div>
+    <div class="md-member-alert-actions"><button type="button" id="mdEnableBrowserNotifications">Enable browser alerts</button><a href="members.html">Review applications →</a></div>
+  </section>
   <section class="panel md-admin-panel" aria-label="Music ministry administration">
     <div class="md-overview-heading"><div><span class="md-eyebrow">MINISTRY LEADERSHIP</span><h3>Music Director administration</h3></div><span class="md-live-indicator">MD AUTHORITY</span></div>
     <p class="muted">Coordinate the worship team, manage membership and maintain the official music programme from one place.</p>
@@ -872,6 +877,8 @@ footer{
 </section>
 
 </main>
+<div id="mdMemberToast" role="status" aria-live="polite"><strong>New membership application</strong><div id="mdMemberToastText"></div><a href="members.html" style="display:inline-block;margin-top:8px;color:var(--gold)">Review application →</a></div>
+
 
 <footer>
  JWT · Jerusalem Worship Team · Worship in Spirit and Truth · John 4:23
@@ -1882,13 +1889,78 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 <script type="module">
 import { auth, db } from "../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { doc, getDoc, setDoc, collection, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, getDoc, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
 const delegationPanel = document.getElementById("songEditDelegationPanel");
 const delegationStatus = document.getElementById("songEditDelegationStatus");
 let currentUser = null;
 let currentRole = "";
+
+let pendingMemberIds = null;
+let memberToastTimer = null;
+function startPendingMemberNotifications() {
+  const alertBar = document.getElementById("mdMemberAlert");
+  const countNode = document.getElementById("mdPendingMemberCount");
+  const textNode = document.getElementById("mdPendingMemberText");
+  const toast = document.getElementById("mdMemberToast");
+  const toastText = document.getElementById("mdMemberToastText");
+  const enableButton = document.getElementById("mdEnableBrowserNotifications");
+  if (!alertBar || !countNode || !textNode) return;
+  alertBar.hidden = false;
+  enableButton?.addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      textNode.textContent = "This browser does not support desktop notifications. In-app alerts will remain active.";
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      textNode.textContent = permission === "granted"
+        ? "Browser alerts enabled. Keep this browser available to receive notifications."
+        : "Browser alerts were not enabled. In-app alerts will remain active.";
+      if (permission === "granted") enableButton.textContent = "Browser alerts enabled";
+    } catch (error) {
+      textNode.textContent = "Could not enable browser alerts. In-app alerts remain active.";
+    }
+  });
+  const pendingQuery = query(collection(db, "users"), where("status", "==", "pending"));
+  onSnapshot(pendingQuery, snapshot => {
+    const currentIds = new Set(snapshot.docs.map(item => item.id));
+    const pendingCount = snapshot.size;
+    countNode.textContent = String(pendingCount);
+    textNode.textContent = pendingCount
+      ? pendingCount + " application" + (pendingCount === 1 ? "" : "s") + " waiting for your review."
+      : "No membership applications are waiting for approval.";
+    if (pendingMemberIds !== null) {
+      const newlyAdded = snapshot.docChanges().filter(change =>
+        change.type === "added" && !pendingMemberIds.has(change.doc.id)
+      );
+      newlyAdded.forEach(change => {
+        const applicant = change.doc.data();
+        const name = applicant.displayName || applicant.email || "A new applicant";
+        if (toast && toastText) {
+          toastText.textContent = name + " is waiting for membership approval.";
+          toast.classList.add("show");
+          clearTimeout(memberToastTimer);
+          memberToastTimer = setTimeout(() => toast.classList.remove("show"), 9000);
+        }
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification("JWT · New membership application", {
+              body: name + " is waiting for Music Director approval.",
+              tag: "jwt-pending-member-" + change.doc.id
+            });
+          } catch (error) {
+            console.warn("Browser notification could not be displayed:", error);
+          }
+        }
+      });
+    }
+    pendingMemberIds = currentIds;
+  }, error => {
+    textNode.textContent = "Unable to monitor applications: " + error.message;
+  });
+}
 
 async function refreshSongEditDelegation() {
   try {
@@ -1984,6 +2056,7 @@ onAuthStateChanged(auth, async user => {
     }
     await refreshSongEditDelegation();
     document.body.classList.remove("jwt-auth-pending");
+    if (role === "music_director" || role === "admin") startPendingMemberNotifications();
   } catch (error) {
     console.error("JWT Studio access verification failed:", error);
     alert("JWT access could not be verified. Please sign in again or contact the Music Director.");
