@@ -360,6 +360,7 @@ test("Music Director can grant Super Admin song-edit permission with an audit re
   batch.set(doc(db, "settings", "songEditorAccess"), {
     enabled: true,
     reason: "Authorised support during rehearsal preparation",
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
     updatedAt: serverTimestamp(),
     updatedBy: "md-1",
     auditId
@@ -384,6 +385,7 @@ test("Super Admin can edit songs only while Music Director delegation is active"
     await setDoc(doc(db, "settings", "songEditorAccess"), {
       enabled: true,
       reason: "MD-approved temporary support",
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       updatedAt: new Date(),
       updatedBy: "md-1",
       auditId: "seeded-grant"
@@ -406,6 +408,30 @@ test("Super Admin can edit songs only while Music Director delegation is active"
     auditId
   });
   await assertSucceeds(batch.commit());
+});
+
+test("expired Super Admin song-edit delegation does not authorise song updates", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "settings", "songLibrary"), {
+      locked: false,
+      unlockExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+    });
+    await setDoc(doc(db, "settings", "songEditorAccess"), {
+      enabled: true,
+      reason: "Expired test delegation",
+      expiresAt: new Date(Date.now() - 60 * 1000),
+      updatedAt: new Date(),
+      updatedBy: "md-1",
+      auditId: "expired-grant"
+    });
+  });
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+  await assertFails(updateDoc(doc(db, "songs", "approved-song"), {
+    title: "Expired delegation must not work"
+  }));
 });
 
 test("Super Admin cannot grant or revoke their own song-edit permission", async () => {
