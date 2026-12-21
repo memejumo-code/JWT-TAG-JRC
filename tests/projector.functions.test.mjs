@@ -9,7 +9,7 @@ import {
   signOut
 } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getDocs, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
 
 const PROJECT_ID = "jwt-tag-jrc-functions-tests";
 const AUTH_URL = "http://127.0.0.1:9099";
@@ -182,6 +182,67 @@ test("Super Admin Music Director appointment replaces the previous director and 
     assert.ok(audit.docs.some(docSnap =>
       docSnap.data().action === "MUSIC_DIRECTOR_REPLACED"
       && docSnap.data().details?.appointedUid === second.uid
+    ));
+  });
+});
+
+
+test("service programme publication validates approved song references and writes an audit event", async () => {
+  const md = await makeActor("playlist-md", { role: "music_director", status: "active" });
+  const member = await makeActor("playlist-member", { role: "member", status: "active" });
+  const call = actor => httpsCallable(actor.functions, "publishServicePlaylist");
+  const playlistId = "service-programme-valid";
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const firestore = context.firestore();
+    await setDoc(doc(firestore, "songs", "approved-one"), { status: "approved", title: "Song One" });
+    await setDoc(doc(firestore, "songs", "pending-one"), { status: "pending", title: "Song Two" });
+    const base = {
+      title: "Sunday Service", date: "2026-12-27", theme: "Thanksgiving",
+      songIds: ["approved-one"], status: "draft", createdBy: md.uid,
+      updatedBy: md.uid, createdAt: new Date(), updatedAt: new Date(), auditId: "seed"
+    };
+    await setDoc(doc(firestore, "servicePlaylists", playlistId), base);
+    await setDoc(doc(firestore, "servicePlaylists", "missing-song"), {
+      ...base, songIds: ["not-in-library"]
+    });
+    await setDoc(doc(firestore, "servicePlaylists", "unapproved-song"), {
+      ...base, songIds: ["pending-one"]
+    });
+    await setDoc(doc(firestore, "servicePlaylists", "duplicate-song"), {
+      ...base, songIds: ["approved-one", "approved-one"]
+    });
+  });
+
+  await assert.rejects(
+    call(member)({ playlistId }),
+    error => error.code === "functions/permission-denied"
+  );
+  await assert.rejects(
+    call(md)({ playlistId: "missing-song" }),
+    error => error.code === "functions/failed-precondition"
+  );
+  await assert.rejects(
+    call(md)({ playlistId: "unapproved-song" }),
+    error => error.code === "functions/failed-precondition"
+  );
+  await assert.rejects(
+    call(md)({ playlistId: "duplicate-song" }),
+    error => error.code === "functions/invalid-argument"
+  );
+
+  const published = await call(md)({ playlistId });
+  assert.equal(published.data.status, "published");
+  assert.equal(published.data.songCount, 1);
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const firestore = context.firestore();
+    const saved = await getDoc(doc(firestore, "servicePlaylists", playlistId));
+    assert.equal(saved.data().status, "published");
+    assert.equal(saved.data().updatedBy, md.uid);
+    const audit = await getDocs(collection(firestore, "auditLogs"));
+    assert.ok(audit.docs.some(item =>
+      item.data().action === "SERVICE_PLAYLIST_UPDATED"
+      && item.data().target === "servicePlaylists/" + playlistId
+      && item.data().details?.songCount === 1
     ));
   });
 });
