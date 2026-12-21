@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>JWT | Remote Control Centre</title>
+<style>
+:root{--bg:#111;--bg2:#292929;--text:#f5f5f5;--gold:#fff;--muted:#c8c8c8;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.2);--control:rgba(255,255,255,.07)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Roboto,Arial,sans-serif}
+body.theme-emerald{--bg:#123c32;--bg2:#205848;--text:#f5f0e5;--gold:#d4af62;--muted:rgba(255,255,255,.72);--glass:rgba(255,255,255,.1);--line:rgba(255,255,255,.18);--control:rgba(0,0,0,.16)}
+body.theme-blue{--bg:#102c4c;--bg2:#1c496e;--text:#f4f7fa;--gold:#8ccbd0;--muted:rgba(244,247,250,.76);--glass:rgba(255,255,255,.11);--line:rgba(255,255,255,.2);--control:rgba(0,0,0,.18)}
+body.theme-dark{--bg:#101820;--bg2:#1c2a33;--text:#f3f5f6;--gold:#d4af62;--muted:rgba(243,245,246,.72);--glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18);--control:rgba(0,0,0,.22)}
+body.theme-light{--bg:#f5f0e5;--bg2:#e7e1d4;--text:#26332f;--gold:#98732d;--muted:#59645e;--glass:rgba(255,255,255,.72);--line:rgba(38,51,47,.16);--control:rgba(38,51,47,.07)}
+header,main{max-width:900px;margin:auto;padding:18px 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand strong{display:block;color:var(--gold);letter-spacing:2px}.brand small,.muted{color:var(--muted)}a,.btn{color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--glass);border-radius:12px;padding:10px 13px}
+h1{color:var(--gold);font-size:clamp(27px,5vw,39px);margin:26px 0 8px}h2{color:var(--gold);font-size:19px}.panel{border:1px solid var(--line);background:var(--glass);border-radius:20px;padding:18px;margin:14px 0}.status{display:flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:#d49a42;box-shadow:0 0 0 4px rgba(212,154,66,.13)}.status strong{display:block}.status small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.control{min-height:88px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px}.control span{font-size:22px}.control:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(1)}.wide{grid-column:1/-1}.notice{border-left:3px solid var(--gold);padding:12px 14px;background:var(--control);color:var(--muted);line-height:1.5;border-radius:0 10px 10px 0}.account{font-size:13px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}.hidden{display:none!important}
+@media(max-width:480px){.grid{gap:8px}.control{min-height:80px;padding:10px 6px;font-size:13px}.panel{padding:14px}}
+</style>
+</head>
+<body class="theme-mono">
+<header><div class="top"><div class="brand"><strong>JWT · REMOTE CONTROL</strong><small>JERUSALEM WORSHIP TEAM</small></div><a href="studio.html">← Music Director Studio</a></div><div class="account" id="account">Verifying JWT access…</div></header>
+<main>
+<h1>Remote Control Centre</h1>
+<p class="muted">Music Director console for controlling the live projector presentation.</p>
+<section class="panel status" aria-live="polite"><i class="dot"></i><div><strong id="connectionTitle">Projector not connected</strong><small id="connectionDetail">Remote pairing has not been configured.</small></div></section>
+<section class="panel"><h2>Presentation navigation</h2><div class="grid">
+<button class="btn control" disabled><span>⏮</span> Previous song</button>
+<button class="btn control" disabled><span>⏭</span> Next song</button>
+<button class="btn control" disabled><span>↑</span> Previous section</button>
+<button class="btn control" disabled><span>↓</span> Next section</button>
+<button class="btn control wide" disabled><span>♫</span> Switch lyrics / chords</button>
+</div></section>
+<section class="panel"><h2>Projector display</h2><div class="grid">
+<button class="btn control" disabled><span>◼</span> Black screen</button>
+<button class="btn control" disabled><span>▶</span> Resume display</button>
+</div></section>
+<section class="panel"><h2>Connection setup</h2><div class="notice">This is the first interface component. The controls are intentionally disabled until secure Firebase pairing, command synchronisation, and projector acknowledgement are implemented. No command is being sent yet, and this page will not report a false connected status.</div><p class="muted" id="accessMessage">Checking account permissions…</p></section>
+</main><footer>JWT · TAG Jerusalem Revival Centre</footer>
+<script type="module">
+import {auth,db} from "../firebase-config.js";
+import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+document.body.classList.add("theme-"+(localStorage.getItem("jwt_theme")||"mono"));
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace("../login.html");return;}
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists())throw new Error("JWT member profile not found.");
+  const profile=snap.data(),role=String(profile.role||"member").toLowerCase();
+  if(profile.status!=="active")throw new Error("Your JWT membership is not active.");
+  if(role!=="music_director"){document.getElementById("accessMessage").textContent="Access restricted: only the Music Director can operate this console.";document.getElementById("account").textContent=profile.displayName||user.email||"JWT member";return;}
+  document.getElementById("account").textContent=(profile.displayName||user.displayName||user.email)+" · Music Director";
+  document.getElementById("accessMessage").textContent="Music Director access verified. Remote controls remain locked until pairing is implemented.";
+ }catch(error){document.getElementById("accessMessage").textContent=error.message;}
+});
+</script>
+</body>
+</html>
