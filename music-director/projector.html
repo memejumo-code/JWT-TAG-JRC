@@ -143,6 +143,7 @@ let selectedMediaId=null,selectedPreset='emerald',showChords=true,videoLoop=true
 let mediaUrl=null,mediaRecords=[];
 let remoteSessionUnsubscribe=null,remoteCommandsUnsubscribe=null,remoteSessionId=null,remoteExpiryTimer=null;
 let processedRemoteCommands=new Set();
+let remoteCommandQueue=Promise.resolve();
 const functions=getFunctions(undefined,"africa-south1");
 const createPairingCodeCall=httpsCallable(functions,"createProjectorPairingCode");
 const acknowledgeCommandCall=httpsCallable(functions,"acknowledgeProjectorCommand");
@@ -166,26 +167,39 @@ case "RESUME_DISPLAY": setBlank(false); break;
 default: throw new Error("Unsupported remote command");
 }
 }
+function saveProcessedRemoteCommands(storageKey){
+const recent=[...processedRemoteCommands].slice(-500);
+processedRemoteCommands=new Set(recent);
+try{localStorage.setItem(storageKey,JSON.stringify(recent));}
+catch(error){console.warn("Could not persist projector command history",error);}
+}
+async function processRemoteCommand(sessionId,storageKey,commandId,command){
+if(processedRemoteCommands.has(commandId)){
+await acknowledgeCommandCall({sessionId,commandId}).catch(error=>console.error("Command acknowledgement retry failed",error));
+return;
+}
+try{
+executeRemoteCommand(command);
+processedRemoteCommands.add(commandId);
+saveProcessedRemoteCommands(storageKey);
+await acknowledgeCommandCall({sessionId,commandId});
+}catch(error){
+console.error("Remote command failed",error);
+setRemoteStatus("A remote command could not be completed. Check the projector console.");
+}
+}
 function listenForRemoteCommands(sessionId){
 if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
 const storageKey="jwt_projector_processed_"+sessionId;
-try{processedRemoteCommands=new Set(JSON.parse(sessionStorage.getItem(storageKey)||"[]"));}catch{processedRemoteCommands=new Set();}
+try{processedRemoteCommands=new Set(JSON.parse(localStorage.getItem(storageKey)||"[]"));}
+catch{processedRemoteCommands=new Set();}
 const commandsRef=collection(db,"projectorSessions",sessionId,"commands");
 const q=query(commandsRef,where("status","==","pending"),orderBy("sequence","asc"));
-remoteCommandsUnsubscribe=onSnapshot(q,async snapshot=>{
+remoteCommandsUnsubscribe=onSnapshot(q,snapshot=>{
 for(const change of snapshot.docChanges()){
 if(change.type!=="added")continue;
-const commandId=change.doc.id;
-if(processedRemoteCommands.has(commandId)){
-await acknowledgeCommandCall({sessionId,commandId}).catch(error=>console.error("Command acknowledgement retry failed",error));
-continue;
-}
-try{
-executeRemoteCommand(change.doc.data().command);
-processedRemoteCommands.add(commandId);
-sessionStorage.setItem(storageKey,JSON.stringify([...processedRemoteCommands]));
-await acknowledgeCommandCall({sessionId,commandId});
-}catch(error){console.error("Remote command failed",error);setRemoteStatus("A remote command could not be completed. Check the projector console.");}
+const commandId=change.doc.id,command=change.doc.data().command;
+remoteCommandQueue=remoteCommandQueue.then(()=>processRemoteCommand(sessionId,storageKey,commandId,command));
 }
 },error=>{console.error("Remote command listener",error);setRemoteStatus("Remote command connection interrupted.");});
 }
