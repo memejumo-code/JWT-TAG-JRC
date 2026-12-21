@@ -9,7 +9,7 @@ import {
   signOut
 } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
-import { doc, setDoc } from "firebase/firestore";
+import { collection, doc, getDocs, setDoc } from "firebase/firestore";
 
 const PROJECT_ID = "jwt-tag-jrc-functions-tests";
 const AUTH_URL = "http://127.0.0.1:9099";
@@ -130,4 +130,37 @@ test("projector pairing, command acknowledgement and revocation enforce account 
     }),
     error => error.code === "functions/permission-denied"
   );
+});
+
+
+test("Super Admin Music Director appointment replaces the previous director and records audit", async () => {
+  const admin = await makeActor("super-admin", { role: "super_admin", status: "active" });
+  const first = await makeActor("first-director", { role: "member", status: "active" });
+  const second = await makeActor("second-director", { role: "member", status: "active" });
+  const call = actor => httpsCallable(actor.functions, "manageMusicDirector");
+
+  const firstResult = await call(admin)({ targetUid: first.uid });
+  assert.equal(firstResult.data.appointedUid, first.uid);
+  assert.deepEqual(firstResult.data.replacedUids, []);
+
+  const secondResult = await call(admin)({ targetUid: second.uid });
+  assert.equal(secondResult.data.appointedUid, second.uid);
+  assert.deepEqual(secondResult.data.replacedUids, [first.uid]);
+
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const firstProfile = await context.firestore().doc("users/" + first.uid).get();
+    const secondProfile = await context.firestore().doc("users/" + second.uid).get();
+    assert.equal(firstProfile.data().role, "member");
+    assert.equal(secondProfile.data().role, "music_director");
+
+    const audit = await getDocs(collection(context.firestore(), "auditLogs"));
+    assert.ok(audit.docs.some(docSnap =>
+      docSnap.data().action === "MUSIC_DIRECTOR_APPOINTED"
+      && docSnap.data().details?.appointedUid === first.uid
+    ));
+    assert.ok(audit.docs.some(docSnap =>
+      docSnap.data().action === "MUSIC_DIRECTOR_REPLACED"
+      && docSnap.data().details?.appointedUid === second.uid
+    ));
+  });
 });
