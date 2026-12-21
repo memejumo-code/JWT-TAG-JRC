@@ -12,6 +12,9 @@ on:
       - "package-lock.json"
       - "firebase.json"
       - "functions/**"
+      - "login.html"
+      - "projector-login.html"
+      - "music-director/**"
       - ".github/workflows/test-firestore-rules.yml"
   workflow_dispatch:
 
