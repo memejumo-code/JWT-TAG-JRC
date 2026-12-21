@@ -68,6 +68,7 @@ if(!programme.status)programme.status='draft';
 cleanProgrammes.push(programme);
 }
 songs=cleanSongs;programmes=cleanProgrammes;
+if(dataHealthReport.repaired||dataHealthReport.quarantined)persist();
 return dataHealthReport;
 }
 function persist(){localStorage.setItem('jwt02_songs',JSON.stringify(songs));localStorage.setItem('jwt02_programmes',JSON.stringify(programmes))}
