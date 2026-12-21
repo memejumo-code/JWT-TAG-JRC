@@ -1002,8 +1002,8 @@ function renderSyncConflicts() {
         const localValue = String(item[field] ?? "");
         const cloudValue = String(cloud[field] ?? "");
         return field.toUpperCase() + (localValue === cloudValue ? " (same)" : " (different)")
-          + "\\nLOCAL: " + localValue + "\\nCLOUD: " + cloudValue;
-      }).join("\\n\\n");
+          + "\nLOCAL: " + localValue + "\nCLOUD: " + cloudValue;
+      }).join("\n\n");
     }).catch(error => {
       info.textContent = "Cloud comparison unavailable: " + (error.message || error);
     });
