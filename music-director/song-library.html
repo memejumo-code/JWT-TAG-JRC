@@ -125,6 +125,11 @@ body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #
 <h3>Song Library Backup</h3>
 <p class="hint">Save all your songs to a JSON file, restore a backup, or synchronise your local library with the JWT cloud library.</p>
 <p id="jwtCloudStatus" class="hint" role="status">Connecting to JWT cloud library…</p>
+<div id="jwtSyncConflicts" class="panel" hidden aria-live="polite">
+  <h3>Offline synchronisation review</h3>
+  <p class="hint">A cloud version changed after this device queued its edit. Review both versions before deciding.</p>
+  <div id="jwtSyncConflictList"></div>
+</div>
 <div id="jwtLockPanel" class="panel" hidden>
   <h3>Official Library Protection</h3>
   <p id="jwtLockStatus" class="hint" role="status">Checking library lock status…</p>
@@ -964,6 +969,69 @@ function writeOutbox(items) {
   localStorage.setItem(OUTBOX_KEY, JSON.stringify(items));
 }
 
+function renderSyncConflicts() {
+  const panel = document.getElementById("jwtSyncConflicts");
+  const list = document.getElementById("jwtSyncConflictList");
+  if (!panel || !list) return;
+  const conflicts = readOutbox().filter(item =>
+    item._queuedByUid === currentUser?.uid && item._syncConflict === true
+  );
+  list.replaceChildren();
+  panel.hidden = conflicts.length === 0;
+  conflicts.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "panel";
+    const title = document.createElement("h4");
+    title.textContent = item.title || "Untitled song";
+    const info = document.createElement("p");
+    info.className = "hint";
+    info.textContent = "Song ID: " + item.id + " · Your local edit is preserved.";
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const useCloud = document.createElement("button");
+    useCloud.type = "button";
+    useCloud.textContent = "Discard local edit · use cloud";
+    useCloud.addEventListener("click", async () => {
+      if (!confirm("Discard your queued local edit and restore the current cloud version?")) return;
+      try {
+        const snap = await getDocFromServer(doc(db, "songs", String(item.id)));
+        if (!snap.exists()) throw new Error("The cloud song no longer exists.");
+        const remaining = readOutbox().filter(entry =>
+          !(String(entry.id) === String(item.id) && entry._queuedByUid === currentUser.uid)
+        );
+        writeOutbox(remaining);
+        window.jwtLibraryMergeCloud?.([{ id: snap.id, ...snap.data() }]);
+        cloudStatus("Local edit discarded. The current cloud version has been restored.");
+        renderSyncConflicts();
+      } catch (error) {
+        cloudStatus("Could not restore cloud version: " + (error.message || error));
+      }
+    });
+    const useLocal = document.createElement("button");
+    useLocal.type = "button";
+    useLocal.className = "primary";
+    useLocal.textContent = "Keep local edit · replace cloud";
+    useLocal.addEventListener("click", async () => {
+      if (!confirm("Replace the newer cloud version with your preserved local edit? This decision will be recorded in the audit log.")) return;
+      const entries = readOutbox();
+      const target = entries.find(entry =>
+        String(entry.id) === String(item.id) && entry._queuedByUid === currentUser.uid
+      );
+      if (!target) return;
+      target._queuedAt = new Date().toISOString();
+      delete target._syncConflict;
+      delete target._syncConflictDetectedAt;
+      writeOutbox(entries);
+      renderSyncConflicts();
+      cloudStatus("Local version approved for upload. Synchronising…");
+      await flushSongOutbox();
+    });
+    actions.append(useCloud, useLocal);
+    card.append(title, info, actions);
+    list.append(card);
+  });
+}
+
 function queueSong(song) {
   const ownerUid = currentUser?.uid || null;
   // Keep another account's queued version intact on shared devices.
@@ -976,6 +1044,7 @@ function queueSong(song) {
     _queuedAt: new Date().toISOString()
   });
   writeOutbox(items);
+  renderSyncConflicts();
 }
 
 async function flushSongOutbox() {
@@ -1040,6 +1109,7 @@ async function flushSongOutbox() {
       }
     }
     writeOutbox(remaining);
+    renderSyncConflicts();
     syncStatusUntil = Date.now() + 15000;
     cloudStatus(remaining.length
       ? synced + " song(s) synchronised; " + remaining.length + " remain queued for their owning account or until connection is restored."
@@ -1165,6 +1235,7 @@ onAuthStateChanged(auth, async user => {
     cloudButton.disabled = true;
     accountLabel.textContent = (profile.displayName || user.email || "JWT member") + " · " + (profile.role || "member");
     document.body.classList.remove("jwt-auth-pending");
+    renderSyncConflicts();
     if (navigator.onLine) flushSongOutbox();
 
     if (unsubscribeSettings) unsubscribeSettings();
