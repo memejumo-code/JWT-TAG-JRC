@@ -40,6 +40,7 @@ jobs:
           mkdir -p app/src/main/java/org/tagjrc/musicdirector
 
           cp music-director/*.html app/src/main/assets/music-director/
+          cp *.html firebase-config.js app/src/main/assets/
           cp -R assets/. app/src/main/assets/assets/
           cp music-director/JWT_Music_Director_Icon_Lite.png app/src/main/res/drawable-nodpi/ic_launcher.png
 
