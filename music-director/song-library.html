@@ -1247,8 +1247,9 @@ onAuthStateChanged(auth, async user => {
     let superAdminSongEditEnabled = false;
     if (role === "super_admin") {
       const delegationSnap = await getDoc(doc(db, "settings", "songEditorAccess"));
-      superAdminSongEditEnabled = delegationSnap.exists()
-        && delegationSnap.data().enabled === true;
+      const delegation = delegationSnap.exists() ? delegationSnap.data() : {};
+      superAdminSongEditEnabled = delegation.enabled === true
+        && delegation.expiresAt?.toMillis?.() > Date.now();
     }
     isAdmin = role === "music_director"
       || (role === "super_admin" && superAdminSongEditEnabled);
