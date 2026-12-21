@@ -120,6 +120,7 @@ button{cursor:pointer}
  .logo{font-size:36px}
 }
 </style>
+<link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><script src="../assets/js/jwt-cover-flow.js"></script>
 </head>
 
 <body class="theme-emerald">
@@ -247,6 +248,8 @@ button{cursor:pointer}
 <section class="panel hidden" id="archive">
  <button class="secondary" onclick="home()">← Dashboard</button>
  <h2>Worship Archive</h2>
+ <div class="actions" style="margin:10px 0"><button type="button" class="secondary" id="archiveListMode">List view</button><button type="button" class="secondary" id="archiveCoverMode">Cover Flow</button></div>
+ <div id="archiveCoverPanel" class="hidden"><div id="archiveCoverFlow"></div><div class="panel" id="archiveCoverDetails" aria-live="polite">Select an archived programme.</div></div>
  <div id="archiveList">No saved programmes yet.</div>
 </section>
 
@@ -384,7 +387,7 @@ function saveProgram(){
  document.getElementById('plannerMessage').textContent='Programme saved on this device.';
 }
 
-function renderArchive(){
+function renderArchiveList(){
  const box=document.getElementById('archiveList');
  const items=getData('jwt_programs');
 
@@ -409,6 +412,38 @@ function renderArchive(){
  });
 }
 
+let archiveViewMode='list',archiveCoverInstance=null,selectedArchiveProgramme=null;
+function setArchiveView(mode){
+ archiveViewMode=mode==='coverflow'?'coverflow':'list';
+ document.getElementById('archiveList').classList.toggle('hidden',archiveViewMode==='coverflow');
+ document.getElementById('archiveCoverPanel').classList.toggle('hidden',archiveViewMode!=='coverflow');
+ document.getElementById('archiveListMode').setAttribute('aria-pressed',String(archiveViewMode==='list'));
+ document.getElementById('archiveCoverMode').setAttribute('aria-pressed',String(archiveViewMode==='coverflow'));
+ renderArchive();
+}
+function showArchiveDetails(programme){
+ selectedArchiveProgramme=programme;
+ const host=document.getElementById('archiveCoverDetails');
+ host.replaceChildren();
+ if(!programme){host.textContent='No archived programmes yet.';return;}
+ const title=document.createElement('h3');title.textContent=programme.title||'Untitled programme';
+ const date=document.createElement('p');date.textContent=programme.date||'No date set';
+ const theme=document.createElement('p');theme.textContent=programme.theme||'No service theme recorded';
+ const songs=document.createElement('p');songs.textContent=programme.songs||'No song list recorded';
+ const notes=document.createElement('p');notes.textContent=programme.notes?'MD notes: '+programme.notes:'No MD notes recorded';
+ host.append(title,date,theme,songs,notes);
+}
+document.getElementById('archiveListMode').addEventListener('click',()=>setArchiveView('list'));
+document.getElementById('archiveCoverMode').addEventListener('click',()=>setArchiveView('coverflow'));
+function renderArchive(){
+ renderArchiveList();
+ if(archiveViewMode!=='coverflow')return;
+ const items=getData('jwt_programs').slice().reverse();
+ if(!archiveCoverInstance)archiveCoverInstance=JWT.createCoverFlow({root:document.getElementById('archiveCoverFlow'),items,getTitle:p=>p.title||'Untitled programme',getMeta:p=>(p.date||'No date set')+' · '+(p.theme||'Worship programme'),onSelect:showArchiveDetails,emptyText:'No saved programmes yet.'});
+ else archiveCoverInstance.setItems(items);
+ const index=Math.min(archiveCoverInstance.getIndex(),items.length-1);
+ showArchiveDetails(items.length?items[Math.max(0,index)]:null);
+}
 function renderExportOptions(){
  const select=document.getElementById('exportSelect');
  select.innerHTML='';
