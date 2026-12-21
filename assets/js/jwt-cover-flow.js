@@ -55,7 +55,10 @@ stage.addEventListener('pointerup',event=>{if(!pointerStart||event.pointerId!==p
 stage.addEventListener('pointercancel',()=>{pointerStart=null;});
 stage.addEventListener('lostpointercapture',()=>{pointerStart=null;});
 render();
-return {select(index){select(index,false);},setItems(nextItems){items=Array.isArray(nextItems)?nextItems.slice():[];active=Math.min(active,Math.max(0,items.length-1));render();},getIndex(){return active;},destroy(){root.replaceChildren();}};
+const resizeObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>render()):null;
+if(resizeObserver)resizeObserver.observe(stage);
+else global.addEventListener('resize',render);
+return {select(index){select(index,false);},setItems(nextItems){items=Array.isArray(nextItems)?nextItems.slice():[];active=Math.min(active,Math.max(0,items.length-1));render();},getIndex(){return active;},destroy(){if(resizeObserver)resizeObserver.disconnect();else global.removeEventListener('resize',render);root.replaceChildren();}};
 }
 global.JWT=global.JWT||{};
 global.JWT.createCoverFlow=createCoverFlow;
