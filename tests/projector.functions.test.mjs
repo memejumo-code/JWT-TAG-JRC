@@ -143,8 +143,19 @@ test("Super Admin Music Director appointment replaces the previous director and 
   const first = await makeActor("first-director", { role: "member", status: "active" });
   const second = await makeActor("second-director", { role: "member", status: "active" });
   const call = actor => httpsCallable(actor.functions, "manageMusicDirector");
+  const outgoingSessionId = "outgoing-md-session";
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "projectorSessions", outgoingSessionId), {
+      mdUid: md.uid, projectorUid: "old-projector-device", status: "active"
+    });
+  });
 
   const firstResult = await call(admin)({ targetUid: first.uid });
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const outgoingSession = await context.firestore().doc("projectorSessions/" + outgoingSessionId).get();
+    assert.equal(outgoingSession.data().status, "revoked");
+    assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
+  });
   assert.equal(firstResult.data.appointedUid, first.uid);
   assert.equal(firstResult.data.replacedUids.length, 1);
 
