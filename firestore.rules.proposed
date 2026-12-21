@@ -119,7 +119,7 @@ service cloud.firestore {
         && request.resource.data.role == resource.data.role
         && request.resource.data.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'memberTypes', 'approvedAt'])
+          .hasOnly(['status', 'memberTypes', 'approvedAt', 'deviceType'])
         && (
           !('status' in request.resource.data)
           || request.resource.data.status in ['pending', 'active', 'rejected', 'inactive']
@@ -127,6 +127,10 @@ service cloud.firestore {
         && (
           !('memberTypes' in request.resource.data)
           || request.resource.data.memberTypes is list
+        )
+        && (
+          !('deviceType' in request.resource.data)
+          || request.resource.data.deviceType == 'projector'
         );
 
       // Members may edit only their own display name.
