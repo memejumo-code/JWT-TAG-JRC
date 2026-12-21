@@ -259,6 +259,39 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // PROJECTOR PAIRING AND REMOTE CONTROL
+    // Pairing codes and sessions are created/updated only by trusted
+    // Firebase Functions using the Admin SDK. Clients cannot forge sessions.
+    match /projectorPairingCodes/{codeHash} {
+      allow read, write: if false;
+    }
+
+    match /projectorSessions/{sessionId} {
+      // MD can read only sessions they own. The paired projector device can
+      // read its own session to observe revocation and command state.
+      allow get: if activeMember()
+        && (
+          (isMusicDirector() && resource.data.mdUid == request.auth.uid)
+          || (profile().deviceType == 'projector'
+            && resource.data.projectorUid == request.auth.uid)
+        );
+      allow list, create, update, delete: if false;
+
+      match /commands/{commandId} {
+        // MD can inspect commands in their own session. Projector reads its
+        // own commands and acknowledges them through a callable function.
+        allow read: if activeMember()
+          && exists(/databases/$(database)/documents/projectorSessions/$(sessionId))
+          && (
+            (isMusicDirector()
+              && get(/databases/$(database)/documents/projectorSessions/$(sessionId)).data.mdUid == request.auth.uid)
+            || (profile().deviceType == 'projector'
+              && get(/databases/$(database)/documents/projectorSessions/$(sessionId)).data.projectorUid == request.auth.uid)
+          );
+        allow create, update, delete: if false;
+      }
+    }
+
     // Deny all collections not explicitly covered above.
     match /{document=**} {
       allow read, write: if false;
