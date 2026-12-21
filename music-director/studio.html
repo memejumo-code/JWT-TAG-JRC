@@ -2007,7 +2007,7 @@ function startPendingMemberNotifications() {
 const programmePanel = document.getElementById("mdServiceProgrammePanel");
 const programmeSongsHost = document.getElementById("serviceProgrammeSongs");
 const programmeListHost = document.getElementById("serviceProgrammeList");
-const programmeMessage = document.getElementById("serviceProgrammeMessage");
+const programmeMessage = document.getElementById("serviceProgrammeMessage");\nlet selectedProgrammeSongIds = [];
 async function loadProgrammeSongs() {
   programmeSongsHost.textContent = "Loading approved songs…";
   try {
@@ -2019,7 +2019,7 @@ async function loadProgrammeSongs() {
       const label = document.createElement("label"); label.className = "md-programme-song-option";
       const input = document.createElement("input"); input.type = "checkbox"; input.value = song.id;
       const text = document.createElement("span"); text.textContent = (song.title || "Untitled song") + (song.key ? " · " + song.key : "") + (song.bpm ? " · " + song.bpm + " BPM" : "");
-      label.append(input,text); programmeSongsHost.append(label);
+      input.addEventListener("change",()=>{ if(input.checked){ if(!selectedProgrammeSongIds.includes(song.id))selectedProgrammeSongIds.push(song.id); } else { selectedProgrammeSongIds=selectedProgrammeSongIds.filter(id=>id!==song.id); } text.textContent=(selectedProgrammeSongIds.includes(song.id)?(selectedProgrammeSongIds.indexOf(song.id)+1)+". ":"")+ (song.title||"Untitled song") + (song.key?" · "+song.key:"") + (song.bpm?" · "+song.bpm+" BPM":""); });\n      label.append(input,text); programmeSongsHost.append(label);
     });
   } catch(error) { programmeSongsHost.textContent = "Could not load approved songs: " + error.message; }
 }
@@ -2042,13 +2042,13 @@ async function refreshServiceProgrammes() {
 async function saveServiceProgramme() {
   if(currentRole!=="music_director"||!currentUser){programmeMessage.textContent="Only the Music Director can create shared programmes.";return;}
   const title=document.getElementById("serviceProgrammeTitle").value.trim(),date=document.getElementById("serviceProgrammeDate").value,theme=document.getElementById("serviceProgrammeTheme").value.trim();
-  const songIds=[...programmeSongsHost.querySelectorAll("input:checked")].map(input=>input.value);
+  const songIds=selectedProgrammeSongIds.slice();
   if(!title||!date||!songIds.length){programmeMessage.textContent="Enter a title and service date, then select at least one song.";return;}
   const auditRef=doc(collection(db,"auditLogs")),playlistRef=doc(collection(db,"servicePlaylists")),batch=writeBatch(db);
   batch.set(playlistRef,{title,date,theme,songIds,status:"draft",createdBy:currentUser.uid,updatedBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),auditId:auditRef.id});
   batch.set(auditRef,{actorUid:currentUser.uid,action:"SERVICE_PLAYLIST_CREATED",target:"servicePlaylists/"+playlistRef.id,details:"Created shared service programme: "+title,createdAt:serverTimestamp()});
   const button=document.getElementById("saveServiceProgramme");button.disabled=true;
-  try{await batch.commit();document.getElementById("serviceProgrammeTitle").value="";document.getElementById("serviceProgrammeTheme").value="";programmeSongsHost.querySelectorAll("input").forEach(input=>input.checked=false);programmeMessage.textContent="Draft saved. Publish it when the song order is ready.";await refreshServiceProgrammes();}
+  try{await batch.commit();document.getElementById("serviceProgrammeTitle").value="";document.getElementById("serviceProgrammeTheme").value="";programmeSongsHost.querySelectorAll("input").forEach(input=>input.checked=false);selectedProgrammeSongIds=[];programmeMessage.textContent="Draft saved. Publish it when the song order is ready.";await refreshServiceProgrammes();}
   catch(error){programmeMessage.textContent="Draft could not be saved: "+error.message;}
   finally{button.disabled=false;}
 }
