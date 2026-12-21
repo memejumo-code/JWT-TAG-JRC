@@ -876,6 +876,47 @@ test("Music Director cannot publish a playlist without a matching audit event", 
   }));
 });
 
+test("Music Director can publish a draft with a matching audit record", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "servicePlaylists", "publishable-1"), {
+      title: "Sunday service", date: "2026-12-27", theme: "Thanksgiving",
+      songIds: ["approved-song"], status: "draft",
+      createdBy: "md-1", updatedBy: "md-1",
+      createdAt: new Date(), updatedAt: new Date(), auditId: "seed-draft"
+    });
+  });
+  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+  const batch = writeBatch(db);
+  batch.update(doc(db, "servicePlaylists", "publishable-1"), {
+    status: "published", updatedBy: "md-1",
+    updatedAt: serverTimestamp(), auditId: "audit-publish"
+  });
+  batch.set(doc(db, "auditLogs", "audit-publish"), {
+    actorUid: "md-1", action: "SERVICE_PLAYLIST_UPDATED",
+    target: "servicePlaylists/publishable-1",
+    details: { status: "published" }, createdAt: serverTimestamp()
+  });
+  await assertSucceeds(batch.commit());
+  const published = await assertSucceeds(getDoc(doc(db, "servicePlaylists", "publishable-1")));
+  assert.equal(published.data().status, "published");
+});
+
+test("ordinary members cannot update or publish a shared service playlist", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "servicePlaylists", "member-target"), {
+      title: "Sunday service", date: "2026-12-27", theme: "",
+      songIds: ["approved-song"], status: "draft",
+      createdBy: "md-1", updatedBy: "md-1",
+      createdAt: new Date(), updatedAt: new Date(), auditId: "seed"
+    });
+  });
+  const db = testEnv.authenticatedContext("member-1", { email: "member@example.com" }).firestore();
+  await assertFails(updateDoc(doc(db, "servicePlaylists", "member-target"), {
+    status: "published", updatedBy: "member-1",
+    updatedAt: serverTimestamp(), auditId: "member-publish"
+  }));
+});
+
 test("Music Director cannot delete a shared service playlist", async () => {
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), "servicePlaylists", "protected-1"), {
