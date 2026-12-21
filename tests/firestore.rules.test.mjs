@@ -638,6 +638,36 @@ test("ordinary members cannot assign ministry leadership to themselves", async (
   }));
 });
 
+test("Super Admin cannot directly appoint a Music Director through client Firestore writes", async () => {
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    role: "music_director"
+  }));
+});
+
+test("Super Admin cannot directly change an existing Music Director role", async () => {
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "md-1"), {
+    role: "member"
+  }));
+});
+
+test("Music Director cannot promote another member through client Firestore writes", async () => {
+  const db = testEnv.authenticatedContext("md-1", {
+    email: "md@example.com"
+  }).firestore();
+
+  await assertFails(updateDoc(doc(db, "users", "member-1"), {
+    role: "music_director"
+  }));
+});
+
 test("Super Admin cannot use platform authority to alter an ordinary member's ministry leadership", async () => {
   const db = testEnv.authenticatedContext("super-1", {
     email: "super@example.com"
