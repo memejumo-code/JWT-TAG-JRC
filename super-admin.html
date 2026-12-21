@@ -39,7 +39,7 @@ import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.
 import{doc,getDoc,collection,query,orderBy,limit,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const allowed=["emerald","blue","dark","light","mono"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.className="jwt-auth-pending theme-"+x;}
+function theme(){const allowed=["emerald","blue","dark","light","mono"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
 theme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")theme();});
 $("signOut").onclick=async()=>{await signOut(auth);location.replace("login.html");};
 function showError(id,msg){$(id).textContent=msg;$(id).classList.add("error");}
