@@ -141,18 +141,21 @@ test("projector pairing, command acknowledgement and revocation enforce account 
 test("Super Admin Music Director appointment replaces the previous director and records audit", async () => {
   const admin = await makeActor("super-admin", { role: "super_admin", status: "active" });
   const outgoingDirector = await makeActor("outgoing-director", { role: "music_director", status: "active" });
+  const outgoingProjector = await makeActor("outgoing-projector", {
+    role: "member", status: "active", deviceType: "projector"
+  });
   const first = await makeActor("first-director", { role: "member", status: "active" });
   const second = await makeActor("second-director", { role: "member", status: "active" });
   const call = actor => httpsCallable(actor.functions, "manageMusicDirector");
   const outgoingSessionId = "outgoing-md-session";
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), "projectorSessions", outgoingSessionId), {
-      mdUid: outgoingDirector.uid, projectorUid: "old-projector-device", status: "active"
+      mdUid: outgoingDirector.uid, projectorUid: outgoingProjector.uid, status: "active"
     });
   });
 
   const firstResult = await call(admin)({ targetUid: first.uid });
-  const outgoingSession = await getDoc(doc(getFirestore(outgoingDirector.app), "projectorSessions", outgoingSessionId));
+  const outgoingSession = await getDoc(doc(getFirestore(outgoingProjector.app), "projectorSessions", outgoingSessionId));
   assert.equal(outgoingSession.data().status, "revoked");
   assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
   assert.equal(firstResult.data.appointedUid, first.uid);
