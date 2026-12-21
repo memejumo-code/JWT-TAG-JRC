@@ -882,7 +882,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, writeBatch, query, where
+  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, writeBatch, runTransaction, query, where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
@@ -1131,35 +1131,39 @@ async function flushSongOutbox() {
         payload.createdBy = payload.createdBy || currentUser.uid;
         payload.updatedAt = serverTimestamp();
         const songRef = doc(db, "songs", String(song.id));
-        const existing = await getDocFromServer(songRef);
-        // Compare against the cloud version observed when editing began,
-        // not the device clock at queue time. Missing base versions conflict
-        // safely when a cloud record already exists.
-        if (existing.exists() && !song._forceOverwrite) {
-          const cloudUpdatedAt = existing.data()?.updatedAt?.toMillis?.() ?? null;
-          const baseUpdatedAt = Number(song._baseUpdatedAt);
-          if (cloudUpdatedAt === null || song._baseUpdatedAt == null || !Number.isFinite(baseUpdatedAt) || cloudUpdatedAt > baseUpdatedAt) {
-            remaining.push({
-              ...song,
-              _syncConflict: true,
-              _syncConflictDetectedAt: new Date().toISOString()
-            });
-            continue;
-          }
-        }
         const auditRef = doc(collection(db, "auditLogs"));
-        const action = existing.exists() ? "SONG_UPDATED" : "SONG_CREATED";
-        payload.auditId = auditRef.id;
-        const batch = writeBatch(db);
-        batch.set(auditRef, {
-          actorUid: currentUser.uid,
-          action,
-          target: "songs/" + String(song.id),
-          details: { title: payload.title || "" },
-          createdAt: serverTimestamp()
+        // Read, compare and write in one Firestore transaction. This closes
+        // the race where another MD device edits the cloud song after a
+        // separate preflight read but before this device commits its batch.
+        const committed = await runTransaction(db, async transaction => {
+          const existing = await transaction.get(songRef);
+          if (existing.exists() && !song._forceOverwrite) {
+            const cloudUpdatedAt = existing.data()?.updatedAt?.toMillis?.() ?? null;
+            const baseUpdatedAt = Number(song._baseUpdatedAt);
+            if (cloudUpdatedAt === null || song._baseUpdatedAt == null || !Number.isFinite(baseUpdatedAt) || cloudUpdatedAt > baseUpdatedAt) {
+              return false;
+            }
+          }
+          const action = existing.exists() ? "SONG_UPDATED" : "SONG_CREATED";
+          payload.auditId = auditRef.id;
+          transaction.set(auditRef, {
+            actorUid: currentUser.uid,
+            action,
+            target: "songs/" + String(song.id),
+            details: { title: payload.title || "" },
+            createdAt: serverTimestamp()
+          });
+          transaction.set(songRef, payload, { merge: true });
+          return true;
         });
-        batch.set(songRef, payload, { merge: true });
-        await batch.commit();
+        if (!committed) {
+          remaining.push({
+            ...song,
+            _syncConflict: true,
+            _syncConflictDetectedAt: new Date().toISOString()
+          });
+          continue;
+        }
         synced++;
       } catch (error) {
         console.warn("JWT queued song sync remains pending:", error);
