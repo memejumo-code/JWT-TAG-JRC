@@ -985,7 +985,28 @@ function renderSyncConflicts() {
     title.textContent = item.title || "Untitled song";
     const info = document.createElement("p");
     info.className = "hint";
-    info.textContent = "Song ID: " + item.id + " · Your local edit is preserved.";
+    info.textContent = "Song ID: " + item.id + " · Loading cloud comparison…";
+    const comparison = document.createElement("pre");
+    comparison.style.whiteSpace = "pre-wrap";
+    comparison.style.overflowWrap = "anywhere";
+    comparison.className = "hint";
+    getDocFromServer(doc(db, "songs", String(item.id))).then(snap => {
+      if (!snap.exists()) {
+        info.textContent = "The cloud record is missing. Your local edit remains preserved.";
+        return;
+      }
+      const cloud = snap.data();
+      info.textContent = "Local edit and cloud version are available for review.";
+      const fields = ["title", "artist", "key", "bpm", "language", "category", "lyrics", "notes"];
+      comparison.textContent = fields.map(field => {
+        const localValue = String(item[field] ?? "");
+        const cloudValue = String(cloud[field] ?? "");
+        return field.toUpperCase() + (localValue === cloudValue ? " (same)" : " (different)")
+          + "\\nLOCAL: " + localValue + "\\nCLOUD: " + cloudValue;
+      }).join("\\n\\n");
+    }).catch(error => {
+      info.textContent = "Cloud comparison unavailable: " + (error.message || error);
+    });
     const actions = document.createElement("div");
     actions.className = "actions";
     const useCloud = document.createElement("button");
@@ -1027,7 +1048,7 @@ function renderSyncConflicts() {
       await flushSongOutbox();
     });
     actions.append(useCloud, useLocal);
-    card.append(title, info, actions);
+    card.append(title, info, comparison, actions);
     list.append(card);
   });
 }
@@ -1054,8 +1075,13 @@ async function flushSongOutbox() {
 
   // Only upload changes queued by this exact authenticated account.
   // Legacy entries without an owner remain preserved for manual review.
-  const owned = pending.filter(song => song._queuedByUid === currentUser.uid);
-  const remaining = pending.filter(song => song._queuedByUid !== currentUser.uid);
+  const owned = pending.filter(song =>
+    song._queuedByUid === currentUser.uid && song._syncConflict !== true
+  );
+  // Keep unresolved conflicts and other accounts' entries out of automatic upload.
+  const remaining = pending.filter(song =>
+    song._queuedByUid !== currentUser.uid || song._syncConflict === true
+  );
   if (!owned.length) {
     cloudStatus("No queued changes belong to this account. Other or legacy queued changes were preserved.");
     return;
