@@ -768,6 +768,18 @@ footer{
   JWT dashboard.
  </p>
 
+ <div class="panel" id="songEditDelegationPanel" hidden>
+  <h3>Super Admin Song-Editing Permission</h3>
+  <p class="muted">Only the Music Director can grant or revoke this permission. Super Admin cannot authorise themselves. Library lock controls remain with the Music Director.</p>
+  <p id="songEditDelegationStatus" class="muted" role="status">Checking permission status…</p>
+  <label for="songEditDelegationReason">Reason / authorisation note</label>
+  <input id="songEditDelegationReason" maxlength="200" placeholder="Enter the reason for granting or revoking access">
+  <div class="actions">
+   <button type="button" class="primary action" id="grantSongEditAccess">Grant Super Admin editing</button>
+   <button type="button" class="action" id="revokeSongEditAccess">Revoke Super Admin editing</button>
+  </div>
+ </div>
+
  <label for="studioTheme">Theme</label>
 
  <select id="studioTheme">
@@ -1713,9 +1725,74 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 <script type="module">
 import { auth, db } from "../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, getDoc, setDoc, collection, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
+const delegationPanel = document.getElementById("songEditDelegationPanel");
+const delegationStatus = document.getElementById("songEditDelegationStatus");
+let currentUser = null;
+let currentRole = "";
+
+async function refreshSongEditDelegation() {
+  try {
+    const snap = await getDoc(doc(db, "settings", "songEditorAccess"));
+    const enabled = snap.exists() && snap.data().enabled === true;
+    delegationStatus.textContent = enabled
+      ? "STATUS: GRANTED — Super Admin may edit songs while the library is unlocked."
+      : "STATUS: NOT GRANTED — Super Admin cannot edit official songs.";
+    document.getElementById("grantSongEditAccess").disabled = enabled;
+    document.getElementById("revokeSongEditAccess").disabled = !enabled;
+  } catch (error) {
+    delegationStatus.textContent = "Unable to verify delegation: " + error.message;
+  }
+}
+
+async function setSongEditDelegation(enabled) {
+  const reason = document.getElementById("songEditDelegationReason").value.trim();
+  if (reason.length < 3 || reason.length > 200) {
+    alert("Enter a reason of 3–200 characters.");
+    return;
+  }
+  if (currentRole !== "music_director") {
+    alert("Only the Music Director can grant or revoke this permission.");
+    return;
+  }
+  const action = enabled
+    ? "SUPER_ADMIN_SONG_EDIT_ACCESS_GRANTED"
+    : "SUPER_ADMIN_SONG_EDIT_ACCESS_REVOKED";
+  const auditRef = doc(collection(db, "auditLogs"));
+  const batch = writeBatch(db);
+  batch.set(doc(db, "settings", "songEditorAccess"), {
+    enabled,
+    reason,
+    updatedAt: serverTimestamp(),
+    updatedBy: currentUser.uid,
+    auditId: auditRef.id
+  });
+  batch.set(auditRef, {
+    actorUid: currentUser.uid,
+    action,
+    target: "settings/songEditorAccess",
+    details: reason,
+    createdAt: serverTimestamp()
+  });
+  try {
+    document.getElementById("grantSongEditAccess").disabled = true;
+    document.getElementById("revokeSongEditAccess").disabled = true;
+    await batch.commit();
+    document.getElementById("songEditDelegationReason").value = "";
+    await refreshSongEditDelegation();
+    alert(enabled
+      ? "Super Admin song-edit permission granted."
+      : "Super Admin song-edit permission revoked.");
+  } catch (error) {
+    alert("Permission change failed: " + error.message);
+    await refreshSongEditDelegation();
+  }
+}
+
+document.getElementById("grantSongEditAccess").addEventListener("click", () => setSongEditDelegation(true));
+document.getElementById("revokeSongEditAccess").addEventListener("click", () => setSongEditDelegation(false));
 document.getElementById("jwtSignOut").addEventListener("click", async () => {
   await signOut(auth);
   location.replace("../login.html");
@@ -1727,16 +1804,28 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   try {
+    currentUser = user;
     const profileSnap = await getDoc(doc(db, "users", user.uid));
     if (!profileSnap.exists()) throw new Error("No JWT member profile found.");
     const profile = profileSnap.data();
     if (profile.status !== "active") throw new Error("JWT membership is not active.");
     const role = String(profile.role || "member").toLowerCase();
+    currentRole = role;
     if (role !== "admin" && role !== "music_director" && role !== "super_admin") {
       window.location.replace("../member-dashboard.html");
       return;
     }
     accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + " · " + (profile.role || "member");
+    delegationPanel.hidden = false;
+    if (role === "music_director") {
+      document.getElementById("grantSongEditAccess").hidden = false;
+      document.getElementById("revokeSongEditAccess").hidden = false;
+    } else {
+      document.getElementById("grantSongEditAccess").hidden = true;
+      document.getElementById("revokeSongEditAccess").hidden = true;
+      document.getElementById("songEditDelegationReason").hidden = true;
+    }
+    await refreshSongEditDelegation();
     document.body.classList.remove("jwt-auth-pending");
   } catch (error) {
     console.error("JWT Studio access verification failed:", error);
