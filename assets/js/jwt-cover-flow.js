@@ -39,7 +39,7 @@ card.style.transform='translate(-50%,-50%) translateX('+distance*118+'px) transl
 card.style.opacity=String(distance===0?1:Math.abs(distance)===1?.72:.35);
 card.style.zIndex=String(10-Math.abs(distance));
 card.style.filter=distance===0?'none':'saturate(.7)';
-card.addEventListener('click',()=>select(index,true));
+card.addEventListener('click',event=>{if(suppressClick){event.preventDefault();return;}select(index,true);});
 card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select(index,true);}});
 track.append(card);
 });
