@@ -155,9 +155,11 @@ test("Super Admin Music Director appointment replaces the previous director and 
   });
 
   const firstResult = await call(admin)({ targetUid: first.uid });
-  const outgoingSession = await getDoc(doc(getFirestore(outgoingProjector.app), "projectorSessions", outgoingSessionId));
-  assert.equal(outgoingSession.data().status, "revoked");
-  assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const outgoingSession = await context.firestore().doc("projectorSessions/" + outgoingSessionId).get();
+    assert.equal(outgoingSession.data().status, "revoked");
+    assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
+  });
   assert.equal(firstResult.data.appointedUid, first.uid);
   assert.equal(firstResult.data.replacedUids.length, 1);
 
