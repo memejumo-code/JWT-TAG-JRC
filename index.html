@@ -104,7 +104,7 @@ if(!snapshots.length){host.innerHTML='<p class="muted">No recovery snapshots fou
 host.innerHTML=snapshots.map(s=>{
 const safeId=esc(s.id||'');
 const date=s.createdAt?new Date(s.createdAt).toLocaleString():'Unknown date';
-return '<div class="card" style="margin:8px 0"><strong>'+esc(date)+'</strong><p class="muted">'+Number(s.songCount)||0+' songs · '+Number(s.programmeCount)||0+' programmes</p><button class="gold" onclick="restoreRecoverySnapshot(\''+safeId+'\')">Restore this snapshot</button></div>';
+return '<div class="card" style="margin:8px 0"><strong>'+esc(date)+'</strong><p class="muted">'+(Number(s.songCount)||0)+' songs · '+(Number(s.programmeCount)||0)+' programmes</p><button class="gold" onclick="restoreRecoverySnapshot(\''+safeId+'\')">Restore this snapshot</button></div>';
 }).join('');
 }
 function restoreRecoverySnapshot(snapshotId){
