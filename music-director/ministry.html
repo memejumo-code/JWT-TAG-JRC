@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123C32"><title>JWT · Ministry Administration</title>
+<style>
+:root{--bg:#123C32;--bg2:#205848;--gold:#D4AF62;--text:#F5F0E5;--muted:rgba(255,255,255,.72);--glass:rgba(255,255,255,.1);--line:rgba(255,255,255,.18);--primary:#18362d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Arial,sans-serif}
+body.theme-blue{--bg:#102C4C;--bg2:#1C496E;--gold:#8CCBD0;--text:#F4F7FA;--muted:rgba(244,247,250,.76);--glass:rgba(255,255,255,.11);--line:rgba(255,255,255,.2);--primary:#102C4C}
+body.theme-dark{--bg:#101820;--bg2:#1C2A33;--gold:#D4AF62;--text:#F3F5F6;--muted:rgba(243,245,246,.72);--glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18);--primary:#18231f}
+body.theme-light{--bg:#F5F0E5;--bg2:#E7E1D4;--gold:#98732D;--text:#26332F;--muted:#59645E;--glass:rgba(255,255,255,.72);--line:rgba(38,51,47,.16);--primary:#fff}
+body.theme-mono{--bg:#111;--bg2:#292929;--gold:#fff;--text:#f5f5f5;--muted:#c8c8c8;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.2);--primary:#111}
+.wrap{max-width:1150px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:800}h1,h2,h3{color:var(--gold)}h1{font-size:clamp(28px,5vw,42px);margin:10px 0 5px}h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.panel,.stat,.team{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:17px;backdrop-filter:blur(12px)}.hero{margin:18px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:16px 0}.stat span,.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:30px;margin:6px 0;color:var(--gold)}.columns{display:grid;grid-template-columns:1.15fr .85fr;gap:13px}.list{display:grid;gap:8px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#0001}.pill{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:5px 8px;color:var(--gold);white-space:nowrap}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}button,a.btn{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--glass);color:var(--text);font:inherit;text-decoration:none;cursor:pointer}.primary{background:var(--gold);color:var(--primary);border:0;font-weight:800}.empty{color:var(--muted);font-style:italic}.notice{white-space:pre-wrap;padding:11px;border-radius:10px;background:#0002;color:var(--muted);font-size:13px}.jwt-auth-pending{visibility:hidden}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}@media(max-width:360px){.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:25px}}
+</style></head>
+<body class="jwt-auth-pending"><main class="wrap">
+<header class="top"><div><div class="brand">JWT · MINISTRY ADMINISTRATION</div><div class="eyebrow">MUSIC DIRECTOR CONTROL CENTRE</div></div><div class="actions"><button id="themeBtn">Theme</button><button id="signOut">Sign out</button></div></header>
+<section class="panel hero"><div class="eyebrow">MINISTRY OVERVIEW</div><h1 id="greeting">Loading ministry overview…</h1><p class="muted">A central view of membership, ministry assignments and team leadership. The Music Director retains ministry administration; platform governance remains separate.</p><div id="status" class="notice">Checking account permissions…</div><div class="actions"><a class="btn primary" href="members.html">Manage members & assignments</a><a class="btn" href="studio.html">Open Musician's Studio</a><a class="btn" href="../super-admin.html" id="superLink" hidden>Platform governance</a></div></section>
+<section class="stats"><article class="stat"><span>Total accounts</span><strong id="total">—</strong><small>Registered JWT profiles</small></article><article class="stat"><span>Active members</span><strong id="active">—</strong><small>Approved membership</small></article><article class="stat"><span>Pending applications</span><strong id="pending">—</strong><small>Awaiting review</small></article><article class="stat"><span>Assigned team leaders</span><strong id="leaders">—</strong><small>Members with leadership roles</small></article></section>
+<div class="columns"><section class="panel"><h2>Ministry team overview</h2><p class="muted">Active membership by ministry category. A member may serve in multiple categories.</p><div id="teamList" class="list"><p class="empty">Loading team assignments…</p></div></section>
+<section class="panel"><h2>Leadership directory</h2><div id="leaderList" class="list"><p class="empty">Loading ministry leaders…</p></div></section></div>
+<section class="panel" style="margin-top:14px"><h2>Administration responsibilities</h2><div class="list"><div class="row"><span>Membership approval and status</span><span class="pill">Music Director</span></div><div class="row"><span>Ministry categories and team assignments</span><span class="pill">Music Director</span></div><div class="row"><span>Team leader appointments</span><span class="pill">Music Director</span></div><div class="row"><span>Official song library and rehearsal control</span><span class="pill">Music Director</span></div><div class="row"><span>Platform-level account governance</span><span class="pill">Super Admin</span></div></div><p class="muted">This dashboard is an oversight and navigation view. Member changes are performed in the existing member-management workspace, where role and assignment restrictions apply.</p></section>
+</main>
+<script type="module">
+import{auth,db}from"../firebase-config.js";
+import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{doc,getDoc,collection,query,where,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const $=id=>document.getElementById(id);
+const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function theme(){const ts=["emerald","blue","dark","light","mono"],v=localStorage.getItem("jwt_theme")||"emerald",t=ts.includes(v)?v:"emerald";document.body.classList.remove(...ts.map(x=>"theme-"+x));document.body.classList.add("theme-"+t);}
+theme();$("themeBtn").onclick=()=>{const ts=["emerald","blue","dark","light","mono"],v=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(v)+1)%ts.length]);theme();};
+$("signOut").onclick=()=>signOut(auth).then(()=>location.replace("../login.html"));
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace("../login.html");return;}
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists()||snap.data().status!=="active"||!["music_director","admin"].includes(String(snap.data().role||"").toLowerCase()))throw Error("Music Director access is required.");
+  const p=snap.data();$("greeting").textContent="Welcome, "+(p.displayName||user.displayName||"Music Director");
+  $("status").textContent="Authenticated as "+p.role+". Ministry administration controls are available.";
+  document.body.classList.remove("jwt-auth-pending");
+  const q=query(collection(db,"users"));
+  onSnapshot(q,result=>{
+   const users=result.docs.map(d=>({id:d.id,...d.data()}));
+   const active=users.filter(x=>x.status==="active"),pending=users.filter(x=>x.status==="pending");
+   const teamCounts=Object.keys(labels).map(k=>({key:k,label:labels[k],count:active.filter(u=>(u.memberTypes||[]).includes(k)).length}));
+   const assignedLeaders=active.filter(u=>Array.isArray(u.ministryLeadership)&&u.ministryLeadership.some(k=>labels[k]));
+   $("total").textContent=users.length;$("active").textContent=active.length;$("pending").textContent=pending.length;$("leaders").textContent=assignedLeaders.length;
+   $("teamList").innerHTML=teamCounts.map(x=>'<div class="row"><span>'+esc(x.label)+'</span><span class="pill">'+x.count+' member'+(x.count===1?"":"s")+'</span></div>').join("");
+   $("leaderList").innerHTML=assignedLeaders.length?assignedLeaders.map(u=>'<div class="row"><div><strong>'+esc(u.displayName||"JWT member")+'</strong><div class="muted">'+esc((u.ministryLeadership||[]).filter(k=>labels[k]).map(k=>labels[k]).join(", "))+'</div></div><span class="pill">TEAM LEADER</span></div>').join(""):'<p class="empty">No ministry team leaders have been assigned yet.</p>';
+  },e=>{$("status").textContent="Unable to load ministry records: "+e.message;});
+ }catch(e){alert(e.message||"Access denied.");await signOut(auth);location.replace("../login.html");}
+});
+</script></body></html>
