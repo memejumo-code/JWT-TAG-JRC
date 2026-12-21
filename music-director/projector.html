@@ -274,11 +274,10 @@ const programmes=readLocalArray('jwt02_programmes');
 const programme=programmes.find(p=>p.id===programmeId&&p.status==='approved');
 const ordered=programme?programme.songIds.map(id=>songs.find(song=>song.id===id)).filter(Boolean):songs;
 activeProgrammeSongs=ordered;
-const select=$('songSelect'),previous=select.value;
+const select=$('songSelect');
 select.innerHTML='<option value="">Choose a song…</option>';
 ordered.forEach((song,i)=>select.add(new Option(song.title||'Untitled song',String(i))));
-if(previous&&Number(previous)<ordered.length)select.value=previous;
-else if(ordered.length){select.value='0';chooseSong();}
+if(ordered.length){select.value='0';chooseSong();}
 else{activeSong=null;slides=[];slideIndex=0;send();}
 }
 function makeSlides(song){
