@@ -957,8 +957,16 @@ function writeOutbox(items) {
 }
 
 function queueSong(song) {
-  const items = readOutbox().filter(item => String(item.id) !== String(song.id));
-  items.push({ ...song, _queuedAt: new Date().toISOString() });
+  const ownerUid = currentUser?.uid || null;
+  // Keep another account's queued version intact on shared devices.
+  const items = readOutbox().filter(item =>
+    !(String(item.id) === String(song.id) && item._queuedByUid === ownerUid)
+  );
+  items.push({
+    ...song,
+    _queuedByUid: ownerUid,
+    _queuedAt: new Date().toISOString()
+  });
   writeOutbox(items);
 }
 
@@ -966,15 +974,25 @@ async function flushSongOutbox() {
   if (syncRunning || !navigator.onLine || !currentUser || !isAdmin) return;
   const pending = readOutbox();
   if (!pending.length) return;
+
+  // Only upload changes queued by this exact authenticated account.
+  // Legacy entries without an owner remain preserved for manual review.
+  const owned = pending.filter(song => song._queuedByUid === currentUser.uid);
+  const remaining = pending.filter(song => song._queuedByUid !== currentUser.uid);
+  if (!owned.length) {
+    cloudStatus("No queued changes belong to this account. Other or legacy queued changes were preserved.");
+    return;
+  }
+
   syncRunning = true;
   let synced = 0;
-  const remaining = [];
   try {
-    for (const song of pending) {
+    for (const song of owned) {
       try {
         const payload = { ...song };
         delete payload.id;
         delete payload._queuedAt;
+        delete payload._queuedByUid;
         payload.status = payload.status || "approved";
         payload.createdBy = payload.createdBy || currentUser.uid;
         payload.updatedAt = serverTimestamp();
@@ -1002,7 +1020,7 @@ async function flushSongOutbox() {
     writeOutbox(remaining);
     syncStatusUntil = Date.now() + 15000;
     cloudStatus(remaining.length
-      ? synced + " song(s) synchronised; " + remaining.length + " remain queued until connection is restored."
+      ? synced + " song(s) synchronised; " + remaining.length + " remain queued for their owning account or until connection is restored."
       : synced + " queued song(s) synchronised with the cloud.");
   } finally {
     syncRunning = false;
