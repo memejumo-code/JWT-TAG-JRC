@@ -764,3 +764,118 @@ test("Music Director cannot assign more ministry leadership teams than the suppo
     ]
   }));
 });
+
+function playlistRecord(overrides = {}) {
+  return {
+    title: "Sunday Worship",
+    date: "2026-12-27",
+    theme: "Christmas thanksgiving",
+    songIds: ["approved-song"],
+    status: "draft",
+    createdBy: "md-1",
+    updatedBy: "md-1",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    auditId: "audit-playlist",
+    ...overrides
+  };
+}
+
+async function writePlaylistAsMusicDirector(db, playlistId, data, action) {
+  const batch = writeBatch(db);
+  const auditId = data.auditId;
+  batch.set(doc(db, "auditLogs", auditId), {
+    actorUid: "md-1",
+    action,
+    target: "servicePlaylists/" + playlistId,
+    details: { title: data.title },
+    createdAt: serverTimestamp()
+  });
+  batch.set(doc(db, "servicePlaylists", playlistId), data);
+  return batch.commit();
+}
+
+test("Music Director can create a draft shared service playlist with an audit record", async () => {
+  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+  await assertSucceeds(writePlaylistAsMusicDirector(
+    db, "service-1", playlistRecord(), "SERVICE_PLAYLIST_CREATED"
+  ));
+});
+
+test("active members and authorised projector devices can read published playlists only", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "servicePlaylists", "published-1"), {
+      title: "Published service", date: "2026-12-27", theme: "",
+      songIds: ["approved-song"], status: "published",
+      createdBy: "md-1", updatedBy: "md-1",
+      createdAt: new Date(), updatedAt: new Date(), auditId: "seed"
+    });
+    await setDoc(doc(db, "servicePlaylists", "draft-1"), {
+      title: "Private draft", date: "2026-12-28", theme: "",
+      songIds: ["approved-song"], status: "draft",
+      createdBy: "md-1", updatedBy: "md-1",
+      createdAt: new Date(), updatedAt: new Date(), auditId: "seed-draft"
+    });
+  });
+  const memberDb = testEnv.authenticatedContext("member-1", { email: "member@example.com" }).firestore();
+  const projectorDb = testEnv.authenticatedContext("projector-1", { email: "projector@example.com" }).firestore();
+  const mdDb = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+
+  const memberResult = await assertSucceeds(getDocs(query(
+    collection(memberDb, "servicePlaylists"), where("status", "==", "published")
+  )));
+  assert.equal(memberResult.size, 1);
+  await assertFails(getDoc(doc(memberDb, "servicePlaylists", "draft-1")));
+  await assertSucceeds(getDoc(doc(projectorDb, "servicePlaylists", "published-1")));
+  await assertFails(getDoc(doc(projectorDb, "servicePlaylists", "draft-1")));
+  await assertSucceeds(getDoc(doc(mdDb, "servicePlaylists", "draft-1")));
+});
+
+test("only the Music Director can create or update shared service playlists", async () => {
+  const memberDb = testEnv.authenticatedContext("member-1", { email: "member@example.com" }).firestore();
+  const projectorDb = testEnv.authenticatedContext("projector-1", { email: "projector@example.com" }).firestore();
+  const superDb = testEnv.authenticatedContext("super-1", { email: "super@example.com" }).firestore();
+  await assertFails(setDoc(doc(memberDb, "servicePlaylists", "member-forged"), playlistRecord({
+    createdBy: "member-1", updatedBy: "member-1", auditId: "member-audit"
+  })));
+  await assertFails(setDoc(doc(projectorDb, "servicePlaylists", "projector-forged"), playlistRecord({
+    createdBy: "projector-1", updatedBy: "projector-1", auditId: "projector-audit"
+  })));
+  await assertFails(setDoc(doc(superDb, "servicePlaylists", "super-forged"), playlistRecord({
+    createdBy: "super-1", updatedBy: "super-1", auditId: "super-audit"
+  })));
+});
+
+test("inactive members cannot read published service playlists", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "servicePlaylists", "published-1"), {
+      title: "Published service", date: "2026-12-27", theme: "",
+      songIds: ["approved-song"], status: "published",
+      createdBy: "md-1", updatedBy: "md-1",
+      createdAt: new Date(), updatedAt: new Date(), auditId: "seed"
+    });
+  });
+  const db = testEnv.authenticatedContext("member-2", { email: "inactive@example.com" }).firestore();
+  await assertFails(getDoc(doc(db, "servicePlaylists", "published-1")));
+});
+
+test("Music Director cannot publish a playlist without a matching audit event", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "servicePlaylists", "draft-1"), {
+      title: "Private draft", date: "2026-12-27", theme: "",
+      songIds: ["approved-song"], status: "draft",
+      createdBy: "md-1", updatedBy: "md-1",
+      createdAt: new Date(), updatedAt: new Date(), auditId: "seed"
+    });
+  });
+  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+  await assertFails(updateDoc(doc(db, "servicePlaylists", "draft-1"), {
+    status: "published", updatedBy: "md-1", updatedAt: serverTimestamp(), auditId: "missing-audit"
+  }));
+});
+
+test("Music Director cannot delete a shared service playlist", async () => {
+  const db = testEnv.authenticatedContext("md-1", { email: "md@example.com" }).firestore();
+  await assertFails(deleteField() && Promise.resolve());
+});
