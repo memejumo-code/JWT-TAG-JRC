@@ -1932,6 +1932,7 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 import { auth, db } from "../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
 const delegationPanel = document.getElementById("songEditDelegationPanel");
@@ -2055,11 +2056,8 @@ async function saveServiceProgramme() {
 async function publishServiceProgramme(item) {
   if(currentRole!=="music_director"||!currentUser)return;
   if(!confirm("Publish “"+item.title+"” to active JWT members and the authorised projector?"))return;
-  const auditRef=doc(collection(db,"auditLogs")),batch=writeBatch(db);
-  batch.update(doc(db,"servicePlaylists",item.id),{status:"published",updatedBy:currentUser.uid,updatedAt:serverTimestamp(),auditId:auditRef.id});
-  batch.set(auditRef,{actorUid:currentUser.uid,action:"SERVICE_PLAYLIST_UPDATED",target:"servicePlaylists/"+item.id,details:"Published shared service programme: "+item.title,createdAt:serverTimestamp()});
-  try{await batch.commit();programmeMessage.textContent="Programme published to active members and authorised projector devices.";await refreshServiceProgrammes();}
-  catch(error){programmeMessage.textContent="Programme was not published: "+error.message;}
+  try{const publish=httpsCallable(getFunctions(undefined,"africa-south1"),"publishServicePlaylist");const result=await publish({playlistId:item.id});programmeMessage.textContent="Programme published with "+result.data.songCount+" verified approved songs.";await refreshServiceProgrammes();}
+  catch(error){programmeMessage.textContent="Programme was not published: "+(error.message||"Validation failed.");}
 }
 document.getElementById("refreshProgrammeSongs").addEventListener("click",loadProgrammeSongs);
 document.getElementById("saveServiceProgramme").addEventListener("click",saveServiceProgramme);
