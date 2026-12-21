@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123C32"><title>JWT · Ministry Leader Workspace</title>
+<style>
+:root{--bg:#123C32;--bg2:#205848;--gold:#D4AF62;--text:#F5F0E5;--muted:rgba(255,255,255,.72);--glass:rgba(255,255,255,.1);--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Arial,sans-serif}
+body.theme-blue{--bg:#102C4C;--bg2:#1C496E;--gold:#8CCBD0;--text:#F4F7FA;--muted:rgba(244,247,250,.76);--glass:rgba(255,255,255,.11);--line:rgba(255,255,255,.2)}
+body.theme-dark{--bg:#101820;--bg2:#1C2A33;--gold:#D4AF62;--text:#F3F5F6;--muted:rgba(243,245,246,.72);--glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18)}
+body.theme-light{--bg:#F5F0E5;--bg2:#E7E1D4;--gold:#98732D;--text:#26332F;--muted:#59645E;--glass:rgba(255,255,255,.72);--line:rgba(38,51,47,.16)}
+body.theme-mono{--bg:#111;--bg2:#292929;--gold:#fff;--text:#f5f5f5;--muted:#c8c8c8;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.2)}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:800}h1,h2,h3{color:var(--gold)}h1{font-size:clamp(28px,5vw,42px);margin:10px 0}p{line-height:1.55}.muted{color:var(--muted);font-size:13px}.panel,.team{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;backdrop-filter:blur(12px)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.team h3{margin:0 0 8px}.badge{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 9px;font-size:11px;color:var(--gold);margin:3px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,a.btn{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--glass);color:var(--text);font:inherit;text-decoration:none;cursor:pointer}.primary{background:var(--gold);color:#18362d;border:0;font-weight:800}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:var(--glass);border-radius:8px}.hidden{display:none!important}#status{white-space:pre-wrap}.jwt-auth-pending{visibility:hidden}
+</style>
+</head>
+<body class="jwt-auth-pending">
+<main class="wrap">
+<header class="top"><div><div class="brand">JWT · JERUSALEM WORSHIP TEAM</div><div class="eyebrow">MINISTRY LEADER WORKSPACE</div></div><div class="actions"><button id="themeBtn" type="button">Theme</button><button id="signOut" type="button">Sign out</button></div></header>
+<section class="panel"><div class="eyebrow">WELCOME</div><h1 id="welcome">Loading your ministry workspace…</h1><p class="muted">Your assigned ministry responsibilities and team resources appear here.</p><div id="status" class="notice" role="status" aria-live="polite">Verifying account and ministry assignment…</div></section>
+<section><div class="eyebrow">YOUR LEADERSHIP ASSIGNMENTS</div><h2>Teams under your care</h2><div id="teams" class="grid"></div></section>
+<section class="panel"><h2>Leadership guidelines</h2><ul class="muted"><li>Serve and coordinate only the ministry teams assigned to your account.</li><li>Follow the Music Director's direction for rehearsals, services and team coordination.</li><li>Do not approve members, change account roles, appoint other leaders or edit the official song library through this workspace.</li><li>Raise membership, scheduling or resource requests with the Music Director.</li></ul><div class="notice">Your team-leader assignment does not grant administrator privileges or song-editing access. The Music Director retains overall ministry authority.</div></section>
+<footer class="actions"><a class="btn" href="member-dashboard.html">Member dashboard</a><a class="btn" href="music-director/studio.html">Music Director Studio</a></footer>
+</main>
+<script type="module">
+import {auth,db} from "./firebase-config.js";
+import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const $=id=>document.getElementById(id);
+const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
+function applyTheme(){const t=localStorage.getItem("jwt_theme")||"emerald";document.body.classList.remove("theme-blue","theme-dark","theme-light","theme-mono");if(t!=="emerald")document.body.classList.add("theme-"+t);}
+applyTheme();$("themeBtn").addEventListener("click",()=>{const ts=["emerald","blue","dark","light","mono"],now=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(now)+1)%ts.length]);applyTheme();});
+$("signOut").addEventListener("click",()=>signOut(auth).then(()=>location.replace("login.html")));
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace("login.html");return;}
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists())throw new Error("No JWT member profile was found.");
+  const p=snap.data();
+  if(p.status!=="active")throw new Error("Your JWT membership is not active. Contact the Music Director.");
+  const role=String(p.role||"member");
+  if(role==="super_admin"||role==="admin"||role==="music_director"){location.replace(role==="super_admin"?"super-admin.html":"music-director/studio.html");return;}
+  const assignments=Array.isArray(p.ministryLeadership)?[...new Set(p.ministryLeadership.filter(x=>labels[x]))]:[];
+  if(!assignments.length){location.replace("member-dashboard.html");return;}
+  $("welcome").textContent="Welcome, "+(p.displayName||user.displayName||"Ministry Leader");
+  $("status").textContent="Your account is active. You have "+assignments.length+" assigned ministry leadership role"+(assignments.length===1?"":"s")+".";
+  $("teams").innerHTML=assignments.map(key=>'<article class="team"><span class="badge">TEAM LEADER</span><h3>'+labels[key]+'</h3><p class="muted">You are assigned to coordinate this ministry team in collaboration with the Music Director.</p></article>').join("");
+  document.body.classList.remove("jwt-auth-pending");
+ }catch(e){$("welcome").textContent="Workspace unavailable";$("status").textContent=e.message||"Unable to load your ministry assignment.";document.body.classList.remove("jwt-auth-pending");}
+});
+</script>
+</body></html>
