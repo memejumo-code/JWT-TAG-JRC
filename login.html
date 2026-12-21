@@ -86,7 +86,7 @@ async function completeSignIn(user){
     const role = String(profile.role || "member");
     message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
       ".\nRole: " + role + "\nOpening your JWT workspace…");
-    window.location.replace((role.toLowerCase() === "admin" || role.toLowerCase() === "music_director") ? "music-director/studio.html" : "member-dashboard.html");
+    window.location.replace(profile.deviceType === "projector" ? "music-director/projector.html" : ((role.toLowerCase() === "admin" || role.toLowerCase() === "music_director") ? "music-director/studio.html" : "member-dashboard.html"));
   }catch(error){
     message(error.message || "Unable to verify your JWT profile.");
   }
@@ -96,7 +96,7 @@ $("loginForm").addEventListener("submit", async event=>{
   message("Signing in…");
   try{
     const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
-    await completeSignIn(credential.user);
+    // Authentication state listener performs profile verification and routing.
   }catch(error){
     message("Sign-in failed: " + (error.message || error.code));
   }
@@ -105,7 +105,7 @@ $("googleBtn").addEventListener("click", async ()=>{
   message("Opening Google sign-in…");
   try{
     const credential = await signInWithPopup(auth, googleProvider);
-    await completeSignIn(credential.user);
+    // Authentication state listener performs profile verification and routing.
   }catch(error){
     message("Google sign-in failed: " + (error.message || error.code));
   }
