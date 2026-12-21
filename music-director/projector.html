@@ -254,7 +254,7 @@ remoteSessionUnsubscribe=onSnapshot(q,snapshot=>{
 if(snapshot.empty){if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);remoteExpiryTimer=null;if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
 const session=snapshot.docs[0];
 const expiresAt=session.data().expiresAt?.toMillis?.()||0;
-if(expiresAt&&expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
+if(!expiresAt||expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
 if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);
 if(expiresAt)remoteExpiryTimer=setTimeout(()=>{if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");},Math.max(0,expiresAt-Date.now()));
 if(remoteSessionId!==session.id){remoteSessionId=session.id;listenForRemoteCommands(remoteSessionId);}
