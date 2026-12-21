@@ -825,25 +825,22 @@ return;
 }
 const file=event.target.files&&event.target.files[0];
 if(!file)return;
+if(file.size>10*1024*1024)throw new Error('Backup file exceeds the 10 MB safety limit.');
 const data=JSON.parse(await file.text());
-const imported=Array.isArray(data)?data:data.songs;
-if(!Array.isArray(imported))throw new Error('Invalid JWT song backup.');
-if(!confirm('Import '+imported.length+' song(s)? Existing IDs will not be duplicated.'))return;
-let added=0;
-imported.forEach(song=>{
-if(song&&song.id&&!songs.some(existing=>String(existing.id)===String(song.id))){
-songs.push(song);
-added++;
-}
-});
+const imported=Array.isArray(data)?data:data?.songs;
+if(!Array.isArray(imported))throw new Error('Invalid JWT song backup: songs array not found.');
+if(imported.length>5000)throw new Error('Backup contains more than 5,000 songs. Split the backup before importing.');
+if(!Array.isArray(data)&&data.format!=='JWT-Songbook')throw new Error('Unrecognised backup format.');
+const valid=imported.filter(song=>song&&['string','number'].includes(typeof song.id)&&String(song.id).trim()&&typeof song.title==='string'&&song.title.trim());
+if(valid.length!==imported.length)throw new Error('Backup contains invalid song records. No songs were imported.');
+const existingIds=new Set(songs.map(song=>String(song.id)));
+const addedSongs=valid.filter(song=>!existingIds.has(String(song.id)));
+if(!confirm('Import '+valid.length+' song(s)? '+addedSongs.length+' new song(s) will be added; existing local IDs will be preserved without overwrite.'))return;
+songs.push(...addedSongs);
 saveData();
 list();
-imported.forEach(song=>{
-if(song&&song.id&&songs.some(saved=>String(saved.id)===String(song.id))){
-window.jwtLibrarySyncSongToCloud?.(songs.find(saved=>String(saved.id)===String(song.id)));
-}
-});
-alert('Import complete. Added '+added+' new song(s). Cloud synchronisation will be attempted automatically.');
+addedSongs.forEach(song=>window.jwtLibrarySyncSongToCloud?.(song));
+alert('Import complete. Added '+addedSongs.length+' new song(s); '+(valid.length-addedSongs.length)+' existing ID(s) were safely skipped. Cloud synchronisation will be attempted for new songs only.');
 }catch(error){
 alert('Import failed: '+error.message);
 }finally{
