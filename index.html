@@ -44,7 +44,43 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-programme-
 function fillProgrammes(){let old=$('operatorProgramme').value;let ready=programmes.filter(p=>p.status!=='draft');$('operatorProgramme').innerHTML='<option value="">Select an approved programme…</option>'+ready.map(p=>`<option value="${p.id}">${esc(p.date)} — ${esc(p.title)}</option>`).join('');if(ready.some(p=>p.id===old))$('operatorProgramme').value=old;renderOperator()}
 function renderOperator(){let p=programmes.find(x=>x.id===$('operatorProgramme').value);$('operatorInfo').innerHTML=p?`<h3>${esc(p.title)}</h3><p class="muted">${esc(p.date||'')} · ${esc(p.theme||'')}</p><ol>${p.songIds.map(id=>songs.find(s=>s.id===id)).filter(Boolean).map(s=>`<li>${esc(s.title)}</li>`).join('')}</ol><p class="muted">${p.songIds.length} song entries</p>`:'<p class="muted">No programme selected.</p>'}
 function exportBackup(){let d={app:'JWT-TAG-JRC',version:'0.2',exportedAt:new Date().toISOString(),songs,programmes},b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='JWT-service-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function importBackup(){let f=$('backupFile').files[0];if(!f)return alert('Choose a JWT JSON backup file first.');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.songs)||!Array.isArray(d.programmes))throw Error();let sm=new Map(songs.map(s=>[s.id,s]));d.songs.forEach(s=>sm.set(s.id,s));songs=[...sm.values()];let pm=new Map(programmes.map(p=>[p.id,p]));d.programmes.forEach(p=>pm.set(p.id,p));programmes=[...pm.values()];persist();alert('Import successful: '+d.songs.length+' songs and '+d.programmes.length+' programmes processed.');fillProgrammes();renderProgrammes()}catch(e){alert('This is not a valid JWT backup file.')}};r.readAsText(f)}
+function importBackup(){
+const file=$('backupFile').files[0];
+if(!file)return alert('Choose a JWT JSON backup file first.');
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const data=JSON.parse(reader.result);
+if(!data||data.app!=='JWT-TAG-JRC'||!Array.isArray(data.songs)||!Array.isArray(data.programmes))throw new Error('Unsupported backup structure.');
+const validSong=s=>s&&typeof s==='object'&&!Array.isArray(s)&&s.id!==undefined&&s.id!==null&&String(s.id).trim()&&typeof s.title==='string'&&s.title.trim();
+const validProgramme=p=>p&&typeof p==='object'&&!Array.isArray(p)&&p.id!==undefined&&p.id!==null&&String(p.id).trim()&&typeof p.title==='string'&&p.title.trim()&&Array.isArray(p.songIds)&&p.songIds.every(id=>id!==undefined&&id!==null);
+if(!data.songs.every(validSong)||!data.programmes.every(validProgramme))throw new Error('One or more records are incomplete.');
+const incomingSongIds=new Set(data.songs.map(s=>String(s.id)));
+const incomingProgrammeIds=new Set(data.programmes.map(p=>String(p.id)));
+const existingSongIds=new Set(songs.map(s=>String(s.id)));
+const existingProgrammeIds=new Set(programmes.map(p=>String(p.id)));
+const newSongs=data.songs.filter(s=>!existingSongIds.has(String(s.id))).length;
+const updatedSongs=data.songs.length-newSongs;
+const newProgrammes=data.programmes.filter(p=>!existingProgrammeIds.has(String(p.id))).length;
+const updatedProgrammes=data.programmes.length-newProgrammes;
+const mergedSongMap=new Map(songs.map(s=>[String(s.id),s]));
+data.songs.forEach(s=>mergedSongMap.set(String(s.id),{...(mergedSongMap.get(String(s.id))||{}),...s}));
+const mergedSongs=[...mergedSongMap.values()];
+const mergedProgrammeMap=new Map(programmes.map(p=>[String(p.id),p]));
+data.programmes.forEach(p=>mergedProgrammeMap.set(String(p.id),{...(mergedProgrammeMap.get(String(p.id))||{}),...p,songIds:[...p.songIds]}));
+const mergedProgrammes=[...mergedProgrammeMap.values()];
+const availableIds=new Set(mergedSongs.map(s=>String(s.id)));
+const missingReferences=mergedProgrammes.reduce((count,p)=>count+p.songIds.filter(id=>!availableIds.has(String(id))).length,0);
+const message='Backup contains '+data.songs.length+' songs and '+data.programmes.length+' programmes.\n\nNew songs: '+newSongs+' · Existing songs to update: '+updatedSongs+'\nNew programmes: '+newProgrammes+' · Existing programmes to update: '+updatedProgrammes+'\nUnresolved programme song references after import: '+missingReferences+'\n\nExisting records not included in this backup will be retained. Matching IDs will be updated from the backup. Continue?';
+if(!confirm(message))return;
+songs=mergedSongs;programmes=mergedProgrammes;
+persist();fillProgrammes();renderProgrammes();
+alert('Import complete. '+newSongs+' new songs and '+newProgrammes+' new programmes added; '+updatedSongs+' songs and '+updatedProgrammes+' programmes updated.'+(missingReferences?' '+missingReferences+' programme song reference(s) still need matching songs.':''));
+}catch(error){alert('Import cancelled: '+(error.message||'This is not a valid JWT backup file.'));}
+};
+reader.onerror=()=>alert('The backup file could not be read. Please try again.');
+reader.readAsText(file);
+}
 function startService(){let p=programmes.find(x=>x.id===$('operatorProgramme').value);if(!p)return alert('Select a programme first.');let valid=p.songIds.filter(id=>songs.some(s=>s.id===id));if(!valid.length)return alert('No available songs in this programme.');activeProgramme={...p,songIds:valid};songPosition=0;sectionPosition=0;chordMode=false;renderPresentation();$('present').classList.remove('hidden')}
 function currentSong(){return songs.find(s=>s.id===activeProgramme.songIds[songPosition])}function sections(s){return(s.lyrics||'Lyrics have not been entered for this song.').split(/\n\s*\n/).filter(x=>x.trim())}
 function changePresentFont(delta){let el=$('presentText'),size=parseFloat(getComputedStyle(el).fontSize)||44;el.style.fontSize=Math.max(24,Math.min(110,size+delta))+'px'}
