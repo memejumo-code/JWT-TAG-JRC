@@ -76,19 +76,38 @@ setTimeout(()=>URL.revokeObjectURL(url),1500);
 alert('Backup exported successfully. '+songs.length+' songs and '+programmes.length+' programmes included. Integrity checksum added.');
 }catch(error){alert('Backup export failed: '+(error.message||error));}
 }
+function recoveryChecksum(value){
+const text=JSON.stringify({songs:value.songs,programmes:value.programmes});
+let hash=2166136261;
+for(let i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}
+return (hash>>>0).toString(16).padStart(8,'0');
+}
+function validateRecoverySnapshot(snapshot){
+if(!snapshot||typeof snapshot!=='object'||!Array.isArray(snapshot.songs)||!Array.isArray(snapshot.programmes))return {valid:false,reason:'Missing song or programme arrays.'};
+const validSong=s=>s&&typeof s==='object'&&!Array.isArray(s)&&s.id!==undefined&&s.id!==null&&String(s.id).trim()&&typeof s.title==='string'&&s.title.trim();
+const validProgramme=p=>p&&typeof p==='object'&&!Array.isArray(p)&&p.id!==undefined&&p.id!==null&&String(p.id).trim()&&typeof p.title==='string'&&p.title.trim()&&Array.isArray(p.songIds)&&p.songIds.every(id=>id!==undefined&&id!==null);
+if(!snapshot.songs.every(validSong)||!snapshot.programmes.every(validProgramme))return {valid:false,reason:'One or more records are incomplete.'};
+if(snapshot.songCount!==undefined&&snapshot.songCount!==snapshot.songs.length)return {valid:false,reason:'Song count mismatch.'};
+if(snapshot.programmeCount!==undefined&&snapshot.programmeCount!==snapshot.programmes.length)return {valid:false,reason:'Programme count mismatch.'};
+if(snapshot.checksum&&snapshot.checksum!==recoveryChecksum(snapshot))return {valid:false,reason:'Recovery checksum mismatch.'};
+return {valid:true,legacy:!snapshot.checksum};
+}
 function savePreImportRecoverySnapshot(){
 const key='jwt02_import_recovery';
-const previous=JSON.parse(localStorage.getItem(key)||'[]');
-if(!Array.isArray(previous))throw new Error('Recovery storage is invalid. Export a manual backup before importing.');
+let previous;
+try{previous=JSON.parse(localStorage.getItem(key)||'[]');}catch{throw new Error('Recovery storage cannot be read. Export a manual backup before continuing.');}
+if(!Array.isArray(previous))throw new Error('Recovery storage is invalid. Export a manual backup before continuing.');
 const snapshot={
 id:'recovery-'+Date.now(),
 createdAt:new Date().toISOString(),
-reason:'Before backup import',
+reason:'Before backup import or restore',
+schemaVersion:1,
 songCount:songs.length,
 programmeCount:programmes.length,
 songs:JSON.parse(JSON.stringify(songs)),
 programmes:JSON.parse(JSON.stringify(programmes))
 };
+snapshot.checksum=recoveryChecksum(snapshot);
 const updated=[snapshot,...previous].slice(0,3);
 localStorage.setItem(key,JSON.stringify(updated));
 return snapshot;
@@ -104,20 +123,25 @@ if(!snapshots.length){host.innerHTML='<p class="muted">No recovery snapshots fou
 host.innerHTML=snapshots.map(s=>{
 const safeId=esc(s.id||'');
 const date=s.createdAt?new Date(s.createdAt).toLocaleString():'Unknown date';
-return '<div class="card" style="margin:8px 0"><strong>'+esc(date)+'</strong><p class="muted">'+(Number(s.songCount)||0)+' songs · '+(Number(s.programmeCount)||0)+' programmes</p><button class="gold" onclick="restoreRecoverySnapshot(\''+safeId+'\')">Restore this snapshot</button></div>';
+const check=validateRecoverySnapshot(s);
+const status=check.valid?(check.legacy?'Legacy snapshot · structural check only':'Integrity verified'):'Unavailable · '+check.reason;
+const action=check.valid?'<button class="gold" onclick="restoreRecoverySnapshot(\''+safeId+'\')">Restore this snapshot</button>':'<button disabled title="Snapshot failed validation">Restore unavailable</button>';
+return '<div class="card" style="margin:8px 0"><strong>'+esc(date)+'</strong><p class="muted">'+(Number(s.songCount)||s.songs?.length||0)+' songs · '+(Number(s.programmeCount)||s.programmes?.length||0)+' programmes</p><p class="muted">'+esc(status)+'</p>'+action+'</div>';
 }).join('');
 }
 function restoreRecoverySnapshot(snapshotId){
 const snapshots=getRecoverySnapshots();
 const snapshot=snapshots.find(s=>s.id===snapshotId);
-if(!snapshot||!Array.isArray(snapshot.songs)||!Array.isArray(snapshot.programmes))return alert('This recovery snapshot is missing or invalid.');
+const check=validateRecoverySnapshot(snapshot);
+if(!check.valid)return alert('This recovery snapshot cannot be restored: '+check.reason);
 if(!confirm('Restore this recovery point? Current songs and programmes will be replaced. JWT will first save the current state as a new recovery point.'))return;
 try{
 savePreImportRecoverySnapshot();
-songs=JSON.parse(JSON.stringify(snapshot.songs));
-programmes=JSON.parse(JSON.stringify(snapshot.programmes));
+const restoredSongs=JSON.parse(JSON.stringify(snapshot.songs));
+const restoredProgrammes=JSON.parse(JSON.stringify(snapshot.programmes));
+songs=restoredSongs;programmes=restoredProgrammes;
 persist();fillProgrammes();renderProgrammes();renderSongs();renderRecoverySnapshots();
-alert('Recovery completed. '+songs.length+' songs and '+programmes.length+' programmes restored.');
+alert('Recovery completed. '+songs.length+' songs and '+programmes.length+' programmes restored.'+(check.legacy?' This was an older snapshot without a checksum.':''));
 }catch(error){alert('Recovery failed: '+(error.message||error));}
 }
 function importBackup(){
