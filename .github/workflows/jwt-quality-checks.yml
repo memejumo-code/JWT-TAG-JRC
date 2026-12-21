@@ -1,0 +1,53 @@
+name: JWT quality checks
+
+on:
+  push:
+    branches:
+      - main
+      - audit-fixes/phase-1
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  firebase-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package.json
+            functions/package.json
+
+      - name: Set up Java for Firebase emulators
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install root dependencies
+        run: npm install
+
+      - name: Install Cloud Functions dependencies
+        working-directory: functions
+        run: npm install
+
+      - name: Check Cloud Functions JavaScript syntax
+        working-directory: functions
+        run: npm run lint
+
+      - name: Run Firestore security rules tests
+        run: npm run test:rules
+
+      - name: Run projector Cloud Functions tests
+        run: npm run test:projector-functions
