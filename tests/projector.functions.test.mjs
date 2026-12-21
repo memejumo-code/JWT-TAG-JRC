@@ -9,7 +9,7 @@ import {
   signOut
 } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getDoc, getDocs, getFirestore, setDoc } from "firebase/firestore";
+import { collection, doc, getDocs, setDoc } from "firebase/firestore";
 
 const PROJECT_ID = "jwt-tag-jrc-functions-tests";
 const AUTH_URL = "http://127.0.0.1:9099";
