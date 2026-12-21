@@ -107,9 +107,16 @@ body.blank #blankMessage{display:block}
 <div class="controls"><button id="loopVideo">Video loop: ON</button><button id="muteVideo">Video muted: ON</button><button id="backgroundOnly">Background only</button></div>
 <p class="status">Keyboard: ←/→ navigate · Space next · B blank · R restore · F fullscreen · H hide controls · C chords · +/− lyric size.</p>
 </div>
+<div class="panel" id="remotePanel">
+<h2>Remote connection</h2>
+<p class="status" id="remoteStatus">Checking secure projector connection…</p>
+<div class="controls"><button id="pairingCodeButton" class="primary" disabled>Generate pairing code</button></div>
+<p id="pairingCodeDisplay" style="font-size:32px;letter-spacing:8px;font-weight:800;text-align:center"></p>
+<p class="status" id="pairingExpiry"></p>
+</div>
 <div class="panel">
 <h2>Phase 4.2</h2>
-<p class="status">This version adds built-in background presets and local media uploads. MD phone control, cross-device media sync and operator editing permissions remain later development stages.</p>
+<p class="status">Built-in backgrounds and local media uploads. Remote control requires an authenticated projector device account.</p>
 </div>
 </div>
 
@@ -119,7 +126,12 @@ body.blank #blankMessage{display:block}
 <div id="blankMessage">JWT</div><div id="screenHint">JWT · Jerusalem Worship Team</div>
 </div>
 
-<script>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { collection, doc, getDoc, onSnapshot, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import { auth, db } from "../firebase-config.js";
+
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
@@ -129,6 +141,76 @@ const DB_NAME='jwt_projector_media_v1',STORE='media';
 let songs=[],slides=[],slideIndex=0,activeSong=null,screenWindow=null;
 let selectedMediaId=null,selectedPreset='emerald',showChords=true,videoLoop=true,videoMuted=true,backgroundOnly=false,hiddenControls=false;
 let mediaUrl=null,mediaRecords=[];
+let remoteSessionUnsubscribe=null,remoteCommandsUnsubscribe=null,remoteSessionId=null;
+let processedRemoteCommands=new Set();
+const functions=getFunctions(undefined,"africa-south1");
+const createPairingCodeCall=httpsCallable(functions,"createProjectorPairingCode");
+const acknowledgeCommandCall=httpsCallable(functions,"acknowledgeProjectorCommand");
+
+function setRemoteStatus(message){const el=$("remoteStatus");if(el)el.textContent=message;}
+function stopRemoteListeners(){
+if(remoteSessionUnsubscribe)remoteSessionUnsubscribe();
+if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
+remoteSessionUnsubscribe=null;remoteCommandsUnsubscribe=null;remoteSessionId=null;
+}
+function executeRemoteCommand(command){
+switch(command){
+case "PREVIOUS_SONG": move(-1); break;
+case "NEXT_SONG": move(1); break;
+case "PREVIOUS_SECTION": move(-1); break;
+case "NEXT_SECTION": move(1); break;
+case "TOGGLE_LYRICS_CHORDS": toggleChords(); break;
+case "BLACK_SCREEN": setBlank(true); break;
+case "RESUME_DISPLAY": setBlank(false); break;
+default: throw new Error("Unsupported remote command");
+}
+}
+function listenForRemoteCommands(sessionId){
+if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
+const commandsRef=collection(db,"projectorSessions",sessionId,"commands");
+const q=query(commandsRef,where("status","==","pending"),orderBy("sequence","asc"));
+remoteCommandsUnsubscribe=onSnapshot(q,async snapshot=>{
+for(const change of snapshot.docChanges()){
+if(change.type!=="added")continue;
+const commandId=change.doc.id;
+if(processedRemoteCommands.has(commandId))continue;
+processedRemoteCommands.add(commandId);
+try{executeRemoteCommand(change.doc.data().command);await acknowledgeCommandCall({sessionId,commandId});}
+catch(error){console.error("Remote command failed",error);setRemoteStatus("A remote command could not be completed.");}
+}
+},error=>{console.error("Remote command listener",error);setRemoteStatus("Remote command connection interrupted.");});
+}
+function watchProjectorSessions(uid){
+const sessionsRef=collection(db,"projectorSessions");
+const q=query(sessionsRef,where("projectorUid","==",uid),where("status","==","active"));
+remoteSessionUnsubscribe=onSnapshot(q,snapshot=>{
+if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
+const session=snapshot.docs[0];
+if(remoteSessionId!==session.id){remoteSessionId=session.id;listenForRemoteCommands(remoteSessionId);}
+setRemoteStatus("Connected to Music Director remote control.");
+},error=>{console.error("Projector session listener",error);setRemoteStatus("Unable to monitor remote session.");});
+}
+async function generatePairingCode(){
+const button=$("pairingCodeButton");button.disabled=true;
+try{const result=await createPairingCodeCall({});
+$("pairingCodeDisplay").textContent=result.data.code;
+$("pairingExpiry").textContent="Expires at "+new Date(result.data.expiresAt).toLocaleTimeString();
+setRemoteStatus("Pairing code ready. Enter it in MD Remote Control on the Music Director’s phone.");
+}catch(error){console.error(error);setRemoteStatus(error.message||"Could not generate pairing code.");}
+finally{button.disabled=false;}
+}
+function initialiseRemoteControl(){
+if(screenMode)return;
+$("pairingCodeButton").onclick=generatePairingCode;
+onAuthStateChanged(auth,async user=>{
+stopRemoteListeners();$("pairingCodeButton").disabled=true;$("pairingCodeDisplay").textContent="";$("pairingExpiry").textContent="";
+if(!user){setRemoteStatus("Not signed in. Sign in with the authorised projector device account.");return;}
+try{const profileSnap=await getDoc(doc(db,"users",user.uid));const profile=profileSnap.data();
+if(!profileSnap.exists()||profile?.status!=="active"||profile?.deviceType!=="projector"){setRemoteStatus("This account is not registered as an active projector device.");return;}
+$("pairingCodeButton").disabled=false;setRemoteStatus("Projector device authenticated. Generate a pairing code when ready.");watchProjectorSessions(user.uid);
+}catch(error){console.error(error);setRemoteStatus("Could not verify projector device account.");}
+});
+}
 
 function theme(){
 const t=localStorage.getItem('jwt_theme')||'emerald';
@@ -217,7 +299,7 @@ $('console').style.display='none';$('screen').style.display='flex';theme();if(ch
 window.addEventListener('storage',e=>{if(e.key==='jwt_theme')theme();});
 $('screen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
 }else{
-theme();loadSongs();refreshMedia();setPreset('emerald');
+theme();loadSongs();refreshMedia();setPreset('emerald');initialiseRemoteControl();
 $('refresh').onclick=loadSongs;$('songSelect').onchange=chooseSong;
 $('openScreen').onclick=()=>{screenWindow=window.open(location.pathname+'?screen=1','JWTProjection','popup=yes,width=1200,height=800');if(!screenWindow){$('status').textContent='Popup blocked. Allow pop-ups for this site and try again.';return;}setTimeout(send,800);};
 $('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);
