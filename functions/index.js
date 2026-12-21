@@ -106,12 +106,11 @@ export const pairProjector = onCall(
 
     let pairingFailure = null;
     await db.runTransaction(async (tx) => {
-      const [codeSnap, mdUserSnap, mdSessionsSnap, projectorSessionsSnap] = await Promise.all([
+      const [codeSnap, mdUserSnap, mdSessionsSnap] = await Promise.all([
         tx.get(codeRef),
         tx.get(mdUserRef),
         tx.get(db.collection("projectorSessions")
-          .where("mdUid", "==", mdUid).where("status", "==", "active")),
-        Promise.resolve(null)
+          .where("mdUid", "==", mdUid).where("status", "==", "active"))
       ]);
       const mdData = mdUserSnap.data() || {};
       const attemptStartedAt = mdData.projectorPairAttemptStartedAt?.toMillis?.() || 0;
