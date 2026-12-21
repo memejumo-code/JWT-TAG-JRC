@@ -31,13 +31,28 @@ button.primary{background:var(--gold);color:#111;font-weight:800}.panel,.stat{ba
  <section class="panel"><h2>Leadership directory</h2><div id="leadersStatus" class="status">Loading leadership accounts…</div><div id="leaders" class="list"></div></section>
  <section class="panel"><h2>Platform governance</h2><div class="row"><span>Official song library</span><span class="pill">MD controlled</span></div><div class="row"><span>Super Admin song editing</span><span class="pill">MD delegation required</span></div><div class="row"><span>Membership approvals</span><span class="pill">MD workflow</span></div><div class="row"><span>Platform account governance</span><span class="pill">Super Admin</span></div><p class="muted">This first release is an oversight console. Appointment and account-change actions will be enabled only after their server-side authorization and audit controls are completed.</p></section>
 </div>
+<section class="panel" style="margin-top:14px">
+ <h2>Music Director appointment</h2>
+ <p class="muted">Appoint an active JWT member as Music Director. Any existing Music Director will be replaced and returned to ordinary member access. This action is recorded in the platform audit log.</p>
+ <form id="appointmentForm">
+  <label for="directorSelect" class="muted">Select active member</label>
+  <select id="directorSelect" required style="display:block;width:100%;max-width:560px;margin:8px 0 12px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#222;color:var(--text)">
+   <option value="">Loading active members…</option>
+  </select>
+  <button class="primary" type="submit">Review appointment</button>
+ </form>
+ <div id="appointmentStatus" class="status" style="margin-top:12px">Only Super Admin can submit this action. Final confirmation is required.</div>
+</section>
 <section class="panel" style="margin-top:14px"><h2>Recent platform activity</h2><div id="auditStatus" class="status">Loading recent audit events…</div><div id="auditList" class="list"></div></section>
 </main>
 <script type="module">
 import{auth,db}from"./firebase-config.js";
 import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 import{doc,getDoc,collection,query,orderBy,limit,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
+const functions=getFunctions(undefined,"africa-south1");
+const manageMusicDirector=httpsCallable(functions,"manageMusicDirector");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function theme(){const allowed=["emerald","blue","dark","light","mono"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
 theme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")theme();});
@@ -53,6 +68,12 @@ onAuthStateChanged(auth,async user=>{
    const users=result.docs.map(d=>({id:d.id,...d.data()}));
    const active=users.filter(u=>u.status==="active"),pending=users.filter(u=>u.status==="pending");
    const leaders=active.filter(u=>["super_admin","music_director"].includes(String(u.role||"")));
+   const eligible=active.filter(u=>u.role==="member"&&u.deviceType!=="projector").sort((a,b)=>String(a.displayName||a.email||"").localeCompare(String(b.displayName||b.email||"")));
+   const select=$("directorSelect"),selected=select.value;
+   select.innerHTML='<option value="">Choose an active member…</option>'+eligible.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.displayName||"JWT member")+' · '+esc(u.email||"")+'</option>').join("");
+   if(eligible.some(u=>u.id===selected))select.value=selected;
+   if(!eligible.length)select.innerHTML='<option value="">No eligible active members</option>';
+
    $("totalCount").textContent=users.length;$("activeCount").textContent=active.length;
    $("pendingCount").textContent=pending.length;$("leaderCount").textContent=leaders.length;
    $("leadersStatus").textContent=leaders.length+" active leadership account(s).";
@@ -64,6 +85,22 @@ onAuthStateChanged(auth,async user=>{
    $("auditList").innerHTML=logs.length?logs.map(x=>'<div class="row"><div><strong>'+esc(x.action||"Activity")+'</strong><div class="muted">'+esc(x.target||"")+'</div></div><span class="pill">'+esc(x.actorUid||"System")+'</span></div>').join(""):'<p class="empty">No platform activity yet.</p>';
   },e=>showError("auditStatus","Unable to load audit history: "+e.message));
  }catch(e){alert(e.message||"Access denied.");await signOut(auth);location.replace("login.html");}
+});
+$("appointmentForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const targetUid=$("directorSelect").value;
+ if(!targetUid){$("appointmentStatus").textContent="Select an active member first.";return;}
+ const option=$("directorSelect").selectedOptions[0];
+ const targetName=option?.textContent||"selected member";
+ const confirmed=confirm("Appoint "+targetName+" as Music Director? Any current Music Director will be replaced and returned to ordinary member access. This action will be permanently audited.");
+ if(!confirmed)return;
+ $("appointmentStatus").textContent="Submitting secure appointment…";
+ try{
+  const result=await manageMusicDirector({targetUid});
+  $("appointmentStatus").textContent="Appointment successful. New Music Director UID: "+result.data.appointedUid+". Replaced accounts: "+(result.data.replacedUids?.length||0)+". Audit event recorded.";
+ }catch(error){
+  $("appointmentStatus").textContent="Appointment failed: "+(error.message||"Please try again.");
+ }
 });
 </script>
 </body></html>
