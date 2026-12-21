@@ -36,7 +36,15 @@ select{width:100%}
 #screenContent{position:relative;z-index:2;width:100%;max-width:1500px;text-shadow:0 2px 8px #000}
 #screenTitle{color:var(--gold);font-size:clamp(20px,3vw,42px);margin:0 0 12px}
 #screenSection{color:var(--gold);font-size:clamp(18px,2vw,30px);margin:0 0 24px;letter-spacing:2px}
-#screenLyrics{font-size:clamp(28px,4.2vw,64px);line-height:1.4;font-weight:600;white-space:pre-wrap}
+#screenLyrics{font-size:clamp(28px,4.2vw,64px);line-height:1.4;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+#screenContent.transitioning #screenLyrics{animation:lyric-arrive .24s ease-out}
+#screenContent.transitioning #screenSection{animation:section-arrive .2s ease-out}
+@keyframes lyric-arrive{from{opacity:.35;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes section-arrive{from{opacity:.4}to{opacity:1}}
+#screenProgress{position:fixed;left:5vw;right:5vw;bottom:18px;height:4px;background:#ffffff35;border-radius:9px;overflow:hidden;z-index:3}
+#screenProgressFill{height:100%;width:0;background:var(--gold);transition:width .25s ease}
+#screenHint{bottom:30px}
+@media(prefers-reduced-motion:reduce){#screenContent.transitioning #screenLyrics,#screenContent.transitioning #screenSection{animation:none}#screenProgressFill{transition:none}.preset-emerald,.preset-blue,.preset-purple,.preset-gold{animation:none}}
 .project-line{margin:0 0 .25em}
 .project-chords{font-size:.42em;line-height:1.2;color:var(--gold);font-weight:700;white-space:pre;min-height:1.2em}
 #screenHint{position:fixed;bottom:16px;right:20px;color:#fff;font-size:12px;opacity:.65;z-index:3}
@@ -125,7 +133,7 @@ body.blank #blankMessage{display:block}
 <div id="screen">
 <div id="background" class="preset-emerald"></div><video id="videoBackground" playsinline muted loop></video>
 <div id="screenContent"><h1 id="screenTitle">JWT</h1><div id="screenSection">READY FOR WORSHIP</div><div id="screenLyrics">Waiting for the projector operator.</div></div>
-<div id="blankMessage">JWT</div><div id="screenHint">JWT · Jerusalem Worship Team</div>
+<div id="blankMessage">JWT</div><div id="screenHint">JWT · Jerusalem Worship Team</div><div id="screenProgress" aria-hidden="true"><div id="screenProgressFill"></div></div>
 </div>
 
 <script type="module">
@@ -298,7 +306,8 @@ lines:slide.lines.map(item=>({text:item.text,chords:showChords?chordRow(activeSo
 fontSize:Number($('fontSize')?.value||48),theme:localStorage.getItem('jwt_theme')||'emerald',
 blank:document.body.classList.contains('blank'),preset:selectedPreset,mediaId:selectedMediaId,
 dim:Number($('dim')?.value||35),brightness:Number($('brightness')?.value||100),
-loop:videoLoop,muted:videoMuted,backgroundOnly,hiddenControls};
+loop:videoLoop,muted:videoMuted,backgroundOnly,hiddenControls,
+programmeProgress:activeProgrammeSongs.length?((Number($('songSelect').value)+1)/activeProgrammeSongs.length)*100:0};
 }
 function send(){const data=payload();if(channel)channel.postMessage(data);if(screenMode)draw(data);
 if(!screenMode&&$('slideStatus'))$('slideStatus').textContent=data.ready?'Slide '+(slideIndex+1)+' of '+slides.length+' · '+data.section:'No slide selected.';}
@@ -308,9 +317,15 @@ if(!data||!data.ready){$('screenTitle').textContent='JWT';$('screenSection').tex
 const t=data.theme||'emerald';document.body.classList.remove('theme-blue','theme-dark','theme-light','theme-mono');if(t!=='emerald')document.body.classList.add('theme-'+t);
 document.body.classList.toggle('blank',!!data.blank);$('screen').classList.toggle('background-only',!!data.backgroundOnly);$('screen').classList.toggle('hidden-controls',!!data.hiddenControls);
 $('screenTitle').textContent=data.title;$('screenSection').textContent=data.section;
-$('screenLyrics').style.fontSize='clamp(28px, '+(Number(data.fontSize)||48)+'px, 7vw)';
-$('screenLyrics').innerHTML=data.lines.map(line=>'<div class="project-line"><div class="project-chords">'+(line.chords?esc(line.chords):'&nbsp;')+'</div>'+esc(line.text)+'</div>').join('');
-$('screen').style.setProperty('--shade',String((Number(data.dim)||0)/100));
+const content=$('screenContent'),lyrics=$('screenLyrics');
+content.classList.remove('transitioning');void content.offsetWidth;content.classList.add('transitioning');
+const lines=Array.isArray(data.lines)?data.lines:[];
+lyrics.style.fontSize='clamp(24px, '+(Number(data.fontSize)||48)+'px, 7vw)';
+lyrics.innerHTML=lines.map(line=>'<div class="project-line"><div class="project-chords">'+(line.chords?esc(line.chords):'&nbsp;')+'</div>'+esc(line.text)+'</div>').join('');
+const lineCount=lines.reduce((n,line)=>n+String(line.text||'').split(/\\s+/).length,0);
+if(lineCount>42)lyrics.style.fontSize='clamp(22px, '+Math.max(26,(Number(data.fontSize)||48)*.78)+'px, 5.5vw)';
+$('screenProgressFill').style.width=(Number(data.programmeProgress)||0)+'%';
+$('screen').style.setProperty('--shade',String(Math.max(0,Math.min(85,Number(data.dim)||0))/100));
 $('background').style.filter='brightness('+(Number(data.brightness)||100)+'%)';
 $('background').className='';$('background').classList.add('preset-'+(data.preset||'emerald'));
 const video=$('videoBackground');
