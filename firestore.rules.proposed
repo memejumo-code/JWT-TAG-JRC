@@ -109,9 +109,8 @@ service cloud.firestore {
         && request.resource.data.memberTypes == []
         && request.resource.data.createdAt == request.time;
 
-      // Super Admin (and temporary legacy admin) can appoint/replace leaders.
-      allow update: if canManagePlatform();
-
+      // Privileged role changes are performed only by the trusted
+      // manageMusicDirector callable function. No client can edit account roles.
       // Music Directors can approve/reject ordinary members and update
       // ministry assignments, but cannot change role or protected identity fields.
       allow update: if (isMusicDirector() || isLegacyAdmin())
@@ -148,7 +147,8 @@ service cloud.firestore {
         && request.resource.data.displayName.size() > 0
         && request.resource.data.displayName.size() <= 80;
 
-      allow delete: if canManagePlatform();
+      // Account deletion is intentionally disabled from client sessions.
+      allow delete: if false;
     }
 
     // MUSIC DIRECTOR CONTROLLED SUPER ADMIN SONG-EDIT DELEGATION
