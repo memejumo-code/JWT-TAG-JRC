@@ -1116,7 +1116,11 @@ $("arrLibrarySong").addEventListener("change",()=>{
 });
 
 window.addEventListener("storage",event=>{
- if(event.key==="jwt_songs_v1")refreshLibrarySongs();
+ if(event.key==="jwt_songs_v1"){
+  refreshLibrarySongs();
+  updateMDOverview();
+ }
+ if(event.key===KEYS.arrangements||event.key===KEYS.rehearsals)updateMDOverview();
 });
 
 /* ARRANGEMENT MANAGEMENT */
@@ -1749,6 +1753,7 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
  renderTraining();
 
  refreshLibrarySongs();
+ updateMDOverview();
 
 })();
 </script>
