@@ -176,7 +176,7 @@ test("Super Admin Music Director appointment replaces the previous director and 
 
     const audit = await getDocs(collection(firestore, "auditLogs"));
     assert.ok(audit.docs.some(docSnap =>
-      docSnap.data().action === "MUSIC_DIRECTOR_APPOINTED"
+      docSnap.data().action === "MUSIC_DIRECTOR_REPLACED"
       && docSnap.data().details?.appointedUid === first.uid
     ));
     assert.ok(audit.docs.some(docSnap =>
