@@ -514,7 +514,7 @@ librarySelectedSong=song;
 $('libraryCoverDetails').innerHTML=song?'<h3>'+esc(song.title||'Untitled song')+'</h3><p class="hint">'+esc(song.artist||'')+' · '+esc(song.key||'Key not set')+' · '+esc(song.bpm||'')+' BPM · '+esc(song.category||'')+'</p><p class="hint">'+(song.lyrics?esc(String(song.lyrics).slice(0,220)):'Lyrics not entered.')+'</p>':'No matching songs.';
 $('libraryCoverOpen').disabled=!song;
 }
-$('libraryCoverOpen').addEventListener('click',()=>{if(librarySelectedSong)openSong(String(librarySelectedSong.id));});
+$('libraryCoverOpen').addEventListener('click',()=>{if(librarySelectedSong)showPreview(librarySelectedSong,librarySelectedSong.layout||prefs.layout,'library');});
 function list(){
 renderLibraryList();
 if(libraryViewMode!=='coverflow')return;
