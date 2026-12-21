@@ -182,6 +182,7 @@ export const sendProjectorCommand = onCall(
 
     const sessionRef = db.collection("projectorSessions").doc(sessionId);
     const commandRef = sessionRef.collection("commands").doc();
+    let sequence = 0;
     await db.runTransaction(async (tx) => {
       const sessionSnap = await tx.get(sessionRef);
       if (!sessionSnap.exists) {
@@ -191,7 +192,7 @@ export const sendProjectorCommand = onCall(
       if (session.status !== "active" || session.mdUid !== mdUid || !session.expiresAt || session.expiresAt.toMillis() <= Date.now()) {
         throw new HttpsError("permission-denied", "This projector session is not controlled by your account.");
       }
-      const sequence = Number(session.lastCommandSequence || 0) + 1;
+      sequence = Number(session.lastCommandSequence || 0) + 1;
       tx.update(sessionRef, {
         lastCommandSequence: sequence,
         lastCommandAt: FieldValue.serverTimestamp()
@@ -205,7 +206,7 @@ export const sendProjectorCommand = onCall(
       });
     });
 
-    return { accepted: true, commandId: commandRef.id };
+    return { accepted: true, commandId: commandRef.id, sequence };
   }
 );
 
