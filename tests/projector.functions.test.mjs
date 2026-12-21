@@ -9,7 +9,7 @@ import {
   signOut
 } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getDocs, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, getFirestore, setDoc } from "firebase/firestore";
 
 const PROJECT_ID = "jwt-tag-jrc-functions-tests";
 const AUTH_URL = "http://127.0.0.1:9099";
@@ -140,22 +140,21 @@ test("projector pairing, command acknowledgement and revocation enforce account 
 
 test("Super Admin Music Director appointment replaces the previous director and records audit", async () => {
   const admin = await makeActor("super-admin", { role: "super_admin", status: "active" });
+  const outgoingDirector = await makeActor("outgoing-director", { role: "music_director", status: "active" });
   const first = await makeActor("first-director", { role: "member", status: "active" });
   const second = await makeActor("second-director", { role: "member", status: "active" });
   const call = actor => httpsCallable(actor.functions, "manageMusicDirector");
   const outgoingSessionId = "outgoing-md-session";
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), "projectorSessions", outgoingSessionId), {
-      mdUid: md.uid, projectorUid: "old-projector-device", status: "active"
+      mdUid: outgoingDirector.uid, projectorUid: "old-projector-device", status: "active"
     });
   });
 
   const firstResult = await call(admin)({ targetUid: first.uid });
-  await testEnv.withSecurityRulesDisabled(async context => {
-    const outgoingSession = await context.firestore().doc("projectorSessions/" + outgoingSessionId).get();
-    assert.equal(outgoingSession.data().status, "revoked");
-    assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
-  });
+  const outgoingSession = await getDoc(doc(getFirestore(outgoingDirector.app), "projectorSessions", outgoingSessionId));
+  assert.equal(outgoingSession.data().status, "revoked");
+  assert.equal(outgoingSession.data().revokeReason, "music_director_replaced");
   assert.equal(firstResult.data.appointedUid, first.uid);
   assert.equal(firstResult.data.replacedUids.length, 1);
 
