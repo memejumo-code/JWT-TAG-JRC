@@ -326,13 +326,17 @@ export const manageMusicDirector = onCall(
     }
 
     const targetRef = db.collection("users").doc(targetUid);
+    const directorControlRef = db.collection("settings").doc("musicDirectorControl");
     const auditRef = db.collection("auditLogs").doc(randomUUID());
     let previousDirectorUids = [];
 
     await db.runTransaction(async (tx) => {
-      const [targetSnap, directorsSnap] = await Promise.all([
+      // A shared control document serialises appointments even when no
+      // current Music Director exists (an empty role query alone cannot).
+      const [targetSnap, directorsSnap, controlSnap] = await Promise.all([
         tx.get(targetRef),
-        tx.get(db.collection("users").where("role", "==", "music_director"))
+        tx.get(db.collection("users").where("role", "==", "music_director")),
+        tx.get(directorControlRef)
       ]);
 
       if (!targetSnap.exists || targetSnap.data()?.status !== "active") {
@@ -364,6 +368,15 @@ export const manageMusicDirector = onCall(
         role: "music_director",
         roleUpdatedAt: FieldValue.serverTimestamp(),
         roleUpdatedBy: actorUid
+      });
+
+      // Updating this singleton causes concurrent appointment transactions
+      // to conflict and retry against the latest director assignment.
+      tx.set(directorControlRef, {
+        currentDirectorUid: targetUid,
+        updatedAt: FieldValue.serverTimestamp(),
+        updatedBy: actorUid,
+        revision: Number(controlSnap.data()?.revision || 0) + 1
       });
 
       tx.create(auditRef, {
