@@ -1376,8 +1376,10 @@ if(notes.length)updateKey();
 /* JWT authenticated Firestore rehearsal adapter. Profile contract matches studio.html: users/{uid}, status=active, role=music_director. */
 import {auth,db} from "../firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {doc,getDoc,collection,addDoc,setDoc,onSnapshot,serverTimestamp,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import {doc,getDoc,collection,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $id=id=>document.getElementById(id);
+const jwtRehearsalFunctions=getFunctions(undefined,"africa-south1");
 let jwtOnlineUser=null,jwtOnlineRole="",jwtOnlineSession=null,jwtOnlineUnsub=null,jwtOnlineCueUnsub=null,jwtOnlineLastSeq=0;
 function jwtOnlineStatus(msg){const n=$id("jwtMDRehearsalStatus");if(n)n.textContent=msg;}
 function jwtOnlineSetControls(allowed){["jwtMDRehearsalStart","jwtMDRehearsalSend","jwtMDRehearsalStop"].forEach(id=>{const n=$id(id);if(n)n.disabled=!allowed;});}
@@ -1420,25 +1422,32 @@ onAuthStateChanged(auth,async user=>{
 $id("jwtMDRehearsalStart")?.addEventListener("click",async()=>{
  if(!jwtOnlineUser||jwtOnlineRole!=="music_director"){jwtOnlineStatus("Only an active Music Director can start an online rehearsal.");return;}
  try{
-  const tempo=Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80));
-  const ref=await addDoc(collection(db,"rehearsalSessions"),{churchId:"tag-jrc",songTitle:$id("jwtMDRehearsalSong").value.trim()||"JWT rehearsal",status:"active",tempo,currentSection:$id("jwtMDRehearsalSection").value.trim(),currentChord:$id("jwtMDRehearsalChord").value.trim(),instruction:$id("jwtMDRehearsalMessage").value.trim(),createdBy:jwtOnlineUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),endedAt:null});
-  jwtOnlineLastSeq=0;await jwtOnlineJoin(ref.id);jwtOnlineStatus("ONLINE SESSION ACTIVE · Session ID: "+ref.id+" · Share this ID with musicians.");jwtOnlineSetControls(true);
+  const result=await httpsCallable(jwtRehearsalFunctions,"startRehearsalSession")({
+   songTitle:$id("jwtMDRehearsalSong").value.trim()||"JWT rehearsal",
+   currentSection:$id("jwtMDRehearsalSection").value.trim(),
+   currentChord:$id("jwtMDRehearsalChord").value.trim(),
+   instruction:$id("jwtMDRehearsalMessage").value.trim(),
+   tempo:Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80))
+  });
+  jwtOnlineLastSeq=0;await jwtOnlineJoin(result.data.sessionId);
+  jwtOnlineStatus("ONLINE SESSION ACTIVE · Session ID: "+result.data.sessionId+" · Share this ID with musicians.");
  }catch(e){jwtOnlineStatus("Could not start online session: "+e.message);}
 });
 $id("jwtMDRehearsalSend")?.addEventListener("click",async()=>{
  if(!jwtOnlineSession||jwtOnlineRole!=="music_director"){jwtOnlineStatus("Start an online session first.");return;}
  try{
-  const session=doc(db,"rehearsalSessions",jwtOnlineSession),snap=await getDoc(session);
-  if(!snap.exists()||snap.data().createdBy!==jwtOnlineUser.uid||snap.data().status!=="active")throw new Error("Session is not active or is not owned by this MD.");
-  const d={currentSection:$id("jwtMDRehearsalSection").value.trim(),currentChord:$id("jwtMDRehearsalChord").value.trim(),instruction:$id("jwtMDRehearsalMessage").value.trim(),tempo:Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80)),updatedAt:serverTimestamp()};
-  await setDoc(session,d,{merge:true});
-  await addDoc(collection(db,"rehearsalSessions",jwtOnlineSession,"cues"),{...d,type:"cue",sequence:Date.now(),createdBy:jwtOnlineUser.uid,createdAt:serverTimestamp()});
-  jwtOnlineStatus("Online cue published to connected musicians.");
+  const result=await httpsCallable(jwtRehearsalFunctions,"publishRehearsalCue")({
+   sessionId:jwtOnlineSession,currentSection:$id("jwtMDRehearsalSection").value.trim(),
+   currentChord:$id("jwtMDRehearsalChord").value.trim(),
+   instruction:$id("jwtMDRehearsalMessage").value.trim(),
+   tempo:Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80))
+  });
+  jwtOnlineStatus("Online cue published · Sequence "+result.data.sequence+".");
  }catch(e){jwtOnlineStatus("Cue was not sent: "+e.message);}
 });
 $id("jwtMDRehearsalStop")?.addEventListener("click",async()=>{
  if(!jwtOnlineSession||jwtOnlineRole!=="music_director")return;
- try{await setDoc(doc(db,"rehearsalSessions",jwtOnlineSession),{status:"ended",endedAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});jwtOnlineStatus("Online rehearsal ended.");jwtOnlineClose();}
+ try{await httpsCallable(jwtRehearsalFunctions,"endRehearsalSession")({sessionId:jwtOnlineSession});jwtOnlineStatus("Online rehearsal ended.");jwtOnlineClose();}
  catch(e){jwtOnlineStatus("Could not end session: "+e.message);}
 });
 const joinWrap=document.createElement("div");joinWrap.className="field";joinWrap.innerHTML='<label for="jwtOnlineSessionId">Join an online rehearsal (session ID from MD)</label><input id="jwtOnlineSessionId" autocomplete="off" placeholder="Paste session ID"><button type="button" id="jwtOnlineJoin" class="action">Join online session</button>';
