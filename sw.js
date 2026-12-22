@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v7';
+const CACHE = 'jwt-app-shell-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const ASSETS = [
   './personal-rehearsal.html',
   './general-rehearsal.html',
   './voice-development.html',
+  './bible-library.html',
+  './bible-library.js',
   './manifest.webmanifest',
   './firebase-config.js',
   './music-director/song-library.html',
