@@ -548,6 +548,7 @@ export const createGeneralRehearsalProgramme = onCall(
         throw new HttpsError("invalid-argument", "A task contains an invalid deadline.");
       }
       assignedMemberUids.forEach(id => memberIds.add(id));
+      assignedTeacherUids.forEach(id => memberIds.add(id));
       let songTitle = "";
       if (songId) {
         const songSnap = await db.collection("songs").doc(songId).get();
