@@ -178,6 +178,7 @@ export const finishPersonalPractice = onCall(
         completedAt: FieldValue.serverTimestamp(),
         durationSeconds
       });
+      awardJwtPointsInTransaction(tx, uid, "practice_" + sessionId, 2, "personal_practice_completed", { durationSeconds });
       tx.create(
         db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()),
         {
@@ -828,6 +829,9 @@ export const setGeneralRehearsalTaskProgress = onCall(
       if (!submissionSnap.exists) data.createdAt = FieldValue.serverTimestamp();
       if (status === "submitted") data.submittedAt = FieldValue.serverTimestamp();
       tx.set(submissionRef, data, { merge: true });
+      if (status === "submitted" && submissionSnap.data()?.status !== "submitted") {
+        awardJwtPointsInTransaction(tx, uid, "task_submitted_" + programmeId + "_" + taskId, 5, "rehearsal_task_submitted", { programmeId, taskId });
+      }
       tx.create(db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()), {
         eventType: status === "submitted"
           ? "general_rehearsal_task_submitted"
@@ -911,6 +915,9 @@ export const assessGeneralRehearsalTask = onCall(
         feedback,
         occurredAt: assessedAt
       });
+      if (status === "completed") {
+        awardJwtPointsInTransaction(tx, memberUid, "task_completed_" + programmeId + "_" + taskId, 10, "rehearsal_task_completed", { programmeId, taskId, rating });
+      }
       tx.create(db.collection("memberActivity").doc(memberUid).collection("events").doc(randomUUID()), {
         eventType: status === "completed" ? "general_rehearsal_task_completed" : "general_rehearsal_task_revision_requested",
         actorUid: uid,
