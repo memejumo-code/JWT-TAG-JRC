@@ -411,7 +411,7 @@ function move(delta){
 if(!slides.length)return;
 const next=slideIndex+delta;
 if(next<0){setRemoteStatus('Already at the first section of this song.');return;}
-if(next>=slides.length){setRemoteStatus('Last section reached. Use Next Song to continue the programme.');return;}
+if(next>=slides.length){setRemoteStatus(programmeSlidesMode?'End of the approved programme reached.':'Last section reached. Use Next Song to continue the programme.');return;}
 slideIndex=next;updateProgrammeProgress();send();
 }
 function setPreset(name){selectedPreset=name;selectedMediaId=null;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));send();}
