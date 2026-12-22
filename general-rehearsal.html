@@ -143,10 +143,11 @@ async function loadLeaderProgrammes(){
       const note=document.createElement("p");note.textContent="Submission: "+(s.note||"No note")+(s.feedback?" · Feedback: "+s.feedback:"");
       row.append(h,note);
       if(["submitted","revision"].includes(s.status)){
-       const feedback=document.createElement("textarea");feedback.className="feedback";feedback.placeholder="Feedback or correction required (optional)";
+       const rating=document.createElement("select");rating.innerHTML='<option value="">Performance rating (1–5)</option><option value="1">1 · Needs development</option><option value="2">2 · Developing</option><option value="3">3 · Meets expectations</option><option value="4">4 · Strong</option><option value="5">5 · Excellent</option>';
+       const feedback=document.createElement("textarea");feedback.className="feedback";feedback.placeholder="Feedback or correction required";
        const actions=document.createElement("div");actions.className="task-actions";
-       for(const outcome of ["completed","revision"]){const btn=document.createElement("button");btn.textContent=outcome==="completed"?"Mark completed":"Request revision";btn.className=outcome==="completed"?"primary":"";btn.addEventListener("click",async()=>{btn.disabled=true;try{await assessTask({programmeId:p.id,taskId:t.id,memberUid:sd.id,status:outcome,feedback:feedback.value.trim()});await loadLeaderProgrammes();}catch(e){alert(e.message||"Assessment failed.");btn.disabled=false;}});actions.append(btn);}
-       row.append(feedback,actions);
+       for(const outcome of ["completed","revision"]){const btn=document.createElement("button");btn.textContent=outcome==="completed"?"Mark completed":"Request revision";btn.className=outcome==="completed"?"primary":"";btn.addEventListener("click",async()=>{if(!rating.value){alert("Select a performance rating.");return;}if(outcome==="revision"&&!feedback.value.trim()){alert("Feedback is required for a revision request.");return;}btn.disabled=true;try{await assessTask({programmeId:p.id,taskId:t.id,memberUid:sd.id,status:outcome,rating:Number(rating.value),feedback:feedback.value.trim()});await loadLeaderProgrammes();}catch(e){alert(e.message||"Assessment failed.");btn.disabled=false;}});actions.append(btn);}
+       row.append(rating,feedback,actions);
       }
       taskBox.append(row);
      });
@@ -182,14 +183,15 @@ async function loadTeacherTasks(){
     const note=document.createElement("p");note.textContent="Submission: "+(sub.note||"No note")+(sub.feedback?" · Previous feedback: "+sub.feedback:"");
     row.append(name,note);
     if(["submitted","revision"].includes(sub.status)){
-     const feedback=document.createElement("textarea");feedback.className="feedback";feedback.placeholder="Feedback or correction required (optional)";
+     const rating=document.createElement("select");rating.innerHTML='<option value="">Performance rating (1–5)</option><option value="1">1 · Needs development</option><option value="2">2 · Developing</option><option value="3">3 · Meets expectations</option><option value="4">4 · Strong</option><option value="5">5 · Excellent</option>';
+     const feedback=document.createElement("textarea");feedback.className="feedback";feedback.placeholder="Feedback or correction required";
      const actions=document.createElement("div");actions.className="task-actions";
      for(const [outcome,label] of [["completed","Mark completed"],["revision","Request revision"]]){
       const btn=document.createElement("button");btn.textContent=label;btn.className=outcome==="completed"?"primary":"";
-      btn.addEventListener("click",async()=>{btn.disabled=true;try{await assessTask({programmeId:task.programmeId,taskId:task.id,memberUid:sd.id,status:outcome,feedback:feedback.value.trim()});await loadTeacherTasks();}catch(e){alert(e.message||"Assessment failed.");btn.disabled=false;}});
+      btn.addEventListener("click",async()=>{if(!rating.value){alert("Select a performance rating.");return;}if(outcome==="revision"&&!feedback.value.trim()){alert("Feedback is required for a revision request.");return;}btn.disabled=true;try{await assessTask({programmeId:task.programmeId,taskId:task.id,memberUid:sd.id,status:outcome,rating:Number(rating.value),feedback:feedback.value.trim()});await loadTeacherTasks();}catch(e){alert(e.message||"Assessment failed.");btn.disabled=false;}});
       actions.append(btn);
      }
-     row.append(feedback,actions);
+     row.append(rating,feedback,actions);
     }
     card.append(row);
    }
