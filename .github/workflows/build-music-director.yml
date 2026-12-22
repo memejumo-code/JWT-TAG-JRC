@@ -15,6 +15,7 @@ jobs:
   build:
     name: Build Music Director
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout JWT repository
