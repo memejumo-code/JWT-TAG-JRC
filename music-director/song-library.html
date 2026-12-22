@@ -162,6 +162,15 @@ body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #
 <div class="field"><label>CATEGORY</label><select id="category"><option>Worship</option><option>Praise</option><option>Hymn</option><option>Communion</option><option>Offering</option><option>Special</option><option>Other</option></select></div>
 </div>
 
+<div class="panel" id="practicePartsPanel">
+<h3>Role-based practice parts</h3>
+<p class="hint">Keep separate reference-note sequences for each worship-team role. Load a transcription, choose its role, then save the song. Existing single-melody songs remain supported.</p>
+<div class="field"><label for="practicePartRole">PRACTICE PART / ROLE</label><select id="practicePartRole">
+<option value="lead">General melody</option><option value="soprano">Soprano</option><option value="alto">Alto</option><option value="tenor">Tenor</option><option value="bass">Bass</option><option value="keyboard">Keyboard / Piano</option><option value="guitar">Guitar</option><option value="drums">Drums</option><option value="other">Other</option>
+</select></div>
+<p class="hint" id="practicePartStatus" role="status">No role-specific transcription loaded.</p>
+</div>
+
 <div class="panel" id="transcriberImportPanel">
 <h3>Musical Transcriber hand-off</h3>
 <p class="hint">Load the saved transcription from this device. Tempo and estimated key are offered as draft values; review and confirm the key before saving the official song.</p>
@@ -271,6 +280,7 @@ let savedSongs=readJSON('jwt_songs_v1',[]);
 let songs=Array.isArray(savedSongs)?savedSongs:[];
 let chords=[];
 let melodyGuide=null;
+let practiceParts={};
 let melodyAudioContext=null;
 let melodyPlaybackToken=0;
 let melodyPlaybackActive=false;
@@ -285,14 +295,19 @@ if(status)status.textContent='Playback stopped.';
 }
 async function playMelodySequence(song){
 const panel=$('jwtMelodyPanel');
-if(!panel||!Array.isArray(song?.melody?.notes)||!song.melody.notes.length)return;
+if(!panel)return;
+const selectedRole=$('jwtMelodyRole')?.value||'lead';
+const selectedMelody=song.parts?.[selectedRole]||song.melody;
+if(!Array.isArray(selectedMelody?.notes)||!selectedMelody.notes.length)return;
 stopMelodyPlayback();
 const token=melodyPlaybackToken;
 const play=$('jwtMelodyPlay'),stop=$('jwtMelodyStop'),status=$('jwtMelodyStatus');
 const tempoInput=$('jwtMelodyTempo');
-const bpm=Math.max(40,Math.min(240,Number(tempoInput.value)||Number(song.bpm)||90));
+const bpm=Math.max(40,Math.min(240,Number(tempoInput.value)||Number(selectedMelody.tempo)||Number(song.bpm)||90));
 const loop=$('jwtMelodyLoop').checked;
-const notes=song.melody.notes.filter(note=>Number.isInteger(Number(note.midi))&&Number(note.midi)>=24&&Number(note.midi)<=96&&[1,2,4,8,16].includes(Number(note.duration)));
+const selectedRole=$('jwtMelodyRole')?.value||'lead';
+const selectedMelody=song.parts?.[selectedRole]||song.melody;
+const notes=(selectedMelody?.notes||[]).filter(note=>Number.isInteger(Number(note.midi))&&Number(note.midi)>=24&&Number(note.midi)<=96&&[1,2,4,8,16].includes(Number(note.duration)));
 if(!notes.length){status.textContent='No playable note data was found.';return;}
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;
 if(!AudioContextClass){status.textContent='Audio playback is not supported in this browser.';return;}
@@ -340,8 +355,9 @@ status.textContent='Playback could not start: '+(error.message||error);
 }
 }
 function bindMelodyPlayback(song){
-const play=$('jwtMelodyPlay'),stop=$('jwtMelodyStop');
+const play=$('jwtMelodyPlay'),stop=$('jwtMelodyStop'),role=$('jwtMelodyRole');
 if(!play||!stop)return;
+role?.addEventListener('change',()=>{song._activePracticeRole=role.value;const selected=song.parts?.[role.value]||song.melody;const tempo=$('jwtMelodyTempo');if(tempo)tempo.value=String(selected?.tempo||song.bpm||90);const names=(selected?.notes||[]).map(note=>{const midi=Number(note.midi);return Number.isInteger(midi)?['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((midi%12)+12)%12]+(Math.floor(midi/12)-1):''}).filter(Boolean);const line=$('jwtMelodyNotes');if(line)line.textContent=names.join(' · ');stopMelodyPlayback();});
 play.addEventListener('click',()=>playMelodySequence(song));
 stop.addEventListener('click',stopMelodyPlayback);
 }
@@ -500,14 +516,16 @@ let output=`<h2>${esc(song.title)}</h2>
 <div class="hint">${esc(song.key||'')} · ${esc(song.bpm||'')} BPM ·
 ${esc(song.language||'')} · ${esc(song.category||'')}</div>`;
 
-if(Array.isArray(song.melody?.notes)&&song.melody.notes.length){
-const melodyNames=song.melody.notes.map(note=>{
+const activeRole=song._activePracticeRole||'lead';
+const activeMelody=song.parts?.[activeRole]||song.melody;
+if(Array.isArray(activeMelody?.notes)&&activeMelody.notes.length){
+const melodyNames=activeMelody.notes.map(note=>{
 const midi=Number(note.midi);
 if(!Number.isInteger(midi)||midi<0)return '';
 const pitch=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((midi%12)+12)%12];
 return pitch+(Math.floor(midi/12)-1);
 }).filter(Boolean);
-output+=`<div class="panel" id="jwtMelodyPanel"><h3>Melody practice player</h3><div class="hint">${esc(song.melody.clef||'treble')} clef · ${song.melody.notes.length} transcribed notes · reference tone</div><p class="line">${esc(melodyNames.join(' · '))}</p><div class="grid"><div class="field"><label for="jwtMelodyTempo">PLAYBACK TEMPO (BPM)</label><input id="jwtMelodyTempo" type="number" min="40" max="240" value="${Math.max(40,Math.min(240,Number(song.melody.tempo)||Number(song.bpm)||90))}"></div><div class="field"><label>PLAYBACK MODE</label><label><input id="jwtMelodyLoop" type="checkbox"> Loop melody</label></div></div><div class="actions"><button type="button" class="primary" id="jwtMelodyPlay">▶ Play melody</button><button type="button" id="jwtMelodyStop" disabled>■ Stop</button></div><p class="hint" id="jwtMelodyStatus" role="status">Ready. Playback uses reference piano-like tones; it is not a recorded instrument performance.</p><div class="hint">Imported note sequence. Review rhythm, octave and key against the original recording.</div></div>`;
+output+=`<div class="panel" id="jwtMelodyPanel"><h3>Role-based practice player</h3><div class="field"><label for="jwtMelodyRole">PRACTICE PART</label><select id="jwtMelodyRole">${Object.keys(song.parts||{}).map(role=>'<option value="'+esc(role)+'" '+(role===activeRole?'selected':'')+'>'+esc(({lead:'General melody',soprano:'Soprano',alto:'Alto',tenor:'Tenor',bass:'Bass',keyboard:'Keyboard / Piano',guitar:'Guitar',drums:'Drums',other:'Other'})[role]||role)+'</option>').join('')}${song.melody&&!song.parts?.lead?'<option value="lead">General melody</option>':''}</select></div><div class="hint">${esc(activeMelody.clef||'treble')} clef · ${activeMelody.notes.length} transcribed notes · reference tone</div>`<p class="line">${esc(melodyNames.join(' · '))}</p><div class="grid"><div class="field"><label for="jwtMelodyTempo">PLAYBACK TEMPO (BPM)</label><input id="jwtMelodyTempo" type="number" min="40" max="240" value="${Math.max(40,Math.min(240,Number(song.melody.tempo)||Number(song.bpm)||90))}"></div><div class="field"><label>PLAYBACK MODE</label><label><input id="jwtMelodyLoop" type="checkbox"> Loop melody</label></div></div><div class="actions"><button type="button" class="primary" id="jwtMelodyPlay">▶ Play melody</button><button type="button" id="jwtMelodyStop" disabled>■ Stop</button></div><p class="hint" id="jwtMelodyStatus" role="status">Ready. Playback uses reference piano-like tones; it is not a recorded instrument performance.</p><div class="hint">Imported note sequence. Review rhythm, octave and key against the original recording.</div></div>`;
 }
 String(song.lyrics||'').split(/\r?\n/).forEach((lyric,index)=>{
 const heading=lyric.match(/^\[(.+)\]$/);
@@ -654,6 +672,9 @@ resetChordEdit();
 editId=null;
 chords=[];
 melodyGuide=null;
+practiceParts={};
+$('practicePartRole').value='lead';
+$('practicePartStatus').textContent='No role-specific transcription loaded.';
 $('transcriberImportStatus').textContent='No transcription loaded.';
 $('heading').textContent='New song';
 ['title','artist','lyrics','notes'].forEach(id=>$(id).value='');
@@ -677,7 +698,10 @@ if(!song)return;
 resetChordEdit();
 editId=song.id;
 chords=JSON.parse(JSON.stringify(song.chords||[]));
-melodyGuide=song.melody?JSON.parse(JSON.stringify(song.melody)):null;
+practiceParts=JSON.parse(JSON.stringify(song.parts||{}));
+$('practicePartRole').value=Object.keys(practiceParts)[0]||'lead';
+melodyGuide=practiceParts[$('practicePartRole').value]|| (song.melody?JSON.parse(JSON.stringify(song.melody)):null);
+$('practicePartStatus').textContent=Object.keys(practiceParts).length?Object.keys(practiceParts).length+' role-specific part(s) saved.':'No role-specific parts saved yet.';
 $('transcriberImportStatus').textContent=melodyGuide?'Saved melody guide attached ('+(melodyGuide.notes||[]).length+' notes).':'No melody guide attached.';
 $('heading').textContent='Edit song';
 ['title','artist','lyrics','notes'].forEach(field=>{
@@ -704,6 +728,7 @@ category:$('category').value,
 lyrics:$('lyrics').value,
 notes:$('notes').value,
 melody:melodyGuide?JSON.parse(JSON.stringify(melodyGuide)):null,
+parts:{...JSON.parse(JSON.stringify(practiceParts)),... (melodyGuide?{[$('practicePartRole').value]:JSON.parse(JSON.stringify(melodyGuide))}:{})},
 chords:JSON.parse(JSON.stringify(chords)),
 layout:prefs.layout||'above'
 };
@@ -740,6 +765,8 @@ try{
 const data=JSON.parse(localStorage.getItem('jwt_transcriber_v2')||'null');
 if(!data||!Array.isArray(data.notes)||!data.notes.length)throw new Error('No saved transcription was found on this device. Save a melody in Musical Transcriber first.');
 melodyGuide={source:'JWT Musical Transcriber',version:Number(data.version)||2,tempo:Number(data.tempo)||null,clef:['treble','bass'].includes(data.clef)?data.clef:'treble',estimatedKey:String(data.estimatedKey||''),keyConfidence:Number.isFinite(Number(data.keyConfidence))?Number(data.keyConfidence):null,notes:data.notes.map(note=>({midi:Number(note.midi),duration:Number(note.duration),frequency:Number(note.frequency)||null})).filter(note=>Number.isInteger(note.midi)&&note.midi>=24&&note.midi<=96&&[1,2,4,8,16].includes(note.duration))};
+practiceParts[$('practicePartRole').value]=JSON.parse(JSON.stringify(melodyGuide));
+$('practicePartStatus').textContent='Loaded '+melodyGuide.notes.length+' notes for '+$('practicePartRole').selectedOptions[0].text+'. Save the song to keep this part.';
 if(!melodyGuide.notes.length)throw new Error('Transcription did not contain valid note data.');
 const tempo=Number(data.tempo);
 if(Number.isFinite(tempo)&&tempo>=40&&tempo<=240)$('bpm').value=String(Math.round(tempo));
