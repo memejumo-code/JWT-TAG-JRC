@@ -6,6 +6,11 @@ on:
   push:
     paths:
       - "music-director/**"
+      - "assets/**"
+      - "*.html"
+      - "firebase-config.js"
+      - "sw.js"
+      - "manifest.webmanifest"
       - ".github/workflows/build-music-director.yml"
 
 permissions:
