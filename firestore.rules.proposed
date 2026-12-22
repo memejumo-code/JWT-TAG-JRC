@@ -379,6 +379,7 @@ service cloud.firestore {
               get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)).data.status == 'published'
               && (
                 request.auth.uid in resource.data.assignedMemberUids
+                || request.auth.uid in resource.data.assignedTeacherUids
                 || (
                   profile().memberTypes is list
                   && resource.data.assignedRoles is list
@@ -391,7 +392,14 @@ service cloud.firestore {
 
         match /submissions/{memberUid} {
           allow read: if activeMember()
-            && (request.auth.uid == memberUid || canManageMembers());
+            && (
+              request.auth.uid == memberUid
+              || canManageMembers()
+              || (
+                exists(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId))
+                && request.auth.uid in get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId)).data.assignedTeacherUids
+              )
+            );
           allow create, update, delete: if false;
         }
       }
