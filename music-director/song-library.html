@@ -271,6 +271,81 @@ let savedSongs=readJSON('jwt_songs_v1',[]);
 let songs=Array.isArray(savedSongs)?savedSongs:[];
 let chords=[];
 let melodyGuide=null;
+let melodyAudioContext=null;
+let melodyPlaybackToken=0;
+let melodyPlaybackActive=false;
+function stopMelodyPlayback(){
+melodyPlaybackToken++;
+melodyPlaybackActive=false;
+if(melodyAudioContext){melodyAudioContext.close().catch(()=>{});melodyAudioContext=null;}
+const play=$('jwtMelodyPlay'),stop=$('jwtMelodyStop'),status=$('jwtMelodyStatus');
+if(play)play.disabled=false;
+if(stop)stop.disabled=true;
+if(status)status.textContent='Playback stopped.';
+}
+async function playMelodySequence(song){
+const panel=$('jwtMelodyPanel');
+if(!panel||!Array.isArray(song?.melody?.notes)||!song.melody.notes.length)return;
+stopMelodyPlayback();
+const token=melodyPlaybackToken;
+const play=$('jwtMelodyPlay'),stop=$('jwtMelodyStop'),status=$('jwtMelodyStatus');
+const tempoInput=$('jwtMelodyTempo');
+const bpm=Math.max(40,Math.min(240,Number(tempoInput.value)||Number(song.bpm)||90));
+const loop=$('jwtMelodyLoop').checked;
+const notes=song.melody.notes.filter(note=>Number.isInteger(Number(note.midi))&&Number(note.midi)>=24&&Number(note.midi)<=96&&[1,2,4,8,16].includes(Number(note.duration)));
+if(!notes.length){status.textContent='No playable note data was found.';return;}
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+if(!AudioContextClass){status.textContent='Audio playback is not supported in this browser.';return;}
+try{
+melodyAudioContext=new AudioContextClass();
+await melodyAudioContext.resume();
+melodyPlaybackActive=true;
+play.disabled=true;stop.disabled=false;
+status.textContent='Playing reference melody at '+bpm+' BPM…';
+const beatMs=60000/bpm;
+do{
+for(let index=0;index<notes.length;index++){
+if(token!==melodyPlaybackToken)break;
+const note=notes[index],durationMs=beatMs*(4/Number(note.duration));
+const midi=Number(note.midi),frequency=440*Math.pow(2,(midi-69)/12);
+const oscillator=melodyAudioContext.createOscillator();
+const gain=melodyAudioContext.createGain();
+const now=melodyAudioContext.currentTime;
+const durationSeconds=Math.max(.08,durationMs/1000);
+oscillator.type='sine';
+oscillator.frequency.setValueAtTime(frequency,now);
+gain.gain.setValueAtTime(.0001,now);
+gain.gain.exponentialRampToValueAtTime(.16,now+.025);
+gain.gain.setTargetAtTime(.0001,now+Math.max(.04,durationSeconds-.06),.025);
+oscillator.connect(gain);gain.connect(melodyAudioContext.destination);
+oscillator.start(now);oscillator.stop(now+durationSeconds);
+status.textContent='Playing note '+(index+1)+' of '+notes.length+' · MIDI '+midi;
+await new Promise(resolve=>setTimeout(resolve,durationMs));
+if(token!==melodyPlaybackToken)break;
+}
+}while(loop&&token===melodyPlaybackToken);
+if(token===melodyPlaybackToken){
+melodyPlaybackActive=false;
+melodyAudioContext.close().catch(()=>{});melodyAudioContext=null;
+play.disabled=false;stop.disabled=true;
+status.textContent='Melody playback completed.';
+}
+}catch(error){
+if(token===melodyPlaybackToken){
+melodyPlaybackActive=false;
+if(melodyAudioContext){melodyAudioContext.close().catch(()=>{});melodyAudioContext=null;}
+play.disabled=false;stop.disabled=true;
+status.textContent='Playback could not start: '+(error.message||error);
+}
+}
+}
+function bindMelodyPlayback(song){
+const play=$('jwtMelodyPlay'),stop=$('jwtMelodyStop');
+if(!play||!stop)return;
+play.addEventListener('click',()=>playMelodySequence(song));
+stop.addEventListener('click',stopMelodyPlayback);
+}
+
 let editId=null;
 let current=null;
 let editingChordIndex=null;
@@ -432,7 +507,7 @@ if(!Number.isInteger(midi)||midi<0)return '';
 const pitch=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((midi%12)+12)%12];
 return pitch+(Math.floor(midi/12)-1);
 }).filter(Boolean);
-output+=`<div class="panel"><h3>Melody guide</h3><div class="hint">${esc(song.melody.clef||'treble')} clef · ${song.melody.notes.length} transcribed notes · reference only</div><p class="line">${esc(melodyNames.join(' · '))}</p><div class="hint">Imported note sequence. Check rhythm, octave and key against the original recording.</div></div>`;
+output+=`<div class="panel" id="jwtMelodyPanel"><h3>Melody practice player</h3><div class="hint">${esc(song.melody.clef||'treble')} clef · ${song.melody.notes.length} transcribed notes · reference tone</div><p class="line">${esc(melodyNames.join(' · '))}</p><div class="grid"><div class="field"><label for="jwtMelodyTempo">PLAYBACK TEMPO (BPM)</label><input id="jwtMelodyTempo" type="number" min="40" max="240" value="${Math.max(40,Math.min(240,Number(song.melody.tempo)||Number(song.bpm)||90))}"></div><div class="field"><label>PLAYBACK MODE</label><label><input id="jwtMelodyLoop" type="checkbox"> Loop melody</label></div></div><div class="actions"><button type="button" class="primary" id="jwtMelodyPlay">▶ Play melody</button><button type="button" id="jwtMelodyStop" disabled>■ Stop</button></div><p class="hint" id="jwtMelodyStatus" role="status">Ready. Playback uses reference piano-like tones; it is not a recorded instrument performance.</p><div class="hint">Imported note sequence. Review rhythm, octave and key against the original recording.</div></div>`;
 }
 String(song.lyrics||'').split(/\r?\n/).forEach((lyric,index)=>{
 const heading=lyric.match(/^\[(.+)\]$/);
@@ -639,8 +714,10 @@ current=song;
 previewReturnPage=returnPage;
 const selectedLayout=layout||song.layout||prefs.layout||'above';
 $('songLayout').value=selectedLayout;
+stopMelodyPlayback();
 $('book').innerHTML=render(song,selectedLayout);
 $('book').style.fontSize=(prefs.size||'18')+'px';
+bindMelodyPlayback(song);
 page('previewPage');
 }
 
@@ -759,8 +836,10 @@ $('preview').onclick=previewDraft;
 $('songLayout').onchange=()=>{
 if(!current)return;
 current.layout=$('songLayout').value;
+stopMelodyPlayback();
 $('book').innerHTML=render(current,current.layout);
 $('book').style.fontSize=(prefs.size||'18')+'px';
+bindMelodyPlayback(current);
 };
 
 /* Open/edit songs from library */
