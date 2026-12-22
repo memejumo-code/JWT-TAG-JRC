@@ -653,19 +653,19 @@ export const setGeneralRehearsalTaskProgress = onCall(
       if (!submissionSnap.exists) data.createdAt = FieldValue.serverTimestamp();
       if (status === "submitted") data.submittedAt = FieldValue.serverTimestamp();
       tx.set(submissionRef, data, { merge: true });
-      if (status === "submitted") {
-        tx.create(db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()), {
-          eventType: "general_rehearsal_task_submitted",
-          actorUid: uid,
-          visibility: "leadership_summary",
-          source: "online",
-          programmeId,
-          taskId,
-          taskTitle: task.title,
-          occurredAt: FieldValue.serverTimestamp(),
-          recordedAt: FieldValue.serverTimestamp()
-        });
-      }
+      tx.create(db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()), {
+        eventType: status === "submitted"
+          ? "general_rehearsal_task_submitted"
+          : "general_rehearsal_task_practising",
+        actorUid: uid,
+        visibility: "leadership_summary",
+        source: "online",
+        programmeId,
+        taskId,
+        taskTitle: task.title,
+        occurredAt: FieldValue.serverTimestamp(),
+        recordedAt: FieldValue.serverTimestamp()
+      });
     });
     return { saved: true, status };
   }
