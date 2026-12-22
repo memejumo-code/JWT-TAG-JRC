@@ -828,10 +828,12 @@ export const setGeneralRehearsalTaskProgress = onCall(
       };
       if (!submissionSnap.exists) data.createdAt = FieldValue.serverTimestamp();
       if (status === "submitted") data.submittedAt = FieldValue.serverTimestamp();
-      tx.set(submissionRef, data, { merge: true });
-      if (status === "submitted" && submissionSnap.data()?.status !== "submitted") {
+      const submissionData = submissionSnap.data() || {};
+      if (status === "submitted" && !submissionData.pointsSubmittedAwardedAt) {
+        data.pointsSubmittedAwardedAt = FieldValue.serverTimestamp();
         awardJwtPointsInTransaction(tx, uid, "task_submitted_" + programmeId + "_" + taskId, 5, "rehearsal_task_submitted", { programmeId, taskId });
       }
+      tx.set(submissionRef, data, { merge: true });
       tx.create(db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()), {
         eventType: status === "submitted"
           ? "general_rehearsal_task_submitted"
