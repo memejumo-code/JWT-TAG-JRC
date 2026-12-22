@@ -305,8 +305,6 @@ const play=$('jwtMelodyPlay'),stop=$('jwtMelodyStop'),status=$('jwtMelodyStatus'
 const tempoInput=$('jwtMelodyTempo');
 const bpm=Math.max(40,Math.min(240,Number(tempoInput.value)||Number(selectedMelody.tempo)||Number(song.bpm)||90));
 const loop=$('jwtMelodyLoop').checked;
-const selectedRole=$('jwtMelodyRole')?.value||'lead';
-const selectedMelody=song.parts?.[selectedRole]||song.melody;
 const notes=(selectedMelody?.notes||[]).filter(note=>Number.isInteger(Number(note.midi))&&Number(note.midi)>=24&&Number(note.midi)<=96&&[1,2,4,8,16].includes(Number(note.duration)));
 if(!notes.length){status.textContent='No playable note data was found.';return;}
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -738,6 +736,7 @@ function showPreview(song,layout,returnPage){
 current=song;
 previewReturnPage=returnPage;
 const selectedLayout=layout||song.layout||prefs.layout||'above';
+song._activePracticeRole=Object.keys(song.parts||{})[0]||'lead';
 $('songLayout').value=selectedLayout;
 stopMelodyPlayback();
 $('book').innerHTML=render(song,selectedLayout);
