@@ -391,6 +391,21 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // PRIVATE JWT POINTS LEDGER
+    // Members and authorised leadership can read balances and ledger events.
+    // Only trusted Cloud Functions can award points or alter balances.
+    match /jwtPoints/{memberUid} {
+      allow read: if activeMember()
+        && (request.auth.uid == memberUid || canManageMembers());
+      allow create, update, delete: if false;
+
+      match /events/{eventId} {
+        allow read: if activeMember()
+          && (request.auth.uid == memberUid || canManageMembers());
+        allow create, update, delete: if false;
+      }
+    }
+
     // GENERAL REHEARSAL PROGRAMMES
     // Programme and task writes are performed only by trusted Cloud Functions.
     // Members may read published programme metadata and only tasks assigned to
