@@ -489,3 +489,99 @@ export const publishServicePlaylist = onCall(
   }
 );
 
+
+// Secure cross-device rehearsal control. All writes and sequence allocation
+// run in trusted Functions; Firestore clients have read-only access.
+function validateRehearsalText(value, max, field) {
+  const text = String(value ?? "").trim();
+  if (text.length > max) throw new HttpsError("invalid-argument", field + " is too long.");
+  return text;
+}
+
+export const startRehearsalSession = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await requireMusicDirector(uid);
+    const songTitle = validateRehearsalText(request.data?.songTitle || "JWT rehearsal", 160, "Song title");
+    const currentSection = validateRehearsalText(request.data?.currentSection, 100, "Section");
+    const currentChord = validateRehearsalText(request.data?.currentChord, 40, "Chord");
+    const instruction = validateRehearsalText(request.data?.instruction, 500, "Instruction");
+    const tempo = Number(request.data?.tempo || 80);
+    if (!Number.isInteger(tempo) || tempo < 30 || tempo > 240) {
+      throw new HttpsError("invalid-argument", "Tempo must be an integer between 30 and 240 BPM.");
+    }
+    const sessionRef = db.collection("rehearsalSessions").doc(randomUUID());
+    await sessionRef.create({
+      churchId: "tag-jrc", songTitle, status: "active", tempo,
+      currentSection, currentChord, instruction, createdBy: uid,
+      createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      expiresAt: Timestamp.fromMillis(Date.now() + 4 * 60 * 60 * 1000),
+      lastSequence: 0
+    });
+    return { sessionId: sessionRef.id, status: "active" };
+  }
+);
+
+export const publishRehearsalCue = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await requireMusicDirector(uid);
+    const sessionId = String(request.data?.sessionId || "");
+    if (!sessionId || sessionId.includes("/") || sessionId.length > 128) {
+      throw new HttpsError("invalid-argument", "A valid rehearsal session is required.");
+    }
+    const currentSection = validateRehearsalText(request.data?.currentSection, 100, "Section");
+    const currentChord = validateRehearsalText(request.data?.currentChord, 40, "Chord");
+    const instruction = validateRehearsalText(request.data?.instruction, 500, "Instruction");
+    const tempo = Number(request.data?.tempo || 80);
+    if (!Number.isInteger(tempo) || tempo < 30 || tempo > 240) {
+      throw new HttpsError("invalid-argument", "Tempo must be an integer between 30 and 240 BPM.");
+    }
+    const sessionRef = db.collection("rehearsalSessions").doc(sessionId);
+    const cueRef = sessionRef.collection("cues").doc(randomUUID());
+    let sequence = 0;
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(sessionRef);
+      if (!snap.exists) throw new HttpsError("not-found", "Rehearsal session not found.");
+      const session = snap.data();
+      if (session.createdBy !== uid || session.status !== "active"
+        || !session.expiresAt || session.expiresAt.toMillis() <= Date.now()) {
+        throw new HttpsError("permission-denied", "This rehearsal is not active or owned by your account.");
+      }
+      sequence = Number(session.lastSequence || 0) + 1;
+      tx.update(sessionRef, {
+        currentSection, currentChord, instruction, tempo,
+        lastSequence: sequence, updatedAt: FieldValue.serverTimestamp()
+      });
+      tx.create(cueRef, {
+        type: "cue", sequence, currentSection, currentChord, instruction, tempo,
+        createdBy: uid, createdAt: FieldValue.serverTimestamp()
+      });
+    });
+    return { published: true, sequence };
+  }
+);
+
+export const endRehearsalSession = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await requireMusicDirector(uid);
+    const sessionId = String(request.data?.sessionId || "");
+    if (!sessionId || sessionId.includes("/") || sessionId.length > 128) {
+      throw new HttpsError("invalid-argument", "A valid rehearsal session is required.");
+    }
+    const ref = db.collection("rehearsalSessions").doc(sessionId);
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      if (!snap.exists || snap.data().createdBy !== uid || snap.data().status !== "active") {
+        throw new HttpsError("permission-denied", "This active rehearsal is not owned by your account.");
+      }
+      tx.update(ref, { status: "ended", endedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    });
+    return { ended: true };
+  }
+);
+
