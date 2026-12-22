@@ -2,6 +2,16 @@ import {auth,db} from "../../firebase-config.js";
 import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id),KEY="jwt_computer_studio_v1";
+function updateConnectionState(){
+ const online=navigator.onLine;
+ const node=$("connectionState");
+ if(!node)return;
+ node.textContent=online?"Network available":"Offline · local work only";
+ node.classList.toggle("offline",!online);
+}
+window.addEventListener("online",updateConnectionState);
+window.addEventListener("offline",updateConnectionState);
+updateConnectionState();
 let profile=null,user=null,songs=[],programme=[],slides=[],selectedSlide=0,cover=null,selectedSong=null;
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const write=()=>localStorage.setItem(KEY,JSON.stringify({programme,slides,updatedAt:new Date().toISOString()}));
