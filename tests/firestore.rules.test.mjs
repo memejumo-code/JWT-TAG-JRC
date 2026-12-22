@@ -727,7 +727,7 @@ test("general rehearsal programme access is scoped to active members and assigne
   const roleDb = testEnv.authenticatedContext("role-member").firestore();
   const namedDb = testEnv.authenticatedContext("member-1").firestore();
   const teacherDb = testEnv.authenticatedContext("teacher-1").firestore();
-  const outsiderDb = testEnv.authenticatedContext("super-1").firestore();
+  const outsiderDb = testEnv.authenticatedContext("member-2").firestore();
 
   await assertSucceeds(getDoc(doc(roleDb, "rehearsalProgrammes", "programme-1")));
   await assertSucceeds(getDoc(doc(roleDb, "rehearsalProgrammes", "programme-1", "tasks", "role-task")));
