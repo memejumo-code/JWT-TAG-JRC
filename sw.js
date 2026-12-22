@@ -18,7 +18,9 @@ const ASSETS = [
   './music-director/remote-control.html',
   './music-director/computer-studio.html',
   './assets/css/computer-studio.css',
-  './assets/js/computer-studio.js'
+  './assets/js/computer-studio.js',
+  './assets/css/jwt-cover-flow.css',
+  './assets/js/jwt-cover-flow.js'
 ];
 
 self.addEventListener('install', event => {
