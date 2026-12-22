@@ -701,6 +701,10 @@ test("general rehearsal programme access is scoped to active members and assigne
     await setDoc(doc(db, "users", "teacher-1"), {
       displayName: "Teacher", role: "member", status: "active", memberTypes: []
     });
+    await setDoc(doc(db, "jwtTeachers", "teacher-1"), {
+      uid: "teacher-1",
+      status: "active"
+    });
     await setDoc(doc(db, "rehearsalProgrammes", "programme-1"), {
       title: "Sunday Preparation", status: "published"
     });
@@ -746,6 +750,10 @@ test("general rehearsal submissions are visible only to their owner, leadership 
       role: "member",
       status: "active",
       memberTypes: []
+    });
+    await setDoc(doc(db, "jwtTeachers", "teacher-1"), {
+      uid: "teacher-1",
+      status: "active"
     });
     await setDoc(doc(db, "users", "role-member"), {
       displayName: "Other Active Member",
