@@ -439,6 +439,11 @@ footer{
     <div><strong>Membership approvals <span class="count" id="mdPendingMemberCount">0</span></strong><p class="muted" id="mdPendingMemberText">Checking for pending applications…</p></div>
     <div class="md-member-alert-actions"><button type="button" id="mdEnableBrowserNotifications">Enable browser alerts</button><a href="members.html">Review applications →</a></div>
   </section>
+  <section class="md-member-alert" id="mdPracticeNotifications" hidden aria-live="polite">
+    <div><strong>Practice activity <span class="count" id="mdPracticeUnread">0</span></strong><p class="muted" id="mdPracticeSummary">Loading practice notifications…</p></div>
+    <div class="md-member-alert-actions"><a href="development-monitor.html">Open development monitor →</a></div>
+    <div id="mdPracticeNotificationList" style="flex-basis:100%;width:100%"></div>
+  </section>
   <section class="panel md-admin-panel" aria-label="Music ministry administration">
     <div class="md-overview-heading"><div><span class="md-eyebrow">MINISTRY LEADERSHIP</span><h3>Music Director administration</h3></div><span class="md-live-indicator">MD AUTHORITY</span></div>
     <p class="muted">Coordinate the worship team, manage membership and maintain the official music programme from one place.</p>
@@ -1972,6 +1977,40 @@ function startPendingMemberNotifications() {
   });
 }
 
+function startPracticeNotifications(uid) {
+  const panel = document.getElementById("mdPracticeNotifications");
+  const count = document.getElementById("mdPracticeUnread");
+  const summary = document.getElementById("mdPracticeSummary");
+  const list = document.getElementById("mdPracticeNotificationList");
+  if (!panel || !count || !summary || !list) return;
+  panel.hidden = false;
+  const notices = query(
+    collection(db, "notifications", uid, "items"),
+    where("type", "==", "personal_practice_completed"),
+    orderBy("createdAt", "desc"),
+    // Keep the visible leadership feed compact.
+  );
+  onSnapshot(notices, snapshot => {
+    const docs = snapshot.docs.slice(0, 20);
+    const unread = docs.filter(item => item.data().read !== true).length;
+    count.textContent = String(unread);
+    summary.textContent = unread
+      ? unread + " unread practice completion notification(s)."
+      : docs.length ? "Practice activity is up to date." : "No practice completions have been recorded yet.";
+    list.innerHTML = docs.length ? docs.map(item => {
+      const n = item.data();
+      const created = n.createdAt?.toDate?.();
+      return '<article style="padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:11px;background:var(--control-bg)"><strong>' +
+        esc(n.title || "Personal practice completed") + '</strong><p class="muted">' +
+        esc(n.message || "A member completed a practice session.") + '</p><small class="muted">' +
+        (created ? created.toLocaleString() : "Just now") + (n.read === true ? " · Read" : " · Unread") +
+        '</small></article>';
+    }).join("") : '<p class="muted">New personal practice completions will appear here.</p>';
+  }, error => {
+    summary.textContent = "Unable to load practice notifications: " + error.message;
+  });
+}
+
 async function refreshSongEditDelegation() {
   try {
     const snap = await getDoc(doc(db, "settings", "songEditorAccess"));
@@ -2067,6 +2106,7 @@ onAuthStateChanged(auth, async user => {
     await refreshSongEditDelegation();
     document.body.classList.remove("jwt-auth-pending");
     if (role === "music_director" || role === "admin") startPendingMemberNotifications();
+    if (role === "music_director" || role === "admin" || role === "super_admin") startPracticeNotifications(user.uid);
   } catch (error) {
     console.error("JWT Studio access verification failed:", error);
     alert("JWT access could not be verified. Please sign in again or contact the Music Director.");
