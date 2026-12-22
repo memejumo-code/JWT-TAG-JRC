@@ -219,9 +219,9 @@ export const finishPersonalPractice = onCall(
     // through a published rehearsal task. Notification content is summary-only.
     const memberProfile = await getActiveProfile(uid);
     const recipients = new Set();
-    const directorsSnap = await db.collection("users")
-      .where("status", "==", "active").where("role", "==", "music_director").get();
-    directorsSnap.docs.forEach(item => recipients.add(item.id));
+    const activeUsersSnap = await db.collection("users").where("status", "==", "active").get();
+    activeUsersSnap.docs.filter(item => item.data()?.role === "music_director")
+      .forEach(item => recipients.add(item.id));
 
     const programmesSnap = await db.collection("rehearsalProgrammes")
       .where("status", "==", "published").get();
@@ -253,7 +253,7 @@ export const finishPersonalPractice = onCall(
     const songTitle = String(completedSession?.songTitle || "Personal practice").slice(0, 120);
     const practiceRole = String(completedSession?.role || "Unspecified").slice(0, 60);
     const notificationWrites = [...recipients].map(recipientUid =>
-      notificationRef(recipientUid).create(buildNotification(
+      notificationRef(recipientUid, "practice_" + sessionId).set(buildNotification(
         "Personal practice completed",
         memberName + " completed " + songTitle + " · " + practiceRole
           + " · " + Math.round(durationSeconds / 60) + " min · 2 JWT points earned.",
@@ -261,9 +261,17 @@ export const finishPersonalPractice = onCall(
         { memberUid: uid, songId: completedSession?.songId || null, role: practiceRole, durationSeconds, points: 2 }
       ))
     );
-    await Promise.all(notificationWrites);
+    let notificationsSent = 0;
+    try {
+      const results = await Promise.allSettled(notificationWrites);
+      notificationsSent = results.filter(result => result.status === "fulfilled").length;
+      results.filter(result => result.status === "rejected")
+        .forEach(result => console.warn("Practice notification could not be delivered:", result.reason));
+    } catch (error) {
+      console.warn("Practice notifications could not be delivered:", error);
+    }
 
-    return { completed: true, durationSeconds, pointsAwarded: 2, notified: recipients.size };
+    return { completed: true, durationSeconds, pointsAwarded: 2, notified: notificationsSent };
   }
 );
 
