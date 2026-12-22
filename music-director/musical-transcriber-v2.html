@@ -44,6 +44,9 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 
 .jwt-score-preview{margin:14px 0;padding:16px;border:1px solid rgba(212,175,98,.35);border-radius:13px;background:#f7f3e9;color:#1c3027}.jwt-score-label{font-size:9px;font-weight:900;letter-spacing:.15em;color:#66756c}.jwt-chord-preview{font-size:clamp(18px,4vw,27px);font-weight:850;color:#1d6549;white-space:pre-wrap;line-height:1.7}.jwt-lyric-preview{font-size:15px;line-height:1.8;color:#26332f;white-space:pre-wrap}.jwt-keyboard-title{margin-top:18px}.jwt-piano-roll{overflow-x:auto;padding:12px;border-radius:12px;background:#17251f;min-height:54px}.jwt-roll-track{display:flex;gap:4px;min-width:max-content}.jwt-roll-note{display:grid;place-items:center;min-width:48px;height:30px;padding:0 5px;border-radius:6px;background:#d6b66f;color:#17251f;font-size:10px;font-weight:850}.jwt-piano-keys{display:flex;align-items:flex-start;overflow-x:auto;padding:8px 8px 14px;background:#17251f;border-radius:12px;min-height:105px}.jwt-piano-key{position:relative;flex:0 0 28px;height:82px;border-radius:0 0 5px 5px;border:1px solid #aeb8b1;background:#fff}.jwt-piano-key.black{height:52px;flex-basis:18px;margin:0 -9px;z-index:2;background:#202923;border-color:#080d0a}.jwt-piano-key.played.white{background:#d6b66f}.jwt-piano-key.played.black{background:#9cbac6}.jwt-piano-key small{position:absolute;bottom:3px;left:2px;font-size:8px;color:#28352d}.jwt-piano-key.black small{color:#fff}.jwt-piano-keys+.hint{margin-top:8px}
 
+
+#jwtWaveform{display:block;width:100%;height:150px;border-radius:12px;cursor:crosshair;background:#17251f;touch-action:pan-y}.jwt-audio-file{font-weight:800;color:#d6b66f;overflow-wrap:anywhere}.jwt-audio-time{display:flex;justify-content:space-between;color:#c6d4cc;font-size:11px;margin-top:5px}.jwt-audio-controls{margin-top:12px}.jwt-speed-label,.jwt-loop-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:#c6d4cc}.jwt-speed-label select{padding:7px}.jwt-loop-toggle input{width:auto}.jwt-cue-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.jwt-cue-head strong{color:#d6b66f}.jwt-cue-list{display:grid;gap:7px;margin-top:10px}.jwt-cue{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.14)}.jwt-cue-time{font-size:11px;color:#17251f;background:#d6b66f;white-space:nowrap}.jwt-cue>div{min-width:0;flex:1}.jwt-cue strong,.jwt-cue span{display:block;overflow-wrap:anywhere}.jwt-cue strong{color:#d6b66f}.jwt-cue span{font-size:12px;color:#c6d4cc}.jwt-cue button.danger{padding:5px 10px}@media(max-width:560px){.jwt-cue-head{align-items:flex-start;flex-direction:column}.jwt-audio-controls>*{flex:1}}
+
 </style>
 </head>
 <body>
@@ -83,6 +86,26 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 <div class="row"><input id="audioUpload" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm"><button class="primary" id="transcribeUpload">Analyse uploaded audio</button></div>
 <div class="status" id="uploadStatus" aria-live="polite">Choose an audio file to begin. MIDI and microphone capture remain available.</div>
 <div class="status" id="uploadProgress" hidden></div>
+</section>
+
+<section class="panel" id="jwtAudioDesk">
+<h2>Audio waveform & section practice</h2>
+<p class="hint">Listen to the uploaded recording, scrub the waveform, slow it down, and loop a selected passage. Add timestamped chord/lyric cues that jump to the exact moment.</p>
+<div class="jwt-audio-file" id="jwtAudioFileName">No recording loaded yet</div>
+<audio id="jwtAudioPlayer" controls preload="metadata" style="width:100%;margin:10px 0"></audio>
+<canvas id="jwtWaveform" width="1200" height="150" aria-label="Audio waveform; tap to seek"></canvas>
+<div class="jwt-audio-time"><span id="jwtAudioCurrent">00:00</span><span id="jwtAudioDuration">00:00</span></div>
+<div class="row jwt-audio-controls">
+<button id="jwtPlayPause" class="primary">Play</button>
+<label class="jwt-speed-label">Speed <select id="jwtPlaybackSpeed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+<button id="jwtSetLoopA">Set loop start A</button><button id="jwtSetLoopB">Set loop end B</button>
+<label class="jwt-loop-toggle"><input id="jwtLoopEnabled" type="checkbox"> Repeat A–B</label>
+<button id="jwtClearLoop">Clear loop</button>
+</div>
+<div class="status" id="jwtLoopStatus">Loop markers not set.</div>
+<div class="jwt-cue-head"><strong>Timed chord & lyric cues</strong><button id="jwtAddCue">+ Add cue at current time</button></div>
+<p class="hint">Each cue stores a playback timestamp, chord and lyric line. Tap a cue to jump to it.</p>
+<div id="jwtCueList" class="jwt-cue-list"><div class="hint">Load audio and add your first cue.</div></div>
 </section>
 
 <section class="panel">
@@ -210,6 +233,44 @@ function initialiseManual(){
 }
 initialiseManual();
 
+/* Waveform player, A/B loop and time-coded musical cues */
+let jwtAudioUrl=null,jwtWaveData=null,jwtLoopA=null,jwtLoopB=null,jwtCues=[];
+const audio=$("jwtAudioPlayer"),wave=$("jwtWaveform"),waveCtx=wave.getContext("2d");
+function fmtTime(s){if(!Number.isFinite(s))return "00:00";return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");}
+function drawWaveform(){
+ const w=wave.width,h=wave.height;waveCtx.clearRect(0,0,w,h);waveCtx.fillStyle="#17251f";waveCtx.fillRect(0,0,w,h);
+ if(!jwtWaveData){waveCtx.fillStyle="#c6d4cc";waveCtx.font="18px Arial";waveCtx.fillText("Upload audio to view waveform",24,78);return;}
+ const mid=h/2,step=Math.max(1,Math.floor(jwtWaveData.length/w));
+ waveCtx.strokeStyle="#d6b66f";waveCtx.lineWidth=1;waveCtx.beginPath();
+ for(let x=0;x<w;x++){let lo=1,hi=-1;for(let j=0;j<step;j++){const v=jwtWaveData[x*step+j]||0;lo=Math.min(lo,v);hi=Math.max(hi,v);}waveCtx.moveTo(x,mid+lo*mid*.88);waveCtx.lineTo(x,mid+hi*mid*.88);}waveCtx.stroke();
+ if(audio.duration){const x=audio.currentTime/audio.duration*w;waveCtx.fillStyle="rgba(156,186,198,.9)";waveCtx.fillRect(x,0,2,h);}
+ if(jwtLoopA!==null&&jwtLoopB!==null&&audio.duration){waveCtx.fillStyle="rgba(214,182,111,.15)";waveCtx.fillRect(jwtLoopA/audio.duration*w,0,(jwtLoopB-jwtLoopA)/audio.duration*w,h);waveCtx.strokeStyle="#d6b66f";waveCtx.strokeRect(jwtLoopA/audio.duration*w,1,(jwtLoopB-jwtLoopA)/audio.duration*w,h-2);}
+}
+async function loadAudioForDesk(file){
+ if(jwtAudioUrl)URL.revokeObjectURL(jwtAudioUrl);
+ jwtAudioUrl=URL.createObjectURL(file);audio.src=jwtAudioUrl;$("jwtAudioFileName").textContent=file.name;
+ $("jwtAudioDesk").scrollIntoView({behavior:"smooth",block:"start"});
+ try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const b=await ac.decodeAudioData(await file.arrayBuffer());const channel=b.getChannelData(0);const samples=12000,jump=Math.max(1,Math.floor(channel.length/samples));jwtWaveData=new Float32Array(Math.ceil(channel.length/jump));for(let i=0,j=0;i<channel.length;i+=jump,j++)jwtWaveData[j]=channel[i];await ac.close();drawWaveform();}catch(e){jwtWaveData=null;drawWaveform();$("jwtLoopStatus").textContent="Waveform preview unavailable for this format, but audio playback may still work.";}
+}
+wave.addEventListener("click",e=>{if(!audio.duration)return;const rect=wave.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(audio.duration,(e.clientX-rect.left)/rect.width*audio.duration));});
+$("jwtPlayPause").onclick=()=>{if(!audio.src)return;if(audio.paused)audio.play();else audio.pause();};
+$("jwtPlaybackSpeed").onchange=e=>audio.playbackRate=Number(e.target.value);
+$("jwtSetLoopA").onclick=()=>{jwtLoopA=audio.currentTime;updateLoopStatus();drawWaveform();};
+$("jwtSetLoopB").onclick=()=>{jwtLoopB=audio.currentTime;if(jwtLoopA!==null&&jwtLoopB<jwtLoopA)[jwtLoopA,jwtLoopB]=[jwtLoopB,jwtLoopA];updateLoopStatus();drawWaveform();};
+$("jwtClearLoop").onclick=()=>{jwtLoopA=jwtLoopB=null;updateLoopStatus();drawWaveform();};
+$("jwtLoopEnabled").onchange=()=>updateLoopStatus();
+function updateLoopStatus(){const valid=jwtLoopA!==null&&jwtLoopB!==null&&jwtLoopB>jwtLoopA;$("jwtLoopEnabled").disabled=!valid;$("jwtLoopStatus").textContent=valid?"A "+fmtTime(jwtLoopA)+" → B "+fmtTime(jwtLoopB)+($("jwtLoopEnabled").checked?" · Repeat enabled":" · Repeat ready"):"Set A and B markers in the waveform to create a practice loop.";}
+audio.addEventListener("loadedmetadata",()=>{$("jwtAudioDuration").textContent=fmtTime(audio.duration);$("jwtAudioCurrent").textContent="00:00";});
+audio.addEventListener("timeupdate",()=>{ $("jwtAudioCurrent").textContent=fmtTime(audio.currentTime);$("jwtPlayPause").textContent=audio.paused?"Play":"Pause";if($("jwtLoopEnabled").checked&&jwtLoopA!==null&&jwtLoopB!==null&&audio.currentTime>=jwtLoopB)audio.currentTime=jwtLoopA;drawWaveform();});
+audio.addEventListener("play",()=>$("jwtPlayPause").textContent="Pause");audio.addEventListener("pause",()=>$("jwtPlayPause").textContent="Play");
+function renderCues(){
+ const host=$("jwtCueList");if(!jwtCues.length){host.innerHTML='<div class="hint">No cues yet. Add one while audio is loaded.</div>';return;}
+ host.innerHTML=jwtCues.map((c,i)=>'<div class="jwt-cue"><button data-jump="'+i+'" class="jwt-cue-time">'+fmtTime(c.time)+'</button><div><strong>'+escapeHtml(c.chord||"—")+'</strong><span>'+escapeHtml(c.lyric||"")+'</span></div><button data-remove="'+i+'" class="danger">×</button></div>').join("");
+ host.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{audio.currentTime=jwtCues[Number(b.dataset.jump)].time;audio.play();});
+ host.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{jwtCues.splice(Number(b.dataset.remove),1);renderCues();});
+}
+$("jwtAddCue").onclick=()=>{if(!audio.src){$("jwtLoopStatus").textContent="Upload audio before adding timestamped cues.";return;}jwtCues.push({time:audio.currentTime,chord:$("songChords").value.trim().split(/\s+/)[0]||"",lyric:$("songLyrics").value.trim().split("\n")[0]||""});jwtCues.sort((a,b)=>a.time-b.time);renderCues();};
+
 /* Audio-file transcription, lyric/chord sheet and piano visualiser */
 let transposeOffset=0;
 function drawPiano(){
@@ -235,7 +296,7 @@ $("transposeUp").addEventListener("click",()=>transposeChords(1));
 $("transposeDown").addEventListener("click",()=>transposeChords(-1));
 $("transposeReset").addEventListener("click",()=>{if(transposeOffset)transposeChords(-transposeOffset);});
 async function analyseUploadedAudio(){
- const file=$("audioUpload").files[0];if(!file){$("uploadStatus").textContent="Choose an audio file first.";return;}
+ const file=$("audioUpload").files[0];if(!file){$("uploadStatus").textContent="Choose an audio file first.";return;}await loadAudioForDesk(file);
  if(file.size>150*1024*1024){$("uploadStatus").textContent="This file exceeds the 150 MB browser-processing limit.";return;}
  const button=$("transcribeUpload");button.disabled=true;$("uploadProgress").hidden=false;
  try{
@@ -493,7 +554,7 @@ function updateKey(){if(notes.length>=8)estimateKey();}
 $("analyseBtn").addEventListener("click",estimateKey);
 
 function save(){
- const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value};
+ const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues};
  localStorage.setItem("jwt_transcriber_v2",JSON.stringify(data));
  $("saveStatus").textContent="Saved locally on this device.";
 }
@@ -519,7 +580,7 @@ $("fileInput").addEventListener("change",async e=>{
    return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi)};
   });
   notes=clean;
-  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();
+  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();
   if(data.tempo)$("tempo").value=Math.max(40,Math.min(240,Number(data.tempo)));
   if(["treble","bass"].includes(data.clef))$("clef").value=data.clef;
   render();updateKey();$("saveStatus").textContent="Transcription imported successfully.";
