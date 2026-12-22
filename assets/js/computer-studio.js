@@ -18,7 +18,22 @@ const write=()=>localStorage.setItem(KEY,JSON.stringify({programme,slides,update
 function allowedRole(p){return ["member","music_director","admin","super_admin"].includes(String(p.role||"member").toLowerCase())}
 function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));if(name==="preview")renderPreview()}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-$("signOut").addEventListener("click",()=>signOut(auth));
+$("signOut").addEventListener("click",async()=>{
+ const button=$("signOut");
+ if(button.disabled)return;
+ button.disabled=true;
+ button.textContent="Signing out…";
+ try{
+  await signOut(auth);
+  location.replace("../login.html");
+ }catch(error){
+  button.disabled=false;
+  button.textContent="Sign out";
+  const notice=$("authNotice");
+  notice.hidden=false;
+  notice.textContent="Sign out could not be completed: "+(error?.message||"Please try again.");
+ }
+});
 $("openProjector").addEventListener("click",()=>window.open("projector.html","JWTProjection","popup=yes,width=1200,height=800"));
 function loadSongs(){const raw=[...read("jwt_songs_v1",[]),...read("jwt02_songs",[])];const seen=new Set();songs=raw.filter(s=>{const id=String(s.id||s.songId||s.title||"").trim();if(!id||seen.has(id))return false;seen.add(id);return true}).map((s,i)=>({...s,_id:String(s.id||s.songId||s.title||i),title:s.title||s.name||"Untitled song"}));renderCovers()}
 function renderCovers(){const q=$("songSearch").value.toLowerCase();const items=songs.filter(s=>(s.title+" "+(s.artist||"")+" "+(s.key||"")).toLowerCase().includes(q));if(cover){cover.destroy();cover=null}cover=window.JWT?.createCoverFlow({root:$("songCoverFlow"),items,getTitle:s=>s.title,getMeta:s=>[s.key||"",s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · "),onSelect:s=>{selectedSong=s;$("songDetails").textContent=[s.title,s.artist||"",s.key?"Key "+s.key:"",s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ")+" — "+(s.lyrics?"Lyrics available":"Song details available") ;$("addSong").disabled=false},emptyText:"No songs found in the locally available library."})}
