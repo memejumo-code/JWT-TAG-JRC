@@ -20,6 +20,14 @@ service cloud.firestore {
       return hasProfile() && profile().status == 'active';
     }
 
+    // Teacher appointment status is authoritative for teacher-only access.
+    // Appointment registry and history are written only by trusted Functions.
+    function isActiveJwtTeacher() {
+      return activeMember()
+        && exists(/databases/$(database)/documents/jwtTeachers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/jwtTeachers/$(request.auth.uid)).data.status == 'active';
+    }
+
     // Temporary migration compatibility: existing admin accounts retain
     // their current access until they are explicitly migrated.
     function isLegacyAdmin() {
@@ -361,6 +369,22 @@ service cloud.firestore {
       }
     }
 
+    // JWT TEACHER REGISTRY AND APPOINTMENT HISTORY
+    // Only the Music Director can inspect the complete registry/history.
+    // A teacher can read their own current appointment and appointment events.
+    // All changes are made through trusted callable Functions.
+    match /jwtTeachers/{teacherUid} {
+      allow read: if activeMember()
+        && (isMusicDirector() || request.auth.uid == teacherUid);
+      allow create, update, delete: if false;
+    }
+
+    match /jwtTeacherHistory/{teacherUid}/events/{eventId} {
+      allow read: if activeMember()
+        && (isMusicDirector() || request.auth.uid == teacherUid);
+      allow create, update, delete: if false;
+    }
+
     // GENERAL REHEARSAL PROGRAMMES
     // Programme and task writes are performed only by trusted Cloud Functions.
     // Members may read published programme metadata and only tasks assigned to
@@ -379,7 +403,10 @@ service cloud.firestore {
               get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)).data.status == 'published'
               && (
                 request.auth.uid in resource.data.assignedMemberUids
-                || request.auth.uid in resource.data.assignedTeacherUids
+                || (
+                  request.auth.uid in resource.data.assignedTeacherUids
+                  && isActiveJwtTeacher()
+                )
                 || (
                   profile().memberTypes is list
                   && resource.data.assignedRoles is list
@@ -398,9 +425,24 @@ service cloud.firestore {
               || (
                 exists(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId))
                 && request.auth.uid in get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId)).data.assignedTeacherUids
+                && isActiveJwtTeacher()
               )
             );
           allow create, update, delete: if false;
+
+          match /assessmentHistory/{assessmentId} {
+            allow read: if activeMember()
+              && (
+                request.auth.uid == memberUid
+                || canManageMembers()
+                || (
+                  exists(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId))
+                  && request.auth.uid in get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId)).data.assignedTeacherUids
+                  && isActiveJwtTeacher()
+                )
+              );
+            allow create, update, delete: if false;
+          }
         }
       }
     }
