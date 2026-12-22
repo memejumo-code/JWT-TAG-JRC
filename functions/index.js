@@ -96,12 +96,15 @@ export const startPersonalPractice = onCall(
   { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
     const uid = requireAuth(request);
-    await getActiveProfile(uid);
+    const profile = await getActiveProfile(uid);
     const songId = String(request.data?.songId || "").trim();
     const songTitle = String(request.data?.songTitle || "").trim().slice(0, 160);
     const role = String(request.data?.role || "").trim().slice(0, 60);
     if (!songId || !songTitle || !role) {
       throw new HttpsError("invalid-argument", "Select a song and an assigned practice role.");
+    }
+    if (!Array.isArray(profile.memberTypes) || !profile.memberTypes.includes(role)) {
+      throw new HttpsError("permission-denied", "You can practise only a role assigned to your JWT account.");
     }
 
     const songSnap = await db.collection("songs").doc(songId).get();
