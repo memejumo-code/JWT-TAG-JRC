@@ -5,6 +5,8 @@ const ASSETS = [
   './login.html',
   './register.html',
   './member-dashboard.html',
+  './personal-rehearsal.html',
+  './voice-development.html',
   './manifest.webmanifest',
   './firebase-config.js',
   './music-director/song-library.html',
