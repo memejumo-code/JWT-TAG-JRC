@@ -825,29 +825,48 @@ export const assessGeneralRehearsalTask = onCall(
     if (!programmeId || !taskId || !memberUid || !["completed", "revision"].includes(status)) {
       throw new HttpsError("invalid-argument", "Select a submitted task and a valid assessment outcome.");
     }
-    const taskRef = db.collection("rehearsalProgrammes").doc(programmeId).collection("tasks").doc(taskId);
+    const programmeRef = db.collection("rehearsalProgrammes").doc(programmeId);
+    const taskRef = programmeRef.collection("tasks").doc(taskId);
     const submissionRef = taskRef.collection("submissions").doc(memberUid);
+    const teacherRef = db.collection("jwtTeachers").doc(uid);
+    const assessmentEventRef = submissionRef.collection("assessmentHistory").doc(randomUUID());
     await db.runTransaction(async tx => {
-      const [taskSnap, submissionSnap] = await Promise.all([tx.get(taskRef), tx.get(submissionRef)]);
-      if (!taskSnap.exists || !submissionSnap.exists) {
-        throw new HttpsError("not-found", "The member submission could not be found.");
+      const isMusicDirector = assessorProfile.role === "music_director";
+      const reads = [tx.get(programmeRef), tx.get(taskRef), tx.get(submissionRef)];
+      if (!isMusicDirector) reads.push(tx.get(teacherRef));
+      const [programmeSnap, taskSnap, submissionSnap, teacherSnap] = await Promise.all(reads);
+      if (!programmeSnap.exists || programmeSnap.data()?.status !== "published" || !taskSnap.exists || !submissionSnap.exists) {
+        throw new HttpsError("not-found", "The published task or member submission could not be found.");
       }
       const task = taskSnap.data();
-      const isMusicDirector = assessorProfile.role === "music_director";
       const isAssignedTeacher = Array.isArray(task.assignedTeacherUids)
         && task.assignedTeacherUids.includes(uid);
-      if (!isMusicDirector && !isAssignedTeacher) {
-        throw new HttpsError("permission-denied", "Only the Music Director or a teacher assigned to this task can assess it.");
+      const hasActiveAppointment = isMusicDirector || (
+        Boolean(teacherSnap?.exists) && teacherSnap.data()?.status === "active"
+      );
+      if (!isMusicDirector && (!isAssignedTeacher || !hasActiveAppointment)) {
+        throw new HttpsError("permission-denied", "Only the Music Director or an actively appointed teacher assigned to this task can assess it.");
       }
-      if (submissionSnap.data()?.status !== "submitted" && submissionSnap.data()?.status !== "revision") {
+      if (!["submitted", "revision"].includes(submissionSnap.data()?.status)) {
         throw new HttpsError("failed-precondition", "Only submitted work or work awaiting revision can be assessed.");
       }
+      const assessedAt = FieldValue.serverTimestamp();
       tx.update(submissionRef, {
         status,
         feedback,
         assessedBy: uid,
-        assessedAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp()
+        assessedAt,
+        updatedAt: assessedAt
+      });
+      tx.create(assessmentEventRef, {
+        programmeId,
+        taskId,
+        memberUid,
+        assessorUid: uid,
+        assessorRole: isMusicDirector ? "music_director" : "teacher",
+        status,
+        feedback,
+        occurredAt: assessedAt
       });
       tx.create(db.collection("memberActivity").doc(memberUid).collection("events").doc(randomUUID()), {
         eventType: status === "completed" ? "general_rehearsal_task_completed" : "general_rehearsal_task_revision_requested",
@@ -857,9 +876,9 @@ export const assessGeneralRehearsalTask = onCall(
         source: "online",
         programmeId,
         taskId,
-        taskTitle: taskSnap.data()?.title || "",
-        occurredAt: FieldValue.serverTimestamp(),
-        recordedAt: FieldValue.serverTimestamp()
+        taskTitle: task.title || "",
+        occurredAt: assessedAt,
+        recordedAt: assessedAt
       });
     });
     return { assessed: true, status };
