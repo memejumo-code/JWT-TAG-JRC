@@ -335,6 +335,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // AUTHENTICATED MUSIC DIRECTOR REHEARSAL BROADCASTS
+    match /rehearsalSessions/{sessionId} {
+      allow get, list: if activeMember();
+      // All session writes and cue sequencing are performed by trusted callables.
+      allow create, update, delete: if false;
+      match /cues/{cueId} {
+        allow get, list: if activeMember();
+        allow create, update, delete: if false;
+      }
+    }
+
     // PROJECTOR PAIRING AND REMOTE CONTROL
     // Pairing codes and sessions are created/updated only by trusted
     // Firebase Functions using the Admin SDK. Clients cannot forge sessions.
