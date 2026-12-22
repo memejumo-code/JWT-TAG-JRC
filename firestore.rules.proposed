@@ -391,6 +391,20 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // PRIVATE IN-APP NOTIFICATIONS
+    // Notifications are created by trusted Cloud Functions. Owners may only
+    // mark their own notification as read; content and recipient are immutable.
+    match /notifications/{userId}/items/{notificationId} {
+      allow read: if activeMember() && request.auth.uid == userId;
+      allow create: if false;
+      allow update: if activeMember()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt'])
+        && request.resource.data.read == true
+        && request.resource.data.readAt == request.time;
+      allow delete: if false;
+    }
+
     // PRIVATE JWT POINTS LEDGER
     // Members and authorised leadership can read balances and ledger events.
     // Only trusted Cloud Functions can award points or alter balances.
