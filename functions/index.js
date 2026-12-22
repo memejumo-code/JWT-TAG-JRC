@@ -89,6 +89,95 @@ export const recordMemberSignIn = onCall(
 );
 
 /**
+ * Personal rehearsal sessions are created and completed only by the owning
+ * authenticated member. Server timestamps and duration are authoritative.
+ */
+export const startPersonalPractice = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await getActiveProfile(uid);
+    const songId = String(request.data?.songId || "").trim();
+    const songTitle = String(request.data?.songTitle || "").trim().slice(0, 160);
+    const role = String(request.data?.role || "").trim().slice(0, 60);
+    if (!songId || !songTitle || !role) {
+      throw new HttpsError("invalid-argument", "Select a song and an assigned practice role.");
+    }
+
+    const songSnap = await db.collection("songs").doc(songId).get();
+    if (!songSnap.exists || songSnap.data()?.status !== "approved") {
+      throw new HttpsError("failed-precondition", "The selected song is not currently approved.");
+    }
+
+    const sessionRef = db.collection("personalPracticeSessions").doc(uid)
+      .collection("sessions").doc(randomUUID());
+    await sessionRef.create({
+      memberUid: uid,
+      songId,
+      songTitle,
+      role,
+      status: "in_progress",
+      startedAt: FieldValue.serverTimestamp(),
+      completedAt: null,
+      durationSeconds: null,
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    return { sessionId: sessionRef.id, started: true };
+  }
+);
+
+export const finishPersonalPractice = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await getActiveProfile(uid);
+    const sessionId = String(request.data?.sessionId || "").trim();
+    if (!sessionId || sessionId.length > 128) {
+      throw new HttpsError("invalid-argument", "A valid practice session is required.");
+    }
+
+    const sessionRef = db.collection("personalPracticeSessions").doc(uid)
+      .collection("sessions").doc(sessionId);
+    let durationSeconds = 0;
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(sessionRef);
+      if (!snap.exists || snap.data()?.memberUid !== uid) {
+        throw new HttpsError("not-found", "Practice session not found.");
+      }
+      const data = snap.data();
+      if (data.status !== "in_progress" || !data.startedAt) {
+        throw new HttpsError("failed-precondition", "This practice session is already finished.");
+      }
+      durationSeconds = Math.max(0, Math.floor((Date.now() - data.startedAt.toMillis()) / 1000));
+      tx.update(sessionRef, {
+        status: "completed",
+        completedAt: FieldValue.serverTimestamp(),
+        durationSeconds
+      });
+      tx.create(
+        db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()),
+        {
+          eventType: "personal_practice_completed",
+          actorUid: uid,
+          visibility: "leadership_summary",
+          source: "online",
+          sessionId,
+          songId: data.songId,
+          songTitle: data.songTitle,
+          role: data.role,
+          durationSeconds,
+          occurredAt: FieldValue.serverTimestamp(),
+          recordedAt: FieldValue.serverTimestamp()
+        }
+      );
+    });
+
+    return { completed: true, durationSeconds };
+  }
+);
+
+/**
  * Projector signs in with its own active JWT account and requests a short-lived
  * pairing code. Only the hash is used as the Firestore document ID.
  */
