@@ -296,8 +296,8 @@ $("transposeUp").addEventListener("click",()=>transposeChords(1));
 $("transposeDown").addEventListener("click",()=>transposeChords(-1));
 $("transposeReset").addEventListener("click",()=>{if(transposeOffset)transposeChords(-transposeOffset);});
 async function analyseUploadedAudio(){
- const file=$("audioUpload").files[0];if(!file){$("uploadStatus").textContent="Choose an audio file first.";return;}await loadAudioForDesk(file);
- if(file.size>150*1024*1024){$("uploadStatus").textContent="This file exceeds the 150 MB browser-processing limit.";return;}
+ const file=$("audioUpload").files[0];if(!file){$("uploadStatus").textContent="Choose an audio file first.";return;}
+ if(file.size>150*1024*1024){$("uploadStatus").textContent="This file exceeds the 150 MB browser-processing limit.";return;}await loadAudioForDesk(file);
  const button=$("transcribeUpload");button.disabled=true;$("uploadProgress").hidden=false;
  try{
   $("uploadStatus").textContent="Loading audio locally…";$("uploadProgress").textContent="Decoding "+file.name;
@@ -594,6 +594,8 @@ try{
   notes=saved.notes.filter(n=>Number.isInteger(n.midi)&&n.midi>=24&&n.midi<=96&&[1,2,4,8,16].includes(Number(n.duration)));
   if(saved.tempo)$("tempo").value=saved.tempo;
   if(["treble","bass"].includes(saved.clef))$("clef").value=saved.clef;
+  $("songLyrics").value=String(saved.lyrics||"");$("songChords").value=String(saved.chords||"");refreshMusicSheet();
+  jwtCues=Array.isArray(saved.cues)?saved.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0&&c.time<=86400).slice(0,500):[];renderCues();
  }
 }catch(e){}
 render();
