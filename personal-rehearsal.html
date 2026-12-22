@@ -13,20 +13,22 @@ main{max-width:950px;margin:auto;padding:20px 16px 48px}.top{display:flex;justif
 <main>
 <header class="top"><div><div class="brand">JWT · JERUSALEM WORSHIP TEAM</div><div class="muted">PERSONAL REHEARSAL · PRIVATE DEVELOPMENT</div></div><div class="row"><a href="member-dashboard.html">Member dashboard</a><button id="signOut">Sign out</button></div></header>
 <section class="panel"><h1>Personal Rehearsal</h1><p class="muted">Practise independently, record your sessions and follow your own development. Your personal rehearsal history is visible only to you. Leaders may receive limited activity summaries for encouragement; this page does not share recordings.</p></section>
-<section class="panel"><h2>Start a practice session</h2><div class="row"><div><label for="songSelect">Approved song</label><select id="songSelect"><option value="">Loading approved songs…</option></select></div><div><label for="roleSelect">Practice role</label><select id="roleSelect"><option value="">Loading your assigned roles…</option></select></div></div><p class="muted">Choose the song and the part you intend to practise. Keep this page open while practising so the session duration can be measured.</p><div class="row"><button id="startBtn" class="primary">Start practice</button><button id="finishBtn" disabled>Finish session</button></div><div id="activeStatus" class="status" style="margin-top:12px" role="status">No active practice session.</div></section>
+<section class="panel"><h2>Start a practice session</h2><div class="row"><div><label for="songSelect">Approved song</label><select id="songSelect"><option value="">Loading approved songs…</option></select></div><div><label for="roleSelect">Practice role</label><select id="roleSelect"><option value="">Loading your assigned roles…</option></select></div></div><p class="muted">Choose the song and the part you intend to practise. Keep this page open while practising so the session duration can be measured.</p><div class="row"><button id="startBtn" class="primary">Start practice</button><button id="finishBtn" disabled>Finish session</button></div><div id="activeStatus" class="status" style="margin-top:12px" role="status">No active practice session.</div><div id="partGuide" class="status" style="margin-top:12px">Select a song and practice part to view its available material.</div></section>
 <section class="panel"><h2>My progress</h2><div id="summary" class="status">Loading your personal practice history…</div><h3>Practice history</h3><div id="history"><p class="muted">Loading…</p></div></section>
 <section class="panel"><h2>Privacy and recording</h2><p class="muted">Practice session history is private to your account. Voice recording and deliberate sharing with a teacher will be added as a separate feature with explicit consent and secure file access. Do not upload private recordings through public links.</p></section>
 </main>
 <script type="module">
 import{auth,db}from"./firebase-config.js";
 import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{collection,query,where,onSnapshot,getDocs,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{collection,query,where,onSnapshot,getDocs,getDoc,doc,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 const $=id=>document.getElementById(id);const functions=getFunctions(undefined,"africa-south1");
 const startPractice=httpsCallable(functions,"startPersonalPractice"),finishPractice=httpsCallable(functions,"finishPersonalPractice");
-let user=null,activeSessionId=null,stopHistory=null;
+let user=null,activeSessionId=null,stopHistory=null,approvedSongs=[];
 const roleLabels={soprano:"Soprano",alto:"Alto",tenor:"Tenor",bass:"Bass",keyboard:"Keyboard / Piano",guitar:"Guitar",drums:"Drums",lead:"General melody",other:"Other",vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer"};
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderPartGuide(){const song=approvedSongs.find(x=>x.id===$("songSelect").value),role=$("roleSelect").value,box=$("partGuide");if(!song){box.textContent="Select a song and practice part to view its available material.";return;}const part=song.parts?.[role]||(role==="lead"?song.melody:null);if(part&&Array.isArray(part.notes)&&part.notes.length){const names=part.notes.map(n=>{const midi=Number(n.midi);return Number.isInteger(midi)&&midi>=0?["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][((midi%12)+12)%12]+(Math.floor(midi/12)-1):""}).filter(Boolean);box.textContent=(roleLabels[role]||role)+" part · "+names.length+" reference notes · "+(part.tempo||song.bpm||"Tempo not set")+" BPM · "+(part.clef||"") +" clef\\n"+names.join(" · ");}else{const available=Object.keys(song.parts||{}).map(x=>roleLabels[x]||x);box.textContent="No transcribed note sequence is saved for "+(roleLabels[role]||role)+" in this song yet."+(available.length?" Available parts: "+available.join(", "):"");}}
+$("songSelect").addEventListener("change",renderPartGuide);$("roleSelect").addEventListener("change",renderPartGuide);
 function fmtDuration(n){n=Math.max(0,Number(n)||0);const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?h+"h "+m+"m":m+"m "+s+"s";}
 function fmtDate(v){try{return v?.toDate?v.toDate().toLocaleString(): "Date pending";}catch{return "Date pending";}}
 $("signOut").addEventListener("click",async()=>{await signOut(auth);location.replace("login.html");});
@@ -54,8 +56,9 @@ onAuthStateChanged(auth,async u=>{
   $("roleSelect").innerHTML=roles.length?roles.map(x=>'<option value="'+esc(x)+'">'+esc(roleLabels[x])+'</option>').join(""):'<option value="">No practice role assigned</option>';
   if(!roles.length)$("activeStatus").textContent="Your practice roles have not been assigned. Please contact the Music Director.";
   const songsSnap=await getDocs(query(collection(db,"songs"),where("status","==","approved")));
-  const songs=songsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.title||"").localeCompare(b.title||""));
-  $("songSelect").innerHTML='<option value="">Choose a song</option>'+songs.map(s=>'<option value="'+esc(s.id)+'" data-title="'+esc(s.title||"Untitled song")+'">'+esc(s.title||"Untitled song")+'</option>').join("");
+  approvedSongs=songsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.title||"").localeCompare(b.title||""));
+  $("songSelect").innerHTML='<option value="">Choose a song</option>'+approvedSongs.map(s=>'<option value="'+esc(s.id)+'" data-title="'+esc(s.title||"Untitled song")+'">'+esc(s.title||"Untitled song")+'</option>').join("");
+  renderPartGuide();
   const historyQuery=query(collection(db,"personalPracticeSessions",u.uid,"sessions"),orderBy("startedAt","desc"),limit(100));
   stopHistory=onSnapshot(historyQuery,snap=>{
    const items=snap.docs.map(d=>({id:d.id,...d.data()}));const completed=items.filter(x=>x.status==="completed");
