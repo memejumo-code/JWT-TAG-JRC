@@ -502,3 +502,212 @@ export const manageMusicDirector = onCall(
     };
   }
 );
+
+
+
+/**
+ * General rehearsal programmes are published by the Music Director.
+ * Tasks can be assigned to named members, ministry roles, or both.
+ * Individual progress and assessment records are stored per member.
+ */
+export const createGeneralRehearsalProgramme = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await requireMusicDirector(uid);
+    const title = String(request.data?.title || "").trim().slice(0, 120);
+    const description = String(request.data?.description || "").trim().slice(0, 1200);
+    const tasks = Array.isArray(request.data?.tasks) ? request.data.tasks : [];
+    if (!title || !tasks.length || tasks.length > 30) {
+      throw new HttpsError("invalid-argument", "Enter a programme title and between 1 and 30 tasks.");
+    }
+
+    const prepared = [];
+    const memberIds = new Set();
+    for (const item of tasks) {
+      const taskTitle = String(item?.title || "").trim().slice(0, 120);
+      const taskDescription = String(item?.description || "").trim().slice(0, 1200);
+      const assignedMemberUids = [...new Set(
+        (Array.isArray(item?.assignedMemberUids) ? item.assignedMemberUids : [])
+          .map(value => String(value).trim()).filter(Boolean)
+      )].slice(0, 50);
+      const assignedRoles = [...new Set(
+        (Array.isArray(item?.assignedRoles) ? item.assignedRoles : [])
+          .map(value => String(value).trim()).filter(Boolean)
+      )].slice(0, 12);
+      const songId = String(item?.songId || "").trim();
+      const dueAtMs = item?.dueAt ? Date.parse(item.dueAt) : null;
+      if (!taskTitle || (!assignedMemberUids.length && !assignedRoles.length)) {
+        throw new HttpsError("invalid-argument", "Every task needs a title and at least one member or role assignment.");
+      }
+      if (item?.dueAt && (!Number.isFinite(dueAtMs) || dueAtMs <= 0)) {
+        throw new HttpsError("invalid-argument", "A task contains an invalid deadline.");
+      }
+      assignedMemberUids.forEach(id => memberIds.add(id));
+      let songTitle = "";
+      if (songId) {
+        const songSnap = await db.collection("songs").doc(songId).get();
+        if (!songSnap.exists || songSnap.data()?.status !== "approved") {
+          throw new HttpsError("failed-precondition", "A selected song is not currently approved.");
+        }
+        songTitle = String(songSnap.data()?.title || "Approved song").slice(0, 160);
+      }
+      prepared.push({
+        title: taskTitle,
+        description: taskDescription,
+        songId: songId || null,
+        songTitle,
+        assignedMemberUids,
+        assignedRoles,
+        dueAt: dueAtMs ? Timestamp.fromMillis(dueAtMs) : null
+      });
+    }
+
+    if (memberIds.size) {
+      const ids = [...memberIds];
+      for (let i = 0; i < ids.length; i += 10) {
+        const snapshots = await db.getAll(...ids.slice(i, i + 10).map(id => db.collection("users").doc(id)));
+        snapshots.forEach(snap => {
+          if (!snap.exists || snap.data()?.status !== "active" || snap.data()?.deviceType === "projector") {
+            throw new HttpsError("failed-precondition", "Every individually assigned account must be an active JWT member.");
+          }
+        });
+      }
+    }
+
+    const programmeRef = db.collection("rehearsalProgrammes").doc();
+    const batch = db.batch();
+    batch.create(programmeRef, {
+      title,
+      description,
+      status: "published",
+      createdBy: uid,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      taskCount: prepared.length
+    });
+    prepared.forEach(task => {
+      const taskRef = programmeRef.collection("tasks").doc();
+      batch.create(taskRef, {
+        ...task,
+        programmeId: programmeRef.id,
+        createdAt: FieldValue.serverTimestamp()
+      });
+    });
+    batch.create(db.collection("auditLogs").doc(randomUUID()), {
+      actorUid: uid,
+      action: "GENERAL_REHEARSAL_PROGRAMME_PUBLISHED",
+      target: "rehearsalProgrammes/" + programmeRef.id,
+      details: { title, taskCount: prepared.length },
+      createdAt: FieldValue.serverTimestamp()
+    });
+    await batch.commit();
+    return { programmeId: programmeRef.id, taskCount: prepared.length, published: true };
+  }
+);
+
+export const setGeneralRehearsalTaskProgress = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    const profile = await getActiveProfile(uid);
+    const programmeId = String(request.data?.programmeId || "").trim();
+    const taskId = String(request.data?.taskId || "").trim();
+    const status = String(request.data?.status || "").trim();
+    const note = String(request.data?.note || "").trim().slice(0, 1200);
+    if (!programmeId || !taskId || !["practising", "submitted"].includes(status)) {
+      throw new HttpsError("invalid-argument", "A valid task and progress status are required.");
+    }
+    const programmeRef = db.collection("rehearsalProgrammes").doc(programmeId);
+    const taskRef = programmeRef.collection("tasks").doc(taskId);
+    const submissionRef = taskRef.collection("submissions").doc(uid);
+    await db.runTransaction(async tx => {
+      const [programmeSnap, taskSnap, submissionSnap] = await Promise.all([
+        tx.get(programmeRef), tx.get(taskRef), tx.get(submissionRef)
+      ]);
+      if (!programmeSnap.exists || programmeSnap.data()?.status !== "published" || !taskSnap.exists) {
+        throw new HttpsError("not-found", "This published rehearsal task could not be found.");
+      }
+      const task = taskSnap.data();
+      const byMember = Array.isArray(task.assignedMemberUids) && task.assignedMemberUids.includes(uid);
+      const memberTypes = Array.isArray(profile.memberTypes) ? profile.memberTypes : [];
+      const byRole = Array.isArray(task.assignedRoles) && task.assignedRoles.some(role => memberTypes.includes(role));
+      if (!byMember && !byRole) {
+        throw new HttpsError("permission-denied", "This task is not assigned to your account or ministry role.");
+      }
+      if (submissionSnap.exists && ["completed"].includes(submissionSnap.data()?.status)) {
+        throw new HttpsError("failed-precondition", "This task has already been assessed as completed.");
+      }
+      const data = {
+        memberUid: uid,
+        status,
+        note,
+        updatedAt: FieldValue.serverTimestamp()
+      };
+      if (!submissionSnap.exists) data.createdAt = FieldValue.serverTimestamp();
+      if (status === "submitted") data.submittedAt = FieldValue.serverTimestamp();
+      tx.set(submissionRef, data, { merge: true });
+      if (status === "submitted") {
+        tx.create(db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()), {
+          eventType: "general_rehearsal_task_submitted",
+          actorUid: uid,
+          visibility: "leadership_summary",
+          source: "online",
+          programmeId,
+          taskId,
+          taskTitle: task.title,
+          occurredAt: FieldValue.serverTimestamp(),
+          recordedAt: FieldValue.serverTimestamp()
+        });
+      }
+    });
+    return { saved: true, status };
+  }
+);
+
+export const assessGeneralRehearsalTask = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    await requireMusicDirector(uid);
+    const programmeId = String(request.data?.programmeId || "").trim();
+    const taskId = String(request.data?.taskId || "").trim();
+    const memberUid = String(request.data?.memberUid || "").trim();
+    const status = String(request.data?.status || "").trim();
+    const feedback = String(request.data?.feedback || "").trim().slice(0, 1200);
+    if (!programmeId || !taskId || !memberUid || !["completed", "revision"].includes(status)) {
+      throw new HttpsError("invalid-argument", "Select a submitted task and a valid assessment outcome.");
+    }
+    const taskRef = db.collection("rehearsalProgrammes").doc(programmeId).collection("tasks").doc(taskId);
+    const submissionRef = taskRef.collection("submissions").doc(memberUid);
+    await db.runTransaction(async tx => {
+      const [taskSnap, submissionSnap] = await Promise.all([tx.get(taskRef), tx.get(submissionRef)]);
+      if (!taskSnap.exists || !submissionSnap.exists) {
+        throw new HttpsError("not-found", "The member submission could not be found.");
+      }
+      if (submissionSnap.data()?.status !== "submitted" && submissionSnap.data()?.status !== "revision") {
+        throw new HttpsError("failed-precondition", "Only submitted work or work awaiting revision can be assessed.");
+      }
+      tx.update(submissionRef, {
+        status,
+        feedback,
+        assessedBy: uid,
+        assessedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+      tx.create(db.collection("memberActivity").doc(memberUid).collection("events").doc(randomUUID()), {
+        eventType: status === "completed" ? "general_rehearsal_task_completed" : "general_rehearsal_task_revision_requested",
+        actorUid: uid,
+        memberUid,
+        visibility: "leadership_summary",
+        source: "online",
+        programmeId,
+        taskId,
+        taskTitle: taskSnap.data()?.title || "",
+        occurredAt: FieldValue.serverTimestamp(),
+        recordedAt: FieldValue.serverTimestamp()
+      });
+    });
+    return { assessed: true, status };
+  }
+);
