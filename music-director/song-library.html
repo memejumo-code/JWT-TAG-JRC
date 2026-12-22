@@ -162,6 +162,13 @@ body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #
 <div class="field"><label>CATEGORY</label><select id="category"><option>Worship</option><option>Praise</option><option>Hymn</option><option>Communion</option><option>Offering</option><option>Special</option><option>Other</option></select></div>
 </div>
 
+<div class="panel" id="transcriberImportPanel">
+<h3>Musical Transcriber hand-off</h3>
+<p class="hint">Load the saved transcription from this device. Tempo and estimated key are offered as draft values; review and confirm the key before saving the official song.</p>
+<div class="actions"><button type="button" id="loadTranscription">Load Transcriber Data</button></div>
+<p class="hint" id="transcriberImportStatus" role="status">No transcription loaded.</p>
+</div>
+
 <div class="field">
 <label>LYRICS — add section headings in square brackets</label>
 <textarea id="lyrics" placeholder="[Verse 1]&#10;Write lyric line here&#10;[Chorus]&#10;Write chorus here"></textarea>
@@ -635,6 +642,23 @@ showPreview(song,song.layout,'editor');
 /* Main navigation */
 document.querySelectorAll('[data-tab]').forEach(button=>{
 button.onclick=()=>page(button.dataset.tab);
+});
+$('loadTranscription').addEventListener('click',()=>{
+try{
+const data=JSON.parse(localStorage.getItem('jwt_transcriber_v2')||'null');
+if(!data||!Array.isArray(data.notes)||!data.notes.length)throw new Error('No saved transcription was found on this device. Save a melody in Musical Transcriber first.');
+const tempo=Number(data.tempo);
+if(Number.isFinite(tempo)&&tempo>=40&&tempo<=240)$('bpm').value=String(Math.round(tempo));
+const estimate=String(data.estimatedKey||'').trim();
+let keyMessage='Tempo loaded. No saved key estimate was available; choose the key manually.';
+const match=estimate.match(/^(.+?)\s+(major|minor)$/i);
+if(match){
+const option=Array.from($('key').options).find(item=>item.value===match[1]||item.value===match[1].replace('♯','#'));
+if(option){$('key').value=option.value;keyMessage='Suggested key: '+estimate+(Number.isFinite(Number(data.keyConfidence))?' · confidence indicator '+Number(data.keyConfidence)+'%':'')+'. Verify against the full song and chords.';}
+else keyMessage='Tempo loaded. Suggested key '+estimate+' is not an available selector option; choose the key manually.';
+}
+$('transcriberImportStatus').textContent='Transcription loaded ('+data.notes.length+' notes). '+keyMessage+' Lyrics and chords were not imported.';
+}catch(error){$('transcriberImportStatus').textContent=error.message;}
 });
 $('new').onclick=fresh;
 $('cancel').onclick=()=>page('library');
