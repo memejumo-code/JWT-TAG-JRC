@@ -963,9 +963,9 @@ export const getPracticeActivitySummary = onCall(
     const summaries = await Promise.all(visibleMemberUids.map(async memberUid => {
       const member = activeProfiles.get(memberUid) || {};
       const eventsSnap = await db.collection("memberActivity").doc(memberUid)
-        .collection("events").where("visibility", "==", "leadership_summary")
-        .orderBy("occurredAt", "desc").limit(250).get();
-      const events = eventsSnap.docs.map(item => item.data());
+        .collection("events").orderBy("occurredAt", "desc").limit(250).get();
+      const events = eventsSnap.docs.map(item => item.data())
+        .filter(item => item.visibility === "leadership_summary");
       const practice = events.filter(item => item.eventType === "personal_practice_completed");
       const assessments = events.filter(item => [
         "general_rehearsal_task_completed", "general_rehearsal_task_revision_requested"
