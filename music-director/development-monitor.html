@@ -9,12 +9,13 @@
 </main><script type="module">
 import{auth,db}from"../firebase-config.js";
 import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 import{collection,doc,getDoc,getDocs,query,where,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);let all=[];
 const roleNames={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",projector_operator:"Projector Operator",other:"Other"};
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function fmt(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+"h "+m+"m":m+"m";}
-function date(v){return v?.toDate?v.toDate().toLocaleString():"Not recorded";}
+function date(v){if(!v)return"Not recorded";const d=v?.toDate?v.toDate():new Date(v);return Number.isNaN(d.getTime())?"Not recorded":d.toLocaleString();}
 function render(){
  const term=$("search").value.trim().toLowerCase(),filter=$("filter").value,cutoff=Date.now()-30*86400000;
  const shown=all.filter(m=>{const recent=m.lastPracticeMs>=cutoff,none=!m.sessionCount;return(!term||(m.name+" "+m.email+" "+m.roles.join(" ")).toLowerCase().includes(term))&&(filter==="all"||(filter==="practised"&&recent)||(filter==="inactive"&&!recent&&!none)||(filter==="never"&&none));});
@@ -23,21 +24,14 @@ function render(){
 async function load(){
  $("refresh").disabled=true;$("updated").textContent="Refreshing…";
  try{
-  const users=await getDocs(query(collection(db,"users"),where("status","==","active")));
-  const records=await Promise.all(users.docs.map(async d=>{
-   const p=d.data();let events=[];
-   try{const snap=await getDocs(query(collection(db,"memberActivity",d.id,"events"),orderBy("occurredAt","desc"),limit(250)));events=snap.docs.map(x=>x.data());}
-   catch(e){console.warn("Activity unavailable for member",d.id,e);}
-   const practice=events.filter(x=>x.eventType==="personal_practice_completed");
-   const assessments=events.filter(x=>["general_rehearsal_task_completed","general_rehearsal_task_revision_requested"].includes(x.eventType));
-   const rated=assessments.filter(x=>Number.isInteger(x.performanceRating)&&x.performanceRating>=1&&x.performanceRating<=5);
-   const duration=practice.reduce((sum,x)=>sum+(Number(x.durationSeconds)||0),0),latest=practice[0]||null;const roleTotals=new Map();for(const x of practice){const role=String(x.role||"Unspecified");const item=roleTotals.get(role)||{role,count:0,duration:0};item.count++;item.duration+=Number(x.durationSeconds)||0;roleTotals.set(role,item);}const practiceByRole=[...roleTotals.values()].sort((a,b)=>b.count-a.count||a.role.localeCompare(b.role));
-   return{uid:d.id,name:p.displayName||p.name||"JWT Member",email:p.email||"",roles:Array.isArray(p.memberTypes)?p.memberTypes:[],lastSignInAt:p.lastSignInAt||null,sessionCount:practice.length,duration,practiceByRole,lastPracticeAt:latest?.occurredAt||null,lastPracticeMs:latest?.occurredAt?.toMillis?.()||0,taskCompleted:assessments.filter(x=>x.eventType==="general_rehearsal_task_completed").length,revisionRequested:assessments.filter(x=>x.eventType==="general_rehearsal_task_revision_requested").length,assessmentCount:assessments.length,averageRating:rated.length?rated.reduce((sum,x)=>sum+x.performanceRating,0)/rated.length:0,teacherAssessments:assessments.filter(x=>x.assessorRole==="teacher").length,mdAssessments:assessments.filter(x=>x.assessorRole==="music_director").length};
-  }));
-  all=records.sort((a,b)=>a.name.localeCompare(b.name));
-  const totalSessions=all.reduce((s,m)=>s+m.sessionCount,0),totalDuration=all.reduce((s,m)=>s+m.duration,0),cutoff=Date.now()-30*86400000;
-  $("total").textContent=all.length;$("active").textContent=all.filter(m=>m.lastPracticeMs>=cutoff).length;$("sessions").textContent=totalSessions;$("hours").textContent=fmt(totalDuration);$("updated").textContent="Updated "+new Date().toLocaleTimeString();render();
- }catch(e){$("members").innerHTML='<div class="empty">Could not load member activity: '+esc(e.message||e)+'</div>';$("updated").textContent="Load failed";}
+  const getSummary=httpsCallable(getFunctions(),"getPracticeActivitySummary");
+  const response=await getSummary({});
+  const data=response.data||{};
+  all=(Array.isArray(data.members)?data.members:[]).map(m=>({...m,roles:Array.isArray(m.roles)?m.roles:[],practiceByRole:Array.isArray(m.practiceByRole)?m.practiceByRole:[]})).sort((a,b)=>a.name.localeCompare(b.name));
+  const totalSessions=all.reduce((sum,m)=>sum+(Number(m.sessionCount)||0),0),totalDuration=all.reduce((sum,m)=>sum+(Number(m.duration)||0),0),cutoff=Date.now()-30*86400000;
+  $("total").textContent=all.length;$("active").textContent=all.filter(m=>Number(m.lastPracticeMs)>=cutoff).length;$("sessions").textContent=totalSessions;$("hours").textContent=fmt(totalDuration);
+  $("updated").textContent="Updated "+new Date().toLocaleTimeString()+(data.scope==="assigned_teacher"?" · Assigned members only":" · Leadership overview");render();
+ }catch(e){$("members").innerHTML='<div class="empty">Could not load authorised activity summary: '+esc(e.message||e)+'</div>';$("updated").textContent="Load failed";}
  finally{$("refresh").disabled=false;}
 }
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
