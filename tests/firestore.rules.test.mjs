@@ -741,6 +741,18 @@ test("general rehearsal programme access is scoped to active members and assigne
 test("general rehearsal submissions are visible only to their owner, leadership and assigned assessors", async () => {
   await testEnv.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
+    await setDoc(doc(db, "users", "teacher-1"), {
+      displayName: "Teacher",
+      role: "member",
+      status: "active",
+      memberTypes: []
+    });
+    await setDoc(doc(db, "users", "role-member"), {
+      displayName: "Other Active Member",
+      role: "member",
+      status: "active",
+      memberTypes: ["vocalist"]
+    });
     await setDoc(doc(db, "rehearsalProgrammes", "programme-2"), {
       title: "Choir Practice", status: "published"
     });
