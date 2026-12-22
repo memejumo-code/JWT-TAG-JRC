@@ -9,62 +9,63 @@
 :root{color-scheme:dark;--bg:#0b1714;--panel:#142721;--panel2:#1b332b;--line:#2d4b40;--text:#eff8f2;--muted:#a9c0b2;--accent:#8bd3a7;--warn:#f2c879}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1714,#10241d 55%,#14271f);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
 main{max-width:1100px;margin:auto;padding:28px 18px 56px}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}.brand{font-size:13px;letter-spacing:.16em;color:var(--accent);font-weight:800}.status{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}
-h1{font-size:clamp(28px,5vw,42px);margin:18px 0 5px;letter-spacing:-.03em}.sub{color:var(--muted);max-width:720px;margin:0 0 24px}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{background:rgba(20,39,33,.94);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #0002}.panel h2{font-size:18px;margin:0 0 14px}.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.version{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:105px}.version strong{display:block;font-size:18px}.version small{display:block;color:var(--muted);margin:3px 0 10px}.pill{display:inline-block;font-size:11px;border-radius:99px;padding:3px 8px;background:#254637;color:#bce9ca}.pill.lock{background:#493b22;color:#f6d89e}
+h1{font-size:clamp(28px,5vw,42px);margin:18px 0 5px;letter-spacing:-.03em}.sub{color:var(--muted);max-width:760px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:rgba(20,39,33,.94);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #0002}.panel h2{font-size:18px;margin:0 0 14px}.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.version{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:95px}.version strong{display:block;font-size:18px}.version small{display:block;color:var(--muted);margin:3px 0 9px}.pill{display:inline-block;font-size:11px;border-radius:99px;padding:3px 8px;background:#254637;color:#bce9ca}.pill.lock{background:#493b22;color:#f6d89e}
 label{display:block;color:var(--muted);font-size:12px;margin:12px 0 5px}select,input{width:100%;background:#0e1e18;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
-.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.preview{margin-top:15px;background:#0c1a15;border:1px dashed #3b5d4d;border-radius:13px;padding:20px;min-height:155px;color:var(--muted);display:grid;place-items:center;text-align:center}
+.controls{display:grid;grid-template-columns:1.4fr .7fr .7fr .7fr;gap:9px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button,.linkbtn{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#10251b;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#284638;color:var(--text);border:1px solid var(--line)}
 .note{font-size:13px;color:var(--muted);margin:12px 0 0}.warning{border-left:3px solid var(--warn);padding:10px 12px;background:#342b1b;border-radius:8px;color:#f4dfb5;font-size:13px;margin-top:14px}
-button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#10251b;font-weight:750;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.secondary{background:#284638;color:var(--text);border:1px solid var(--line)}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.versions{grid-template-columns:1fr 1fr}}@media(max-width:420px){.versions{grid-template-columns:1fr}.controls{grid-template-columns:1fr}}
+.preview{margin-top:15px;background:#0c1a15;border:1px solid #3b5d4d;border-radius:13px;padding:17px;min-height:150px;color:var(--text);max-height:55vh;overflow:auto}.verse{margin:0 0 12px;line-height:1.65}.verse sup{color:var(--accent);font-size:11px;font-weight:800;margin-right:5px}
+.result{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;margin:6px 0;background:#1b332b;color:var(--text);border:1px solid var(--line)}.result span{font-weight:400;color:var(--muted);margin-top:4px}
+.reader-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.reader-head h2{margin:0}.reader-controls{display:grid;grid-template-columns:1.4fr .6fr .6fr .6fr;gap:9px}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.reader-controls{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr 1fr}}@media(max-width:420px){.versions{grid-template-columns:1fr}.reader-controls,.controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><div class="brand">JERUSALEM WORSHIP TEAM · JWT</div><div class="status" id="connectionStatus">Library foundation · package not installed</div></header>
+<header class="top"><div class="brand">JERUSALEM WORSHIP TEAM · JWT</div><div class="status" id="connectionStatus">Bible package not installed</div></header>
 <h1>Bible Library</h1>
-<p class="sub">A bilingual scripture workspace for personal study and church projection. Choose a translation, locate a passage, and use an approved offline package when one is installed.</p>
+<p class="sub">A bilingual scripture workspace for study and church projection. Install the public-domain WEB text once on the projector computer to read and project it without an internet connection.</p>
 <div class="grid">
 <section class="panel">
 <h2>Translation catalogue</h2>
 <div class="versions">
-<div class="version"><strong>WEB</strong><small>World English Bible · English</small><span class="pill">Public-domain candidate</span></div>
+<div class="version"><strong>WEB</strong><small>World English Bible · English</small><span class="pill">Public domain · 66-book edition</span></div>
 <div class="version"><strong>NIV</strong><small>New International Version · English</small><span class="pill lock">Licence required</span></div>
 <div class="version"><strong>NKJV</strong><small>New King James Version · English</small><span class="pill lock">Licence required</span></div>
 <div class="version"><strong>SUV</strong><small>Swahili Union Version · Kiswahili</small><span class="pill lock">Licence required</span></div>
 <div class="version"><strong>BHN</strong><small>Biblia Habari Njema · Kiswahili</small><span class="pill lock">Licence required</span></div>
 </div>
-<p class="note">All five editions are planned for the standard 66-book Protestant canon. A catalogue entry does not mean its text is currently available to download.</p>
-<div class="warning">Copyright safeguard: offline downloads are still copies of the Bible text. Restricted editions will remain unavailable until JWT has the required distribution and caching permission.</div>
+<p class="note">All selected editions are planned for the standard 66-book Protestant canon. A catalogue entry does not mean its text is currently licensed or installed.</p>
+<div class="warning">Copyright safeguard: an in-app download is still a copy of the Bible text. NIV, NKJV, SUV and BHN remain locked until JWT secures the necessary offline distribution permissions.</div>
 </section>
-<section class="panel">
-<h2>Passage finder</h2>
-<label for="translation">Translation</label>
-<select id="translation"><option value="WEB">WEB — English</option><option value="NIV" disabled>NIV — licence pending</option><option value="NKJV" disabled>NKJV — licence pending</option><option value="SUV" disabled>SUV — licence pending</option><option value="BHN" disabled>BHN — licence pending</option></select>
-<div class="controls">
-<div><label for="book">Book</label><select id="book"><option>Genesis</option><option>Exodus</option><option>Psalms</option><option>Proverbs</option><option>Isaiah</option><option>Matthew</option><option>Mark</option><option>Luke</option><option>John</option><option>Romans</option><option>1 Corinthians</option><option>Revelation</option></select></div>
-<div><label for="chapter">Chapter</label><input id="chapter" type="number" min="1" value="1"></div>
-<div><label for="verses">Verses</label><input id="verses" type="text" placeholder="1-5"></div>
-</div>
-<label for="search">Search reference or words</label><input id="search" type="search" placeholder="e.g. John 3:16">
-<div class="preview" id="passagePreview">Scripture text will appear here after an authorised Bible package is installed.</div>
-<div class="actions"><button id="installButton" disabled>Download WEB package</button><button class="secondary" id="projectButton" disabled>Send to projector</button></div>
-<p class="note" id="packageMessage">WEB source/package verification is the next implementation step. No text has been bundled in this page.</p>
+<section class="panel" id="downloadPanel">
+<h2>Install World English Bible (WEB)</h2>
+<p class="note">Use the official eBible.org USFM package. This page reads the archive locally in your browser, extracts the 66 books and saves the text in IndexedDB on this device. The Bible text is not uploaded to JWT or Firebase.</p>
+<div class="actions"><a class="linkbtn" href="https://www.ebible.org/Scriptures/engwebp_usfm.zip" target="_blank" rel="noopener">Get official WEB ZIP</a><button id="importButton">Import downloaded ZIP</button></div>
+<input id="webZip" type="file" accept=".zip,application/zip" hidden>
+<p class="note" id="packageMessage">Step 1: download the USFM ZIP. Step 2: return here and select the ZIP to install it.</p>
+<p class="note">Source: <a href="https://www.ebible.org/details.php?id=engwebp" target="_blank" rel="noopener" style="color:var(--accent)">eBible.org · World English Bible Updated (WEBP)</a>. This edition omits the Deuterocanon/Apocrypha and contains the 66-book Protestant canon.</p>
 </section>
 </div>
+<section class="panel" id="readerPanel" hidden style="margin-top:16px">
+<div class="reader-head"><h2>Offline WEB Reader</h2><button class="secondary" id="removeButton" disabled>Remove from this device</button></div>
+<div class="reader-controls">
+<div><label for="book">Book</label><select id="book"></select></div>
+<div><label for="chapter">Chapter</label><select id="chapter"></select></div>
+<div><label for="verseStart">From verse</label><input id="verseStart" type="number" min="1" value="1"></div>
+<div><label for="verseEnd">To verse</label><input id="verseEnd" type="number" min="1" placeholder="End"></div>
+</div>
+<div class="reader-head" style="margin-top:16px"><h2 id="passageReference">Selected passage</h2><span class="note" id="passageStatus"></span></div>
+<div class="preview" id="passagePreview">Select a passage.</div>
+<div class="actions"><button id="projectButton" disabled>Send passage to projector</button><span class="note" id="projectorNotice">Open the projector screen first, then send the selected passage here.</span></div>
+<label for="searchText">Search the installed WEB Bible</label>
+<div class="actions" style="margin-top:4px"><input id="searchText" type="search" placeholder="Search a word or phrase"><button id="searchButton">Search</button></div>
+<div id="searchResults" style="margin-top:10px"></div>
+</section>
 </main>
-<script>
-const translation=document.getElementById('translation');
-const install=document.getElementById('installButton');
-const project=document.getElementById('projectButton');
-const msg=document.getElementById('packageMessage');
-translation.addEventListener('change',()=>{
- const licensed=translation.value!=='WEB';
- msg.textContent=licensed?'This translation is not enabled until the applicable offline distribution licence is documented.':'WEB is the first candidate for an authorised offline package; source and checksum verification are still pending.';
-});
-document.getElementById('search').addEventListener('keydown',e=>{
- if(e.key==='Enter'){e.preventDefault();msg.textContent='Passage lookup will become available after an approved text package is installed.';}
-});
-</script>
+<script src="./bible-library.js"></script>
 </body>
 </html>
