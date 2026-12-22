@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - feature/jwt-teacher-management-hardening
+      - integration/jwt-unified-platform
   pull_request:
     branches:
       - main
       - master
       - feature/jwt-teacher-management-hardening
+      - integration/jwt-unified-platform
 
 jobs:
   validate:
