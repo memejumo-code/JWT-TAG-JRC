@@ -270,6 +270,7 @@ return fallback;
 let savedSongs=readJSON('jwt_songs_v1',[]);
 let songs=Array.isArray(savedSongs)?savedSongs:[];
 let chords=[];
+let melodyGuide=null;
 let editId=null;
 let current=null;
 let editingChordIndex=null;
@@ -424,6 +425,15 @@ let output=`<h2>${esc(song.title)}</h2>
 <div class="hint">${esc(song.key||'')} · ${esc(song.bpm||'')} BPM ·
 ${esc(song.language||'')} · ${esc(song.category||'')}</div>`;
 
+if(Array.isArray(song.melody?.notes)&&song.melody.notes.length){
+const melodyNames=song.melody.notes.map(note=>{
+const midi=Number(note.midi);
+if(!Number.isInteger(midi)||midi<0)return '';
+const pitch=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((midi%12)+12)%12];
+return pitch+(Math.floor(midi/12)-1);
+}).filter(Boolean);
+output+=`<div class="panel"><h3>Melody guide</h3><div class="hint">${esc(song.melody.clef||'treble')} clef · ${song.melody.notes.length} transcribed notes · reference only</div><p class="line">${esc(melodyNames.join(' · '))}</p><div class="hint">Imported note sequence. Check rhythm, octave and key against the original recording.</div></div>`;
+}
 String(song.lyrics||'').split(/\r?\n/).forEach((lyric,index)=>{
 const heading=lyric.match(/^\[(.+)\]$/);
 if(heading){
@@ -568,6 +578,8 @@ function fresh(){
 resetChordEdit();
 editId=null;
 chords=[];
+melodyGuide=null;
+$('transcriberImportStatus').textContent='No transcription loaded.';
 $('heading').textContent='New song';
 ['title','artist','lyrics','notes'].forEach(id=>$(id).value='');
 $('key').value='C';
@@ -590,6 +602,8 @@ if(!song)return;
 resetChordEdit();
 editId=song.id;
 chords=JSON.parse(JSON.stringify(song.chords||[]));
+melodyGuide=song.melody?JSON.parse(JSON.stringify(song.melody)):null;
+$('transcriberImportStatus').textContent=melodyGuide?'Saved melody guide attached ('+(melodyGuide.notes||[]).length+' notes).':'No melody guide attached.';
 $('heading').textContent='Edit song';
 ['title','artist','lyrics','notes'].forEach(field=>{
 $(field).value=song[field]||'';
@@ -614,6 +628,7 @@ language:$('language').value,
 category:$('category').value,
 lyrics:$('lyrics').value,
 notes:$('notes').value,
+melody:melodyGuide?JSON.parse(JSON.stringify(melodyGuide)):null,
 chords:JSON.parse(JSON.stringify(chords)),
 layout:prefs.layout||'above'
 };
@@ -647,6 +662,8 @@ $('loadTranscription').addEventListener('click',()=>{
 try{
 const data=JSON.parse(localStorage.getItem('jwt_transcriber_v2')||'null');
 if(!data||!Array.isArray(data.notes)||!data.notes.length)throw new Error('No saved transcription was found on this device. Save a melody in Musical Transcriber first.');
+melodyGuide={source:'JWT Musical Transcriber',version:Number(data.version)||2,tempo:Number(data.tempo)||null,clef:['treble','bass'].includes(data.clef)?data.clef:'treble',estimatedKey:String(data.estimatedKey||''),keyConfidence:Number.isFinite(Number(data.keyConfidence))?Number(data.keyConfidence):null,notes:data.notes.map(note=>({midi:Number(note.midi),duration:Number(note.duration),frequency:Number(note.frequency)||null})).filter(note=>Number.isInteger(note.midi)&&note.midi>=24&&note.midi<=96&&[1,2,4,8,16].includes(note.duration))};
+if(!melodyGuide.notes.length)throw new Error('Transcription did not contain valid note data.');
 const tempo=Number(data.tempo);
 if(Number.isFinite(tempo)&&tempo>=40&&tempo<=240)$('bpm').value=String(Math.round(tempo));
 const estimate=String(data.estimatedKey||'').trim();
