@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v6';
+const CACHE = 'jwt-app-shell-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './register.html',
   './member-dashboard.html',
   './personal-rehearsal.html',
+  './general-rehearsal.html',
   './voice-development.html',
   './manifest.webmanifest',
   './firebase-config.js',
