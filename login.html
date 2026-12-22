@@ -52,6 +52,18 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
   </div>
 </main>
 
+<script>
+  // Install the JWT offline app shell from the login entry point as well.
+  // On Hosting this is /sw.js; in the Android WebView it is /assets/sw.js.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'appassets.androidplatform.net')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // Authentication remains available online if offline caching is unavailable.
+      });
+    });
+  }
+</script>
+
 <script type="module">
 import { auth, db, googleProvider } from "./firebase-config.js";
 import {
