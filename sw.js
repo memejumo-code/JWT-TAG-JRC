@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v9';
+const CACHE = 'jwt-app-shell-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,10 @@ const ASSETS = [
   './music-director/members.html',
   './music-director/audit.html',
   './music-director/projector.html',
-  './music-director/remote-control.html'
+  './music-director/remote-control.html',
+  './music-director/computer-studio.html',
+  './assets/css/computer-studio.css',
+  './assets/js/computer-studio.js'
 ];
 
 self.addEventListener('install', event => {
