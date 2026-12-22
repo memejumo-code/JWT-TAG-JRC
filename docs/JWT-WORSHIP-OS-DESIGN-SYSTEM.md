@@ -8,7 +8,23 @@
 ## 1. Product positioning
 JWT Worship OS is the shared digital operating platform for the worship ministry—not a Music Director-only utility and not a replacement for Android or Windows. It brings together song resources, service preparation, musicians, projection, computer-based presentation and authorised ministry administration.
 
-## 2. Approved design decisions
+## 2. Product scope and approved design decisions
+
+### Current release: JWT-only
+The current product is being designed and developed specifically for **Jerusalem Worship Team (JWT), TAG Jerusalem Revival Centre**. The interface, language, roles, workflows, login experience, documentation and initial Play Store listing should use JWT identity. Do not add public church registration, tenant selection, generic church branding or multi-church onboarding to the current release.
+
+### Future direction: church self-registration platform
+A later product phase may evolve the underlying platform into a multi-church service. Each church could register its church/ministry name and establish its own workspace, with its own authorised administrators, members, songs, programmes and visual identity. The proposed free name-registration idea is a future product concept only; pricing, eligibility, verification and operating model are not yet decided and must not be advertised as a promise.
+
+Prepare for this future direction without building it prematurely:
+- Keep JWT organisation identity and display labels configurable rather than scattering hard-coded names throughout future code.
+- Separate organisation/tenant identity from individual member identity in the eventual data model.
+- Plan strict tenant isolation for songs, programmes, members, files and permissions before onboarding any other church.
+- Design future church registration with name uniqueness checks, ownership verification, administrator invitation and abuse prevention.
+- Preserve JWT as the first reference deployment and avoid changing its current user experience into a generic onboarding flow.
+- Treat the future multi-church platform as a separately approved architecture and security project, including data migration and privacy review.
+
+### Approved design decisions
 - **Visual personality:** Hybrid — forest/emerald brand atmosphere with clean, high-clarity working screens.
 - **Navigation:** Adaptive — compact bottom navigation on phones; persistent side navigation or workspace rail on wider screens.
 - **Distribution ownership:** Personal Google Play developer account, as selected by the product owner. The developer account holder remains legally responsible for the listing, policy declarations, support contact and releases. The public developer name can be a product/brand name where Google permits, but it does not make the church the legal account owner.
