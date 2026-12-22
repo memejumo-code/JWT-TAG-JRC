@@ -717,7 +717,7 @@ $("fileInput").addEventListener("change",async e=>{
    return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi),...(Number.isFinite(n.startTime)?{startTime:n.startTime}:{}),...(Number.isFinite(n.durationSeconds)?{durationSeconds:n.durationSeconds}:{})};
   });
   notes=clean;
-  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();jwtSections=Array.isArray(data.sections)?data.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();
+  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();jwtSections=Array.isArray(data.sections)?data.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(data.keyboardParts)?data.keyboardParts.slice(0,4).map((x,i)=>({...jwtDeskDefaults[i],...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();
   if(data.tempo)$("tempo").value=Math.max(40,Math.min(240,Number(data.tempo)));
   if(typeof data.pianoRole==="string")$("jwtPianoRole").value=data.pianoRole;
   if(["treble","bass"].includes(data.clef))$("clef").value=data.clef;
@@ -734,7 +734,7 @@ try{
   if(saved.pianoRole)$("jwtPianoRole").value=saved.pianoRole;
   if(["treble","bass"].includes(saved.clef))$("clef").value=saved.clef;
   $("songLyrics").value=String(saved.lyrics||"");$("songChords").value=String(saved.chords||"");refreshMusicSheet();
-  jwtCues=Array.isArray(saved.cues)?saved.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0&&c.time<=86400).slice(0,500):[];renderCues();jwtSections=Array.isArray(saved.sections)?saved.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0&&x.start<=86400).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();
+  jwtCues=Array.isArray(saved.cues)?saved.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0&&c.time<=86400).slice(0,500):[];renderCues();jwtSections=Array.isArray(saved.sections)?saved.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0&&x.start<=86400).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(saved.keyboardParts)?saved.keyboardParts.slice(0,4).map((x,i)=>({...jwtDeskDefaults[i],...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();
  }
 }catch(e){}
 render();
