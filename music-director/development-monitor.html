@@ -24,7 +24,7 @@ function render(){
 async function load(){
  $("refresh").disabled=true;$("updated").textContent="Refreshing…";
  try{
-  const getSummary=httpsCallable(getFunctions(),"getPracticeActivitySummary");
+  const getSummary=httpsCallable(getFunctions(undefined,"africa-south1"),"getPracticeActivitySummary");
   const response=await getSummary({});
   const data=response.data||{};
   all=(Array.isArray(data.members)?data.members:[]).map(m=>({...m,roles:Array.isArray(m.roles)?m.roles:[],practiceByRole:Array.isArray(m.practiceByRole)?m.practiceByRole:[]})).sort((a,b)=>a.name.localeCompare(b.name));
