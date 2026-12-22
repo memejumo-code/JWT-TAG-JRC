@@ -25,6 +25,7 @@ const musicDirectorFiles = [
   "ministry.html",
   "projector.html",
   "remote-control.html",
+  "computer-studio.html",
   "key-detector.html",
   "musical-transcriber.html",
   "musical-transcriber-v2.html",
@@ -66,7 +67,9 @@ const requiredOutputs = [
   "ministry-leader.html", "super-admin.html",
   "music-director/studio.html", "music-director/members.html",
   "music-director/song-library.html", "music-director/projector.html",
-  "assets/css/jwt-cover-flow.css", "assets/js/jwt-cover-flow.js"
+  "assets/css/jwt-cover-flow.css", "assets/js/jwt-cover-flow.js",
+  "assets/css/computer-studio.css", "assets/js/computer-studio.js",
+  "music-director/computer-studio.html"
 ];
 for (const file of requiredOutputs) {
   const info = await stat(path.join(output, file)).catch(() => null);
