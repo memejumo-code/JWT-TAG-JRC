@@ -310,6 +310,7 @@ function updateLiveCue(){
  $("jwtCueList").querySelectorAll(".jwt-cue").forEach((el,i)=>el.classList.toggle("active",jwtCues[i]===cue));
  const playhead=$("jwtPianoPlayhead");if(playhead&&audio.duration)playhead.style.left=(audio.currentTime/audio.duration*100)+"%";
 }
+$("jwtPianoRole").addEventListener("change",()=>{const role=$("jwtPianoRole").value;$("jwtPianoLegend").textContent=(role?role+" · ":"")+"Horizontal keyboard · highlighted notes follow playback when timestamps are available.";});
 function refreshMusicSheet(){
  $("jwtChordPreview").textContent=$("songChords").value.trim()||"Add chord symbols above";
  $("jwtLyricPreview").textContent=$("songLyrics").value.trim()||"Add lyrics above";
