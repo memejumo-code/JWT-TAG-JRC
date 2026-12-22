@@ -134,3 +134,32 @@ Use custom claims only for coarse platform roles where appropriate; verify curre
 - Never use localStorage as the authoritative history store.
 - Do not expose private recording URLs or private practice details to leaders by default.
 - Add automated tests for member isolation, teacher scope, MD authority, immutable event records, duplicate offline sync and inactive-account denial.
+
+
+## 10. General Rehearsal Programme Manager — implementation milestone
+The first General Rehearsal workflow is implemented on branch `feature/general-rehearsal-programmes`.
+
+### Programme and task model
+- `rehearsalProgrammes/{programmeId}`: published programme metadata, creator, creation/update timestamps and task count.
+- `rehearsalProgrammes/{programmeId}/tasks/{taskId}`: task instructions, optional approved song, deadline, assigned member UIDs, assigned ministry roles, and assigned teacher/assessor UIDs.
+- `rehearsalProgrammes/{programmeId}/tasks/{taskId}/submissions/{memberUid}`: per-member progress and assessment record. Members cannot directly write this document; callable functions validate all state transitions.
+
+### Workflow
+- Music Director publishes a programme with up to 30 tasks.
+- Each task can be assigned to named active members, ministry roles, or both; an active member can also be designated as a task assessor.
+- Members see only tasks assigned to their account or assigned role, and can mark tasks practising or submit them for review.
+- Music Director and specifically assigned assessors can see the relevant submissions and mark them completed or request revision with feedback.
+- Task practice, submission and assessment create server-written activity events.
+- Deadline status is derived by the client; it is not a server-authenticated attendance or competence measure.
+
+### Security
+- Programme/task/submission writes are callable-only through Cloud Functions.
+- Firestore rules restrict task reads to leadership, assigned members/roles, and assigned assessors.
+- Submission reads are limited to the member, leadership, or the task's assigned assessor.
+- The callable validates active membership, assignment scope, approved songs, task bounds and assessment authority.
+
+### Current limitations / verification
+- Programme publishing is immediately published; draft editing, programme archival, reassignment, and task editing are not yet implemented.
+- Teacher/assessor assignment is per task and currently accepts any active non-projector account selected by the Music Director; the app does not yet have a separate formal teacher role.
+- No emulator or real-account test has been run. Cloud Functions and Firestore rules must be tested together before deployment.
+- This branch is separate from the Bible Library branch and has not been merged or deployed.
