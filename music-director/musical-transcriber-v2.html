@@ -50,6 +50,11 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 
 .jwt-timeline-head{display:flex;justify-content:space-between;color:#c6d4cc;font-size:10px;margin-bottom:6px}.jwt-timeline-grid{height:104px;position:relative;overflow:hidden;border-radius:9px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.06) 0 1px,transparent 1px 20px),repeating-linear-gradient(to right,rgba(255,255,255,.07) 0 1px,transparent 1px 5%);}.jwt-timeline-note{position:absolute;top:var(--note-top,35%);height:23px;min-width:3px;overflow:hidden;white-space:nowrap;text-overflow:clip;padding:3px 4px;border-radius:4px;background:#d6b66f;color:#17251f;font-size:9px;font-weight:900}.jwt-timeline-note:nth-of-type(3n){top:12%;background:#9cbac6}.jwt-timeline-note:nth-of-type(3n+1){top:62%}.jwt-timeline-grid i{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 7px #fff;pointer-events:none}.jwt-timeline-caption{font-size:10px;color:#c6d4cc;margin-top:6px}.jwt-cue-editor{margin-top:10px}.jwt-cue-editor input{width:100%}.jwt-cue.active{border-color:#d6b66f;background:rgba(214,182,111,.14);box-shadow:inset 3px 0 #d6b66f}
 
+
+/* Horizontal piano performance keyboard with optional role selection */
+.jwt-piano-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 10px}.jwt-piano-toolbar .jwt-keyboard-title{margin:0}.jwt-role-picker{display:flex;align-items:center;gap:8px;font-size:11px;white-space:nowrap}.jwt-role-picker select{min-width:145px;padding:7px 9px}.jwt-horizontal-keyboard-wrap{overflow-x:auto;overflow-y:hidden;padding:10px 8px 14px;border-radius:12px;background:#17251f;overscroll-behavior-x:contain}.jwt-horizontal-keyboard{position:relative;display:block;min-width:720px;height:150px;background:transparent;padding:0;overflow:visible}.jwt-white-keys{display:flex;position:absolute;inset:0 0 0 0}.jwt-white-keys .jwt-piano-key{position:relative;flex:1 0 0;height:138px;margin:0 1px;border:1px solid #b8c2bb;border-radius:0 0 5px 5px;background:linear-gradient(180deg,#fff,#e9eee9);z-index:1}.jwt-white-keys .jwt-piano-key.played{background:linear-gradient(180deg,#f0d99f,#d6b66f);box-shadow:inset 0 -5px 0 rgba(117,81,26,.2)}.jwt-white-keys .jwt-piano-key small{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:9px;color:#26352d}.jwt-black-keys{position:absolute;inset:0;z-index:2;pointer-events:none}.jwt-black-keys .jwt-piano-key{position:absolute;top:0;width:3.2%;height:88px;margin-left:-1.6%;border:1px solid #050907;border-radius:0 0 4px 4px;background:linear-gradient(180deg,#3b4640,#111914);box-shadow:0 4px 4px rgba(0,0,0,.4)}.jwt-black-keys .jwt-piano-key.played{background:linear-gradient(180deg,#b9d2db,#7195a3);box-shadow:0 0 0 1px #9cbac6,0 4px 8px rgba(0,0,0,.35)}.jwt-piano-role-note{font-size:10px;color:var(--muted)}
+@media(max-width:560px){.jwt-piano-toolbar{align-items:flex-start;flex-direction:column;gap:8px}.jwt-role-picker{width:100%;justify-content:space-between}.jwt-role-picker select{flex:1;max-width:190px}.jwt-horizontal-keyboard{min-width:650px}}
+
 </style>
 </head>
 <body>
@@ -144,10 +149,10 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 <div class="field"><label for="songChords">Chord progression / chord line</label><textarea id="songChords" rows="2" placeholder="C        G/B        Am7        Fmaj7"></textarea></div>
 <div class="row"><button id="transposeUp">Transpose +1 semitone</button><button id="transposeDown">Transpose −1 semitone</button><button id="transposeReset">Reset transpose</button></div>
 <div class="jwt-score-preview"><div class="jwt-score-label">LIVE CHORD & LYRIC SHEET</div><div id="jwtChordPreview" class="jwt-chord-preview">C　　G/B　　Am7　　Fmaj7</div><div id="jwtLyricPreview" class="jwt-lyric-preview">Your lyrics will appear here, aligned beneath the chord line.</div></div>
-<h3 class="jwt-keyboard-title">Piano note map</h3>
-<div id="jwtPianoRoll" class="jwt-piano-roll" aria-label="Captured note sequence">Capture or import notes to populate the piano roll.</div>
-<div id="jwtPianoKeys" class="jwt-piano-keys" aria-label="Piano keyboard with captured notes"></div>
-<div class="hint" id="jwtPianoLegend">Highlighted keys indicate notes present in the transcription.</div>
+<div class="jwt-piano-toolbar"><h3 class="jwt-keyboard-title">Piano performance view</h3><label class="jwt-role-picker">Piano role (optional)<select id="jwtPianoRole"><option value="">No role selected</option><option>Main piano</option><option>Second keyboard</option><option>Organ</option><option>Electric piano</option><option>Pad / strings</option><option>Synth lead</option></select></label></div>
+<div id="jwtPianoRoll" class="jwt-piano-roll" aria-label="Horizontal note timeline">Capture or import notes to populate the piano timeline.</div>
+<div class="jwt-horizontal-keyboard-wrap"><div id="jwtPianoKeys" class="jwt-piano-keys jwt-horizontal-keyboard" aria-label="Horizontal piano keyboard with captured notes"></div></div>
+<div class="hint" id="jwtPianoLegend">Keyboard remains horizontal. Highlighted keys show notes active at the playback position. Select a role only if you need to identify the part.</div>
 </section>
 
 <section class="panel">
@@ -291,7 +296,12 @@ function drawPiano(){
   roll.innerHTML='<div class="jwt-roll-track">'+notes.slice(-64).map(n=>'<span class="jwt-roll-note" title="'+noteName(n.midi)+'">'+escapeHtml(noteName(n.midi))+'</span>').join("")+'</div><div class="jwt-timeline-caption">Sequence view · add audio timing by importing a recording.</div>';
  }
  const activeMidi=timed?new Set(notes.filter(n=>audio.currentTime>=(n.startTime||0)&&audio.currentTime<=(n.startTime||0)+(n.durationSeconds||.15)).map(n=>n.midi)):new Set(notes.map(n=>n.midi));
- keys.innerHTML=Array.from({length:high-low+1},(_,i)=>low+i).map(m=>{const pc=m%12,black=[1,3,6,8,10].includes(pc);return '<span class="jwt-piano-key '+(black?'black':'white')+(activeMidi.has(m)?' played':'')+'" title="'+noteName(m)+'"><small>'+(!black&&pc===0?noteName(m):'')+'</small></span>';}).join("");
+ const firstC=Math.max(24,Math.floor(low/12)*12),lastC=Math.min(96,Math.ceil(high/12)*12);
+ const whiteMidi=[];for(let m=firstC;m<=lastC+11;m++){if(m%12!==1&&m%12!==3&&m%12!==6&&m%12!==8&&m%12!==10)whiteMidi.push(m);}
+ const whiteIndex=new Map(whiteMidi.map((m,i)=>[m,i]));
+ const blackNotes=whiteMidi.map((m,i)=>{const next=m+1;if([1,3,6,8,10].includes(next%12)&&next<=lastC+11)return {m:next,left:(i+1)*100/whiteMidi.length};return null;}).filter(Boolean);
+ keys.innerHTML='<div class="jwt-white-keys">'+whiteMidi.map(m=>'<span class="jwt-piano-key white'+(activeMidi.has(m)?' played':'')+'" title="'+noteName(m)+'"><small>'+noteName(m)+'</small></span>').join("")+'</div><div class="jwt-black-keys">'+blackNotes.map(n=>'<span class="jwt-piano-key black'+(activeMidi.has(n.m)?' played':'')+'" style="left:'+n.left+'%" title="'+noteName(n.m)+'"></span>').join("")+'</div>';
+ const role=$("jwtPianoRole").value;$("jwtPianoLegend").textContent=(role?role+" · ":"")+"Horizontal keyboard · highlighted notes follow playback when timestamps are available.";
 }
 function updateLiveCue(){
  const cue=[...jwtCues].reverse().find(c=>c.time<=audio.currentTime);
@@ -573,7 +583,7 @@ function updateKey(){if(notes.length>=8)estimateKey();}
 $("analyseBtn").addEventListener("click",estimateKey);
 
 function save(){
- const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues};
+ const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues,pianoRole:$("jwtPianoRole").value};
  localStorage.setItem("jwt_transcriber_v2",JSON.stringify(data));
  $("saveStatus").textContent="Saved locally on this device.";
 }
@@ -601,6 +611,7 @@ $("fileInput").addEventListener("change",async e=>{
   notes=clean;
   $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();
   if(data.tempo)$("tempo").value=Math.max(40,Math.min(240,Number(data.tempo)));
+  if(typeof data.pianoRole==="string")$("jwtPianoRole").value=data.pianoRole;
   if(["treble","bass"].includes(data.clef))$("clef").value=data.clef;
   render();updateKey();$("saveStatus").textContent="Transcription imported successfully.";
  }catch(err){$("saveStatus").textContent="Import failed: "+err.message;}
@@ -612,6 +623,7 @@ try{
  if(saved&&Array.isArray(saved.notes)){
   notes=saved.notes.filter(n=>Number.isInteger(n.midi)&&n.midi>=24&&n.midi<=96&&[1,2,4,8,16].includes(Number(n.duration))).map(n=>({...n}));
   if(saved.tempo)$("tempo").value=saved.tempo;
+  if(saved.pianoRole)$("jwtPianoRole").value=saved.pianoRole;
   if(["treble","bass"].includes(saved.clef))$("clef").value=saved.clef;
   $("songLyrics").value=String(saved.lyrics||"");$("songChords").value=String(saved.chords||"");refreshMusicSheet();
   jwtCues=Array.isArray(saved.cues)?saved.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0&&c.time<=86400).slice(0,500):[];renderCues();
