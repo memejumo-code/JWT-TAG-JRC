@@ -900,6 +900,9 @@ export const assessGeneralRehearsalTask = onCall(
         programmeId,
         taskId,
         taskTitle: task.title || "",
+        assessmentStatus: status,
+        performanceRating: rating,
+        assessorRole: isMusicDirector ? "music_director" : "teacher",
         occurredAt: assessedAt,
         recordedAt: assessedAt
       });
