@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c32"><title>JWT | Teacher Workspace</title>
+<style>
+:root{--bg:#123c32;--bg2:#205848;--gold:#d4af62;--ink:#f5f0e5;--muted:#c9d4cd;--panel:rgba(255,255,255,.09);--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}main{max-width:1050px;margin:auto;padding:22px 15px 55px}.top,.actions,.taskhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{color:var(--gold);font-weight:850;letter-spacing:2px}.muted,.hint{color:var(--muted);font-size:13px}h1,h2,h3{color:var(--gold)}h1{font-size:clamp(27px,5vw,39px);margin:20px 0 5px}.panel,.task{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:13px 0}.task h3{margin:0}.task p{white-space:pre-wrap;color:var(--muted);margin:7px 0}button,a.btn{padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}button.primary{background:var(--gold);color:#17352b;border:0;font-weight:750}button:disabled{opacity:.5;cursor:not-allowed}.status{padding:11px;border-radius:10px;background:#0002;color:var(--muted);white-space:pre-wrap}.chip{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:4px 8px;margin:3px;color:var(--gold)}label{display:block;margin:10px 0 5px;color:var(--muted);font-size:13px}textarea,select,input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0c211a;color:var(--ink);font:inherit}textarea{min-height:85px;resize:vertical}.assessment{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}.empty{padding:15px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.jwt-auth-pending{visibility:hidden}@media(max-width:600px){main{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body class="jwt-auth-pending">
+<main>
+<header class="top"><div><div class="brand">JWT · TEACHER WORKSPACE</div><div class="muted">Assigned rehearsal assessment desk</div></div><div class="actions"><span id="account" class="muted">Verifying access…</span><a class="btn" href="member-dashboard.html">Member dashboard</a><button id="signOut">Sign out</button></div></header>
+<h1>My assessment workspace</h1>
+<p class="muted">Review submissions for the rehearsal tasks assigned to you. You will not see other teachers' assignments or members' private practice recordings.</p>
+<section class="panel"><div class="taskhead"><div><h2>Assessment queue</h2><div class="muted">Submitted work and requested revisions awaiting review.</div></div><button id="refresh">Refresh</button></div><div id="summary" class="status">Loading your assigned tasks…</div><div id="queue"></div></section>
+<section class="panel"><h2>Assessment guidance</h2><p class="muted">Give specific, constructive feedback. Mark a task completed when the expected outcome has been achieved. Request revision when the member needs further practice or correction. Assessment history is retained.</p></section>
+</main>
+<script type="module">
+import{auth,db}from"./firebase-config.js";
+import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{collection,doc,getDoc,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+const $=id=>document.getElementById(id),functions=getFunctions(undefined,"africa-south1"),assessTask=httpsCallable(functions,"assessGeneralRehearsalTask");
+let user=null,profile=null,loading=false;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateText=v=>{const d=v?.toDate?.();return d?d.toLocaleString():"No deadline";};
+$("signOut").onclick=async()=>{await signOut(auth);location.replace("login.html");};
+$("refresh").onclick=load;
+function makeAssessment(task,submissionId,sub){
+ const wrap=document.createElement("div");wrap.className="assessment";
+ const prior=document.createElement("p");prior.textContent="Member note: "+(sub.note||"No note provided")+(sub.feedback?"\nPrevious feedback: "+sub.feedback:"");wrap.append(prior);
+ const label=document.createElement("label");label.textContent="Feedback / observations";wrap.append(label);
+ const feedback=document.createElement("textarea");feedback.maxLength=1200;feedback.placeholder="Describe what was done well and what needs improvement…";wrap.append(feedback);
+ const actions=document.createElement("div");actions.className="actions";
+ for(const [status,text,cls] of [["completed","Mark completed","primary"],["revision","Request revision",""]]){
+  const btn=document.createElement("button");btn.textContent=text;if(cls)btn.className=cls;
+  btn.addEventListener("click",async()=>{if(loading)return;if(status==="revision"&&!feedback.value.trim()){alert("Please provide feedback explaining what the member should improve.");return;}if(!confirm(text+" for this submission?"))return;loading=true;btn.disabled=true;try{await assessTask({programmeId:task.programmeId,taskId:task.id,memberUid:submissionId,status,feedback:feedback.value.trim()});await load();}catch(e){alert(e.message||"Assessment could not be saved.");btn.disabled=false;}finally{loading=false;}});
+  actions.append(btn);
+ }
+ wrap.append(actions);return wrap;
+}
+async function load(){
+ if(!user||loading)return;loading=true;$("refresh").disabled=true;$("summary").textContent="Loading assigned programmes and submissions…";$("queue").innerHTML="";
+ try{
+  const pSnap=await getDocs(query(collection(db,"rehearsalProgrammes"),where("status","==","published")));
+  const assigned=[];
+  for(const p of pSnap.docs){
+   const tasks=await getDocs(query(collection(db,"rehearsalProgrammes",p.id,"tasks"),where("assignedTeacherUids","array-contains",user.uid)));
+   for(const td of tasks.docs)assigned.push({id:td.id,programmeId:p.id,programmeTitle:p.data().title||"Rehearsal programme",...td.data()});
+  }
+  let pending=0,reviewed=0;
+  for(const task of assigned){
+   const card=document.createElement("article");card.className="task";
+   const heading=document.createElement("h3");heading.textContent=task.title||"Untitled task";
+   const context=document.createElement("p");context.textContent=task.programmeTitle+" · Deadline: "+dateText(task.dueAt);
+   card.append(heading,context);
+   if(task.description){const d=document.createElement("p");d.textContent=task.description;card.append(d);}
+   const subs=await getDocs(collection(db,"rehearsalProgrammes",task.programmeId,"tasks",task.id,"submissions"));
+   if(subs.empty){const none=document.createElement("p");none.textContent="No member submissions yet.";card.append(none);}
+   for(const s of subs.docs){
+    const data=s.data();if(["submitted","revision"].includes(data.status))pending++;else reviewed++;
+    const row=document.createElement("div");row.className="assessment";
+    const who=document.createElement("strong");who.textContent=(data.memberDisplayName||"JWT member")+" · "+String(data.status||"unknown").toUpperCase();row.append(who);
+    const note=document.createElement("p");note.textContent="Submitted: "+dateText(data.submittedAt||data.updatedAt)+" · "+(data.note||"No submission note");row.append(note);
+    if(["submitted","revision"].includes(data.status))row.append(makeAssessment(task,s.id,data));
+    else if(data.feedback){const f=document.createElement("p");f.textContent="Your latest feedback: "+data.feedback;row.append(f);}
+    card.append(row);
+   }
+   $("queue").append(card);
+  }
+  if(!assigned.length)$("queue").innerHTML='<div class="empty">No rehearsal tasks have been assigned to you yet. Ask the Music Director to assign you as an assessor when publishing a programme.</div>';
+  $("summary").textContent=assigned.length+" assigned task(s) · "+pending+" submission(s) awaiting review · "+reviewed+" previously assessed submission(s).";
+ }catch(e){$("summary").textContent="Unable to load your assessment workspace: "+(e.message||e.code||"Unknown error");}
+ finally{loading=false;$("refresh").disabled=false;}
+}
+onAuthStateChanged(auth,async u=>{if(!u){location.replace("login.html");return;}try{const s=await getDoc(doc(db,"users",u.uid));if(!s.exists()||s.data().status!=="active")throw Error("Your JWT membership is not active.");user=u;profile=s.data();if(profile.role!=="music_director"){const t=await getDoc(doc(db,"jwtTeachers",u.uid));if(!t.exists()||t.data().status!=="active")throw Error("This workspace is available only to an actively appointed JWT teacher.");} $("account").textContent=(profile.displayName||u.displayName||"JWT member")+" · "+(profile.role==="music_director"?"Music Director":"JWT Teacher");document.body.classList.remove("jwt-auth-pending");await load();}catch(e){$("summary").textContent=e.message||"Access denied.";document.body.classList.remove("jwt-auth-pending");}});
+</script>
+</body></html>
