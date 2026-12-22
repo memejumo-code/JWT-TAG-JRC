@@ -30,12 +30,14 @@ $("refresh").onclick=load;
 function makeAssessment(task,submissionId,sub){
  const wrap=document.createElement("div");wrap.className="assessment";
  const prior=document.createElement("p");prior.textContent="Member note: "+(sub.note||"No note provided")+(sub.feedback?"\nPrevious feedback: "+sub.feedback:"");wrap.append(prior);
+ const ratingLabel=document.createElement("label");ratingLabel.textContent="Performance rating (required)";wrap.append(ratingLabel);
+ const rating=document.createElement("select");rating.innerHTML='<option value="">Select rating (1–5)</option><option value="1">1 · Needs significant development</option><option value="2">2 · Developing</option><option value="3">3 · Meets expectations</option><option value="4">4 · Strong</option><option value="5">5 · Excellent</option>';wrap.append(rating);
  const label=document.createElement("label");label.textContent="Feedback / observations";wrap.append(label);
  const feedback=document.createElement("textarea");feedback.maxLength=1200;feedback.placeholder="Describe what was done well and what needs improvement…";wrap.append(feedback);
  const actions=document.createElement("div");actions.className="actions";
  for(const [status,text,cls] of [["completed","Mark completed","primary"],["revision","Request revision",""]]){
   const btn=document.createElement("button");btn.textContent=text;if(cls)btn.className=cls;
-  btn.addEventListener("click",async()=>{if(loading)return;if(status==="revision"&&!feedback.value.trim()){alert("Please provide feedback explaining what the member should improve.");return;}if(!confirm(text+" for this submission?"))return;loading=true;btn.disabled=true;try{await assessTask({programmeId:task.programmeId,taskId:task.id,memberUid:submissionId,status,feedback:feedback.value.trim()});await load();}catch(e){alert(e.message||"Assessment could not be saved.");btn.disabled=false;}finally{loading=false;}});
+  btn.addEventListener("click",async()=>{if(loading)return;if(!rating.value){alert("Please select a performance rating from 1 to 5.");return;}if(status==="revision"&&!feedback.value.trim()){alert("Please provide feedback explaining what the member should improve.");return;}if(!confirm(text+" for this submission?"))return;loading=true;btn.disabled=true;try{await assessTask({programmeId:task.programmeId,taskId:task.id,memberUid:submissionId,status,rating:Number(rating.value),feedback:feedback.value.trim()});await load();}catch(e){alert(e.message||"Assessment could not be saved.");btn.disabled=false;}finally{loading=false;}});
   actions.append(btn);
  }
  wrap.append(actions);return wrap;
@@ -64,7 +66,7 @@ async function load(){
     const who=document.createElement("strong");who.textContent=(data.memberDisplayName||"JWT member")+" · "+String(data.status||"unknown").toUpperCase();row.append(who);
     const note=document.createElement("p");note.textContent="Submitted: "+dateText(data.submittedAt||data.updatedAt)+" · "+(data.note||"No submission note");row.append(note);
     if(["submitted","revision"].includes(data.status))row.append(makeAssessment(task,s.id,data));
-    else if(data.feedback){const f=document.createElement("p");f.textContent="Your latest feedback: "+data.feedback;row.append(f);}
+    else {const f=document.createElement("p");f.textContent="Latest assessment: "+(data.rating?data.rating+"/5 · ":"")+(data.feedback||"No written feedback");row.append(f);}
     card.append(row);
    }
    $("queue").append(card);
