@@ -59,6 +59,7 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 .jwt-musician-display{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:14px;align-items:stretch;margin:14px 0}.jwt-musician-display .jwt-score-preview{margin:0;min-width:0}.jwt-now-playing{position:sticky;top:14px;align-self:start;min-width:0;padding:16px;border-radius:14px;border:1px solid rgba(214,182,111,.38);background:linear-gradient(155deg,#142b21,#20392d);color:#edf2eb;box-shadow:0 12px 28px rgba(0,0,0,.18)}.jwt-now-kicker{font-size:9px;letter-spacing:.15em;font-weight:900;color:#c6d9a9}.jwt-now-time{font-size:11px;color:#9cbac6;margin-top:12px;font-variant-numeric:tabular-nums}.jwt-now-chord{font-size:clamp(30px,4vw,42px);line-height:1.2;font-weight:900;color:#e2c47e;overflow-wrap:anywhere;margin-top:3px}.jwt-now-lyric{font-size:14px;line-height:1.55;color:#f3f4ef;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:9px}.jwt-now-divider{height:1px;background:rgba(255,255,255,.13);margin:14px 0}.jwt-now-label{font-size:8px;letter-spacing:.13em;font-weight:900;color:#9cbac6;margin:12px 0 6px}.jwt-now-progression{font-size:13px;line-height:1.65;color:#f0ead9;white-space:pre-wrap;overflow-wrap:anywhere}.jwt-now-section{font-size:11px;color:#c6d9a9;overflow-wrap:anywhere}.jwt-cue.active{outline:1px solid #d6b66f}
 @media(max-width:820px){.jwt-musician-display{grid-template-columns:1fr}.jwt-now-playing{position:relative;top:auto;order:-1}.jwt-now-chord{font-size:34px}.jwt-now-lyric{min-height:0}}
 
+.jwt-chord-roadmap{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}.jwt-chord-step{min-width:54px;padding:8px 10px;border:1px solid #d4d9d2;border-radius:8px;background:#fff;color:#26352d;text-align:center;font-weight:850;font-size:13px}.jwt-chord-step small{display:block;font-size:8px;letter-spacing:.08em;color:#77847b;margin-top:3px}.jwt-chord-step.active{border-color:#286047;background:#e7eee7;box-shadow:inset 0 -3px #286047}.jwt-chord-roadmap-note{font-size:10px;color:#69766f;margin-top:7px}
 .jwt-live-stage{margin:16px 0;padding:clamp(14px,2vw,22px);border:1px solid rgba(198,217,169,.23);border-radius:22px;background:radial-gradient(ellipse at 10% 0%,rgba(63,108,78,.23),transparent 45%),linear-gradient(145deg,#0c1c16,#142b21 58%,#1c3528);box-shadow:0 20px 48px rgba(0,0,0,.22);color:#edf2eb}.jwt-live-stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.jwt-live-eyebrow{font-size:9px;letter-spacing:.2em;font-weight:900;color:#c6d9a9}.jwt-live-stage-top h3{font-size:19px;color:#f4f4ed;margin:5px 0 0}.jwt-live-badges{display:flex;gap:7px;flex-wrap:wrap}.jwt-live-badges span{padding:6px 9px;border:1px solid rgba(198,217,169,.24);border-radius:20px;font-size:9px;letter-spacing:.08em;color:#c6d9a9}.jwt-live-stage .jwt-musician-display{grid-template-columns:minmax(0,1fr) minmax(230px,300px);margin:0}.jwt-live-stage .jwt-score-preview{background:#f4f2e9;border:0;box-shadow:0 8px 20px rgba(0,0,0,.12)}.jwt-live-stage .jwt-now-playing{position:relative;top:auto;align-self:stretch;background:linear-gradient(150deg,#203d2d,#10251b);border-color:rgba(214,182,111,.5)}.jwt-live-stage .jwt-now-chord{font-size:clamp(38px,5vw,58px)}.jwt-live-transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}.jwt-live-transport button{padding:9px 13px;border:1px solid rgba(198,217,169,.25);border-radius:9px;background:rgba(255,255,255,.07);color:#f4f4ed}.jwt-live-transport button.primary{background:#d6b66f;color:#17251f;border:0;font-weight:850}.jwt-live-transport span{margin-left:auto;font-size:11px;color:#c6d9a9;font-variant-numeric:tabular-nums}.jwt-live-transport label{font-size:10px;color:#c6d9a9}.jwt-live-progress{height:4px;background:rgba(255,255,255,.12);border-radius:10px;overflow:hidden;margin-top:12px}.jwt-live-progress div{height:100%;width:0;background:#d6b66f;transition:width .12s linear}@media(max-width:820px){.jwt-live-stage .jwt-musician-display{grid-template-columns:1fr}.jwt-live-stage .jwt-now-playing{order:-1}.jwt-live-transport span{margin-left:0}}
 </style>
 </head>
@@ -157,7 +158,7 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 <div class="jwt-musician-display">
  <div class="jwt-score-preview">
   <div class="jwt-score-label">LIVE CHORD & LYRIC SHEET</div>
-  <div id="jwtChordPreview" class="jwt-chord-preview">C　　G/B　　Am7　　Fmaj7</div>
+  <div id="jwtChordPreview" class="jwt-chord-preview">C　　G/B　　Am7　　Fmaj7</div><div class="jwt-chord-roadmap" id="jwtChordRoadmap" aria-label="Chord progression steps"></div><div class="jwt-chord-roadmap-note">Progression map · cue-linked chords are marked during playback.</div>
   <div id="jwtLyricPreview" class="jwt-lyric-preview">Your lyrics will appear here, aligned beneath the chord line.</div>
  </div>
  <aside class="jwt-now-playing" aria-live="polite">
@@ -333,6 +334,11 @@ function drawPiano(){
  keys.innerHTML='<div class="jwt-white-keys">'+whiteMidi.map(m=>'<span class="jwt-piano-key white" title="'+noteName(m)+'"><small>'+noteName(m)+'</small></span>').join("")+'</div><div class="jwt-black-keys">'+blackNotes.map(n=>'<span class="jwt-piano-key black" style="left:'+n.left+'%" title="'+noteName(n.m)+'"></span>').join("")+'</div>';
  const role=$("jwtPianoRole").value;$("jwtPianoLegend").textContent=(role?role+" · ":"")+"Standard black-and-white piano layout. Use the chord and lyric display above as your musical guide.";
 }
+function renderChordRoadmap(activeChord=""){
+ const tokens=$("songChords").value.trim().split(/[\\s|,]+/).filter(Boolean).slice(0,48);
+ const normal=v=>v.replace(/[♯]/g,"#").replace(/[♭]/g,"b");
+ $("jwtChordRoadmap").innerHTML=tokens.length?tokens.map((ch,i)=>'<div class="jwt-chord-step'+(activeChord&&normal(ch)===normal(activeChord)?' active':'')+'">'+escapeHtml(ch)+'<small>STEP '+(i+1)+'</small></div>').join(""):'<span class="hint">Enter a chord progression to build its roadmap.</span>';
+}
 function updateLiveCue(){
  const cue=[...jwtCues].reverse().find(c=>c.time<=audio.currentTime);
  const chord=cue?.chord||$("songChords").value.trim()||"—";
@@ -344,6 +350,7 @@ function updateLiveCue(){
  $("jwtNowLyric").textContent=lyric;
  $("jwtNowProgression").textContent=$("songChords").value.trim()||"No full chord progression entered.";
  $("jwtNowSection").textContent=cue?("Cue at "+fmtTime(cue.time)):"General song sheet";
+ renderChordRoadmap(cue?.chord||"");
  $("jwtCueList").querySelectorAll(".jwt-cue").forEach((el,i)=>el.classList.toggle("active",jwtCues[i]===cue));
  const playhead=$("jwtPianoPlayhead");if(playhead&&audio.duration)playhead.style.left=(audio.currentTime/audio.duration*100)+"%";
  $("jwtLiveClock").textContent=fmtTime(audio.currentTime)+" / "+fmtTime(audio.duration||0);
@@ -353,6 +360,7 @@ function updateLiveCue(){
 }
 $("jwtPianoRole").addEventListener("change",()=>{const role=$("jwtPianoRole").value;$("jwtPianoLegend").textContent=(role?role+" · ":"")+"Horizontal keyboard · highlighted notes follow playback when timestamps are available.";});
 function refreshMusicSheet(){
+ renderChordRoadmap();
  $("jwtChordPreview").textContent=$("songChords").value.trim()||"Add chord symbols above";
  $("jwtLyricPreview").textContent=$("songLyrics").value.trim()||"Add lyrics above";
  $("jwtNowProgression").textContent=$("songChords").value.trim()||"No full chord progression entered.";
