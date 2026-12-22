@@ -107,7 +107,7 @@ function parseUsfmBook(text) {
  const code=idMatch?.[1];
  if(!code||!BOOKS.some(b=>b[0]===code)) return null;
  const verses={};let chapter=0,verse=null;
- const stripped=text.replace(/\\f\b[\s\S]*?\\f\*/g," ").replace(/\\x\b[\s\S]*?\\x\*/g," ");
+ const stripped=text.replace(/\\f\b[\s\S]*?\\f\*/g," ").replace(/\\x\b[\s\S]*?\\x\*/g," ").replace(/\\(?:s\d*|r|d|sp|mt\d*|mte\d*|ms\d*|mr|h|toc\d*|imt\d*|is\d*)\s+[^\r\n]*/g," ");
  const marker=/\\(c|v)\s+([0-9]+(?:-[0-9]+)?)\b/g;
  let last=0,m;
  while((m=marker.exec(stripped))){
