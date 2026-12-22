@@ -11,7 +11,7 @@ service firebase.storage {
       allow read: if activeOwner(userId);
       allow create: if activeOwner(userId)
         && request.resource.size <= 25 * 1024 * 1024
-        && request.resource.contentType.matches('audio/(webm|mp4|ogg|wav|mpeg)');
+        && request.resource.contentType.matches('audio/(webm|mp4|ogg|wav|mpeg).*');
       allow update: if false;
       allow delete: if activeOwner(userId);
     }
