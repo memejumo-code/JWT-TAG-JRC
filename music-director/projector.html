@@ -368,7 +368,7 @@ ordered.forEach((song,i)=>select.add(new Option(song.title||'Untitled song',Stri
 if(programme&&Array.isArray(programme.slides)&&programme.slides.length){
 activeCustomPresentation=true;
 activeSong={title:activeProgrammeTitle,chords:[]};
-slides=programme.slides.map((item,index)=>({heading:item.title||'WORSHIP',lines:String(item.lines||'').split(/\\r?\\n/).filter(line=>line.trim()).map((text,line)=>({text,index:line})),align:item.align||'center',style:item.style||'emerald'}));
+slides=programme.slides.map((item,index)=>({heading:item.title||'WORSHIP',lines:String(item.lines||'').split(/\r?\n/).filter(line=>line.trim()).map((text,line)=>({text,index:line})),align:item.align||'center',style:item.style||'emerald'}));
 slideIndex=0;
 if(ordered.length)select.value='0';
 $('status').textContent='Custom presentation loaded · '+slides.length+' edited slide(s). Use Previous / Next to navigate the full presentation.';
