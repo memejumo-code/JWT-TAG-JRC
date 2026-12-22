@@ -150,8 +150,12 @@ test("only an active assigned teacher or the Music Director can assess a submiss
   });
 
   const args = {
-    programmeId, taskId, memberUid: member.uid, status: "completed", feedback: "Good work"
+    programmeId, taskId, memberUid: member.uid, status: "completed", rating: 4, feedback: "Good work"
   };
+  await assert.rejects(
+    call(teacher, "assessGeneralRehearsalTask")({ ...args, rating: 6 }),
+    error => error.code === "functions/invalid-argument"
+  );
   await assert.rejects(
     call(otherTeacher, "assessGeneralRehearsalTask")(args),
     error => error.code === "functions/permission-denied"
@@ -170,7 +174,7 @@ test("only an active assigned teacher or the Music Director can assess a submiss
     });
   });
   const mdResult = await call(md, "assessGeneralRehearsalTask")({
-    ...args, status: "revision", feedback: "Please practise this section again"
+    ...args, status: "revision", rating: 3, feedback: "Please practise this section again"
   });
   assert.equal(mdResult.data.status, "revision");
 });
