@@ -40,6 +40,26 @@ async function requireMusicDirector(uid) {
   return profile;
 }
 
+/**
+ * Award points inside the caller's Firestore transaction.
+ * The event document is the idempotency key; client writes are never used.
+ */
+function awardJwtPointsInTransaction(tx, uid, eventId, points, eventType, details = {}) {
+  const memberRef = db.collection("jwtPoints").doc(uid);
+  const eventRef = memberRef.collection("events").doc(eventId);
+  tx.create(eventRef, {
+    points,
+    eventType,
+    details,
+    awardedAt: FieldValue.serverTimestamp()
+  });
+  tx.set(memberRef, {
+    totalPoints: FieldValue.increment(points),
+    totalEarned: FieldValue.increment(points),
+    updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+}
+
 function hashCode(code) {
   return createHash("sha256").update(String(code)).digest("hex");
 }
