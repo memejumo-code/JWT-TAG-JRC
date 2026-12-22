@@ -167,6 +167,24 @@ test("only an active assigned teacher or the Music Director can assess a submiss
   const result = await call(teacher, "assessGeneralRehearsalTask")(args);
   assert.equal(result.data.status, "completed");
 
+  let awardedState;
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    const balance = await db.doc("jwtPoints/" + member.uid).get();
+    const ledger = await db.doc("jwtPoints/" + member.uid + "/events/task_completed_" + programmeId + "_" + taskId).get();
+    const notices = await db.collection("notifications").doc(member.uid).collection("items").get();
+    awardedState = {
+      totalPoints: balance.exists ? balance.data().totalPoints : 0,
+      ledgerExists: ledger.exists,
+      ledgerPoints: ledger.exists ? ledger.data().points : 0,
+      assessmentNoticeCount: notices.docs.filter(d => d.data().type === "assessment_completed").length
+    };
+  });
+  assert.equal(awardedState.totalPoints, 10, JSON.stringify(awardedState));
+  assert.equal(awardedState.ledgerExists, true, JSON.stringify(awardedState));
+  assert.equal(awardedState.ledgerPoints, 10, JSON.stringify(awardedState));
+  assert.equal(awardedState.assessmentNoticeCount, 1, JSON.stringify(awardedState));
+
   // The MD retains independent authority even when not listed as an assigned teacher.
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), "rehearsalProgrammes", programmeId, "tasks", taskId, "submissions", member.uid), {
