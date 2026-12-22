@@ -736,7 +736,8 @@ function showPreview(song,layout,returnPage){
 current=song;
 previewReturnPage=returnPage;
 const selectedLayout=layout||song.layout||prefs.layout||'above';
-song._activePracticeRole=Object.keys(song.parts||{})[0]||'lead';
+const assignedRole=String(window.jwtMemberPracticePart||'').trim();
+song._activePracticeRole=assignedRole&&song.parts?.[assignedRole]?assignedRole:(Object.keys(song.parts||{})[0]||'lead');
 $('songLayout').value=selectedLayout;
 stopMelodyPlayback();
 $('book').innerHTML=render(song,selectedLayout);
@@ -1251,6 +1252,7 @@ onAuthStateChanged(auth, async user => {
       throw new Error("Your JWT account is not active.");
     }
     const profile = profileSnap.data();
+    window.jwtMemberPracticePart = String(profile.practicePart || "");
     const role = String(profile.role || "member").toLowerCase();
     isAdmin = role === "admin" || role === "music_director" || role === "super_admin";
     isSongManager = isAdmin;
