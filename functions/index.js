@@ -35,7 +35,7 @@ async function getActiveProfile(uid) {
 async function requireMusicDirector(uid) {
   const profile = await getActiveProfile(uid);
   if (profile.role !== "music_director") {
-    throw new HttpsError("permission-denied", "Only the Music Director can pair or control the projector.");
+    throw new HttpsError("permission-denied", "Only the Music Director can perform this action.");
   }
   return profile;
 }
@@ -504,6 +504,145 @@ export const manageMusicDirector = onCall(
 );
 
 
+
+
+/**
+ * The Music Director exclusively manages JWT teacher appointments.
+ * The current registry is separate from append-only appointment history.
+ * Every state change and its audit event are committed atomically.
+ */
+export const manageJwtTeacher = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const actorUid = requireAuth(request);
+    await requireMusicDirector(actorUid);
+
+    const targetUid = String(request.data?.targetUid || "").trim();
+    const operation = String(request.data?.operation || "").trim();
+    const reason = String(request.data?.reason || "").trim().slice(0, 500);
+    const allowedOperations = new Set(["appoint", "suspend", "remove", "reinstate"]);
+    if (!targetUid || targetUid.length > 128 || targetUid === actorUid || !allowedOperations.has(operation)) {
+      throw new HttpsError("invalid-argument", "Select a valid member and teacher-management action.");
+    }
+    if (["suspend", "remove"].includes(operation) && reason.length < 3) {
+      throw new HttpsError("invalid-argument", "Provide a reason of at least three characters.");
+    }
+
+    const targetRef = db.collection("users").doc(targetUid);
+    const teacherRef = db.collection("jwtTeachers").doc(targetUid);
+    const historyRef = db.collection("jwtTeacherHistory").doc(targetUid)
+      .collection("events").doc(randomUUID());
+    const auditRef = db.collection("auditLogs").doc(randomUUID());
+    let resultingStatus = "";
+
+    await db.runTransaction(async (tx) => {
+      const [targetSnap, teacherSnap] = await Promise.all([
+        tx.get(targetRef),
+        tx.get(teacherRef)
+      ]);
+      if (!targetSnap.exists || targetSnap.data()?.status !== "active") {
+        throw new HttpsError("failed-precondition", "The selected account must be an active JWT member.");
+      }
+      const target = targetSnap.data();
+      if (target.deviceType === "projector" || ["super_admin", "admin", "music_director"].includes(target.role)) {
+        throw new HttpsError("failed-precondition", "Only an active ordinary JWT member can hold a teacher appointment.");
+      }
+
+      const current = teacherSnap.exists ? teacherSnap.data() : null;
+      if (operation === "appoint") {
+        if (current && current.status !== "removed") {
+          throw new HttpsError("already-exists", "This member already has a teacher record. Suspend, remove or reinstate the existing appointment instead.");
+        }
+        resultingStatus = "active";
+      } else {
+        if (!current) {
+          throw new HttpsError("not-found", "No teacher appointment exists for this member.");
+        }
+        if (operation === "suspend") {
+          if (current.status !== "active") {
+            throw new HttpsError("failed-precondition", "Only an active teacher can be suspended.");
+          }
+          resultingStatus = "suspended";
+        } else if (operation === "remove") {
+          if (!["active", "suspended"].includes(current.status)) {
+            throw new HttpsError("failed-precondition", "This teacher is already removed.");
+          }
+          resultingStatus = "removed";
+        } else {
+          if (!["suspended", "removed"].includes(current.status)) {
+            throw new HttpsError("failed-precondition", "Only a suspended or removed teacher can be reinstated.");
+          }
+          resultingStatus = "active";
+        }
+      }
+
+      const now = FieldValue.serverTimestamp();
+      const teacherUpdate = {
+        uid: targetUid,
+        displayName: String(target.displayName || "").slice(0, 80),
+        status: resultingStatus,
+        updatedAt: now,
+        updatedBy: actorUid
+      };
+      if (operation === "appoint") {
+        teacherUpdate.appointedAt = now;
+        teacherUpdate.appointedBy = actorUid;
+        teacherUpdate.suspendedAt = null;
+        teacherUpdate.removedAt = null;
+      } else if (operation === "suspend") {
+        teacherUpdate.suspendedAt = now;
+        teacherUpdate.suspendedBy = actorUid;
+        teacherUpdate.suspensionReason = reason;
+      } else if (operation === "remove") {
+        teacherUpdate.removedAt = now;
+        teacherUpdate.removedBy = actorUid;
+        teacherUpdate.removalReason = reason;
+      } else if (operation === "reinstate") {
+        teacherUpdate.reinstatedAt = now;
+        teacherUpdate.reinstatedBy = actorUid;
+        teacherUpdate.suspendedAt = null;
+        teacherUpdate.suspendedBy = null;
+        teacherUpdate.suspensionReason = null;
+        teacherUpdate.removedAt = null;
+        teacherUpdate.removedBy = null;
+        teacherUpdate.removalReason = null;
+      }
+
+      if (teacherSnap.exists) {
+        tx.update(teacherRef, teacherUpdate);
+      } else {
+        tx.create(teacherRef, {
+          ...teacherUpdate,
+          createdAt: now,
+          createdBy: actorUid
+        });
+      }
+      tx.create(historyRef, {
+        teacherUid: targetUid,
+        actorUid,
+        operation,
+        previousStatus: current?.status || null,
+        resultingStatus,
+        reason: reason || null,
+        occurredAt: now
+      });
+      tx.create(auditRef, {
+        actorUid,
+        action: "JWT_TEACHER_" + operation.toUpperCase(),
+        target: "jwtTeachers/" + targetUid,
+        details: {
+          teacherUid: targetUid,
+          previousStatus: current?.status || null,
+          resultingStatus,
+          reason: reason || null
+        },
+        createdAt: now
+      });
+    });
+
+    return { teacherUid: targetUid, operation, status: resultingStatus };
+  }
+);
 
 /**
  * General rehearsal programmes are published by the Music Director.
