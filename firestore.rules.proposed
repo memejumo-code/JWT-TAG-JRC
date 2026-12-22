@@ -169,6 +169,37 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // PRIVATE VOICE RECORDING METADATA
+    // Only the owner can read or manage recording metadata. Sharing is a
+    // separate future workflow and is not enabled by these rules.
+    match /personalVoiceRecordings/{userId}/items/{recordingId} {
+      allow read: if activeMember() && request.auth.uid == userId;
+      allow create: if activeMember()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'memberUid', 'title', 'songId', 'songTitle', 'role',
+          'storagePath', 'contentType', 'sizeBytes', 'durationSeconds',
+          'createdAt'
+        ])
+        && request.resource.data.memberUid == userId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.songId is string
+        && request.resource.data.songTitle is string
+        && request.resource.data.role is string
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath.matches('personalVoiceRecordings/' + userId + '/[A-Za-z0-9_-]+')
+        && request.resource.data.contentType is string
+        && request.resource.data.sizeBytes is int
+        && request.resource.data.sizeBytes > 0
+        && request.resource.data.sizeBytes <= 26214400
+        && request.resource.data.durationSeconds is int
+        && request.resource.data.durationSeconds >= 0
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if activeMember() && request.auth.uid == userId;
+    }
+
     // MUSIC DIRECTOR CONTROLLED SUPER ADMIN SONG-EDIT DELEGATION
     match /settings/songEditorAccess {
       allow read: if activeMember();
