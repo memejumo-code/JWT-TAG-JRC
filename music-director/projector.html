@@ -359,7 +359,7 @@ const isCloud=selected.startsWith('cloud:');
 const programmeId=selected.replace(/^(local|cloud):/,'');
 const programmes=isCloud?cloudProgrammes:readLocalArray('jwt02_programmes');
 const programme=programmes.find(p=>p.id===programmeId&&(isCloud?p.status==='published':p.status==='approved'));
-const ordered=programme&&Array.isArray(programme.songIds)?programme.songIds.map(id=>songs.find(song=>String(song.id)===String(id))).filter(Boolean):(!selected?songs:[]);
+const ordered=programme&&Array.isArray(programme.songIds)?programme.songIds.map(id=>songs.find(song=>String(song.id??song.songId??'')===String(id))).filter(Boolean):(!selected?songs:[]);
 activeProgrammeSongs=ordered;
 const select=$('songSelect');
 select.innerHTML='<option value="">Choose a song…</option>';
