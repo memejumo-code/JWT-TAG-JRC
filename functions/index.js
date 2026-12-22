@@ -60,6 +60,20 @@ function awardJwtPointsInTransaction(tx, uid, eventId, points, eventType, detail
   }, { merge: true });
 }
 
+function notificationRef(uid, notificationId = randomUUID()) {
+  return db.collection("notifications").doc(uid).collection("items").doc(notificationId);
+}
+function buildNotification(title, message, type, related = {}) {
+  return {
+    title: String(title).slice(0, 100),
+    message: String(message).slice(0, 240),
+    type,
+    related,
+    read: false,
+    createdAt: FieldValue.serverTimestamp()
+  };
+}
+
 function hashCode(code) {
   return createHash("sha256").update(String(code)).digest("hex");
 }
@@ -780,7 +794,42 @@ export const createGeneralRehearsalProgramme = onCall(
       createdAt: FieldValue.serverTimestamp()
     });
     await batch.commit();
-    return { programmeId: programmeRef.id, taskCount: prepared.length, published: true };
+
+    // Notify each distinct assigned member and teacher after the programme is
+    // safely published. Role assignments are resolved against active profiles.
+    const recipients = new Map();
+    for (const task of prepared) {
+      const assigned = new Set(task.assignedMemberUids);
+      for (const [memberUid, member] of activeProfiles.entries()) {
+        if (Array.isArray(member.memberTypes) && task.assignedRoles.some(role => member.memberTypes.includes(role))) {
+          assigned.add(memberUid);
+        }
+      }
+      for (const memberUid of assigned) {
+        if (!recipients.has(memberUid)) recipients.set(memberUid, []);
+        recipients.get(memberUid).push(task.title);
+      }
+      for (const teacherUid of task.assignedTeacherUids) {
+        if (!recipients.has(teacherUid)) recipients.set(teacherUid, []);
+        recipients.get(teacherUid).push("Assessment: " + task.title);
+      }
+    }
+    const notificationEntries = [...recipients.entries()];
+    for (let offset = 0; offset < notificationEntries.length; offset += 400) {
+      const noticeBatch = db.batch();
+      for (const [memberUid, taskTitles] of notificationEntries.slice(offset, offset + 400)) {
+        noticeBatch.create(notificationRef(memberUid), buildNotification(
+          "New rehearsal programme: " + title,
+          taskTitles.length === 1
+            ? "A new task has been assigned: " + taskTitles[0]
+            : taskTitles.length + " tasks have been assigned to you.",
+          "rehearsal_assigned",
+          { programmeId: programmeRef.id }
+        ));
+      }
+      await noticeBatch.commit();
+    }
+    return { programmeId: programmeRef.id, taskCount: prepared.length, notifiedMembers: recipients.size, published: true };
   }
 );
 
