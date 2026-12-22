@@ -62,8 +62,11 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 const $ = id => document.getElementById(id);
+const functions = getFunctions(undefined, "africa-south1");
+const recordMemberSignIn = httpsCallable(functions, "recordMemberSignIn");
 function message(text){ $("status").textContent = text; }
 async function verifyJwtProfile(user){
   const profileRef = doc(db, "users", user.uid);
@@ -83,6 +86,15 @@ async function completeSignIn(user){
   message("Signed in. Checking your JWT membership and permissions…");
   try{
     const profile = await verifyJwtProfile(user);
+    try {
+      const activityResult = await recordMemberSignIn({});
+      if (activityResult.data?.isFirstSignIn) {
+        console.info("JWT first sign-in recorded.");
+      }
+    } catch (activityError) {
+      // Do not lock a valid member out if activity logging is temporarily unavailable.
+      console.warn("JWT sign-in activity could not be recorded:", activityError);
+    }
     const role = String(profile.role || "member");
     message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
       ".\nRole: " + role + "\nOpening your JWT workspace…");
