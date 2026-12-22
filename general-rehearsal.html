@@ -212,8 +212,10 @@ async function loadMemberTasks(){
    for(const task of unique.values()){
     const subSnap=await getDoc(doc(db,"rehearsalProgrammes",p.id,"tasks",task.id,"submissions",currentUser.uid));
     const submission=subSnap.exists()?subSnap.data():null;
+    const historySnap=subSnap.exists()?await getDocs(collection(db,"rehearsalProgrammes",p.id,"tasks",task.id,"submissions",currentUser.uid,"assessmentHistory")):null;
+    const assessmentHistory=historySnap?historySnap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.occurredAt?.toMillis?.()||0)-(x.occurredAt?.toMillis?.()||0)):[];
     const overdue=!submission&&task.dueAt?.toMillis?.()<Date.now();
-    roleTasks.push({...task,submission,displayStatus:submission?.status||(overdue?"overdue":"pending")});
+    roleTasks.push({...task,submission,assessmentHistory,displayStatus:submission?.status||(overdue?"overdue":"pending")});
    }
   }
   if(!roleTasks.length){box.innerHTML='<div class="empty">No general rehearsal tasks are currently assigned to you.</div>';return;}
@@ -228,7 +230,13 @@ async function loadMemberTasks(){
    const status=document.createElement("div");status.className="chips";const chip=document.createElement("span");chip.className="chip";chip.textContent="Status: "+task.displayStatus;status.append(chip);
    const due=document.createElement("p");due.textContent="Deadline: "+dateText(task.dueAt);
    card.append(title,programme,description,song,status,due);
-   if(task.submission?.feedback){const feedback=document.createElement("p");feedback.textContent="Teacher / MD feedback: "+task.submission.feedback;card.append(feedback);}
+   if(task.submission?.rating||task.submission?.feedback){
+    const latest=document.createElement("p");latest.textContent="Latest assessment: "+(task.submission.rating?task.submission.rating+"/5":"Rating not recorded")+(task.submission.feedback?" · Feedback: "+task.submission.feedback:"");card.append(latest);
+   }
+   if(task.assessmentHistory?.length){
+    const historyTitle=document.createElement("strong");historyTitle.textContent="Assessment history";card.append(historyTitle);
+    task.assessmentHistory.forEach(event=>{const entry=document.createElement("p");entry.textContent=(event.rating?event.rating+"/5":"No rating")+" · "+(event.status==="completed"?"Completed":"Revision requested")+" · "+(event.feedback||"No written feedback")+" · "+dateText(event.occurredAt);card.append(entry);});
+   }
    if(!["completed"].includes(task.displayStatus)){
     const note=document.createElement("textarea");note.className="feedback";note.placeholder="Practice notes or submission message";note.value=task.submission?.note||"";
     const actions=document.createElement("div");actions.className="task-actions";
