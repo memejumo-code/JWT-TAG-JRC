@@ -45,6 +45,50 @@ function hashCode(code) {
 }
 
 /**
+ * Record an authenticated member sign-in using server-controlled timestamps.
+ * The firstSignInAt field is written once and never reset on reactivation.
+ * Activity events are append-only and created by the trusted Admin SDK.
+ */
+export const recordMemberSignIn = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    const userRef = db.collection("users").doc(uid);
+    const eventRef = db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID());
+    let isFirstSignIn = false;
+
+    await db.runTransaction(async (tx) => {
+      const userSnap = await tx.get(userRef);
+      if (!userSnap.exists || userSnap.data()?.status !== "active") {
+        throw new HttpsError("permission-denied", "An active JWT membership is required.");
+      }
+
+      const userData = userSnap.data();
+      isFirstSignIn = !userData.firstSignInAt;
+
+      const profileUpdate = {
+        lastSignInAt: FieldValue.serverTimestamp()
+      };
+      if (isFirstSignIn) {
+        profileUpdate.firstSignInAt = FieldValue.serverTimestamp();
+      }
+      tx.update(userRef, profileUpdate);
+
+      tx.create(eventRef, {
+        eventType: isFirstSignIn ? "first_sign_in" : "sign_in",
+        actorUid: uid,
+        visibility: "leadership_summary",
+        source: "online",
+        occurredAt: FieldValue.serverTimestamp(),
+        recordedAt: FieldValue.serverTimestamp()
+      });
+    });
+
+    return { recorded: true, isFirstSignIn };
+  }
+);
+
+/**
  * Projector signs in with its own active JWT account and requests a short-lived
  * pairing code. Only the hash is used as the Firestore document ID.
  */
