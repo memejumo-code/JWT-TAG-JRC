@@ -836,8 +836,15 @@ export const assessGeneralRehearsalTask = onCall(
     const memberUid = String(request.data?.memberUid || "").trim();
     const status = String(request.data?.status || "").trim();
     const feedback = String(request.data?.feedback || "").trim().slice(0, 1200);
+    const rating = Number(request.data?.rating);
     if (!programmeId || !taskId || !memberUid || !["completed", "revision"].includes(status)) {
       throw new HttpsError("invalid-argument", "Select a submitted task and a valid assessment outcome.");
+    }
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new HttpsError("invalid-argument", "Select a performance rating from 1 to 5.");
+    }
+    if (status === "revision" && !feedback) {
+      throw new HttpsError("invalid-argument", "Feedback is required when requesting a revision.");
     }
     const programmeRef = db.collection("rehearsalProgrammes").doc(programmeId);
     const taskRef = programmeRef.collection("tasks").doc(taskId);
@@ -867,6 +874,7 @@ export const assessGeneralRehearsalTask = onCall(
       const assessedAt = FieldValue.serverTimestamp();
       tx.update(submissionRef, {
         status,
+        rating,
         feedback,
         assessedBy: uid,
         assessedAt,
@@ -879,6 +887,7 @@ export const assessGeneralRehearsalTask = onCall(
         assessorUid: uid,
         assessorRole: isMusicDirector ? "music_director" : "teacher",
         status,
+        rating,
         feedback,
         occurredAt: assessedAt
       });
