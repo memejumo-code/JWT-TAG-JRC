@@ -40,3 +40,18 @@ Do not scrape, bundle, mirror, or redistribute text from websites or third-party
 
 ## Current implementation boundary
 This foundation does not contain Bible text, does not download from unofficial sources, and does not claim that restricted editions are licensed. It is not a production deployment.
+
+
+## WEB package implementation added
+- Source selected: eBible.org's World English Bible Updated, source identifier `engwebp` / catalogue abbreviation `WEBP`; this edition omits the Deuterocanon/Apocrypha and therefore matches the 66-book canon.
+- Official USFM archive: `https://www.ebible.org/Scriptures/engwebp_usfm.zip`.
+- `bible-library.html` provides the translation catalogue, local archive import, offline reader, passage search and projector hand-off.
+- `bible-library.js` unpacks the selected USFM ZIP in the browser using native ZIP/DecompressionStream support, extracts the 66 book files, stores parsed verse text in IndexedDB, and records a SHA-256 digest for the imported archive.
+- The digest is recorded locally; unless eBible publishes a trusted expected digest, this is not a cryptographic proof that the archive came from eBible. The operator must download the archive from the official eBible.org link.
+- The Bible reader sends the selected WEB passage over the existing `jwt_projector_v1` BroadcastChannel. Open the projector screen first, then open the Bible Library and send a passage. The existing projector renderer handles the scripture lines; no song records are modified.
+- Music Director Studio and the projector console now link to the Bible Library. The service worker app-shell cache includes the Bible page, script, and projector console.
+
+## Verification status
+- GitHub commits and file contents have been checked on `feature/offline-bible-library`.
+- The archive import has not yet been run against a real downloaded eBible ZIP in a browser, and projector display has not yet been live-tested.
+- No Firebase deployment, production deployment, or merge to the production branch has occurred.
