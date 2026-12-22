@@ -361,6 +361,42 @@ service cloud.firestore {
       }
     }
 
+    // GENERAL REHEARSAL PROGRAMMES
+    // Programme and task writes are performed only by trusted Cloud Functions.
+    // Members may read published programme metadata and only tasks assigned to
+    // their account or one of their assigned ministry roles.
+    match /rehearsalProgrammes/{programmeId} {
+      allow read: if activeMember()
+        && (canManageMembers() || resource.data.status == 'published');
+      allow create, update, delete: if false;
+
+      match /tasks/{taskId} {
+        allow read: if activeMember()
+          && exists(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId))
+          && (
+            canManageMembers()
+            || (
+              get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)).data.status == 'published'
+              && (
+                request.auth.uid in resource.data.assignedMemberUids
+                || (
+                  profile().memberTypes is list
+                  && resource.data.assignedRoles is list
+                  && resource.data.assignedRoles.hasAny(profile().memberTypes)
+                )
+              )
+            )
+          );
+        allow create, update, delete: if false;
+
+        match /submissions/{memberUid} {
+          allow read: if activeMember()
+            && (request.auth.uid == memberUid || canManageMembers());
+          allow create, update, delete: if false;
+        }
+      }
+    }
+
     // Deny all collections not explicitly covered above.
     match /{document=**} {
       allow read, write: if false;
