@@ -493,13 +493,13 @@ function updateKey(){if(notes.length>=8)estimateKey();}
 $("analyseBtn").addEventListener("click",estimateKey);
 
 function save(){
- const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value};
  localStorage.setItem("jwt_transcriber_v2",JSON.stringify(data));
  $("saveStatus").textContent="Saved locally on this device.";
 }
 $("saveBtn").addEventListener("click",save);
 $("exportBtn").addEventListener("click",()=>{
- const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="JWT-Melody-Transcription-V2.json";a.click();
@@ -519,6 +519,7 @@ $("fileInput").addEventListener("change",async e=>{
    return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi)};
   });
   notes=clean;
+  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();
   if(data.tempo)$("tempo").value=Math.max(40,Math.min(240,Number(data.tempo)));
   if(["treble","bass"].includes(data.clef))$("clef").value=data.clef;
   render();updateKey();$("saveStatus").textContent="Transcription imported successfully.";
