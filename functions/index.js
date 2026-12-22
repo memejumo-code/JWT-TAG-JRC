@@ -641,8 +641,11 @@ export const setGeneralRehearsalTaskProgress = onCall(
       if (!byMember && !byRole) {
         throw new HttpsError("permission-denied", "This task is not assigned to your account or ministry role.");
       }
-      if (submissionSnap.exists && ["completed"].includes(submissionSnap.data()?.status)) {
+      if (submissionSnap.exists && submissionSnap.data()?.status === "completed") {
         throw new HttpsError("failed-precondition", "This task has already been assessed as completed.");
+      }
+      if (submissionSnap.exists && submissionSnap.data()?.status === "submitted" && status === "practising") {
+        throw new HttpsError("failed-precondition", "Your submission is awaiting assessment. Wait for feedback before restarting practice.");
       }
       const data = {
         memberUid: uid,
