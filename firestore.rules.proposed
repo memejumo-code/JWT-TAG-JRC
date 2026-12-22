@@ -182,6 +182,9 @@ service cloud.firestore {
           'createdAt'
         ])
         && request.resource.data.memberUid == userId
+        && request.resource.data.role in profile().memberTypes
+        && exists(/databases/$(database)/documents/songs/$(request.resource.data.songId))
+        && get(/databases/$(database)/documents/songs/$(request.resource.data.songId)).data.status == 'approved'
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 100
         && request.resource.data.songId is string
