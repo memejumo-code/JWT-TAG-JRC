@@ -59,6 +59,7 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 .jwt-musician-display{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:14px;align-items:stretch;margin:14px 0}.jwt-musician-display .jwt-score-preview{margin:0;min-width:0}.jwt-now-playing{position:sticky;top:14px;align-self:start;min-width:0;padding:16px;border-radius:14px;border:1px solid rgba(214,182,111,.38);background:linear-gradient(155deg,#142b21,#20392d);color:#edf2eb;box-shadow:0 12px 28px rgba(0,0,0,.18)}.jwt-now-kicker{font-size:9px;letter-spacing:.15em;font-weight:900;color:#c6d9a9}.jwt-now-time{font-size:11px;color:#9cbac6;margin-top:12px;font-variant-numeric:tabular-nums}.jwt-now-chord{font-size:clamp(30px,4vw,42px);line-height:1.2;font-weight:900;color:#e2c47e;overflow-wrap:anywhere;margin-top:3px}.jwt-now-lyric{font-size:14px;line-height:1.55;color:#f3f4ef;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:9px}.jwt-now-divider{height:1px;background:rgba(255,255,255,.13);margin:14px 0}.jwt-now-label{font-size:8px;letter-spacing:.13em;font-weight:900;color:#9cbac6;margin:12px 0 6px}.jwt-now-progression{font-size:13px;line-height:1.65;color:#f0ead9;white-space:pre-wrap;overflow-wrap:anywhere}.jwt-now-section{font-size:11px;color:#c6d9a9;overflow-wrap:anywhere}.jwt-cue.active{outline:1px solid #d6b66f}
 @media(max-width:820px){.jwt-musician-display{grid-template-columns:1fr}.jwt-now-playing{position:relative;top:auto;order:-1}.jwt-now-chord{font-size:34px}.jwt-now-lyric{min-height:0}}
 
+.jwt-drum-grid{display:grid;gap:7px;margin-top:10px}.jwt-drum-lane{display:grid;grid-template-columns:70px repeat(16,minmax(20px,1fr));gap:3px;align-items:center}.jwt-drum-lane strong{font-size:10px;color:#c6d9a9}.jwt-drum-step{height:28px;min-width:0;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:5px;background:rgba(255,255,255,.07);font-size:9px;color:#dfe7df}.jwt-drum-step.on{background:#d6b66f;border-color:#d6b66f;color:#17251f;font-weight:900}.jwt-drum-step:nth-child(5n){border-left-width:2px}@media(max-width:560px){.jwt-drum-lane{grid-template-columns:55px repeat(16,minmax(17px,1fr));gap:2px}.jwt-drum-step{height:25px;font-size:8px}}
 .jwt-bass-workstation{border-color:rgba(214,182,111,.42)}.jwt-bass-workstation .jwt-cue-head strong{color:#d6b66f}
 .jwt-other-instruments .jwt-keyboard-desk h4{color:#9cbac6}.jwt-other-instruments .jwt-keyboard-desk{border-color:rgba(156,186,198,.24)}
 .jwt-keyboard-workstation{margin:16px 0;padding:14px;border:1px solid rgba(214,182,111,.3);border-radius:14px;background:rgba(0,0,0,.13)}.jwt-keyboard-desks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.jwt-keyboard-desk{min-width:0;padding:12px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.055)}.jwt-keyboard-desk h4{margin:0 0 9px;color:#d6b66f;font-size:14px}.jwt-keyboard-desk .field{margin:8px 0}.jwt-keyboard-desk textarea{width:100%;min-height:58px}.jwt-keyboard-desk input,.jwt-keyboard-desk select{width:100%;min-width:0}.jwt-keyboard-desk .grid{gap:7px}@media(max-width:650px){.jwt-keyboard-desks{grid-template-columns:1fr}}
@@ -196,6 +197,25 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
  <div class="field" style="margin-top:8px"><label for="jwtBassDirection">Music Director / rehearsal instructions</label><textarea id="jwtBassDirection" rows="3" placeholder="Lock with kick drum, follow chord changes, build into chorus…"></textarea></div>
  <div class="row" style="margin-top:9px"><button id="jwtBassApply" class="primary">Apply bass plan to bass desk</button><button id="jwtBassClear">Clear bass plan</button></div>
  <div class="status" id="jwtBassStatus">Bass plan is ready for editing.</div>
+</div>
+<div class="jwt-keyboard-workstation jwt-drum-workstation">
+ <div class="jwt-cue-head"><strong>Drummer's workstation</strong><span class="hint">Groove · dynamics · fills · cues</span></div>
+ <p class="hint">Build a drum part with separate instrument patterns. Use the 16-step grid to mark hits, then add section-specific fills and Music Director cues.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtDrumStyle">Groove style</label><select id="jwtDrumStyle"><option>Contemporary gospel</option><option>Worship ballad</option><option>Afro-gospel</option><option>Highlife gospel</option><option>Traditional gospel</option><option>Shuffles</option><option>Four-on-the-floor</option><option>Custom</option></select></div>
+  <div class="field"><label for="jwtDrumMeter">Time signature</label><select id="jwtDrumMeter"><option>4/4</option><option>6/8</option><option>3/4</option><option>12/8</option><option>2/4</option></select></div>
+  <div class="field"><label for="jwtDrumFeel">Subdivision / feel</label><select id="jwtDrumFeel"><option>Straight 8ths</option><option>Straight 16ths</option><option>Swung 8ths</option><option>Triplet feel</option><option>Dotted / compound</option></select></div>
+  <div class="field"><label for="jwtDrumDynamics">Overall dynamics</label><select id="jwtDrumDynamics"><option>Soft / restrained</option><option>Medium</option><option>Strong</option><option>Build gradually</option><option>Explosive chorus</option><option>Dynamic by section</option></select></div>
+ </div>
+ <div class="jwt-cue-head"><strong>16-step drum pattern</strong><span class="hint">Tap steps to toggle hits.</span></div>
+ <div id="jwtDrumGrid" class="jwt-drum-grid"></div>
+ <div class="grid" style="margin-top:10px">
+  <div class="field"><label for="jwtDrumFill">Fill / transition instructions</label><textarea id="jwtDrumFill" rows="2" placeholder="e.g. tom build into final chorus; short snare fill at bar 4"></textarea></div>
+  <div class="field"><label for="jwtDrumCues">MD cues / section changes</label><textarea id="jwtDrumCues" rows="2" placeholder="e.g. drop out on bridge; crash on MD signal"></textarea></div>
+ </div>
+ <div class="field" style="margin-top:8px"><label for="jwtDrumNotes">Drummer's notes</label><textarea id="jwtDrumNotes" rows="2" placeholder="Kick and bass lock, snare placement, cymbal control…"></textarea></div>
+ <div class="row" style="margin-top:9px"><button id="jwtDrumApply" class="primary">Apply drum plan to instrument desk</button><button id="jwtDrumClear">Clear drum plan</button></div>
+ <div class="status" id="jwtDrumStatus">Drum plan ready.</div>
 </div>
 <div class="row"><button id="transposeUp">Transpose +1 semitone</button><button id="transposeDown">Transpose −1 semitone</button><button id="transposeReset">Reset transpose</button></div>
 <div class="jwt-live-stage"><div class="jwt-live-stage-top"><div><span class="jwt-live-eyebrow">JWT · PERFORMANCE VIEW</span><h3>Live music display</h3></div><div class="jwt-live-badges"><span id="jwtLiveState">READY</span><span id="jwtLiveMeter">BPM · —</span></div></div>
@@ -410,6 +430,30 @@ $("jwtBassApply").onclick=()=>{
 };
 $("jwtBassClear").onclick=()=>{jwtBassPlan={style:"Root-note foundation",technique:"Fingerstyle",register:"Low–mid",time:"4/4",line:"",passing:"",dynamics:"",direction:""};renderBassPlan();$("jwtBassStatus").textContent="Bass plan cleared.";};
 renderBassPlan();
+/* Drum groove and 16-step pattern editor */
+const jwtDrumLanes=["Kick","Snare","Closed hat","Open hat","High tom","Low tom","Crash","Ride"];
+const jwtDrumDefaults={"Kick":[0,8],"Snare":[4,12],"Closed hat":[0,2,4,6,8,10,12,14],"Open hat":[],"High tom":[],"Low tom":[],"Crash":[0],"Ride":[]};
+let jwtDrumPlan={style:"Contemporary gospel",meter:"4/4",feel:"Straight 8ths",dynamics:"Medium",patterns:Object.fromEntries(jwtDrumLanes.map(x=>[x,[...(jwtDrumDefaults[x]||[])]])),fill:"",cues:"",notes:""};
+function renderDrumGrid(){
+ const host=$("jwtDrumGrid");
+ host.innerHTML=jwtDrumLanes.map(lane=>'<div class="jwt-drum-lane"><strong>'+lane+'</strong>'+Array.from({length:16},(_,i)=>'<button type="button" class="jwt-drum-step'+(jwtDrumPlan.patterns[lane].includes(i)?' on':'')+'" data-drum-lane="'+lane+'" data-drum-step="'+i+'" aria-label="'+lane+' step '+(i+1)+'">'+(i+1)+'</button>').join("")+'</div>').join("");
+ host.querySelectorAll("[data-drum-step]").forEach(b=>b.onclick=()=>{const lane=b.dataset.drumLane,step=Number(b.dataset.drumStep),hits=jwtDrumPlan.patterns[lane],at=hits.indexOf(step);if(at>=0)hits.splice(at,1);else hits.push(step);hits.sort((a,b)=>a-b);renderDrumGrid();});
+}
+function renderDrumPlan(){
+ $("jwtDrumStyle").value=jwtDrumPlan.style;$("jwtDrumMeter").value=jwtDrumPlan.meter;$("jwtDrumFeel").value=jwtDrumPlan.feel;$("jwtDrumDynamics").value=jwtDrumPlan.dynamics;
+ $("jwtDrumFill").value=jwtDrumPlan.fill;$("jwtDrumCues").value=jwtDrumPlan.cues;$("jwtDrumNotes").value=jwtDrumPlan.notes;renderDrumGrid();
+}
+function readDrumPlan(){jwtDrumPlan={...jwtDrumPlan,style:$("jwtDrumStyle").value,meter:$("jwtDrumMeter").value,feel:$("jwtDrumFeel").value,dynamics:$("jwtDrumDynamics").value,fill:$("jwtDrumFill").value,cues:$("jwtDrumCues").value,notes:$("jwtDrumNotes").value};}
+["jwtDrumStyle","jwtDrumMeter","jwtDrumFeel","jwtDrumDynamics","jwtDrumFill","jwtDrumCues","jwtDrumNotes"].forEach(id=>$(id).addEventListener("input",readDrumPlan));
+renderDrumPlan();
+$("jwtDrumApply").onclick=()=>{
+ readDrumPlan();let index=jwtOtherParts.findIndex(x=>/drum|percussion/i.test(x.type));
+ if(index<0){if(jwtOtherParts.length>=24){$("jwtDrumStatus").textContent="No space for another instrument part.";return;}jwtOtherParts.push(newOtherPart());index=jwtOtherParts.length-1;}
+ const pattern=jwtDrumLanes.map(lane=>lane+": "+(jwtDrumPlan.patterns[lane].length?jwtDrumPlan.patterns[lane].map(x=>x+1).join(", "):"—")).join("\\n");
+ jwtOtherParts[index]={...jwtOtherParts[index],type:"Drum kit",role:"Drum groove",register:"Full kit",technique:jwtDrumPlan.style+" · "+jwtDrumPlan.feel+" · "+jwtDrumPlan.dynamics,tuning:jwtDrumPlan.meter,chords:pattern,direction:[jwtDrumPlan.fill&&("Fills: "+jwtDrumPlan.fill),jwtDrumPlan.cues&&("MD cues: "+jwtDrumPlan.cues),jwtDrumPlan.notes].filter(Boolean).join("\\n")};
+ renderOtherDesks();$("jwtDrumStatus").textContent="Drum plan applied to the drum-kit instrument desk.";
+};
+$("jwtDrumClear").onclick=()=>{jwtDrumPlan={style:"Contemporary gospel",meter:"4/4",feel:"Straight 8ths",dynamics:"Medium",patterns:Object.fromEntries(jwtDrumLanes.map(x=>[x,[...(jwtDrumDefaults[x]||[])]])),fill:"",cues:"",notes:""};renderDrumPlan();$("jwtDrumStatus").textContent="Drum plan cleared.";};
 /* Structured song sections */
 let jwtSections=[];
 function sectionTime(v){return Math.max(0,Number(v)||0);}
@@ -755,13 +799,13 @@ function updateKey(){if(notes.length>=8)estimateKey();}
 $("analyseBtn").addEventListener("click",estimateKey);
 
 function save(){
- const data={app:"JWT Musical Transcriber",version:3,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues,sections:jwtSections,keyboardParts:jwtKeyboardParts,otherParts:jwtOtherParts,bassPlan:jwtBassPlan,pianoRole:$("jwtPianoRole").value};
+ const data={app:"JWT Musical Transcriber",version:3,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues,sections:jwtSections,keyboardParts:jwtKeyboardParts,otherParts:jwtOtherParts,bassPlan:jwtBassPlan,drumPlan:jwtDrumPlan,pianoRole:$("jwtPianoRole").value};
  localStorage.setItem("jwt_transcriber_v2",JSON.stringify(data));
  $("saveStatus").textContent="Saved locally on this device.";
 }
 $("saveBtn").addEventListener("click",save);
 $("exportBtn").addEventListener("click",()=>{
- const data={app:"JWT Musical Transcriber",version:3,tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues,sections:jwtSections,keyboardParts:jwtKeyboardParts,otherParts:jwtOtherParts,bassPlan:jwtBassPlan};
+ const data={app:"JWT Musical Transcriber",version:3,tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues,sections:jwtSections,keyboardParts:jwtKeyboardParts,otherParts:jwtOtherParts,bassPlan:jwtBassPlan,drumPlan:jwtDrumPlan};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="JWT-Melody-Transcription-V2.json";a.click();
@@ -781,7 +825,7 @@ $("fileInput").addEventListener("change",async e=>{
    return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi),...(Number.isFinite(n.startTime)?{startTime:n.startTime}:{}),...(Number.isFinite(n.durationSeconds)?{durationSeconds:n.durationSeconds}:{})};
   });
   notes=clean;
-  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();jwtSections=Array.isArray(data.sections)?data.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(data.keyboardParts)?data.keyboardParts.slice(0,24).map((x,i)=>({...jwtDeskDefaults[i]||newKeyboardPart(),...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();jwtOtherParts=Array.isArray(data.otherParts)?data.otherParts.slice(0,24).map((x,i)=>({...jwtOtherDefaults[i]||newOtherPart(),...x})):jwtOtherDefaults.map(x=>({...x}));renderOtherDesks();if(data.bassPlan){jwtBassPlan={...jwtBassPlan,...data.bassPlan};renderBassPlan();}
+  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();jwtSections=Array.isArray(data.sections)?data.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(data.keyboardParts)?data.keyboardParts.slice(0,24).map((x,i)=>({...jwtDeskDefaults[i]||newKeyboardPart(),...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();jwtOtherParts=Array.isArray(data.otherParts)?data.otherParts.slice(0,24).map((x,i)=>({...jwtOtherDefaults[i]||newOtherPart(),...x})):jwtOtherDefaults.map(x=>({...x}));renderOtherDesks();if(data.bassPlan){jwtBassPlan={...jwtBassPlan,...data.bassPlan};renderBassPlan();}if(data.drumPlan){jwtDrumPlan={...jwtDrumPlan,...data.drumPlan};renderDrumPlan();}
   if(data.tempo)$("tempo").value=Math.max(40,Math.min(240,Number(data.tempo)));
   if(typeof data.pianoRole==="string")$("jwtPianoRole").value=data.pianoRole;
   if(["treble","bass"].includes(data.clef))$("clef").value=data.clef;
@@ -798,7 +842,7 @@ try{
   if(saved.pianoRole)$("jwtPianoRole").value=saved.pianoRole;
   if(["treble","bass"].includes(saved.clef))$("clef").value=saved.clef;
   $("songLyrics").value=String(saved.lyrics||"");$("songChords").value=String(saved.chords||"");refreshMusicSheet();
-  jwtCues=Array.isArray(saved.cues)?saved.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0&&c.time<=86400).slice(0,500):[];renderCues();jwtSections=Array.isArray(saved.sections)?saved.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0&&x.start<=86400).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(saved.keyboardParts)?saved.keyboardParts.slice(0,24).map((x,i)=>({...jwtDeskDefaults[i]||newKeyboardPart(),...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();jwtOtherParts=Array.isArray(saved.otherParts)?saved.otherParts.slice(0,24).map((x,i)=>({...jwtOtherDefaults[i]||newOtherPart(),...x})):jwtOtherDefaults.map(x=>({...x}));renderOtherDesks();if(saved.bassPlan){jwtBassPlan={...jwtBassPlan,...saved.bassPlan};renderBassPlan();}
+  jwtCues=Array.isArray(saved.cues)?saved.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0&&c.time<=86400).slice(0,500):[];renderCues();jwtSections=Array.isArray(saved.sections)?saved.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0&&x.start<=86400).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(saved.keyboardParts)?saved.keyboardParts.slice(0,24).map((x,i)=>({...jwtDeskDefaults[i]||newKeyboardPart(),...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();jwtOtherParts=Array.isArray(saved.otherParts)?saved.otherParts.slice(0,24).map((x,i)=>({...jwtOtherDefaults[i]||newOtherPart(),...x})):jwtOtherDefaults.map(x=>({...x}));renderOtherDesks();if(saved.bassPlan){jwtBassPlan={...jwtBassPlan,...saved.bassPlan};renderBassPlan();}if(saved.drumPlan){jwtDrumPlan={...jwtDrumPlan,...saved.drumPlan};renderDrumPlan();}
  }
 }catch(e){}
 render();
