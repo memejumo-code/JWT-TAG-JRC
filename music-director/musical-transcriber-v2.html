@@ -47,6 +47,9 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 
 #jwtWaveform{display:block;width:100%;height:150px;border-radius:12px;cursor:crosshair;background:#17251f;touch-action:pan-y}.jwt-audio-file{font-weight:800;color:#d6b66f;overflow-wrap:anywhere}.jwt-audio-time{display:flex;justify-content:space-between;color:#c6d4cc;font-size:11px;margin-top:5px}.jwt-audio-controls{margin-top:12px}.jwt-speed-label,.jwt-loop-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:#c6d4cc}.jwt-speed-label select{padding:7px}.jwt-loop-toggle input{width:auto}.jwt-cue-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.jwt-cue-head strong{color:#d6b66f}.jwt-cue-list{display:grid;gap:7px;margin-top:10px}.jwt-cue{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.14)}.jwt-cue-time{font-size:11px;color:#17251f;background:#d6b66f;white-space:nowrap}.jwt-cue>div{min-width:0;flex:1}.jwt-cue strong,.jwt-cue span{display:block;overflow-wrap:anywhere}.jwt-cue strong{color:#d6b66f}.jwt-cue span{font-size:12px;color:#c6d4cc}.jwt-cue button.danger{padding:5px 10px}@media(max-width:560px){.jwt-cue-head{align-items:flex-start;flex-direction:column}.jwt-audio-controls>*{flex:1}}
 
+
+.jwt-timeline-head{display:flex;justify-content:space-between;color:#c6d4cc;font-size:10px;margin-bottom:6px}.jwt-timeline-grid{height:104px;position:relative;overflow:hidden;border-radius:9px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.06) 0 1px,transparent 1px 20px),repeating-linear-gradient(to right,rgba(255,255,255,.07) 0 1px,transparent 1px 5%);}.jwt-timeline-note{position:absolute;top:var(--note-top,35%);height:23px;min-width:3px;overflow:hidden;white-space:nowrap;text-overflow:clip;padding:3px 4px;border-radius:4px;background:#d6b66f;color:#17251f;font-size:9px;font-weight:900}.jwt-timeline-note:nth-of-type(3n){top:12%;background:#9cbac6}.jwt-timeline-note:nth-of-type(3n+1){top:62%}.jwt-timeline-grid i{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 7px #fff;pointer-events:none}.jwt-timeline-caption{font-size:10px;color:#c6d4cc;margin-top:6px}.jwt-cue.active{border-color:#d6b66f;background:rgba(214,182,111,.14);box-shadow:inset 3px 0 #d6b66f}
+
 </style>
 </head>
 <body>
@@ -261,7 +264,7 @@ $("jwtClearLoop").onclick=()=>{jwtLoopA=jwtLoopB=null;updateLoopStatus();drawWav
 $("jwtLoopEnabled").onchange=()=>updateLoopStatus();
 function updateLoopStatus(){const valid=jwtLoopA!==null&&jwtLoopB!==null&&jwtLoopB>jwtLoopA;$("jwtLoopEnabled").disabled=!valid;$("jwtLoopStatus").textContent=valid?"A "+fmtTime(jwtLoopA)+" → B "+fmtTime(jwtLoopB)+($("jwtLoopEnabled").checked?" · Repeat enabled":" · Repeat ready"):"Set A and B markers in the waveform to create a practice loop.";}
 audio.addEventListener("loadedmetadata",()=>{$("jwtAudioDuration").textContent=fmtTime(audio.duration);$("jwtAudioCurrent").textContent="00:00";});
-audio.addEventListener("timeupdate",()=>{ $("jwtAudioCurrent").textContent=fmtTime(audio.currentTime);$("jwtPlayPause").textContent=audio.paused?"Play":"Pause";if($("jwtLoopEnabled").checked&&jwtLoopA!==null&&jwtLoopB!==null&&audio.currentTime>=jwtLoopB)audio.currentTime=jwtLoopA;drawWaveform();});
+audio.addEventListener("timeupdate",()=>{ $("jwtAudioCurrent").textContent=fmtTime(audio.currentTime);$("jwtPlayPause").textContent=audio.paused?"Play":"Pause";if($("jwtLoopEnabled").checked&&jwtLoopA!==null&&jwtLoopB!==null&&audio.currentTime>=jwtLoopB)audio.currentTime=jwtLoopA;drawWaveform();updateLiveCue();drawPiano();});
 audio.addEventListener("play",()=>$("jwtPlayPause").textContent="Pause");audio.addEventListener("pause",()=>$("jwtPlayPause").textContent="Play");
 function renderCues(){
  const host=$("jwtCueList");if(!jwtCues.length){host.innerHTML='<div class="hint">No cues yet. Add one while audio is loaded.</div>';return;}
@@ -276,10 +279,25 @@ let transposeOffset=0;
 function drawPiano(){
  const roll=$("jwtPianoRoll"),keys=$("jwtPianoKeys");
  if(!notes.length){roll.textContent="Capture or import notes to populate the piano roll.";keys.innerHTML="";return;}
- const slice=notes.slice(-64),min=Math.min(...slice.map(n=>n.midi)),max=Math.max(...slice.map(n=>n.midi));
- roll.innerHTML='<div class="jwt-roll-track">'+slice.map((n,i)=>'<span class="jwt-roll-note" title="'+noteName(n.midi)+'">'+escapeHtml(noteName(n.midi))+'</span>').join("")+'</div>';
- const low=Math.max(24,Math.floor(min/12)*12-12),high=Math.min(96,Math.ceil(max/12)*12+12),active=new Set(notes.map(n=>n.midi));
- keys.innerHTML=Array.from({length:high-low+1},(_,i)=>low+i).map(m=>{const pc=m%12,black=[1,3,6,8,10].includes(pc);return '<span class="jwt-piano-key '+(black?'black':'white')+(active.has(m)?' played':'')+'" title="'+noteName(m)+'"><small>'+(!black&&pc===0?noteName(m):'')+'</small></span>';}).join("");
+ const timed=notes.some(n=>Number.isFinite(n.startTime));
+ const min=Math.min(...notes.map(n=>n.midi)),max=Math.max(...notes.map(n=>n.midi));
+ const low=Math.max(24,Math.floor(min/12)*12-12),high=Math.min(96,Math.ceil(max/12)*12+12);
+ if(timed){
+  const duration=Math.max(audio.duration||0,...notes.map(n=>(n.startTime||0)+(n.durationSeconds||.15)),1);
+  const visible=notes.filter(n=>(n.startTime||0)<=duration).slice(0,1800);
+  roll.innerHTML='<div class="jwt-timeline-head"><span>0:00</span><span>'+fmtTime(duration)+'</span></div><div class="jwt-timeline-grid" style="--timeline-duration:'+duration+'s">'+visible.map(n=>{const left=(n.startTime||0)/duration*100,width=Math.max(.35,(n.durationSeconds||.15)/duration*100);return '<span class="jwt-timeline-note" style="left:'+left+'%;width:'+width+'%" title="'+noteName(n.midi)+' · '+fmtTime(n.startTime||0)+'">'+escapeHtml(noteName(n.midi))+'</span>';}).join("")+'<i id="jwtPianoPlayhead" style="left:'+(audio.duration?audio.currentTime/audio.duration*100:0)+'%"></i></div><div class="jwt-timeline-caption">Note events positioned against recording time · '+visible.length+' events</div>';
+ }else{
+  roll.innerHTML='<div class="jwt-roll-track">'+notes.slice(-64).map(n=>'<span class="jwt-roll-note" title="'+noteName(n.midi)+'">'+escapeHtml(noteName(n.midi))+'</span>').join("")+'</div><div class="jwt-timeline-caption">Sequence view · add audio timing by importing a recording.</div>';
+ }
+ const activeMidi=timed?new Set(notes.filter(n=>audio.currentTime>=(n.startTime||0)&&audio.currentTime<=(n.startTime||0)+(n.durationSeconds||.15)).map(n=>n.midi)):new Set(notes.map(n=>n.midi));
+ keys.innerHTML=Array.from({length:high-low+1},(_,i)=>low+i).map(m=>{const pc=m%12,black=[1,3,6,8,10].includes(pc);return '<span class="jwt-piano-key '+(black?'black':'white')+(activeMidi.has(m)?' played':'')+'" title="'+noteName(m)+'"><small>'+(!black&&pc===0?noteName(m):'')+'</small></span>';}).join("");
+}
+function updateLiveCue(){
+ const cue=[...jwtCues].reverse().find(c=>c.time<=audio.currentTime);
+ $("jwtChordPreview").textContent=cue?.chord||$("songChords").value.trim()||"Add chord symbols above";
+ $("jwtLyricPreview").textContent=cue?.lyric||$("songLyrics").value.trim()||"Add lyrics above";
+ $("jwtCueList").querySelectorAll(".jwt-cue").forEach((el,i)=>el.classList.toggle("active",jwtCues[i]===cue));
+ const playhead=$("jwtPianoPlayhead");if(playhead&&audio.duration)playhead.style.left=(audio.currentTime/audio.duration*100)+"%";
 }
 function refreshMusicSheet(){
  $("jwtChordPreview").textContent=$("songChords").value.trim()||"Add chord symbols above";
@@ -313,7 +331,7 @@ async function analyseUploadedAudio(){
   await ac.close();
   if(!found.length)throw Error("No stable dominant notes detected. Try a clearer recording or microphone/MIDI capture.");
   const detected=found.filter(x=>x.count>=1);
-  notes=detected.slice(0,2000).map(x=>({midi:x.midi,duration:estimateDuration(Math.max(100,(x.end-x.start)/buffer.sampleRate*1000)),frequency:midiToFrequency(x.midi)}));
+  notes=detected.slice(0,2000).map(x=>({midi:x.midi,duration:estimateDuration(Math.max(100,(x.end-x.start)/buffer.sampleRate*1000)),frequency:midiToFrequency(x.midi),startTime:x.start/buffer.sampleRate,durationSeconds:Math.max(.12,(x.end-x.start+frame)/buffer.sampleRate)}));
   render();updateKey();
   $("uploadStatus").textContent="Draft transcription created from "+file.name+". "+notes.length+" note events detected across "+Math.round(buffer.duration)+" seconds. Please review the notes; this is dominant-pitch extraction, not full polyphonic transcription.";
   $("uploadProgress").textContent="Audio analysis complete · "+buffer.sampleRate+" Hz · "+buffer.numberOfChannels+" channel(s).";
@@ -560,7 +578,7 @@ function save(){
 }
 $("saveBtn").addEventListener("click",save);
 $("exportBtn").addEventListener("click",()=>{
- const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value};
+ const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="JWT-Melody-Transcription-V2.json";a.click();
@@ -577,7 +595,7 @@ $("fileInput").addEventListener("change",async e=>{
   const clean=data.notes.map(n=>{
    const midi=Number(n.midi),duration=Number(n.duration);
    if(!Number.isInteger(midi)||midi<24||midi>96||![1,2,4,8,16].includes(duration))throw new Error("Invalid note data.");
-   return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi)};
+   return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi),...(Number.isFinite(n.startTime)?{startTime:n.startTime}:{}),...(Number.isFinite(n.durationSeconds)?{durationSeconds:n.durationSeconds}:{})};
   });
   notes=clean;
   $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();
@@ -591,7 +609,7 @@ $("fileInput").addEventListener("change",async e=>{
 try{
  const saved=JSON.parse(localStorage.getItem("jwt_transcriber_v2")||"null");
  if(saved&&Array.isArray(saved.notes)){
-  notes=saved.notes.filter(n=>Number.isInteger(n.midi)&&n.midi>=24&&n.midi<=96&&[1,2,4,8,16].includes(Number(n.duration)));
+  notes=saved.notes.filter(n=>Number.isInteger(n.midi)&&n.midi>=24&&n.midi<=96&&[1,2,4,8,16].includes(Number(n.duration))).map(n=>({...n}));
   if(saved.tempo)$("tempo").value=saved.tempo;
   if(["treble","bass"].includes(saved.clef))$("clef").value=saved.clef;
   $("songLyrics").value=String(saved.lyrics||"");$("songChords").value=String(saved.chords||"");refreshMusicSheet();
