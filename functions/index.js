@@ -522,8 +522,14 @@ export const createGeneralRehearsalProgramme = onCall(
       throw new HttpsError("invalid-argument", "Enter a programme title and between 1 and 30 tasks.");
     }
 
+    const activeUsersSnap = await db.collection("users").where("status", "==", "active").get();
+    const activeProfiles = new Map(activeUsersSnap.docs
+      .filter(docSnap => docSnap.data()?.deviceType !== "projector")
+      .map(docSnap => [docSnap.id, docSnap.data()]));
+    const validRoles = new Set(
+      [...activeProfiles.values()].flatMap(data => Array.isArray(data.memberTypes) ? data.memberTypes : [])
+    );
     const prepared = [];
-    const memberIds = new Set();
     for (const item of tasks) {
       const taskTitle = String(item?.title || "").trim().slice(0, 120);
       const taskDescription = String(item?.description || "").trim().slice(0, 1200);
@@ -544,11 +550,15 @@ export const createGeneralRehearsalProgramme = onCall(
       if (!taskTitle || (!assignedMemberUids.length && !assignedRoles.length)) {
         throw new HttpsError("invalid-argument", "Every task needs a title and at least one member or role assignment.");
       }
+      if (assignedRoles.some(role => role.length > 60 || !validRoles.has(role))) {
+        throw new HttpsError("invalid-argument", "A task contains an unknown ministry role. Refresh the active member assignments and try again.");
+      }
+      if ([...assignedMemberUids, ...assignedTeacherUids].some(id => !activeProfiles.has(id))) {
+        throw new HttpsError("failed-precondition", "Every assigned member and assessor must be an active JWT member.");
+      }
       if (item?.dueAt && (!Number.isFinite(dueAtMs) || dueAtMs <= 0)) {
         throw new HttpsError("invalid-argument", "A task contains an invalid deadline.");
       }
-      assignedMemberUids.forEach(id => memberIds.add(id));
-      assignedTeacherUids.forEach(id => memberIds.add(id));
       let songTitle = "";
       if (songId) {
         const songSnap = await db.collection("songs").doc(songId).get();
@@ -567,18 +577,6 @@ export const createGeneralRehearsalProgramme = onCall(
         assignedTeacherUids,
         dueAt: dueAtMs ? Timestamp.fromMillis(dueAtMs) : null
       });
-    }
-
-    if (memberIds.size) {
-      const ids = [...memberIds];
-      for (let i = 0; i < ids.length; i += 10) {
-        const snapshots = await db.getAll(...ids.slice(i, i + 10).map(id => db.collection("users").doc(id)));
-        snapshots.forEach(snap => {
-          if (!snap.exists || snap.data()?.status !== "active" || snap.data()?.deviceType === "projector") {
-            throw new HttpsError("failed-precondition", "Every individually assigned account must be an active JWT member.");
-          }
-        });
-      }
     }
 
     const programmeRef = db.collection("rehearsalProgrammes").doc();
