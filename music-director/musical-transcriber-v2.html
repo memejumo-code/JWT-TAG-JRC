@@ -41,6 +41,9 @@ td input,td select{width:100%;min-width:65px;padding:5px}
 .bigkey{font:bold 26px Georgia;color:var(--gold)}
 footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:10px}body{padding:7px}}
+
+.jwt-score-preview{margin:14px 0;padding:16px;border:1px solid rgba(212,175,98,.35);border-radius:13px;background:#f7f3e9;color:#1c3027}.jwt-score-label{font-size:9px;font-weight:900;letter-spacing:.15em;color:#66756c}.jwt-chord-preview{font-size:clamp(18px,4vw,27px);font-weight:850;color:#1d6549;white-space:pre-wrap;line-height:1.7}.jwt-lyric-preview{font-size:15px;line-height:1.8;color:#26332f;white-space:pre-wrap}.jwt-keyboard-title{margin-top:18px}.jwt-piano-roll{overflow-x:auto;padding:12px;border-radius:12px;background:#17251f;min-height:54px}.jwt-roll-track{display:flex;gap:4px;min-width:max-content}.jwt-roll-note{display:grid;place-items:center;min-width:48px;height:30px;padding:0 5px;border-radius:6px;background:#d6b66f;color:#17251f;font-size:10px;font-weight:850}.jwt-piano-keys{display:flex;align-items:flex-start;overflow-x:auto;padding:8px 8px 14px;background:#17251f;border-radius:12px;min-height:105px}.jwt-piano-key{position:relative;flex:0 0 28px;height:82px;border-radius:0 0 5px 5px;border:1px solid #aeb8b1;background:#fff}.jwt-piano-key.black{height:52px;flex-basis:18px;margin:0 -9px;z-index:2;background:#202923;border-color:#080d0a}.jwt-piano-key.played.white{background:#d6b66f}.jwt-piano-key.played.black{background:#9cbac6}.jwt-piano-key small{position:absolute;bottom:3px;left:2px;font-size:8px;color:#28352d}.jwt-piano-key.black small{color:#fff}.jwt-piano-keys+.hint{margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -74,8 +77,16 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 <p class="hint">Sing or play one clear note at a time. Use a quiet environment and sustain each note briefly. Recording automatically adds detected notes to the staff.</p>
 </section>
 
+<section class="panel" id="audioImportPanel">
+<h2>2. Import audio for transcription</h2>
+<p class="hint">Upload a rehearsal recording or music file. JWT analyses the audio locally in this browser and extracts a draft of dominant melody notes. Review and correct the result; polyphonic recordings can contain overlapping notes.</p>
+<div class="row"><input id="audioUpload" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm"><button class="primary" id="transcribeUpload">Analyse uploaded audio</button></div>
+<div class="status" id="uploadStatus" aria-live="polite">Choose an audio file to begin. MIDI and microphone capture remain available.</div>
+<div class="status" id="uploadProgress" hidden></div>
+</section>
+
 <section class="panel">
-<h2>2. Live pitch monitor</h2>
+<h2>3. Live pitch monitor</h2>
 <div class="keybox">
  <div class="hint">CURRENT DETECTED NOTE</div>
  <div class="bigkey" id="liveNote">—</div>
@@ -84,7 +95,7 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 </section>
 
 <section class="panel">
-<h2>3. Musical key estimation</h2>
+<h2>4. Musical key estimation</h2>
 <div class="keybox">
  <div class="hint">SUGGESTED SONG KEY</div>
  <div class="bigkey" id="songKey">Not analysed</div>
@@ -95,13 +106,26 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 </section>
 
 <section class="panel">
-<h2>4. Musical staff</h2>
+<h2>5. Musical staff</h2>
 <div class="staff-wrap"><svg id="staff" viewBox="0 0 900 230" role="img" aria-label="Musical staff with transcribed notes"></svg></div>
 <p class="hint">Notes are displayed on a five-line staff. This is a prototype notation display; full key-signature engraving, rests, ties and advanced rhythmic notation are planned for later versions.</p>
 </section>
 
+<section class="panel" id="jwtPianoLyrics">
+<h2>6. Chords & lyrics above the keyboard</h2>
+<p class="hint">Prepare a live musician sheet: lyrics sit above chord symbols, while the keyboard below highlights notes captured from the microphone, MIDI or imported audio.</p>
+<div class="field"><label for="songLyrics">Lyrics / lyric lines</label><textarea id="songLyrics" rows="4" placeholder="Paste or type lyrics here. Put each lyric line on a new line."></textarea></div>
+<div class="field"><label for="songChords">Chord progression / chord line</label><textarea id="songChords" rows="2" placeholder="C        G/B        Am7        Fmaj7"></textarea></div>
+<div class="row"><button id="transposeUp">Transpose +1 semitone</button><button id="transposeDown">Transpose −1 semitone</button><button id="transposeReset">Reset transpose</button></div>
+<div class="jwt-score-preview"><div class="jwt-score-label">LIVE CHORD & LYRIC SHEET</div><div id="jwtChordPreview" class="jwt-chord-preview">C　　G/B　　Am7　　Fmaj7</div><div id="jwtLyricPreview" class="jwt-lyric-preview">Your lyrics will appear here, aligned beneath the chord line.</div></div>
+<h3 class="jwt-keyboard-title">Piano note map</h3>
+<div id="jwtPianoRoll" class="jwt-piano-roll" aria-label="Captured note sequence">Capture or import notes to populate the piano roll.</div>
+<div id="jwtPianoKeys" class="jwt-piano-keys" aria-label="Piano keyboard with captured notes"></div>
+<div class="hint" id="jwtPianoLegend">Highlighted keys indicate notes present in the transcription.</div>
+</section>
+
 <section class="panel">
-<h2>5. Transcribed notes</h2>
+<h2>7. Transcribed notes</h2>
 <div style="overflow-x:auto">
 <table>
 <thead><tr><th>#</th><th>Note</th><th>Duration</th><th>Frequency</th><th>Action</th></tr></thead>
@@ -128,7 +152,7 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 </section>
 
 <section class="panel">
-<h2>6. Save and backup</h2>
+<h2>8. Save and backup</h2>
 <div class="row">
  <button class="primary" id="saveBtn">Save on this device</button>
  <button id="exportBtn">Export JSON</button>
@@ -186,6 +210,57 @@ function initialiseManual(){
 }
 initialiseManual();
 
+/* Audio-file transcription, lyric/chord sheet and piano visualiser */
+let transposeOffset=0;
+function drawPiano(){
+ const roll=$("jwtPianoRoll"),keys=$("jwtPianoKeys");
+ if(!notes.length){roll.textContent="Capture or import notes to populate the piano roll.";keys.innerHTML="";return;}
+ const slice=notes.slice(-64),min=Math.min(...slice.map(n=>n.midi)),max=Math.max(...slice.map(n=>n.midi));
+ roll.innerHTML='<div class="jwt-roll-track">'+slice.map((n,i)=>'<span class="jwt-roll-note" title="'+noteName(n.midi)+'">'+escapeHtml(noteName(n.midi))+'</span>').join("")+'</div>';
+ const low=Math.max(24,Math.floor(min/12)*12-12),high=Math.min(96,Math.ceil(max/12)*12+12),active=new Set(notes.map(n=>n.midi));
+ keys.innerHTML=Array.from({length:high-low+1},(_,i)=>low+i).map(m=>{const pc=m%12,black=[1,3,6,8,10].includes(pc);return '<span class="jwt-piano-key '+(black?'black':'white')+(active.has(m)?' played':'')+'" title="'+noteName(m)+'"><small>'+(!black&&pc===0?noteName(m):'')+'</small></span>';}).join("");
+}
+function refreshMusicSheet(){
+ $("jwtChordPreview").textContent=$("songChords").value.trim()||"Add chord symbols above";
+ $("jwtLyricPreview").textContent=$("songLyrics").value.trim()||"Add lyrics above";
+}
+["songLyrics","songChords"].forEach(id=>$(id).addEventListener("input",refreshMusicSheet));
+function transposeChords(amount){
+ const roots=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+ const aliases={"Db":"C#","Eb":"D#","Gb":"F#","Ab":"G#","Bb":"A#"};
+ $("songChords").value=$("songChords").value.replace(/(^|[\s|])([A-G])([#b]?)(?=[^A-Za-z]|$)/g,(all,sep,letter,acc)=>{let root=aliases[letter+acc]||letter+acc;let idx=roots.indexOf(root);return idx<0?all:sep+roots[(idx+amount+12)%12];});
+ transposeOffset+=amount;refreshMusicSheet();
+}
+$("transposeUp").addEventListener("click",()=>transposeChords(1));
+$("transposeDown").addEventListener("click",()=>transposeChords(-1));
+$("transposeReset").addEventListener("click",()=>{if(transposeOffset)transposeChords(-transposeOffset);});
+async function analyseUploadedAudio(){
+ const file=$("audioUpload").files[0];if(!file){$("uploadStatus").textContent="Choose an audio file first.";return;}
+ if(file.size>150*1024*1024){$("uploadStatus").textContent="This file exceeds the 150 MB browser-processing limit.";return;}
+ const button=$("transcribeUpload");button.disabled=true;$("uploadProgress").hidden=false;
+ try{
+  $("uploadStatus").textContent="Loading audio locally…";$("uploadProgress").textContent="Decoding "+file.name;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio is unavailable in this browser.");
+  const ac=new AC();const buffer=await ac.decodeAudioData(await file.arrayBuffer());const channel=buffer.getChannelData(0);
+  const frame=4096,hop=Math.max(1024,Math.floor(buffer.sampleRate*.12)),found=[];
+  const total=Math.max(1,Math.floor((channel.length-frame)/hop));
+  for(let pos=0;pos+frame<channel.length;pos+=hop){
+   const data=channel.slice(pos,pos+frame),p=detectPitch(data,buffer.sampleRate);
+   if(p){const prev=found[found.length-1];if(prev&&prev.midi===p.midi&&pos-prev.end<buffer.sampleRate*.45){prev.end=pos;prev.count++;}else found.push({midi:p.midi,start:pos,end:pos,count:1});}
+   if(found.length%15===0){$("uploadProgress").textContent="Scanning audio · "+Math.min(100,Math.round(pos/channel.length*100))+"%";await new Promise(resolve=>setTimeout(resolve,0));}
+  }
+  await ac.close();
+  if(!found.length)throw Error("No stable dominant notes detected. Try a clearer recording or microphone/MIDI capture.");
+  const detected=found.filter(x=>x.count>=1);
+  notes=detected.slice(0,2000).map(x=>({midi:x.midi,duration:estimateDuration(Math.max(100,(x.end-x.start)/buffer.sampleRate*1000)),frequency:midiToFrequency(x.midi)}));
+  render();updateKey();
+  $("uploadStatus").textContent="Draft transcription created from "+file.name+". "+notes.length+" note events detected across "+Math.round(buffer.duration)+" seconds. Please review the notes; this is dominant-pitch extraction, not full polyphonic transcription.";
+  $("uploadProgress").textContent="Audio analysis complete · "+buffer.sampleRate+" Hz · "+buffer.numberOfChannels+" channel(s).";
+ }catch(error){$("uploadStatus").textContent="Audio analysis failed: "+error.message;$("uploadProgress").textContent="Try WAV or MP3, or use microphone/MIDI capture.";}
+ finally{button.disabled=false;}
+}
+$("transcribeUpload").addEventListener("click",analyseUploadedAudio);
+
 function addNote(midi,duration=4,freq=null){
  if(!Number.isFinite(midi)||midi<24||midi>96)return;
  notes.push({midi:Number(midi),duration:Number(duration),frequency:freq?Number(freq):midiToFrequency(midi)});
@@ -218,6 +293,7 @@ function render(){
   notes.splice(Number(el.dataset.delete),1);render();updateKey();
  }));
  drawStaff();
+ drawPiano();
 }
 
 function drawStaff(){
