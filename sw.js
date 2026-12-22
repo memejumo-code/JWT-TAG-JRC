@@ -11,7 +11,8 @@ const ASSETS = [
   './firebase-config.js',
   './music-director/song-library.html',
   './music-director/studio.html',
-  './music-director/members.html'
+  './music-director/members.html',
+  './music-director/development-monitor.html'
 ];
 
 self.addEventListener('install', event => {
