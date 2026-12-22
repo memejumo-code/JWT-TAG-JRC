@@ -530,6 +530,7 @@ export const manageJwtTeacher = onCall(
 
     const targetRef = db.collection("users").doc(targetUid);
     const teacherRef = db.collection("jwtTeachers").doc(targetUid);
+    const publicTeacherRef = db.collection("jwtTeacherPublic").doc(targetUid);
     const historyRef = db.collection("jwtTeacherHistory").doc(targetUid)
       .collection("events").doc(randomUUID());
     const auditRef = db.collection("auditLogs").doc(randomUUID());
