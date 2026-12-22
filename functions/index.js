@@ -913,6 +913,97 @@ export const setGeneralRehearsalTaskProgress = onCall(
   }
 );
 
+
+/**
+ * Return minimal practice and rehearsal activity summaries to authorised
+ * leadership. Teachers are restricted to members assigned to their tasks.
+ * Private practice sessions, recordings, and recording metadata are never read.
+ */
+export const getPracticeActivitySummary = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const uid = requireAuth(request);
+    const profile = await getActiveProfile(uid);
+    const isLeadership = ["music_director", "admin", "super_admin"].includes(String(profile.role || ""));
+    const teacherSnap = isLeadership ? null : await db.collection("jwtTeachers").doc(uid).get();
+    const isTeacher = Boolean(teacherSnap?.exists && teacherSnap.data()?.status === "active");
+    if (!isLeadership && !isTeacher) {
+      throw new HttpsError("permission-denied", "Only authorised leadership or an appointed teacher can view practice summaries.");
+    }
+
+    const activeUsersSnap = await db.collection("users").where("status", "==", "active").get();
+    const activeProfiles = new Map(activeUsersSnap.docs
+      .filter(item => item.data()?.deviceType !== "projector")
+      .map(item => [item.id, item.data()]));
+    let visibleMemberUids;
+    if (isLeadership) {
+      visibleMemberUids = [...activeProfiles.keys()];
+    } else {
+      const programmesSnap = await db.collection("rehearsalProgrammes").where("status", "==", "published").get();
+      const assigned = new Set();
+      for (const programmeDoc of programmesSnap.docs) {
+        const tasksSnap = await programmeDoc.ref.collection("tasks").get();
+        for (const taskDoc of tasksSnap.docs) {
+          const task = taskDoc.data();
+          if (!Array.isArray(task.assignedTeacherUids) || !task.assignedTeacherUids.includes(uid)) continue;
+          for (const memberUid of (Array.isArray(task.assignedMemberUids) ? task.assignedMemberUids : [])) {
+            if (activeProfiles.has(memberUid)) assigned.add(memberUid);
+          }
+          const roles = Array.isArray(task.assignedRoles) ? task.assignedRoles : [];
+          if (roles.length) {
+            for (const [memberUid, member] of activeProfiles.entries()) {
+              if (Array.isArray(member.memberTypes) && roles.some(role => member.memberTypes.includes(role))) assigned.add(memberUid);
+            }
+          }
+        }
+      }
+      visibleMemberUids = [...assigned];
+    }
+
+    const summaries = await Promise.all(visibleMemberUids.map(async memberUid => {
+      const member = activeProfiles.get(memberUid) || {};
+      const eventsSnap = await db.collection("memberActivity").doc(memberUid)
+        .collection("events").where("visibility", "==", "leadership_summary")
+        .orderBy("occurredAt", "desc").limit(250).get();
+      const events = eventsSnap.docs.map(item => item.data());
+      const practice = events.filter(item => item.eventType === "personal_practice_completed");
+      const assessments = events.filter(item => [
+        "general_rehearsal_task_completed", "general_rehearsal_task_revision_requested"
+      ].includes(item.eventType));
+      const roleTotals = new Map();
+      for (const event of practice) {
+        const role = String(event.role || "Unspecified");
+        const total = roleTotals.get(role) || { role, count: 0, duration: 0 };
+        total.count += 1;
+        total.duration += Number(event.durationSeconds) || 0;
+        roleTotals.set(role, total);
+      }
+      const latest = practice[0] || null;
+      const rated = assessments.filter(item => Number.isInteger(item.performanceRating)
+        && item.performanceRating >= 1 && item.performanceRating <= 5);
+      return {
+        uid: memberUid,
+        name: String(member.displayName || member.name || "JWT Member").slice(0, 100),
+        email: String(member.email || "").slice(0, 160),
+        roles: Array.isArray(member.memberTypes) ? member.memberTypes : [],
+        lastSignInAt: member.lastSignInAt?.toDate?.()?.toISOString?.() || null,
+        sessionCount: practice.length,
+        duration: practice.reduce((sum, item) => sum + (Number(item.durationSeconds) || 0), 0),
+        practiceByRole: [...roleTotals.values()].sort((a, b) => b.count - a.count),
+        lastPracticeAt: latest?.occurredAt?.toDate?.()?.toISOString?.() || null,
+        lastPracticeMs: latest?.occurredAt?.toMillis?.() || 0,
+        taskCompleted: assessments.filter(item => item.eventType === "general_rehearsal_task_completed").length,
+        revisionRequested: assessments.filter(item => item.eventType === "general_rehearsal_task_revision_requested").length,
+        assessmentCount: assessments.length,
+        averageRating: rated.length ? rated.reduce((sum, item) => sum + item.performanceRating, 0) / rated.length : 0,
+        teacherAssessments: assessments.filter(item => item.assessorRole === "teacher").length,
+        mdAssessments: assessments.filter(item => item.assessorRole === "music_director").length
+      };
+    }));
+    return { members: summaries, scope: isLeadership ? "leadership" : "assigned_teacher" };
+  }
+);
+
 export const assessGeneralRehearsalTask = onCall(
   { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
