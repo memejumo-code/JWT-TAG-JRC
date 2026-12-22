@@ -1,0 +1,23 @@
+/* JWT WORSHIP OS — shared visual foundation
+   Hybrid identity: forest-led brand + clean, high-clarity working surfaces.
+   Keep fonts system-local so the core interface remains available offline. */
+:root{
+  --jwt-forest-950:#0d211a;--jwt-forest-900:#10271f;--jwt-forest-800:#17382b;
+  --jwt-emerald-700:#1d4937;--jwt-emerald-600:#286047;--jwt-sage-300:#c6d9a9;
+  --jwt-gold-400:#d6b66f;--jwt-mist-300:#9cbac6;--jwt-ivory-100:#e9eee8;
+  --jwt-paper:#f5f6f1;--jwt-white:#fff;--jwt-ink:#182720;--jwt-muted:#69766f;
+  --jwt-danger:#b84c45;--jwt-success:#4e9368;--jwt-warning:#bd8b3d;
+  --jwt-font-ui:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+  --jwt-font-display:Manrope,"Segoe UI",Arial,sans-serif;
+  --jwt-font-editorial:"Playfair Display",Georgia,serif;
+  --jwt-radius-sm:10px;--jwt-radius-md:16px;--jwt-radius-lg:22px;
+  --jwt-shadow-card:0 10px 30px rgba(9,31,23,.09);
+  --jwt-focus-ring:0 0 0 3px rgba(156,186,198,.48);
+}
+html{font-family:var(--jwt-font-ui);text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{font-family:var(--jwt-font-ui)}
+h1,h2,h3,.jwt-display{font-family:var(--jwt-font-display)}
+.jwt-editorial{font-family:var(--jwt-font-editorial)}
+:where(button,input,select,textarea,a,[tabindex]):focus-visible{outline:2px solid var(--jwt-mist-300);outline-offset:2px;box-shadow:var(--jwt-focus-ring)}
+:where(button,input,select,textarea){font-family:var(--jwt-font-ui)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

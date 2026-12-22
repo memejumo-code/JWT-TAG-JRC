@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123C32">
-<title>JWT | Musician's Studio</title>
+<title>JWT Worship OS · Musician Studio</title>
 
 <style>
 :root {
@@ -391,7 +391,8 @@ header .topbar{padding:12px 16px;border:1px solid var(--line);border-radius:18px
 @media(max-width:600px){header .topbar{justify-content:center}.brand{text-align:center;width:100%}.hero:after{font-size:110px;right:8px}.nav{margin-left:-4px;margin-right:-4px}}
 
 </style>
-<link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><script src="../assets/js/jwt-cover-flow.js"></script>
+<link rel="stylesheet" href="../assets/css/jwt-cover-flow.css">
+<link rel="stylesheet" href="../assets/css/jwt-musician-studio.css"><script src="../assets/js/jwt-cover-flow.js"></script>
 </head>
 
 <body class="theme-emerald jwt-auth-pending">
@@ -451,7 +452,7 @@ header .topbar{padding:12px 16px;border:1px solid var(--line);border-radius:18px
       <div class="md-stat"><span>Arrangements</span><strong id="mdArrangementCount">—</strong><small>Saved on this device</small></div>
       <div class="md-stat"><span>Rehearsal notes</span><strong id="mdRehearsalCount">—</strong><small>Saved on this device</small></div>
     </div>
-    <div class="md-quick-actions"><button type="button" class="md-quick-primary" onclick="openSection('arrangements')">＋ New arrangement</button><button type="button" onclick="openSection('rehearsal')">＋ Rehearsal note</button><a href="song-library.html">Open song library ↗</a></div>
+    <div class="md-quick-actions"><button type="button" class="md-quick-primary" onclick="openSection('arrangements')">＋ New arrangement</button><button type="button" onclick="openSection('rehearsal')">＋ Rehearsal note</button><a href="song-library.html">Open song library ↗</a><a href="computer-studio.html">Open Computer Studio ↗</a></div>
   </div>
   <section class="md-member-alert" id="mdMemberAlert" hidden aria-live="polite">
     <div><strong>Membership approvals <span class="count" id="mdPendingMemberCount">0</span></strong><p class="muted" id="mdPendingMemberText">Checking for pending applications…</p></div>
@@ -553,6 +554,24 @@ header .topbar{padding:12px 16px;border:1px solid var(--line);border-radius:18px
 
  </div>
 
+ <section class="jwt-metronome" id="jwtMetronome">
+  <div class="jwt-metro-head"><div><span class="jwt-workshop-kicker">JWT RHYTHM ENGINE</span><h3>Advanced Gospel Metronome</h3><p>Combine spoken counting, selectable click voices, custom meters, subdivisions and independent beat accents.</p></div><span class="jwt-workshop-mark">LIVE TEMPO</span></div>
+  <div class="jwt-metro-tempo"><div><label for="jwtMetroBpm">Tempo · BPM</label><div class="jwt-bpm-line"><button type="button" id="jwtMetroDown" aria-label="Decrease tempo">−</button><input id="jwtMetroBpm" type="number" min="30" max="300" value="90"><button type="button" id="jwtMetroUp" aria-label="Increase tempo">＋</button></div></div><input id="jwtMetroSlider" type="range" min="30" max="300" value="90" aria-label="Tempo slider"><div class="jwt-metro-readout"><strong id="jwtMetroTempoReadout">90</strong><span>BPM</span></div></div>
+  <div class="jwt-metro-grid">
+   <div class="jwt-metro-control"><label for="jwtMetroNumerator">Beats per bar</label><select id="jwtMetroNumerator"><option value="1" >1</option><option value="2" >2</option><option value="3" >3</option><option value="4" selected>4</option><option value="5" >5</option><option value="6" >6</option><option value="7" >7</option><option value="8" >8</option><option value="9" >9</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option></select></div>
+   <div class="jwt-metro-control"><label for="jwtMetroDenominator">Beat unit</label><select id="jwtMetroDenominator"><option>2</option><option selected>4</option><option>8</option><option>16</option></select></div>
+   <div class="jwt-metro-control"><label for="jwtMetroSubdivision">Subdivision</label><select id="jwtMetroSubdivision"><option value="1">Quarter / straight beat</option><option value="2">Eighth notes</option><option value="3">Triplets</option><option value="4">Sixteenth notes</option><option value="6">Sextuplets</option></select></div>
+   <div class="jwt-metro-control"><label for="jwtMetroGrouping">Beat grouping</label><input id="jwtMetroGrouping" placeholder="e.g. 3+2+2 (optional)"></div>
+  </div>
+  <div class="jwt-metro-control jwt-metro-wide"><label for="jwtMetroSound">Click voice / sound set</label><select id="jwtMetroSound"><option value="wood">Woodblock</option><option value="rim">Rim shot</option><option value="cowbell">Cowbell</option><option value="clap">Hand clap</option><option value="beep">Digital beep</option><option value="soft">Soft tick</option><option value=" clave">Clave</option><option value="snare">Snare-style noise</option><option value="kick">Bass drum pulse</option><option value="shaker">Shaker-style tick</option></select></div>
+  <div class="jwt-metro-options"><label><input type="checkbox" id="jwtMetroVoice"> Spoken count (“1, 2, 3…”) </label><label><input type="checkbox" id="jwtMetroBarVoice" checked> Announce bar number</label><label><input type="checkbox" id="jwtMetroCountIn" checked> One-bar count-in</label></div>
+  <div class="jwt-metro-control jwt-metro-wide"><label for="jwtMetroVoiceMode">Counting voice</label><select id="jwtMetroVoiceMode"><option value="native">Device spoken voice (if available)</option><option value="tone">Musical count tones (offline fallback)</option></select><p class="muted">Spoken voice availability depends on Android/WebView installed speech services. Tone counting works offline.</p></div>
+  <div class="jwt-metro-accents"><div class="jwt-metro-subhead"><strong>Beat accent levels</strong><span class="muted">Set each beat independently</span></div><div id="jwtMetroAccentGrid"></div></div>
+  <div class="jwt-metro-visual" aria-live="off"><div class="jwt-metro-beat" id="jwtMetroBeat">—</div><div><strong id="jwtMetroStatus">Ready</strong><span id="jwtMetroBar">Bar 1 · Beat 1</span></div><div class="jwt-metro-pulse" id="jwtMetroPulse"></div></div>
+  <div class="actions jwt-metro-actions"><button type="button" class="primary action" id="jwtMetroStart">Start metronome</button><button type="button" class="action" id="jwtMetroStop" disabled>Stop</button><button type="button" class="action" id="jwtMetroTap">Tap tempo</button></div>
+  <p class="muted status" id="jwtMetroMessage" aria-live="polite">Ready for rehearsal. Choose a meter, sound and counting style.</p>
+ </section>
+
  <div class="panel">
   <h3>Tool limitations</h3>
   <p>
@@ -622,6 +641,13 @@ header .topbar{padding:12px 16px;border:1px solid var(--line);border-radius:18px
 
  <label for="arrTempo">Target tempo (BPM)</label>
  <input id="arrTempo" type="number" min="30" max="300" placeholder="e.g. 96">
+
+ <div class="jwt-workshop" id="jwtArrangementWorkshop">
+  <div class="jwt-workshop-head"><div><span class="jwt-workshop-kicker">MUSIC DIRECTOR WORKSHOP</span><h3>Arrangement by song section</h3><p>Build the musical journey from the opening to the final hit. Each section can carry its own chords, dynamics, groove and instrument cues.</p></div><span class="jwt-workshop-mark">01 / FORM</span></div>
+  <div class="jwt-section-toolbar"><label for="jwtSectionPreset">Add a song section</label><select id="jwtSectionPreset"><option>Intro</option><option>Verse 1</option><option>Pre-Chorus</option><option>Chorus</option><option>Interlude</option><option>Verse 2</option><option>Bridge</option><option>Vamp</option><option>Final Chorus</option><option>Outro</option><option>Custom section</option></select><button type="button" class="primary action" id="jwtAddSection">＋ Add section</button></div>
+  <div id="jwtArrangementSections" class="jwt-arrangement-sections"><p class="empty">No sections added yet. Start with an Intro or Verse.</p></div>
+  <p class="muted status" id="jwtWorkshopStatus" aria-live="polite">Section details are saved with the arrangement on this device.</p>
+ </div>
 
  <label for="arrVocals">Vocal arrangement</label>
  <textarea id="arrVocals" placeholder="Lead vocal, harmonies, backing vocals, entrances and dynamics..."></textarea>
@@ -1264,12 +1290,51 @@ function clearArrangementForm(){
  $("arrLibrarySong").value="";
  $("arrSongReference").textContent="No library song loaded.";
 
+ jwtArrangementSections=[];
+ jwtRenderSections();
  $("arrMessage").textContent="";
 
  $("saveArrangement").textContent="Save Arrangement";
 
  $("cancelArrangement").classList.add("hidden");
 }
+
+/* JWT GOSPEL WORKSHOP — structured song-section composer */
+const jwtSectionDefaults={
+ "Intro":{purpose:"Establish the feel and lead into the first verse.",dynamics:"Build gently",groove:"Intro groove",chords:"",mdCue:"Watch MD for the entrance."},
+ "Verse 1":{purpose:"Support the lead vocal; leave space for the lyric.",dynamics:"Soft / restrained",groove:"Main groove",chords:"",mdCue:""},
+ "Pre-Chorus":{purpose:"Create lift and anticipation.",dynamics:"Build",groove:"Build groove",chords:"",mdCue:""},
+ "Chorus":{purpose:"Full, clear congregational section.",dynamics:"Full",groove:"Main chorus groove",chords:"",mdCue:""},
+ "Interlude":{purpose:"Instrumental transition.",dynamics:"Medium",groove:"Instrumental",chords:"",mdCue:""},
+ "Verse 2":{purpose:"Return to verse texture.",dynamics:"Medium",groove:"Verse groove",chords:"",mdCue:""},
+ "Bridge":{purpose:"Develop intensity and harmonic movement.",dynamics:"Build to peak",groove:"Bridge groove",chords:"",mdCue:""},
+ "Vamp":{purpose:"Repeat and extend under MD direction.",dynamics:"Flexible",groove:"Vamp",chords:"",mdCue:"Repeat until MD cue."},
+ "Final Chorus":{purpose:"Final full statement.",dynamics:"Strong / peak",groove:"Full groove",chords:"",mdCue:""},
+ "Outro":{purpose:"Controlled ending and final hit.",dynamics:"Resolve",groove:"Ending",chords:"",mdCue:"Watch MD for cutoff."}
+};
+let jwtArrangementSections=[];
+function jwtEsc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function jwtRenderSections(){
+ const host=$("jwtArrangementSections"); if(!host)return;
+ host.innerHTML="";
+ if(!jwtArrangementSections.length){host.innerHTML='<p class="empty">No sections added yet. Start with an Intro or Verse.</p>';return;}
+ jwtArrangementSections.forEach((s,i)=>{
+  const card=document.createElement("article");card.className="jwt-section-card";
+  card.innerHTML='<div class="jwt-section-card-head"><div><span class="jwt-section-number">SECTION '+String(i+1).padStart(2,"0")+'</span><input class="jwt-section-name" aria-label="Section name" value="'+jwtEsc(s.name)+'"></div><div class="jwt-section-order"><button type="button" data-move="-1" aria-label="Move section up">↑</button><button type="button" data-move="1" aria-label="Move section down">↓</button><button type="button" data-remove="1" aria-label="Remove section">×</button></div></div>'+
+  '<div class="jwt-section-fields"><label>Chord progression <input data-field="chords" placeholder="e.g. C | G/B | Am7 | Fmaj7" value="'+jwtEsc(s.chords)+'"></label><label>Feel / groove <input data-field="groove" placeholder="e.g. 6/8 gospel, broken feel, straight 4/4" value="'+jwtEsc(s.groove)+'"></label><label>Dynamics <select data-field="dynamics">'+["Very soft","Soft / restrained","Medium","Build","Build to peak","Full","Strong / peak","Drop / breakdown","Resolve","Flexible"].map(v=>'<option '+(s.dynamics===v?'selected':'')+'>'+v+'</option>').join("")+'</select></label><label>Musical direction <textarea data-field="purpose" rows="2" placeholder="What should the band play or avoid?">'+jwtEsc(s.purpose)+'</textarea></label><label>MD cues / transitions <textarea data-field="mdCue" rows="2" placeholder="Stops, pickups, modulation, repeat, cutoff, hand signals...">'+jwtEsc(s.mdCue)+'</textarea></label></div>';
+  card.querySelector(".jwt-section-name").addEventListener("input",e=>s.name=e.target.value);
+  card.querySelectorAll("[data-field]").forEach(el=>el.addEventListener("input",()=>s[el.dataset.field]=el.value));
+  card.querySelector("[data-remove]").addEventListener("click",()=>{jwtArrangementSections.splice(i,1);jwtRenderSections();});
+  card.querySelectorAll("[data-move]").forEach(btn=>btn.addEventListener("click",()=>{const next=i+Number(btn.dataset.move);if(next<0||next>=jwtArrangementSections.length)return;[jwtArrangementSections[i],jwtArrangementSections[next]]=[jwtArrangementSections[next],jwtArrangementSections[i]];jwtRenderSections();}));
+  host.append(card);
+ });
+}
+$("jwtAddSection").addEventListener("click",()=>{
+ const name=$("jwtSectionPreset").value;
+ const base=jwtSectionDefaults[name]||{purpose:"",dynamics:"Medium",groove:"",chords:"",mdCue:""};
+ jwtArrangementSections.push({name:name==="Custom section"?"Custom section":name,...base});
+ jwtRenderSections();
+});
 
 function saveArrangement(){
 
@@ -1295,6 +1360,7 @@ function saveArrangement(){
   bass:$("arrBass").value,
   drums:$("arrDrums").value,
   other:$("arrOther").value,
+  sections:jwtArrangementSections.map(s=>({...s})),
   librarySongId:$("arrSongId").value||null,
   librarySongTitle:$("arrSongTitle").value||null,
   updatedAt:new Date().toISOString()
@@ -1346,6 +1412,8 @@ function editArrangement(id){
  $("arrBass").value=item.bass||"";
  $("arrDrums").value=item.drums||"";
  $("arrOther").value=item.other||"";
+ jwtArrangementSections=Array.isArray(item.sections)?item.sections.map(s=>({...s})):[];
+ jwtRenderSections();
 
  refreshLibrarySongs();
  if($("arrSongId").value){
@@ -1796,6 +1864,29 @@ function renderRehearsalList(){
 }
 
 $("saveRehearsal").addEventListener("click",saveRehearsal);
+
+/* JWT ADVANCED METRONOME — Web Audio scheduler; no network dependency */
+(()=>{
+ const el=id=>document.getElementById(id),ctx=()=>{if(!metroAudio)metroAudio=new (window.AudioContext||window.webkitAudioContext)();if(metroAudio.state==="suspended")metroAudio.resume();return metroAudio;};
+ let metroAudio=null,metroTimer=null,metroNext=0,metroStep=0,metroBar=1,metroRunning=false,metroTap=[],metroVoiceList=[];
+ const beatCount=()=>Math.max(1,Math.min(16,Number(el("jwtMetroNumerator").value)||4));
+ const subdivisions=()=>Number(el("jwtMetroSubdivision").value)||1;
+ const bpm=()=>Math.max(30,Math.min(300,Number(el("jwtMetroBpm").value)||90));
+ const groups=()=>{const raw=el("jwtMetroGrouping").value.trim();if(!raw)return [];const a=raw.split("+").map(Number);return a.every(n=>Number.isInteger(n)&&n>0)&&a.reduce((x,y)=>x+y,0)===beatCount()?a:[];};
+ function accentGrid(){const n=beatCount(),host=el("jwtMetroAccentGrid"),old=[...host.querySelectorAll("select")].map(x=>x.value);host.innerHTML="";for(let i=0;i<n;i++){const box=document.createElement("label");box.className="jwt-accent-cell";box.innerHTML='<span>Beat '+(i+1)+'</span><select aria-label="Beat '+(i+1)+' accent"><option value="strong">Strong</option><option value="medium" selected>Normal</option><option value="weak">Soft</option><option value="off">Silent</option></select>';if(old[i])box.querySelector("select").value=old[i];host.append(box);}}
+ function accentAt(beat){const v=el("jwtMetroAccentGrid").querySelectorAll("select")[beat]?.value||"medium";if(v!=="medium")return v;const g=groups();if(g.length){let sum=0;for(let i=0;i<g.length;i++){if(beat===sum)return "strong";sum+=g[i];}}return beat===0?"strong":"medium";}
+ function click(time,level,sub){if(level==="off")return;const a=ctx(),osc=a.createOscillator(),gain=a.createGain(),sound=el("jwtMetroSound").value.trim();let freq=sound==="cowbell"?780:sound==="beep"?1200:sound==="kick"?105:sound==="soft"?900:sound==="clap"?430:sound==="rim"?650: sound==="clave"?1600: sound==="shaker"?3200:1100;if(level==="strong")freq*=1.18;if(sub)freq*=.72;osc.type=(sound==="cowbell"?"square":sound==="kick"?"sine":sound==="soft"?"sine":"triangle");osc.frequency.setValueAtTime(freq,time);if(sound==="kick")osc.frequency.exponentialRampToValueAtTime(48,time+.09);gain.gain.setValueAtTime(level==="strong"?.22:level==="weak"?.07:.14,time);gain.gain.exponentialRampToValueAtTime(.001,time+.055);osc.connect(gain);gain.connect(a.destination);osc.start(time);osc.stop(time+.06);}
+ function speakCount(beat,bar){if(!el("jwtMetroVoice").checked)return;const text=el("jwtMetroBarVoice").checked&&beat===0?"Bar "+bar+", "+(beat+1):String(beat+1);if(el("jwtMetroVoiceMode").value==="native"&&"speechSynthesis"in window){const u=new SpeechSynthesisUtterance(text);u.rate=1.12;u.volume=.85;const voices=speechSynthesis.getVoices();if(voices.length)u.voice=voices.find(v=>/^en/i.test(v.lang))||voices[0];speechSynthesis.speak(u);}else{const a=ctx(),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=beat===0?880:beat===1?660:520;g.gain.value=.055;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.075);}}
+ function schedule(){const a=ctx(),look=.12;while(metroNext<a.currentTime+look){const n=beatCount(),sub=subdivisions(),beat=Math.floor(metroStep/sub),part=metroStep%sub,level=accentAt(beat),isBeat=part===0;if(isBeat){click(metroNext,level,false);speakCount(beat,metroBar);el("jwtMetroBeat").textContent=String(beat+1);el("jwtMetroBar").textContent="Bar "+metroBar+" · Beat "+(beat+1);el("jwtMetroStatus").textContent="Playing";el("jwtMetroPulse").classList.remove("pulse");void el("jwtMetroPulse").offsetWidth;el("jwtMetroPulse").classList.add("pulse");}else click(metroNext,"weak",true);metroNext+=60/bpm()/sub;if(++metroStep>=n*sub){metroStep=0;metroBar++;}}}
+ function start(){if(metroRunning)return;ctx();metroRunning=true;metroStep=0;metroBar=1;metroNext=metroAudio.currentTime+.08;el("jwtMetroStart").disabled=true;el("jwtMetroStop").disabled=false;el("jwtMetroStatus").textContent="Starting";if(el("jwtMetroCountIn").checked){/* first bar is the audible count-in; normal play follows automatically */el("jwtMetroMessage").textContent="Count-in enabled: the first bar is your count-in.";}else el("jwtMetroMessage").textContent="Metronome running.";metroTimer=setInterval(schedule,25);}
+ function stop(){metroRunning=false;clearInterval(metroTimer);metroTimer=null;if("speechSynthesis"in window)speechSynthesis.cancel();el("jwtMetroStart").disabled=false;el("jwtMetroStop").disabled=true;el("jwtMetroStatus").textContent="Stopped";el("jwtMetroBeat").textContent="—";el("jwtMetroPulse").classList.remove("pulse");}
+ function syncTempo(v){const x=Math.max(30,Math.min(300,Number(v)||90));el("jwtMetroBpm").value=x;el("jwtMetroSlider").value=x;el("jwtMetroTempoReadout").textContent=x;}
+ el("jwtMetroBpm").addEventListener("change",e=>syncTempo(e.target.value));el("jwtMetroSlider").addEventListener("input",e=>syncTempo(e.target.value));el("jwtMetroDown").addEventListener("click",()=>syncTempo(bpm()-1));el("jwtMetroUp").addEventListener("click",()=>syncTempo(bpm()+1));
+ el("jwtMetroNumerator").addEventListener("change",accentGrid);el("jwtMetroStart").addEventListener("click",start);el("jwtMetroStop").addEventListener("click",stop);
+ el("jwtMetroTap").addEventListener("click",()=>{const now=performance.now();metroTap=metroTap.filter(t=>now-t<2500);metroTap.push(now);if(metroTap.length>1){const d=[];for(let i=1;i<metroTap.length;i++)d.push(metroTap[i]-metroTap[i-1]);syncTempo(Math.round(60000/(d.reduce((a,b)=>a+b,0)/d.length)));}el("jwtMetroMessage").textContent="Tap tempo: "+bpm()+" BPM.";});
+ accentGrid();syncTempo(90);if("speechSynthesis"in window)speechSynthesis.getVoices();
+ window.addEventListener("pagehide",stop);
+})();
 
 /* REFERENCE TONE */
 

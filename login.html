@@ -52,6 +52,18 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
   </div>
 </main>
 
+<script>
+  // Install the JWT offline app shell from the login entry point as well.
+  // On Hosting this is /sw.js; in the Android WebView it is /assets/sw.js.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'appassets.androidplatform.net')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // Authentication remains available online if offline caching is unavailable.
+      });
+    });
+  }
+</script>
+
 <script type="module">
 import { auth, db, googleProvider } from "./firebase-config.js";
 import {
@@ -87,7 +99,11 @@ async function completeSignIn(user){
     message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
       ".\nRole: " + role + "\nOpening your JWT workspace…");
     const ministryLeader = Array.isArray(profile.ministryLeadership) && profile.ministryLeadership.length > 0;
-    const destination = profile.deviceType === "projector"
+    const requestedNext = new URLSearchParams(window.location.search).get("next");
+    const safeNext = requestedNext === "music-director/computer-studio.html" &&
+      ["member", "music_director", "admin", "super_admin"].includes(role.toLowerCase())
+        ? requestedNext : null;
+    const destination = safeNext || (profile.deviceType === "projector"
       ? "music-director/projector.html"
       : role.toLowerCase() === "super_admin"
         ? "super-admin.html"
@@ -95,7 +111,7 @@ async function completeSignIn(user){
           ? "music-director/studio.html"
           : ministryLeader
             ? "ministry-leader.html"
-            : "member-dashboard.html";
+            : "member-dashboard.html");
     window.location.replace(destination);
   }catch(error){
     message(error.message || "Unable to verify your JWT profile.");

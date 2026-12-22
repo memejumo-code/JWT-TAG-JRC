@@ -246,3 +246,31 @@ test("service programme publication validates approved song references and write
     ));
   });
 });
+
+test("rehearsal sessions enforce MD ownership and server-sequenced cue publishing", async () => {
+  const md = await makeActor("rehearsal-md", { role: "music_director", status: "active" });
+  const otherMd = await makeActor("rehearsal-other-md", { role: "music_director", status: "active" });
+  const member = await makeActor("rehearsal-member", { role: "member", status: "active" });
+  const call = (actor, name) => httpsCallable(actor.functions, name);
+  await assert.rejects(call(member, "startRehearsalSession")({ songTitle: "Test" }),
+    error => error.code === "functions/permission-denied");
+  const started = await call(md, "startRehearsalSession")({
+    songTitle: "Test Song", currentSection: "Verse", currentChord: "C", instruction: "Begin softly", tempo: 82
+  });
+  assert.ok(started.data.sessionId);
+  await assert.rejects(call(otherMd, "publishRehearsalCue")({
+    sessionId: started.data.sessionId, currentSection: "Chorus", currentChord: "G", instruction: "", tempo: 90
+  }), error => error.code === "functions/permission-denied");
+  const first = await call(md, "publishRehearsalCue")({
+    sessionId: started.data.sessionId, currentSection: "Chorus", currentChord: "G", instruction: "Build", tempo: 90
+  });
+  const second = await call(md, "publishRehearsalCue")({
+    sessionId: started.data.sessionId, currentSection: "Bridge", currentChord: "Am", instruction: "Drop drums", tempo: 76
+  });
+  assert.equal(first.data.sequence, 1);
+  assert.equal(second.data.sequence, 2);
+  await call(md, "endRehearsalSession")({ sessionId: started.data.sessionId });
+  await assert.rejects(call(md, "publishRehearsalCue")({
+    sessionId: started.data.sessionId, currentSection: "Outro", currentChord: "C", instruction: "", tempo: 80
+  }), error => error.code === "functions/permission-denied");
+});

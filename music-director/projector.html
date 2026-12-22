@@ -172,7 +172,7 @@ const $=id=>document.getElementById(id);
 const screenMode=new URLSearchParams(location.search).get('screen')==='1';
 const channel=('BroadcastChannel' in window)?new BroadcastChannel('jwt_projector_v1'):null;
 const DB_NAME='jwt_projector_media_v1',STORE='media';
-let songs=[],slides=[],slideIndex=0,activeSong=null,screenWindow=null,activeProgrammeSongs=[];
+let songs=[],slides=[],slideIndex=0,activeSong=null,screenWindow=null,activeProgrammeSongs=[],activeCustomPresentation=false,activeProgrammeTitle='';
 let cloudSongs=[],cloudProgrammes=[];
 let selectedMediaId=null,selectedPreset='emerald',showChords=true,videoLoop=true,videoMuted=true,backgroundOnly=false,hiddenControls=false;
 let mediaUrl=null,mediaRecords=[];
@@ -359,13 +359,22 @@ const isCloud=selected.startsWith('cloud:');
 const programmeId=selected.replace(/^(local|cloud):/,'');
 const programmes=isCloud?cloudProgrammes:readLocalArray('jwt02_programmes');
 const programme=programmes.find(p=>p.id===programmeId&&(isCloud?p.status==='published':p.status==='approved'));
-const ordered=programme&&Array.isArray(programme.songIds)?programme.songIds.map(id=>songs.find(song=>String(song.id)===String(id))).filter(Boolean):(!selected?songs:[]);
+const ordered=programme&&Array.isArray(programme.songIds)?programme.songIds.map(id=>songs.find(song=>String(song.id??song.songId??'')===String(id))).filter(Boolean):(!selected?songs:[]);
 activeProgrammeSongs=ordered;
+activeProgrammeTitle=programme?.title||'JWT WORSHIP';
 const select=$('songSelect');
 select.innerHTML='<option value="">Choose a song…</option>';
 ordered.forEach((song,i)=>select.add(new Option(song.title||'Untitled song',String(i))));
-if(ordered.length){select.value='0';chooseSong();}
-else{activeSong=null;slides=[];slideIndex=0;send();}
+if(programme&&Array.isArray(programme.slides)&&programme.slides.length){
+activeCustomPresentation=true;
+activeSong={title:activeProgrammeTitle,chords:[]};
+slides=programme.slides.map((item,index)=>({heading:item.title||'WORSHIP',lines:String(item.lines||'').split(/\r?\n/).filter(line=>line.trim()).map((text,line)=>({text,index:line})),align:item.align||'center',style:item.style||'emerald'}));
+slideIndex=0;
+if(ordered.length)select.value='0';
+$('status').textContent='Custom presentation loaded · '+slides.length+' edited slide(s). Use Previous / Next to navigate the full presentation.';
+updateProgrammeProgress();send();
+}else if(ordered.length){activeCustomPresentation=false;select.value='0';chooseSong();}
+else{activeCustomPresentation=false;activeSong=null;slides=[];slideIndex=0;send();}
 }
 function makeSlides(song){
 const lines=String(song.lyrics||'').split(/\r?\n/);const sections=[];let current={heading:'SONG',lines:[]};
@@ -394,14 +403,14 @@ return chunks.length?chunks:[{...slide,lines:[]}];
 function payload(){
 if(!activeSong||!slides.length)return {ready:false};
 const slide=slides[slideIndex];
-return {ready:true,title:activeSong.title||'JWT Song',section:slide.heading,
-lines:slide.lines.map(item=>({text:item.text,chords:showChords?chordRow(activeSong,item.index,item.text):[]})),
-chordNotes:showChords?legacyChordNotes(activeSong):'',
+return {ready:true,title:activeCustomPresentation?activeProgrammeTitle:(activeSong.title||'JWT Song'),section:slide.heading,
+lines:slide.lines.map(item=>({text:item.text,chords:activeCustomPresentation?[]:(showChords?chordRow(activeSong,item.index,item.text):[])})),
+chordNotes:activeCustomPresentation?'':(showChords?legacyChordNotes(activeSong):''),
 fontSize:Number($('fontSize')?.value||48),theme:localStorage.getItem('jwt_theme')||'emerald',
-blank:document.body.classList.contains('blank'),preset:selectedPreset,mediaId:selectedMediaId,
+blank:document.body.classList.contains('blank'),preset:slide.style==='midnight'?'night':slide.style==='warm'?'sunrise':selectedPreset,mediaId:selectedMediaId,
 dim:Number($('dim')?.value||35),brightness:Number($('brightness')?.value||100),
 loop:videoLoop,muted:videoMuted,backgroundOnly,hiddenControls,
-programmeProgress:activeProgrammeSongs.length?((Number($('songSelect').value)+1)/activeProgrammeSongs.length)*100:0};
+programmeProgress:activeCustomPresentation?(slides.length?((slideIndex+1)/slides.length)*100:0):(activeProgrammeSongs.length?((Number($('songSelect').value)+1)/activeProgrammeSongs.length)*100:0)};
 }
 function send(){const data=payload();if(channel)channel.postMessage(data);if(screenMode)draw(data);
 if(!screenMode&&$('slideStatus'))$('slideStatus').textContent=data.ready?'Slide '+(slideIndex+1)+' of '+slides.length+' · '+data.section:'No slide selected.';}
@@ -439,6 +448,7 @@ const index=Number($('songSelect').value),total=activeProgrammeSongs.length;
 $('programmeProgress').textContent=activeSong&&total?'Programme song '+(index+1)+' of '+total+' · '+activeSong.title:(total?total+' programme song(s) loaded':'No programme selected');
 }
 function chooseSong(){
+activeCustomPresentation=false;
 const index=Number($('songSelect').value);
 activeSong=activeProgrammeSongs[index]||null;
 slides=activeSong?makeSlides(activeSong).flatMap(section=>splitLyricsForSlides(section)):[]; 
@@ -448,6 +458,7 @@ updateProgrammeProgress();send();
 }
 function changeProgrammeSong(delta){
 if(!activeSong){setRemoteStatus('Choose an approved programme and song first.');return;}
+if(activeCustomPresentation){setRemoteStatus('This presentation uses its own slide sequence. Navigate with Previous / Next.');return;}
 const select=$('songSelect'),index=Number(select.value),next=index+delta;
 if(next<0){setRemoteStatus('Already at the first song in this programme.');return;}
 if(next>=activeProgrammeSongs.length){setRemoteStatus('End of the approved programme reached.');return;}
@@ -457,7 +468,7 @@ function move(delta){
 if(!slides.length)return;
 const next=slideIndex+delta;
 if(next<0){setRemoteStatus('Already at the first section of this song.');return;}
-if(next>=slides.length){setRemoteStatus('Last section reached. Use Next Song to continue the programme.');return;}
+if(next>=slides.length){setRemoteStatus(activeCustomPresentation?'End of the custom presentation reached.':'Last section reached. Use Next Song to continue the programme.');return;}
 slideIndex=next;send();
 }
 function setPreset(name){selectedPreset=name;selectedMediaId=null;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));send();}

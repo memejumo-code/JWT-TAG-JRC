@@ -1,10 +1,9 @@
-
 {
-  "name": "JWT - Jerusalem Worship Team",
-  "short_name": "JWT",
+  "name": "JWT Worship OS — Jerusalem Worship Team",
+  "short_name": "JWT Worship OS",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f0e3",
-  "theme_color": "#123d32",
-  "description": "Jerusalem Worship Team, TAG-JRC"
-}
+  "background_color": "#10271f",
+  "theme_color": "#10271f",
+  "description": "The digital operating system for worship ministry at TAG Jerusalem Revival Centre."
+}\n

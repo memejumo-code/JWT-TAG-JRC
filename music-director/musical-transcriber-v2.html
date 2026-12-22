@@ -41,6 +41,46 @@ td input,td select{width:100%;min-width:65px;padding:5px}
 .bigkey{font:bold 26px Georgia;color:var(--gold)}
 footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:10px}body{padding:7px}}
+
+.jwt-score-preview{margin:14px 0;padding:16px;border:1px solid rgba(212,175,98,.35);border-radius:13px;background:#f7f3e9;color:#1c3027}.jwt-score-label{font-size:9px;font-weight:900;letter-spacing:.15em;color:#66756c}.jwt-chord-preview{font-size:clamp(18px,4vw,27px);font-weight:850;color:#1d6549;white-space:pre-wrap;line-height:1.7}.jwt-lyric-preview{font-size:15px;line-height:1.8;color:#26332f;white-space:pre-wrap}.jwt-keyboard-title{margin-top:18px}.jwt-piano-roll{overflow-x:auto;padding:12px;border-radius:12px;background:#17251f;min-height:54px}.jwt-roll-track{display:flex;gap:4px;min-width:max-content}.jwt-roll-note{display:grid;place-items:center;min-width:48px;height:30px;padding:0 5px;border-radius:6px;background:#d6b66f;color:#17251f;font-size:10px;font-weight:850}.jwt-piano-keys{display:flex;align-items:flex-start;overflow-x:auto;padding:8px 8px 14px;background:#17251f;border-radius:12px;min-height:105px}.jwt-piano-key{position:relative;flex:0 0 28px;height:82px;border-radius:0 0 5px 5px;border:1px solid #aeb8b1;background:#fff}.jwt-piano-key.black{height:52px;flex-basis:18px;margin:0 -9px;z-index:2;background:#202923;border-color:#080d0a}.jwt-piano-key.played.white{background:#d6b66f}.jwt-piano-key.played.black{background:#9cbac6}.jwt-piano-key small{position:absolute;bottom:3px;left:2px;font-size:8px;color:#28352d}.jwt-piano-key.black small{color:#fff}.jwt-piano-keys+.hint{margin-top:8px}
+
+
+#jwtWaveform{display:block;width:100%;height:150px;border-radius:12px;cursor:crosshair;background:#17251f;touch-action:pan-y}.jwt-audio-file{font-weight:800;color:#d6b66f;overflow-wrap:anywhere}.jwt-audio-time{display:flex;justify-content:space-between;color:#c6d4cc;font-size:11px;margin-top:5px}.jwt-audio-controls{margin-top:12px}.jwt-speed-label,.jwt-loop-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:#c6d4cc}.jwt-speed-label select{padding:7px}.jwt-loop-toggle input{width:auto}.jwt-cue-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.jwt-cue-head strong{color:#d6b66f}.jwt-cue-list{display:grid;gap:7px;margin-top:10px}.jwt-cue{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.14)}.jwt-cue-time{font-size:11px;color:#17251f;background:#d6b66f;white-space:nowrap}.jwt-cue>div{min-width:0;flex:1}.jwt-cue strong,.jwt-cue span{display:block;overflow-wrap:anywhere}.jwt-cue strong{color:#d6b66f}.jwt-cue span{font-size:12px;color:#c6d4cc}.jwt-cue button.danger{padding:5px 10px}@media(max-width:560px){.jwt-cue-head{align-items:flex-start;flex-direction:column}.jwt-audio-controls>*{flex:1}}
+
+
+.jwt-timeline-head{display:flex;justify-content:space-between;color:#c6d4cc;font-size:10px;margin-bottom:6px}.jwt-timeline-grid{height:104px;position:relative;overflow:hidden;border-radius:9px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.06) 0 1px,transparent 1px 20px),repeating-linear-gradient(to right,rgba(255,255,255,.07) 0 1px,transparent 1px 5%);}.jwt-timeline-note{position:absolute;top:var(--note-top,35%);height:23px;min-width:3px;overflow:hidden;white-space:nowrap;text-overflow:clip;padding:3px 4px;border-radius:4px;background:#d6b66f;color:#17251f;font-size:9px;font-weight:900}.jwt-timeline-note:nth-of-type(3n){top:12%;background:#9cbac6}.jwt-timeline-note:nth-of-type(3n+1){top:62%}.jwt-timeline-grid i{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 7px #fff;pointer-events:none}.jwt-timeline-caption{font-size:10px;color:#c6d4cc;margin-top:6px}.jwt-cue-editor{margin-top:10px}.jwt-cue-editor input{width:100%}.jwt-cue.active{border-color:#d6b66f;background:rgba(214,182,111,.14);box-shadow:inset 3px 0 #d6b66f}
+
+
+/* Horizontal piano performance keyboard with optional role selection */
+.jwt-piano-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 10px}.jwt-piano-toolbar .jwt-keyboard-title{margin:0}.jwt-role-picker{display:flex;align-items:center;gap:8px;font-size:11px;white-space:nowrap}.jwt-role-picker select{min-width:145px;padding:7px 9px}.jwt-horizontal-keyboard-wrap{overflow-x:auto;overflow-y:hidden;padding:10px 8px 14px;border-radius:12px;background:#17251f;overscroll-behavior-x:contain}.jwt-horizontal-keyboard{position:relative;display:block;min-width:720px;height:150px;background:transparent;padding:0;overflow:visible}.jwt-white-keys{display:flex;position:absolute;inset:0 0 0 0}.jwt-white-keys .jwt-piano-key{position:relative;flex:1 0 0;height:138px;margin:0 1px;border:1px solid #b8c2bb;border-radius:0 0 5px 5px;background:linear-gradient(180deg,#fff,#e9eee9);z-index:1}.jwt-white-keys .jwt-piano-key.played{background:linear-gradient(180deg,#fff,#e9eee9);box-shadow:none}.jwt-white-keys .jwt-piano-key small{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:9px;color:#26352d}.jwt-black-keys{position:absolute;inset:0;z-index:2;pointer-events:none}.jwt-black-keys .jwt-piano-key{position:absolute;top:0;width:3.2%;height:88px;margin-left:-1.6%;border:1px solid #050907;border-radius:0 0 4px 4px;background:linear-gradient(180deg,#3b4640,#111914);box-shadow:0 4px 4px rgba(0,0,0,.4)}.jwt-black-keys .jwt-piano-key.played{background:linear-gradient(180deg,#3b4640,#111914);box-shadow:0 4px 4px rgba(0,0,0,.4)}.jwt-piano-role-note{font-size:10px;color:var(--muted)}
+@media(max-width:560px){.jwt-piano-toolbar{align-items:flex-start;flex-direction:column;gap:8px}.jwt-role-picker{width:100%;justify-content:space-between}.jwt-role-picker select{flex:1;max-width:190px}.jwt-horizontal-keyboard{min-width:650px}}
+
+
+.jwt-musician-display{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:14px;align-items:stretch;margin:14px 0}.jwt-musician-display .jwt-score-preview{margin:0;min-width:0}.jwt-now-playing{position:sticky;top:14px;align-self:start;min-width:0;padding:16px;border-radius:14px;border:1px solid rgba(214,182,111,.38);background:linear-gradient(155deg,#142b21,#20392d);color:#edf2eb;box-shadow:0 12px 28px rgba(0,0,0,.18)}.jwt-now-kicker{font-size:9px;letter-spacing:.15em;font-weight:900;color:#c6d9a9}.jwt-now-time{font-size:11px;color:#9cbac6;margin-top:12px;font-variant-numeric:tabular-nums}.jwt-now-chord{font-size:clamp(30px,4vw,42px);line-height:1.2;font-weight:900;color:#e2c47e;overflow-wrap:anywhere;margin-top:3px}.jwt-now-lyric{font-size:14px;line-height:1.55;color:#f3f4ef;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:9px}.jwt-now-divider{height:1px;background:rgba(255,255,255,.13);margin:14px 0}.jwt-now-label{font-size:8px;letter-spacing:.13em;font-weight:900;color:#9cbac6;margin:12px 0 6px}.jwt-now-progression{font-size:13px;line-height:1.65;color:#f0ead9;white-space:pre-wrap;overflow-wrap:anywhere}.jwt-now-section{font-size:11px;color:#c6d9a9;overflow-wrap:anywhere}.jwt-cue.active{outline:1px solid #d6b66f}
+@media(max-width:820px){.jwt-musician-display{grid-template-columns:1fr}.jwt-now-playing{position:relative;top:auto;order:-1}.jwt-now-chord{font-size:34px}.jwt-now-lyric{min-height:0}}
+
+.jwt-pitch-trainer{border-color:rgba(156,186,198,.42)}.jwt-pitch-trainer .jwt-cue-head strong{color:#9cbac6}
+@media print{body *{visibility:hidden!important}.jwt-group-score-wrap,.jwt-group-score-wrap *{visibility:visible!important}@media print{body.jwt-print-part *{visibility:hidden!important}body.jwt-print-part #jwtPartViewerContent,body.jwt-print-part #jwtPartViewerContent *{visibility:visible!important}body.jwt-print-part #jwtPartViewerContent{position:absolute;left:0;top:0;width:100%;background:white!important;color:#111!important;border:0}.jwt-print-part .jwt-viewer-toolbar{display:none!important}.jwt-print-part .jwt-viewer-chords,.jwt-print-part .jwt-viewer-lyrics,.jwt-print-part .jwt-viewer-meta{color:#111!important}}
+.jwt-md-rehearsal{border-color:rgba(214,182,111,.45)}.jwt-md-rehearsal .jwt-cue-head strong{color:#d6b66f}
+.jwt-live-rehearsal{border-color:rgba(156,186,198,.42)}.jwt-live-rehearsal .jwt-cue-head strong{color:#9cbac6}
+.jwt-part-viewer{border-color:rgba(214,182,111,.45)}.jwt-part-viewer .jwt-cue-head strong{color:#d6b66f}.jwt-part-viewer-content.jwt-rehearsal-mode{font-size:1.25rem;line-height:1.75}.jwt-part-viewer-content.jwt-rehearsal-mode h2{font-size:1.8rem}.jwt-part-viewer-content.jwt-rehearsal-mode .jwt-viewer-chords{font-size:clamp(22px,4vw,34px)}.jwt-part-viewer-content.jwt-rehearsal-mode .jwt-viewer-card{padding:16px;margin:12px 0}.jwt-viewer-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jwt-viewer-toolbar button{font-size:12px}.jwt-viewer-section{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12)}.jwt-viewer-section h4{margin:0 0 8px;color:#c6d9a9}.jwt-viewer-chords{font-size:20px;font-weight:850;letter-spacing:.1em;color:#d6b66f;overflow-wrap:anywhere}.jwt-viewer-lyrics{font-size:clamp(18px,3vw,25px);line-height:1.7;white-space:pre-wrap}.jwt-viewer-instruction{font-size:15px;line-height:1.6;white-space:pre-wrap}.jwt-part-viewer-content{margin-top:12px;padding:14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:auto}.jwt-part-viewer-content h2{margin:0 0 5px}.jwt-part-viewer-content h3{margin:16px 0 7px;color:#d6b66f}.jwt-part-viewer-content .jwt-viewer-meta{font-size:11px;color:#9cbac6}.jwt-viewer-card{padding:10px;margin:8px 0;border:1px solid rgba(255,255,255,.13);border-radius:9px}.jwt-viewer-card strong{color:#c6d9a9}.jwt-viewer-card p{margin:5px 0;font-size:13px;white-space:pre-wrap}.jwt-viewer-chords{font-size:16px;font-weight:800;letter-spacing:.08em;color:#d6b66f;overflow-wrap:anywhere}
+.jwt-part-sharing{border-color:rgba(198,217,169,.42)}.jwt-part-sharing .jwt-cue-head strong{color:#c6d9a9}.jwt-share-preview{margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:auto;font-size:12px}.jwt-share-preview h4{margin:0 0 6px;color:#d6b66f}.jwt-share-preview ul{padding-left:18px}
+.jwt-arrangement-library{border-color:rgba(156,186,198,.42)}.jwt-arrangement-library .jwt-cue-head strong{color:#9cbac6}.jwt-arrangement-list{display:grid;gap:8px;margin-top:12px}.jwt-arrangement-item{padding:11px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.035)}.jwt-arrangement-item h4{margin:0 0 4px}.jwt-arrangement-item .jwt-arrangement-meta{font-size:11px;color:#9cbac6;margin-bottom:8px}.jwt-arrangement-item .row{gap:6px;flex-wrap:wrap}.jwt-arrangement-item button{font-size:11px;padding:6px 9px}
+.jwt-arrangement-export{border-color:rgba(214,182,111,.48)}.jwt-arrangement-export .jwt-cue-head strong{color:#d6b66f}.jwt-pack-preview{margin-top:12px;padding:14px;border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:auto}.jwt-pack-preview h2{margin:0 0 4px}.jwt-pack-preview h3{margin:18px 0 7px;color:#d6b66f}.jwt-pack-preview table{width:100%;border-collapse:collapse;font-size:12px}.jwt-pack-preview th,.jwt-pack-preview td{padding:7px;border-bottom:1px solid rgba(128,145,132,.25);text-align:left;vertical-align:top}.jwt-pack-preview .jwt-pack-meta{color:#9cbac6;font-size:11px;margin-bottom:12px}@media print{body.jwt-print-pack *{visibility:hidden!important}body.jwt-print-pack #jwtPackPreview,body.jwt-print-pack #jwtPackPreview *{visibility:visible!important}body.jwt-print-pack #jwtPackPreview{position:absolute;left:0;top:0;width:100%;border:0;background:white!important;color:#111!important}body.jwt-print-pack #jwtPackPreview h3,body.jwt-print-pack #jwtPackPreview .jwt-pack-meta{color:#111!important}body.jwt-print-pack #jwtPackPreview th,body.jwt-print-pack #jwtPackPreview td{color:#111!important;border-color:#aaa!important}}
+.jwt-rehearsal-sheet{border-color:rgba(214,182,111,.42)}.jwt-rehearsal-sheet .jwt-cue-head strong{color:#d6b66f}.jwt-sheet-preview{margin-top:12px;padding:14px;border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:auto}.jwt-sheet-line{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12)}.jwt-sheet-cell strong{display:block;color:#d6b66f;font-size:13px}.jwt-sheet-cell span{display:block;font-size:12px;margin-top:5px}.jwt-sheet-part{color:#9cbac6;font-weight:700;font-size:11px;text-transform:uppercase}@media print{body.jwt-print-sheet *{visibility:hidden!important}body.jwt-print-sheet #jwtSheetPreview,body.jwt-print-sheet #jwtSheetPreview *{visibility:visible!important}body.jwt-print-sheet #jwtSheetPreview{position:absolute;left:0;top:0;width:100%;border:0;background:white!important;color:#111!important}body.jwt-print-sheet #jwtSheetPreview strong,body.jwt-print-sheet #jwtSheetPreview span,body.jwt-print-sheet #jwtSheetPreview .jwt-sheet-part{color:#111!important}}
+.jwt-group-score-wrap{position:absolute;left:0;top:0;width:100%;background:white!important;color:#111!important;border:0!important}.jwt-group-score-wrap .jwt-cue-head strong,.jwt-score-lane strong,.jwt-score-label,.jwt-score-chord{color:#111!important;fill:#111!important}.jwt-group-score-wrap button{display:none!important}.jwt-score-note{fill:#111!important;stroke:#111!important}}
+.jwt-group-score-wrap{margin-top:14px;padding:12px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(0,0,0,.12)}.jwt-group-score{overflow-x:auto;margin-top:10px}.jwt-score-lane{display:grid;grid-template-columns:74px minmax(440px,1fr);gap:8px;align-items:center;margin:8px 0}.jwt-score-lane strong{font-size:11px;color:#c6d9a9}.jwt-score-lane svg{width:100%;height:92px;display:block;overflow:visible}.jwt-score-note{fill:#d6b66f;stroke:#d6b66f}.jwt-score-label{fill:#eef2eb;font-size:10px;font-weight:700}.jwt-score-chord{fill:#9cbac6;font-size:10px}
+.jwt-group-rehearsal{border-color:rgba(198,217,169,.4)}.jwt-group-rehearsal .jwt-cue-head strong{color:#c6d9a9}
+.jwt-harmony-composer{border-color:rgba(214,182,111,.45)}.jwt-harmony-results{display:grid;gap:8px;margin-top:12px}.jwt-harmony-chord{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}.jwt-harmony-chord>div{padding:9px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(255,255,255,.05);font-size:12px}.jwt-harmony-chord strong{display:block;color:#d6b66f;margin-bottom:4px}.jwt-harmony-chord small{display:block;color:#c6d9a9;font-size:9px;letter-spacing:.06em}.jwt-harmony-note{font-weight:800;font-size:14px}@media(max-width:560px){.jwt-harmony-chord{grid-template-columns:1fr 1fr}.jwt-harmony-chord>div:first-child{grid-column:1/-1}}
+.jwt-voice-steps{padding-left:20px;line-height:1.6}.jwt-vocal-assessment{border-color:rgba(156,186,198,.42)}.jwt-vocal-assessment .jwt-cue-head strong{color:#9cbac6}
+.jwt-vocal-workstation{border-color:rgba(198,217,169,.38)}.jwt-vocal-workstation .jwt-cue-head strong{color:#c6d9a9}.jwt-vocal-workstation .jwt-keyboard-desk{border-color:rgba(198,217,169,.22)}
+.jwt-drum-grid{display:grid;gap:7px;margin-top:10px}.jwt-drum-lane{display:grid;grid-template-columns:70px repeat(16,minmax(20px,1fr));gap:3px;align-items:center}.jwt-drum-lane strong{font-size:10px;color:#c6d9a9}.jwt-drum-step{height:28px;min-width:0;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:5px;background:rgba(255,255,255,.07);font-size:9px;color:#dfe7df}.jwt-drum-step.on{background:#d6b66f;border-color:#d6b66f;color:#17251f;font-weight:900}.jwt-drum-step:nth-child(5n){border-left-width:2px}@media(max-width:560px){.jwt-drum-lane{grid-template-columns:55px repeat(16,minmax(17px,1fr));gap:2px}.jwt-drum-step{height:25px;font-size:8px}}
+.jwt-bass-workstation{border-color:rgba(214,182,111,.42)}.jwt-bass-workstation .jwt-cue-head strong{color:#d6b66f}
+.jwt-other-instruments .jwt-keyboard-desk h4{color:#9cbac6}.jwt-other-instruments .jwt-keyboard-desk{border-color:rgba(156,186,198,.24)}
+.jwt-keyboard-workstation{margin:16px 0;padding:14px;border:1px solid rgba(214,182,111,.3);border-radius:14px;background:rgba(0,0,0,.13)}.jwt-keyboard-desks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.jwt-keyboard-desk{min-width:0;padding:12px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.055)}.jwt-keyboard-desk h4{margin:0 0 9px;color:#d6b66f;font-size:14px}.jwt-keyboard-desk .field{margin:8px 0}.jwt-keyboard-desk textarea{width:100%;min-height:58px}.jwt-keyboard-desk input,.jwt-keyboard-desk select{width:100%;min-width:0}.jwt-keyboard-desk .grid{gap:7px}@media(max-width:650px){.jwt-keyboard-desks{grid-template-columns:1fr}}
+.jwt-section-builder{margin:16px 0 12px;padding:13px;border:1px solid rgba(214,182,111,.28);border-radius:13px;background:rgba(0,0,0,.12)}.jwt-section-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.jwt-section-row>div{flex:1;min-width:140px}.jwt-section-row strong{display:block;color:#d6b66f}.jwt-section-row small{display:block;color:#c6d4cc;font-size:11px}.jwt-section-row.active{border-color:#d6b66f;background:rgba(214,182,111,.13)}.jwt-section-row button{padding:6px 9px}
+.jwt-chord-roadmap{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}.jwt-chord-step{min-width:54px;padding:8px 10px;border:1px solid #d4d9d2;border-radius:8px;background:#fff;color:#26352d;text-align:center;font-weight:850;font-size:13px}.jwt-chord-step small{display:block;font-size:8px;letter-spacing:.08em;color:#77847b;margin-top:3px}.jwt-chord-step.active{border-color:#286047;background:#e7eee7;box-shadow:inset 0 -3px #286047}.jwt-chord-roadmap-note{font-size:10px;color:#69766f;margin-top:7px}
+.jwt-live-stage{margin:16px 0;padding:clamp(14px,2vw,22px);border:1px solid rgba(198,217,169,.23);border-radius:22px;background:radial-gradient(ellipse at 10% 0%,rgba(63,108,78,.23),transparent 45%),linear-gradient(145deg,#0c1c16,#142b21 58%,#1c3528);box-shadow:0 20px 48px rgba(0,0,0,.22);color:#edf2eb}.jwt-live-stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.jwt-live-eyebrow{font-size:9px;letter-spacing:.2em;font-weight:900;color:#c6d9a9}.jwt-live-stage-top h3{font-size:19px;color:#f4f4ed;margin:5px 0 0}.jwt-live-badges{display:flex;gap:7px;flex-wrap:wrap}.jwt-live-badges span{padding:6px 9px;border:1px solid rgba(198,217,169,.24);border-radius:20px;font-size:9px;letter-spacing:.08em;color:#c6d9a9}.jwt-live-stage .jwt-musician-display{grid-template-columns:minmax(0,1fr) minmax(230px,300px);margin:0}.jwt-live-stage .jwt-score-preview{background:#f4f2e9;border:0;box-shadow:0 8px 20px rgba(0,0,0,.12)}.jwt-live-stage .jwt-now-playing{position:relative;top:auto;align-self:stretch;background:linear-gradient(150deg,#203d2d,#10251b);border-color:rgba(214,182,111,.5)}.jwt-live-stage .jwt-now-chord{font-size:clamp(38px,5vw,58px)}.jwt-live-transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}.jwt-live-transport button{padding:9px 13px;border:1px solid rgba(198,217,169,.25);border-radius:9px;background:rgba(255,255,255,.07);color:#f4f4ed}.jwt-live-transport button.primary{background:#d6b66f;color:#17251f;border:0;font-weight:850}.jwt-live-transport span{margin-left:auto;font-size:11px;color:#c6d9a9;font-variant-numeric:tabular-nums}.jwt-live-transport label{font-size:10px;color:#c6d9a9}.jwt-live-progress{height:4px;background:rgba(255,255,255,.12);border-radius:10px;overflow:hidden;margin-top:12px}.jwt-live-progress div{height:100%;width:0;background:#d6b66f;transition:width .12s linear}@media(max-width:820px){.jwt-live-stage .jwt-musician-display{grid-template-columns:1fr}.jwt-live-stage .jwt-now-playing{order:-1}.jwt-live-transport span{margin-left:0}}
 </style>
 </head>
 <body>
@@ -74,8 +114,36 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 <p class="hint">Sing or play one clear note at a time. Use a quiet environment and sustain each note briefly. Recording automatically adds detected notes to the staff.</p>
 </section>
 
+<section class="panel" id="audioImportPanel">
+<h2>2. Import audio for transcription</h2>
+<p class="hint">Upload a rehearsal recording or music file. JWT analyses the audio locally in this browser and extracts a draft of dominant melody notes. Review and correct the result; polyphonic recordings can contain overlapping notes.</p>
+<div class="row"><input id="audioUpload" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm"><button class="primary" id="transcribeUpload">Analyse uploaded audio</button></div>
+<div class="status" id="uploadStatus" aria-live="polite">Choose an audio file to begin. MIDI and microphone capture remain available.</div>
+<div class="status" id="uploadProgress" hidden></div>
+</section>
+
+<section class="panel" id="jwtAudioDesk">
+<h2>Audio waveform & section practice</h2>
+<p class="hint">Listen to the uploaded recording, scrub the waveform, slow it down, and loop a selected passage. Add timestamped chord/lyric cues that jump to the exact moment.</p>
+<div class="jwt-audio-file" id="jwtAudioFileName">No recording loaded yet</div>
+<audio id="jwtAudioPlayer" controls preload="metadata" style="width:100%;margin:10px 0"></audio>
+<canvas id="jwtWaveform" width="1200" height="150" aria-label="Audio waveform; tap to seek"></canvas>
+<div class="jwt-audio-time"><span id="jwtAudioCurrent">00:00</span><span id="jwtAudioDuration">00:00</span></div>
+<div class="row jwt-audio-controls">
+<button id="jwtPlayPause" class="primary">Play</button>
+<label class="jwt-speed-label">Speed <select id="jwtPlaybackSpeed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+<button id="jwtSetLoopA">Set loop start A</button><button id="jwtSetLoopB">Set loop end B</button>
+<label class="jwt-loop-toggle"><input id="jwtLoopEnabled" type="checkbox"> Repeat A–B</label>
+<button id="jwtClearLoop">Clear loop</button>
+</div>
+<div class="status" id="jwtLoopStatus">Loop markers not set.</div>
+<div class="jwt-cue-head"><strong>Timed chord & lyric cues</strong><span class="hint">Set what musicians should see at the current moment.</span></div><div class="grid jwt-cue-editor"><div class="field"><label for="jwtCueChord">Chord at playhead</label><input id="jwtCueChord" placeholder="e.g. G/B"></div><div class="field"><label for="jwtCueLyric">Lyric at playhead</label><input id="jwtCueLyric" placeholder="Lyric phrase or line"></div></div><div class="row" style="margin-top:8px"><button id="jwtAddCue" class="primary">+ Add cue at current time</button><button id="jwtExportCues">Export cue sheet</button></div>
+<p class="hint">Each cue stores a playback timestamp, chord and lyric line. Tap a cue to jump to it.</p>
+<div id="jwtCueList" class="jwt-cue-list"><div class="hint">Load audio and add your first cue.</div></div>
+</section>
+
 <section class="panel">
-<h2>2. Live pitch monitor</h2>
+<h2>3. Live pitch monitor</h2>
 <div class="keybox">
  <div class="hint">CURRENT DETECTED NOTE</div>
  <div class="bigkey" id="liveNote">—</div>
@@ -84,7 +152,7 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 </section>
 
 <section class="panel">
-<h2>3. Musical key estimation</h2>
+<h2>4. Musical key estimation</h2>
 <div class="keybox">
  <div class="hint">SUGGESTED SONG KEY</div>
  <div class="bigkey" id="songKey">Not analysed</div>
@@ -95,13 +163,254 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 </section>
 
 <section class="panel">
-<h2>4. Musical staff</h2>
+<h2>5. Musical staff</h2>
 <div class="staff-wrap"><svg id="staff" viewBox="0 0 900 230" role="img" aria-label="Musical staff with transcribed notes"></svg></div>
 <p class="hint">Notes are displayed on a five-line staff. This is a prototype notation display; full key-signature engraving, rests, ties and advanced rhythmic notation are planned for later versions.</p>
 </section>
 
+<section class="panel" id="jwtPianoLyrics">
+<h2>6. Chords & lyrics above the keyboard</h2>
+<p class="hint">Prepare a live musician sheet: lyrics sit above chord symbols, while the keyboard below stays in a clear, standard black-and-white layout to avoid visual confusion.</p>
+<div class="field"><label for="songLyrics">Lyrics / lyric lines</label><textarea id="songLyrics" rows="4" placeholder="Paste or type lyrics here. Put each lyric line on a new line."></textarea></div>
+<div class="field"><label for="songChords">Chord progression / chord line</label><textarea id="songChords" rows="2" placeholder="C        G/B        Am7        Fmaj7"></textarea></div>
+<div class="jwt-section-builder">
+ <div class="jwt-cue-head"><strong>Song sections</strong><span class="hint">Build the arrangement in performance order.</span></div>
+ <div class="grid" style="margin-top:10px">
+  <div class="field"><label for="jwtSectionName">Section name</label><select id="jwtSectionName"><option>Intro</option><option>Verse 1</option><option>Pre-Chorus</option><option>Chorus</option><option>Verse 2</option><option>Interlude</option><option>Bridge</option><option>Vamp</option><option>Final Chorus</option><option>Outro</option></select></div>
+  <div class="field"><label for="jwtSectionStart">Start time (seconds)</label><input id="jwtSectionStart" type="number" min="0" step="0.1" value="0" placeholder="e.g. 32"></div>
+ </div>
+ <div class="field" style="margin-top:8px"><label for="jwtSectionChords">Section chord progression</label><input id="jwtSectionChords" placeholder="e.g. C  G/B  Am7  F"></div>
+ <div class="field" style="margin-top:8px"><label for="jwtSectionLyrics">Section lyrics / musical direction</label><textarea id="jwtSectionLyrics" rows="2" placeholder="Lyrics, repeats, dynamics or MD cues"></textarea></div>
+ <div class="row" style="margin-top:8px"><button id="jwtAddSection" class="primary">+ Add section</button><button id="jwtClearSection">Clear fields</button></div>
+ <div class="jwt-cue-list" id="jwtSectionList"><div class="hint">No sections added yet. Create Intro, Verse, Chorus and other song parts.</div></div>
+</div>
+<div class="jwt-keyboard-workstation">
+ <div class="jwt-cue-head"><strong>Keyboard workstation</strong><span class="hint" id="jwtKeyboardCount">4 keyboard parts</span></div>
+ <p class="hint">Set each player's instrument role, register, voicing approach, chord part and playing direction. These are arrangement instructions, not automatically generated MIDI parts.</p>
+ <div id="jwtKeyboardDesks" class="jwt-keyboard-desks"></div>
+ <div class="row" style="margin-top:10px"><button id="jwtAddKeyboard" class="primary">+ Add keyboard</button><button id="jwtCopySectionChords">Use current section chords for all desks</button><button id="jwtClearKeyboardDesks">Clear desk instructions</button></div><p class="hint">Start with four desks and add more when needed. Up to 24 independent keyboard parts are supported.</p>
+</div>
+<div class="jwt-keyboard-workstation jwt-other-instruments">
+ <div class="jwt-cue-head"><strong>Guitar, bass & other instruments</strong><span class="hint" id="jwtOtherCount">3 instrument parts</span></div>
+ <p class="hint">Create separate musician parts for rhythm guitar, lead guitar, bass, strings, brass or any additional instrument.</p>
+ <div id="jwtOtherDesks" class="jwt-keyboard-desks"></div>
+ <div class="row" style="margin-top:10px"><button id="jwtAddOther" class="primary">+ Add instrument</button><button id="jwtClearOther">Clear instrument instructions</button></div>
+ <p class="hint">Up to 24 additional instrument parts. Each part has its own technique, register, tuning / key notes and directions.</p>
+</div>
+<div class="jwt-keyboard-workstation jwt-bass-workstation">
+ <div class="jwt-cue-head"><strong>Bass performance workstation</strong><span class="hint">Gospel bass line planner</span></div>
+ <p class="hint">Plan the bass player's groove, articulation, note movement and section-specific directions. This is a notation and rehearsal guide; it does not generate a bass audio track.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtBassStyle">Groove / pattern</label><select id="jwtBassStyle"><option>Root-note foundation</option><option>Gospel passing-note groove</option><option>Walking bass</option><option>Octave groove</option><option>Syncopated gospel</option><option>Worship ballad sustain</option><option>Slap / percussive groove</option><option>Custom</option></select></div>
+  <div class="field"><label for="jwtBassTechnique">Playing technique</label><select id="jwtBassTechnique"><option>Fingerstyle</option><option>Pick</option><option>Slap and pop</option><option>Muted / palm mute</option><option>Sustained / legato</option></select></div>
+  <div class="field"><label for="jwtBassRegister">Register</label><select id="jwtBassRegister"><option>Low</option><option selected>Low–mid</option><option>Mid</option><option>Upper fills</option></select></div>
+  <div class="field"><label for="jwtBassTime">Time signature</label><select id="jwtBassTime"><option>4/4</option><option>3/4</option><option>6/8</option><option>12/8</option><option>2/4</option><option>Other</option></select></div>
+ </div>
+ <div class="field" style="margin-top:8px"><label for="jwtBassLine">Bass line / note sequence</label><input id="jwtBassLine" placeholder="e.g. C2 · G2 · A2 · E2 · F2"></div>
+ <div class="field" style="margin-top:8px"><label for="jwtBassPassing">Passing notes / approach notes</label><input id="jwtBassPassing" placeholder="e.g. B2 → C3, chromatic approach to F"></div>
+ <div class="field" style="margin-top:8px"><label for="jwtBassDynamics">Dynamics and articulation</label><input id="jwtBassDynamics" placeholder="e.g. soft verse, stronger chorus, sustain bridge"></div>
+ <div class="field" style="margin-top:8px"><label for="jwtBassDirection">Music Director / rehearsal instructions</label><textarea id="jwtBassDirection" rows="3" placeholder="Lock with kick drum, follow chord changes, build into chorus…"></textarea></div>
+ <div class="row" style="margin-top:9px"><button id="jwtBassApply" class="primary">Apply bass plan to bass desk</button><button id="jwtBassClear">Clear bass plan</button></div>
+ <div class="status" id="jwtBassStatus">Bass plan is ready for editing.</div>
+</div>
+<div class="jwt-keyboard-workstation jwt-drum-workstation">
+ <div class="jwt-cue-head"><strong>Drummer's workstation</strong><span class="hint">Groove · dynamics · fills · cues</span></div>
+ <p class="hint">Build a drum part with separate instrument patterns. Use the 16-step grid to mark hits, then add section-specific fills and Music Director cues.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtDrumStyle">Groove style</label><select id="jwtDrumStyle"><option>Contemporary gospel</option><option>Worship ballad</option><option>Afro-gospel</option><option>Highlife gospel</option><option>Traditional gospel</option><option>Shuffles</option><option>Four-on-the-floor</option><option>Custom</option></select></div>
+  <div class="field"><label for="jwtDrumMeter">Time signature</label><select id="jwtDrumMeter"><option>4/4</option><option>6/8</option><option>3/4</option><option>12/8</option><option>2/4</option></select></div>
+  <div class="field"><label for="jwtDrumFeel">Subdivision / feel</label><select id="jwtDrumFeel"><option>Straight 8ths</option><option>Straight 16ths</option><option>Swung 8ths</option><option>Triplet feel</option><option>Dotted / compound</option></select></div>
+  <div class="field"><label for="jwtDrumDynamics">Overall dynamics</label><select id="jwtDrumDynamics"><option>Soft / restrained</option><option>Medium</option><option>Strong</option><option>Build gradually</option><option>Explosive chorus</option><option>Dynamic by section</option></select></div>
+ </div>
+ <div class="jwt-cue-head"><strong>16-step drum pattern</strong><span class="hint">Tap steps to toggle hits.</span></div>
+ <div id="jwtDrumGrid" class="jwt-drum-grid"></div>
+ <div class="grid" style="margin-top:10px">
+  <div class="field"><label for="jwtDrumFill">Fill / transition instructions</label><textarea id="jwtDrumFill" rows="2" placeholder="e.g. tom build into final chorus; short snare fill at bar 4"></textarea></div>
+  <div class="field"><label for="jwtDrumCues">MD cues / section changes</label><textarea id="jwtDrumCues" rows="2" placeholder="e.g. drop out on bridge; crash on MD signal"></textarea></div>
+ </div>
+ <div class="field" style="margin-top:8px"><label for="jwtDrumNotes">Drummer's notes</label><textarea id="jwtDrumNotes" rows="2" placeholder="Kick and bass lock, snare placement, cymbal control…"></textarea></div>
+ <div class="row" style="margin-top:9px"><button id="jwtDrumApply" class="primary">Apply drum plan to instrument desk</button><button id="jwtDrumClear">Clear drum plan</button></div>
+ <div class="status" id="jwtDrumStatus">Drum plan ready.</div>
+</div>
+<div class="jwt-keyboard-workstation jwt-vocal-workstation">
+ <div class="jwt-cue-head"><strong>Vocal workstation</strong><span class="hint" id="jwtVocalCount">5 vocal parts</span></div>
+ <p class="hint">Arrange lead and backing vocals independently. Define voice type, harmony role, entrance, lyrics, register, dynamics and delivery.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtVocalKey">Song key</label><input id="jwtVocalKey" placeholder="e.g. C major"></div>
+  <div class="field"><label for="jwtVocalTempo">Tempo (BPM)</label><input id="jwtVocalTempo" type="number" min="30" max="300" placeholder="e.g. 92"></div>
+  <div class="field"><label for="jwtVocalStyle">Vocal style</label><select id="jwtVocalStyle"><option>Contemporary gospel</option><option>Traditional gospel</option><option>Worship ballad</option><option>Afro-gospel</option><option>Choir / congregational</option><option>Call and response</option></select></div>
+  <div class="field"><label for="jwtVocalDirection">Overall vocal direction</label><input id="jwtVocalDirection" placeholder="e.g. warm, blended, build into chorus"></div>
+ </div>
+ <div id="jwtVocalDesks" class="jwt-keyboard-desks"></div>
+ <div class="row" style="margin-top:10px"><button id="jwtAddVocal" class="primary">+ Add vocal part</button><button id="jwtCopyLyricsToVocals">Copy song lyrics to vocal parts</button><button id="jwtClearVocals">Reset vocal parts</button></div>
+ <p class="hint">Each voice part can have its own harmony notes, lyrics, entrance cue, range and delivery instructions. Up to 24 vocal parts.</p>
+ <div class="status" id="jwtVocalStatus">Vocal arrangement ready.</div>
+</div>
+<div class="jwt-keyboard-workstation jwt-vocal-assessment">
+ <div class="jwt-cue-head"><strong>Find My Voice · automatic vocal placement</strong><span class="hint">Microphone assessment</span></div>
+ <p class="hint">Use a quiet room. Sing comfortable sustained notes—not your highest or lowest possible notes. The microphone measures pitch; it does not diagnose voice type.</p><ol class="hint jwt-voice-steps"><li>Start with a comfortable middle note and hold it for 2–3 seconds.</li><li>Move down gradually in small steps, stopping before strain.</li><li>Return to the middle, then move up gradually without pushing.</li><li>Repeat notes that feel easy. Stop immediately if your voice feels strained.</li></ol>
+ <div class="row"><button id="jwtVoiceStart" class="primary">Start voice assessment</button><button id="jwtVoiceStop" disabled>Finish assessment</button></div>
+ <div class="grid" style="margin-top:10px">
+  <div class="field"><label>Live detected note</label><div class="jwt-harmony-note" id="jwtVoiceLive">Waiting for microphone</div></div>
+  <div class="field"><label>Assessment samples</label><div class="jwt-harmony-note" id="jwtVoiceSamples">0 notes</div></div>
+  <div class="field"><label>Lowest comfortable note</label><div class="jwt-harmony-note" id="jwtVoiceLow">—</div></div>
+  <div class="field"><label>Highest comfortable note</label><div class="jwt-harmony-note" id="jwtVoiceHigh">—</div></div>
+  <div class="field"><label>Pitch stability</label><div class="jwt-harmony-note" id="jwtVoiceStability">—</div></div>
+  <div class="field"><label>Repeated-note consistency</label><div class="jwt-harmony-note" id="jwtVoiceConsistency">—</div></div>
+ </div>
+ <div class="field" style="margin-top:10px"><label for="jwtVoiceSinger">Singer name / identifier (optional)</label><input id="jwtVoiceSinger" placeholder="Singer name"></div>
+ <div id="jwtVoiceResult" class="status">Complete a comfortable singing assessment to receive a tentative placement suggestion.</div>
+ <div class="row" style="margin-top:9px"><button id="jwtVoiceAssign" disabled>Assign suggestion to vocal part</button><button id="jwtVoiceReset">Reset assessment</button></div>
+</div>
+<div class="jwt-keyboard-workstation jwt-pitch-trainer"><div class="jwt-cue-head"><strong>Vocal pitch practice trainer</strong><span class="hint">Hear · imitate · check</span></div><p class="hint">Choose a comfortable reference note, listen to the tone, then sing it back. Start in a relaxed middle register. Stop if you feel vocal strain.</p><div class="grid"><div class="field"><label for="jwtPracticeNote">Reference note</label><select id="jwtPracticeNote"><option value="48">C3</option><option value="49">C#3</option><option value="50">D3</option><option value="51">D#3</option><option value="52">E3</option><option value="53">F3</option><option value="54">F#3</option><option value="55">G3</option><option value="56">G#3</option><option value="57">A3</option><option value="58">A#3</option><option value="59">B3</option><option value="60" selected>C4</option><option value="61">C#4</option><option value="62">D4</option><option value="63">D#4</option><option value="64">E4</option><option value="65">F4</option><option value="66">F#4</option><option value="67">G4</option><option value="68">G#4</option><option value="69">A4</option><option value="70">A#4</option><option value="71">B4</option><option value="72">C5</option></select></div><div class="field"><label for="jwtPracticeDuration">Reference tone duration</label><select id="jwtPracticeDuration"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="3">3 seconds</option></select></div></div><div class="row"><button id="jwtPracticePlay" class="primary">Play reference note</button><button id="jwtPracticeListen">Start singing check</button><button id="jwtPracticeStop" disabled>Stop check</button></div><div class="grid" style="margin-top:10px"><div class="field"><label>Target note</label><div class="jwt-harmony-note" id="jwtPracticeTarget">C4</div></div><div class="field"><label>Your detected note</label><div class="jwt-harmony-note" id="jwtPracticeDetected">Waiting</div></div><div class="field"><label>Pitch difference</label><div class="jwt-harmony-note" id="jwtPracticeCents">—</div></div><div class="field"><label>Match result</label><div class="jwt-harmony-note" id="jwtPracticeResult">Not tested</div></div></div><div class="status" id="jwtPracticeStatus">Play the reference tone, then sing it back steadily.</div></div><div class="jwt-keyboard-workstation jwt-pitch-trainer">
+ <div class="jwt-cue-head"><strong>Progressive vocal exercises</strong><span class="hint">Build pitch accuracy step by step</span></div>
+ <div class="grid">
+  <div class="field"><label for="jwtExerciseType">Exercise</label><select id="jwtExerciseType"><option value="single">Single-note matching</option><option value="thirds">Major third interval</option><option value="fifths">Perfect fifth interval</option><option value="octave">Octave interval</option><option value="scale">Five-note scale</option></select></div>
+  <div class="field"><label for="jwtExerciseLevel">Practice level</label><select id="jwtExerciseLevel"><option value="gentle">Gentle · middle range</option><option value="standard">Standard</option><option value="stretch">Stretch · only if comfortable</option></select></div>
+ </div>
+ <div class="row"><button id="jwtExerciseStart" class="primary">Start exercise</button><button id="jwtExerciseNext" disabled>Next note</button></div>
+ <div class="grid" style="margin-top:10px"><div class="field"><label>Exercise target</label><div class="jwt-harmony-note" id="jwtExerciseTarget">—</div></div><div class="field"><label>Session accuracy</label><div class="jwt-harmony-note" id="jwtExerciseScore">—</div></div><div class="field"><label>Notes completed</label><div class="jwt-harmony-note" id="jwtExerciseCompleted">0</div></div></div>
+ <div class="status" id="jwtExerciseStatus">Choose an exercise and begin in a comfortable register.</div>
+ <div class="field" style="margin-top:10px"><label>Recent practice history (stored on this device)</label><div id="jwtExerciseHistory" class="hint">No sessions recorded yet.</div></div>
+</div><div class="jwt-keyboard-workstation jwt-md-rehearsal-desk">
+ <div class="jwt-cue-head"><strong>MD Rehearsal Control Desk</strong><span class="hint">Broadcast rehearsal cues</span></div>
+ <p class="hint">Control section and chord cues from this desk. BroadcastChannel synchronises JWT tabs and windows on the same device/browser profile. Cross-device online broadcasting needs the authenticated Firebase realtime layer and is not enabled here.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtMDRehearsalSong">Rehearsal / song name</label><input id="jwtMDRehearsalSong" placeholder="e.g. Sunday worship set"></div>
+  <div class="field"><label for="jwtMDRehearsalTempo">Tempo (BPM)</label><input id="jwtMDRehearsalTempo" type="number" min="30" max="240" value="80"></div>
+ </div>
+ <div class="field"><label for="jwtMDRehearsalSection">Current section</label><input id="jwtMDRehearsalSection" placeholder="e.g. Chorus"></div>
+ <div class="field"><label for="jwtMDRehearsalChord">Current chord / cue</label><input id="jwtMDRehearsalChord" placeholder="e.g. Cmaj7 · Build · Stop"></div>
+ <div class="field"><label for="jwtMDRehearsalMessage">Instruction to musicians</label><textarea id="jwtMDRehearsalMessage" rows="2" placeholder="e.g. Drums down, vocals enter after two bars"></textarea></div>
+ <div class="row"><button id="jwtMDRehearsalStart" class="primary">Start broadcast</button><button id="jwtMDRehearsalSend">Send cue</button><button id="jwtMDRehearsalStop">End broadcast</button></div>
+ <div class="status" id="jwtMDRehearsalStatus">Broadcast not started.</div>
+</div><div class="jwt-keyboard-workstation jwt-live-rehearsal">
+ <div class="jwt-cue-head"><strong>Live Rehearsal Companion</strong><span class="hint">Follow the song in real time</span></div>
+ <p class="hint">Load a musician part file above, then use this companion to step through its chord positions and song sections. Tempo is a rehearsal reference; this does not listen for or automatically follow the band.</p>
+ <div class="row"><button id="jwtLiveRehearsalLoad">Load current musician part</button><button id="jwtLiveRehearsalPrev" disabled>Previous</button><button id="jwtLiveRehearsalNext" disabled class="primary">Next</button><button id="jwtLiveRehearsalReset" disabled>Reset</button></div>
+ <div class="grid" style="margin-top:12px">
+  <div class="field"><label>Current section / position</label><div class="jwt-harmony-note" id="jwtLiveRehearsalSection">Not loaded</div></div>
+  <div class="field"><label>Current chord</label><div class="jwt-harmony-note" id="jwtLiveRehearsalChord">—</div></div>
+  <div class="field"><label>Tempo reference</label><div class="jwt-harmony-note" id="jwtLiveRehearsalTempo">— BPM</div></div>
+  <div class="field"><label>Position</label><div class="jwt-harmony-note" id="jwtLiveRehearsalCount">—</div></div>
+ </div>
+ <div class="jwt-viewer-section"><h4>Lyrics / current instruction</h4><div class="jwt-viewer-lyrics" id="jwtLiveRehearsalLyrics">Load a part file to begin.</div></div>
+ <div class="grid">
+  <div class="field"><label for="jwtLiveRehearsalBpm">Practice tempo (BPM)</label><input id="jwtLiveRehearsalBpm" type="number" min="30" max="240" value="80"></div>
+  <div class="field"><label for="jwtLiveRehearsalMeter">Time signature</label><select id="jwtLiveRehearsalMeter"><option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option><option value="12">12/8</option></select></div>
+ </div>
+ <div class="row"><button id="jwtLiveRehearsalMetronome">Start metronome</button><button id="jwtLiveRehearsalStop" disabled>Stop metronome</button></div>
+ <div class="status" id="jwtLiveRehearsalStatus">Ready for rehearsal.</div>
+</div><div class="jwt-keyboard-workstation jwt-part-viewer">
+ <div class="jwt-cue-head"><strong>Musician Part Viewer</strong><span class="hint">Open a shared JWT part file</span></div>
+ <p class="hint">Choose the JSON file shared by your Music Director. The viewer works locally in this browser / APK and does not upload the file.</p>
+ <div class="field"><label for="jwtPartFile">Shared musician part (.json)</label><input id="jwtPartFile" type="file" accept=".json,application/json"></div>
+ <div id="jwtPartViewerContent" class="jwt-part-viewer-content"><div class="hint">No part loaded. Select your shared arrangement file to begin.</div></div>
+ <div class="status" id="jwtPartViewerStatus">Your file is read locally on this device. Do not load files from untrusted sources.</div>
+</div><div class="jwt-keyboard-workstation jwt-part-sharing">
+ <div class="jwt-cue-head"><strong>Musician Part Sharing Desk</strong><span class="hint">Prepare role-specific rehearsal files</span></div>
+ <p class="hint">Create a focused JSON part sheet for a musician or section. Share the downloaded file through your approved JWT channel. This version does not yet sync directly to members' accounts.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtShareArrangement">Arrangement</label><select id="jwtShareArrangement"><option value="current">Current workspace</option></select></div>
+  <div class="field"><label for="jwtShareRole">Recipient / part</label><select id="jwtShareRole"><option value="all">Full arrangement (MD)</option><option value="keyboard">Keyboard parts</option><option value="guitar">Guitar parts</option><option value="bass">Bass part</option><option value="drums">Drum part</option><option value="lead">Lead vocal</option><option value="soprano">Soprano</option><option value="alto">Alto</option><option value="tenor">Tenor</option><option value="backing">Backing vocals</option></select></div>
+ </div>
+ <div class="grid">
+  <div class="field"><label for="jwtShareRecipient">Musician / section name</label><input id="jwtShareRecipient" placeholder="e.g. Keyboard team"></div>
+  <div class="field"><label for="jwtShareMessage">MD message</label><input id="jwtShareMessage" placeholder="e.g. Please learn the chorus voicing"></div>
+ </div>
+ <div class="row"><button id="jwtShareRefresh">Refresh arrangements</button><button id="jwtShareExport" class="primary">Export selected musician part</button><button id="jwtSharePreview">Preview contents</button></div>
+ <div id="jwtSharePreviewBox" class="jwt-share-preview"><div class="hint">Select a part and preview its contents before sharing.</div></div>
+ <div class="status" id="jwtShareStatus">Part files are downloaded locally; distribution and access control remain with the MD.</div>
+</div><div class="jwt-keyboard-workstation jwt-arrangement-library">
+ <div class="jwt-cue-head"><strong>Song Arrangement Library</strong><span class="hint" id="jwtArrangementCount">0 saved arrangements</span></div>
+ <p class="hint">Save complete working arrangements on this device, reopen them for rehearsal, duplicate versions for alternate keys or worship styles, and rename or delete old drafts.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtArrangementName">Arrangement name</label><input id="jwtArrangementName" placeholder="e.g. Sunday service · Gospel version"></div>
+  <div class="field"><label for="jwtArrangementNotes">Version notes (optional)</label><input id="jwtArrangementNotes" placeholder="e.g. Lower key, softer bridge"></div>
+ </div>
+ <div class="row"><button id="jwtArrangementSave" class="primary">Save current arrangement</button><button id="jwtArrangementRefresh">Refresh library</button></div>
+ <div id="jwtArrangementList" class="jwt-arrangement-list"><div class="hint">No saved arrangements yet.</div></div>
+ <div class="status" id="jwtArrangementStatus">Saved arrangements remain in this browser / app installation. Export JSON for an external backup.</div>
+</div><div class="jwt-keyboard-workstation jwt-arrangement-export">
+ <div class="jwt-cue-head"><strong>Complete Gospel Arrangement Exporter</strong><span class="hint">One coordinated MD pack</span></div>
+ <p class="hint">Compile the current song and arrangement workstations into a printable rehearsal pack. Review the preview before printing or saving as PDF.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtPackTitle">Arrangement / song title</label><input id="jwtPackTitle" placeholder="Enter song title"></div>
+  <div class="field"><label for="jwtPackPrepared">Prepared by</label><input id="jwtPackPrepared" placeholder="Music Director"></div>
+ </div>
+ <div class="row"><button id="jwtPackBuild" class="primary">Generate arrangement pack</button><button id="jwtPackPrint" disabled>Print / Save as PDF</button><button id="jwtPackJson">Export editable JSON</button></div>
+ <div id="jwtPackPreview" class="jwt-pack-preview"><div class="hint">Generate the pack to preview instrument, vocal and rehearsal instructions.</div></div>
+ <div class="status" id="jwtPackStatus">The pack uses the current in-memory arrangement data.</div>
+</div><div class="jwt-keyboard-workstation jwt-rehearsal-sheet">
+ <div class="jwt-cue-head"><strong>Vocal rehearsal sheet builder</strong><span class="hint">Lyrics · chords · individual parts</span></div>
+ <p class="hint">Create a rehearsal handout by pairing each chord position with a lyric phrase. Put one phrase per line in the same order as the chord progression. Review alignment before printing.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtSheetTitle">Song title</label><input id="jwtSheetTitle" placeholder="Song title"></div>
+  <div class="field"><label for="jwtSheetPart">Print vocal part</label><select id="jwtSheetPart"><option value="all">Full group sheet</option><option value="lead">Lead</option><option value="soprano">Soprano</option><option value="alto">Alto</option><option value="tenor">Tenor</option></select></div>
+ </div>
+ <div class="field"><label for="jwtSheetChords">Chord progression (one chord per line or separated by spaces)</label><textarea id="jwtSheetChords" rows="2" placeholder="C | G/B | Am7 | Fmaj7"></textarea></div>
+ <div class="field"><label for="jwtSheetLyrics">Lyrics / phrases (one phrase per chord position)</label><textarea id="jwtSheetLyrics" rows="4" placeholder="Amazing grace&#10;How sweet the sound&#10;That saved a soul&#10;Like me"></textarea></div>
+ <div class="row"><button id="jwtSheetUseSong">Use song lyrics and chords</button><button id="jwtSheetUseGroup">Use group progression</button><button id="jwtSheetBuild" class="primary">Build rehearsal sheet</button><button id="jwtSheetPrint" disabled>Print selected sheet</button></div>
+ <div id="jwtSheetPreview" class="jwt-sheet-preview"><div class="hint">Your printable rehearsal sheet will appear here.</div></div>
+ <div class="status" id="jwtSheetStatus">Lyrics and chords are manually aligned for review.</div>
+</div><div class="jwt-keyboard-workstation jwt-group-rehearsal">
+ <div class="jwt-cue-head"><strong>SATB harmony-group rehearsal</strong><span class="hint">Hear the parts together</span></div>
+ <p class="hint">Enter or reuse a chord progression, generate suggested vocal notes, then audition the lead, soprano, alto and tenor together or individually. Synth tones are rehearsal references, not a finished vocal arrangement.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtGroupProgression">Chord progression</label><input id="jwtGroupProgression" placeholder="C  G/B  Am7  Fmaj7"></div>
+  <div class="field"><label for="jwtGroupTempo">Chord change tempo (BPM)</label><input id="jwtGroupTempo" type="number" min="40" max="200" value="80"></div>
+ </div>
+ <div class="row"><button id="jwtGroupUseHarmony">Use harmony composer progression</button><button id="jwtGroupGenerate" class="primary">Prepare group parts</button></div>
+ <div class="jwt-harmony-results" id="jwtGroupParts"><div class="hint">Prepare a progression to see suggested group parts.</div></div><div class="jwt-group-score-wrap"><div class="jwt-cue-head"><strong>Four-part vocal score</strong><span class="hint">Treble-clef pitch guide</span></div><div id="jwtGroupScore" class="jwt-group-score"><div class="hint">Generate the vocal parts to display the score.</div></div><p class="hint">Simplified pitch-position guide, not fully engraved sheet music. Rhythm, key signatures and enharmonic spelling are not represented.</p><div class="row"><button type="button" id="jwtPrintGroupScore">Print vocal score</button></div></div>
+ <div class="row" style="margin-top:10px"><button id="jwtGroupPlay" class="primary" disabled>Play all parts</button><button id="jwtGroupLead" disabled>Lead only</button><button id="jwtGroupStop" disabled>Stop</button></div>
+ <div class="grid" style="margin-top:10px">
+  <div class="field"><label for="jwtGroupFocus">Practise a voice part</label><select id="jwtGroupFocus"><option value="all">All voices</option><option value="lead">Lead</option><option value="soprano">Soprano</option><option value="alto">Alto</option><option value="tenor">Tenor</option></select></div>
+  <div class="field"><label for="jwtGroupMode">Voicing</label><select id="jwtGroupMode"><option value="close">Close harmony</option><option value="open">Open harmony</option><option value="triad">Simple triads</option><option value="gospel">Gospel colour tones</option></select></div>
+ </div>
+ <div class="status" id="jwtGroupStatus">Prepare the progression, then audition the parts.</div>
+</div><div class="jwt-keyboard-workstation jwt-harmony-composer">
+ <div class="jwt-cue-head"><strong>Gospel vocal harmony composer</strong><span class="hint">Suggested SATB chord tones</span></div>
+ <p class="hint">Enter a chord progression and generate suggested soprano, alto and tenor notes. Review every voicing against the melody, singers' ranges and musical context before rehearsal.</p>
+ <div class="grid">
+  <div class="field"><label for="jwtHarmonyProgression">Chord progression</label><input id="jwtHarmonyProgression" placeholder="C  G/B  Am7  Fmaj7"></div>
+  <div class="field"><label for="jwtHarmonyMelody">Lead melody notes (optional)</label><input id="jwtHarmonyMelody" placeholder="E4 G4 A4 G4"></div>
+  <div class="field"><label for="jwtHarmonyMode">Voicing approach</label><select id="jwtHarmonyMode"><option value="close">Close harmony</option><option value="open">Open harmony</option><option value="triad">Simple triads</option><option value="gospel">Gospel colour tones</option></select></div>
+  <div class="field"><label for="jwtHarmonyRegister">Vocal register</label><select id="jwtHarmonyRegister"><option value="standard">Standard</option><option value="low">Lower</option><option value="high">Higher</option></select></div>
+ </div>
+ <div class="row" style="margin-top:9px"><button id="jwtGenerateHarmony" class="primary">Generate harmony suggestions</button><button id="jwtHarmonyUseSong">Use song chord progression</button></div>
+ <div id="jwtHarmonyResults" class="jwt-harmony-results"><div class="hint">Your suggested vocal notes will appear here.</div></div>
+ <div class="status" id="jwtHarmonyStatus">Harmony suggestions require musical review; they are not a substitute for arranging by ear.</div>
+</div>
+<div class="row"><button id="transposeUp">Transpose +1 semitone</button><button id="transposeDown">Transpose −1 semitone</button><button id="transposeReset">Reset transpose</button></div>
+<div class="jwt-live-stage"><div class="jwt-live-stage-top"><div><span class="jwt-live-eyebrow">JWT · PERFORMANCE VIEW</span><h3>Live music display</h3></div><div class="jwt-live-badges"><span id="jwtLiveState">READY</span><span id="jwtLiveMeter">BPM · —</span></div></div>
+<div class="jwt-musician-display">
+ <div class="jwt-score-preview">
+  <div class="jwt-score-label">LIVE CHORD & LYRIC SHEET</div>
+  <div id="jwtChordPreview" class="jwt-chord-preview">C　　G/B　　Am7　　Fmaj7</div><div class="jwt-chord-roadmap" id="jwtChordRoadmap" aria-label="Chord progression steps"></div><div class="jwt-chord-roadmap-note">Progression map · cue-linked chords are marked during playback.</div>
+  <div id="jwtLyricPreview" class="jwt-lyric-preview">Your lyrics will appear here, aligned beneath the chord line.</div>
+ </div>
+ <aside class="jwt-now-playing" aria-live="polite">
+  <div class="jwt-now-kicker">NOW PLAYING · LIVE MUSICAL CUE</div>
+  <div class="jwt-now-time" id="jwtNowTime">00:00</div>
+  <div class="jwt-now-chord" id="jwtNowChord">—</div>
+  <div class="jwt-now-lyric" id="jwtNowLyric">Waiting for playback…</div>
+  <div class="jwt-now-divider"></div>
+  <div class="jwt-now-label">FULL CHORD PROGRESSION</div>
+  <div class="jwt-now-progression" id="jwtNowProgression">Your complete chord sequence will appear here.</div>
+  <div class="jwt-now-label">CURRENT SECTION / CUE</div>
+  <div class="jwt-now-section" id="jwtNowSection">No cue selected</div>
+ </aside>
+</div>
+<div class="jwt-live-transport"><button id="jwtLivePlay" class="primary">▶ Play</button><button id="jwtLiveBack">−5 sec</button><button id="jwtLiveForward">+5 sec</button><span id="jwtLiveClock">00:00 / 00:00</span><label>Speed <select id="jwtLiveSpeed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label></div><div class="jwt-live-progress"><div id="jwtLiveProgressFill"></div></div>
+</div>
+<div class="jwt-piano-toolbar"><h3 class="jwt-keyboard-title">Piano performance view</h3><label class="jwt-role-picker">Piano role (optional)<select id="jwtPianoRole"><option value="">No role selected</option><option>Main piano</option><option>Second keyboard</option><option>Organ</option><option>Electric piano</option><option>Pad / strings</option><option>Synth lead</option></select></label></div>
+<div id="jwtPianoRoll" class="jwt-piano-roll" aria-label="Horizontal note timeline">Capture or import notes to populate the piano timeline.</div>
+<div class="jwt-horizontal-keyboard-wrap"><div id="jwtPianoKeys" class="jwt-piano-keys jwt-horizontal-keyboard" aria-label="Horizontal piano keyboard with captured notes"></div></div>
+<div class="hint" id="jwtPianoLegend">Keyboard remains horizontal. Highlighted keys show notes active at the playback position. Select a role only if you need to identify the part.</div>
+</section>
+
 <section class="panel">
-<h2>5. Transcribed notes</h2>
+<h2>7. Transcribed notes</h2>
 <div style="overflow-x:auto">
 <table>
 <thead><tr><th>#</th><th>Note</th><th>Duration</th><th>Frequency</th><th>Action</th></tr></thead>
@@ -128,7 +437,7 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 </section>
 
 <section class="panel">
-<h2>6. Save and backup</h2>
+<h2>8. Save and backup</h2>
 <div class="row">
  <button class="primary" id="saveBtn">Save on this device</button>
  <button id="exportBtn">Export JSON</button>
@@ -186,6 +495,602 @@ function initialiseManual(){
 }
 initialiseManual();
 
+/* Waveform player, A/B loop and time-coded musical cues */
+let jwtAudioUrl=null,jwtWaveData=null,jwtLoopA=null,jwtLoopB=null,jwtCues=[];
+const audio=$("jwtAudioPlayer"),wave=$("jwtWaveform"),waveCtx=wave.getContext("2d");
+function fmtTime(s){if(!Number.isFinite(s))return "00:00";return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");}
+function drawWaveform(){
+ const w=wave.width,h=wave.height;waveCtx.clearRect(0,0,w,h);waveCtx.fillStyle="#17251f";waveCtx.fillRect(0,0,w,h);
+ if(!jwtWaveData){waveCtx.fillStyle="#c6d4cc";waveCtx.font="18px Arial";waveCtx.fillText("Upload audio to view waveform",24,78);return;}
+ const mid=h/2,step=Math.max(1,Math.floor(jwtWaveData.length/w));
+ waveCtx.strokeStyle="#d6b66f";waveCtx.lineWidth=1;waveCtx.beginPath();
+ for(let x=0;x<w;x++){let lo=1,hi=-1;for(let j=0;j<step;j++){const v=jwtWaveData[x*step+j]||0;lo=Math.min(lo,v);hi=Math.max(hi,v);}waveCtx.moveTo(x,mid+lo*mid*.88);waveCtx.lineTo(x,mid+hi*mid*.88);}waveCtx.stroke();
+ if(audio.duration){const x=audio.currentTime/audio.duration*w;waveCtx.fillStyle="rgba(156,186,198,.9)";waveCtx.fillRect(x,0,2,h);}
+ if(jwtLoopA!==null&&jwtLoopB!==null&&audio.duration){waveCtx.fillStyle="rgba(214,182,111,.15)";waveCtx.fillRect(jwtLoopA/audio.duration*w,0,(jwtLoopB-jwtLoopA)/audio.duration*w,h);waveCtx.strokeStyle="#d6b66f";waveCtx.strokeRect(jwtLoopA/audio.duration*w,1,(jwtLoopB-jwtLoopA)/audio.duration*w,h-2);}
+}
+async function loadAudioForDesk(file){
+ if(jwtAudioUrl)URL.revokeObjectURL(jwtAudioUrl);
+ jwtAudioUrl=URL.createObjectURL(file);audio.src=jwtAudioUrl;$("jwtAudioFileName").textContent=file.name;
+ $("jwtAudioDesk").scrollIntoView({behavior:"smooth",block:"start"});
+ try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const b=await ac.decodeAudioData(await file.arrayBuffer());const channel=b.getChannelData(0);const samples=12000,jump=Math.max(1,Math.floor(channel.length/samples));jwtWaveData=new Float32Array(Math.ceil(channel.length/jump));for(let i=0,j=0;i<channel.length;i+=jump,j++)jwtWaveData[j]=channel[i];await ac.close();drawWaveform();}catch(e){jwtWaveData=null;drawWaveform();$("jwtLoopStatus").textContent="Waveform preview unavailable for this format, but audio playback may still work.";}
+}
+wave.addEventListener("click",e=>{if(!audio.duration)return;const rect=wave.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(audio.duration,(e.clientX-rect.left)/rect.width*audio.duration));});
+$("jwtPlayPause").onclick=()=>{if(!audio.src)return;if(audio.paused)audio.play();else audio.pause();};
+$("jwtPlaybackSpeed").onchange=e=>audio.playbackRate=Number(e.target.value);
+$("jwtSetLoopA").onclick=()=>{jwtLoopA=audio.currentTime;updateLoopStatus();drawWaveform();};
+$("jwtSetLoopB").onclick=()=>{jwtLoopB=audio.currentTime;if(jwtLoopA!==null&&jwtLoopB<jwtLoopA)[jwtLoopA,jwtLoopB]=[jwtLoopB,jwtLoopA];updateLoopStatus();drawWaveform();};
+$("jwtClearLoop").onclick=()=>{jwtLoopA=jwtLoopB=null;updateLoopStatus();drawWaveform();};
+$("jwtLoopEnabled").onchange=()=>updateLoopStatus();
+function updateLoopStatus(){const valid=jwtLoopA!==null&&jwtLoopB!==null&&jwtLoopB>jwtLoopA;$("jwtLoopEnabled").disabled=!valid;$("jwtLoopStatus").textContent=valid?"A "+fmtTime(jwtLoopA)+" → B "+fmtTime(jwtLoopB)+($("jwtLoopEnabled").checked?" · Repeat enabled":" · Repeat ready"):"Set A and B markers in the waveform to create a practice loop.";}
+audio.addEventListener("loadedmetadata",()=>{$("jwtAudioDuration").textContent=fmtTime(audio.duration);$("jwtAudioCurrent").textContent="00:00";});
+audio.addEventListener("timeupdate",()=>{ $("jwtAudioCurrent").textContent=fmtTime(audio.currentTime);$("jwtPlayPause").textContent=audio.paused?"Play":"Pause";if($("jwtLoopEnabled").checked&&jwtLoopA!==null&&jwtLoopB!==null&&audio.currentTime>=jwtLoopB)audio.currentTime=jwtLoopA;drawWaveform();updateLiveCue();drawPiano();});
+audio.addEventListener("play",()=>$("jwtPlayPause").textContent="Pause");audio.addEventListener("pause",()=>$("jwtPlayPause").textContent="Play");
+$("jwtLivePlay").onclick=()=>{if(!audio.src)return;if(audio.paused)audio.play();else audio.pause();};
+$("jwtLiveBack").onclick=()=>{audio.currentTime=Math.max(0,audio.currentTime-5);};
+$("jwtLiveForward").onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+5);};
+$("jwtLiveSpeed").onchange=e=>{audio.playbackRate=Number(e.target.value);$("jwtPlaybackSpeed").value=e.target.value;};
+
+function renderCues(){
+ const host=$("jwtCueList");if(!jwtCues.length){host.innerHTML='<div class="hint">No cues yet. Add one while audio is loaded.</div>';return;}
+ host.innerHTML=jwtCues.map((c,i)=>'<div class="jwt-cue"><button data-jump="'+i+'" class="jwt-cue-time">'+fmtTime(c.time)+'</button><div><strong>'+escapeHtml(c.chord||"—")+'</strong><span>'+escapeHtml(c.lyric||"")+'</span></div><button data-remove="'+i+'" class="danger">×</button></div>').join("");
+ host.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{audio.currentTime=jwtCues[Number(b.dataset.jump)].time;audio.play();});
+ host.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{jwtCues.splice(Number(b.dataset.remove),1);renderCues();});
+}
+$("jwtExportCues").onclick=()=>{const blob=new Blob([JSON.stringify({app:"JWT Timed Cue Sheet",version:1,cues:jwtCues},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="JWT-Timed-Cue-Sheet.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("jwtAddCue").onclick=()=>{if(!audio.src){$("jwtLoopStatus").textContent="Upload audio before adding timestamped cues.";return;}jwtCues.push({time:audio.currentTime,chord:$("jwtCueChord").value.trim(),lyric:$("jwtCueLyric").value.trim()});jwtCues.sort((a,b)=>a.time-b.time);renderCues();};
+
+/* Expandable keyboard arrangement desks */
+const jwtDeskDefaults=[
+ {role:"Main piano",register:"Mid register",voicing:"Full chord voicings",chords:"",direction:"Lead the harmony. Keep the groove clear; support vocal phrasing."},
+ {role:"Second keyboard",register:"Upper register",voicing:"Inversions / fills",chords:"",direction:"Use inversions, short fills and avoid crowding the main piano."},
+ {role:"Organ",register:"Mid register",voicing:"Sustained pads",chords:"",direction:"Support transitions with sustained chords; follow MD dynamics and cues."},
+ {role:"Pad / strings",register:"Wide / layered",voicing:"Open voicings",chords:"",direction:"Create atmosphere with long notes. Enter and swell only where directed."}
+];
+let jwtKeyboardParts=jwtDeskDefaults.map(x=>({...x}));
+function newKeyboardPart(){return {role:"Other",register:"Mid register",voicing:"Full chord voicings",chords:"",direction:"Add playing instructions for this keyboard part."};}
+function renderKeyboardDesks(){
+ const host=$("jwtKeyboardDesks");
+ $("jwtKeyboardCount").textContent=jwtKeyboardParts.length+" keyboard part"+(jwtKeyboardParts.length===1?"":"s");
+ host.innerHTML=jwtKeyboardParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-desk="'+i+'"><h4>KEYBOARD '+(i+1)+' <button type="button" class="danger" data-desk-remove="'+i+'">Remove</button></h4><div class="field"><label>Instrument / role</label><select data-desk-field="role">'+["Main piano","Second keyboard","Organ","Electric piano","Pad / strings","Synth lead","Other"].map(v=>'<option'+(p.role===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="grid"><div class="field"><label>Register</label><select data-desk-field="register">'+["Low register","Mid register","Upper register","Wide / layered"].map(v=>'<option'+(p.register===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Voicing approach</label><select data-desk-field="voicing">'+["Full chord voicings","Inversions / fills","Sustained pads","Open voicings","Single-note motifs","Octaves / unison","Arpeggios"].map(v=>'<option'+(p.voicing===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Chord part / progression</label><input data-desk-field="chords" value="'+escapeHtml(p.chords)+'" placeholder="e.g. Cmaj9 · G/B · Am7 · Fmaj9"></div><div class="field"><label>Playing instructions</label><textarea data-desk-field="direction">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
+ host.querySelectorAll("[data-desk-field]").forEach(el=>el.addEventListener("input",()=>{const card=el.closest("[data-desk]");jwtKeyboardParts[Number(card.dataset.desk)][el.dataset.deskField]=el.value;}));
+ host.querySelectorAll("[data-desk-remove]").forEach(el=>el.addEventListener("click",()=>{if(jwtKeyboardParts.length<=1){$("saveStatus").textContent="Keep at least one keyboard desk.";return;}jwtKeyboardParts.splice(Number(el.dataset.deskRemove),1);renderKeyboardDesks();}));
+}
+renderKeyboardDesks();
+$("jwtAddKeyboard").onclick=()=>{if(jwtKeyboardParts.length>=24){$("saveStatus").textContent="Maximum 24 keyboard parts reached.";return;}jwtKeyboardParts.push(newKeyboardPart());renderKeyboardDesks();$("saveStatus").textContent="Keyboard "+jwtKeyboardParts.length+" added.";};
+$("jwtCopySectionChords").onclick=()=>{const active=[...jwtSections].reverse().find(x=>x.start<=audio.currentTime)||jwtSections[0];const chords=active?.chords||$("songChords").value.trim();jwtKeyboardParts=jwtKeyboardParts.map(x=>({...x,chords}));renderKeyboardDesks();$("saveStatus").textContent=active?"Current section chords copied to all keyboard desks.":"Main chord progression copied to all keyboard desks.";};
+$("jwtClearKeyboardDesks").onclick=()=>{jwtKeyboardParts=jwtDeskDefaults.map(x=>({...x,chords:""}));renderKeyboardDesks();};
+/* Expandable guitar, bass and other instrument desks */
+const jwtOtherDefaults=[
+ {type:"Rhythm guitar",role:"Rhythm / strumming",register:"Mid register",technique:"Muted / controlled strumming",tuning:"Standard tuning · E A D G B E",chords:"",direction:"Lock with the kick and snare. Keep strumming controlled and leave space for vocals."},
+ {type:"Lead guitar",role:"Lead / melodic fills",register:"Upper register",technique:"Single-note fills / melodic phrases",tuning:"Standard tuning · E A D G B E",chords:"",direction:"Use short fills between vocal phrases. Follow MD cues and avoid playing over lyrics."},
+ {type:"Bass guitar",role:"Bass foundation",register:"Low register",technique:"Root movement / passing notes",tuning:"Standard tuning · E A D G",chords:"",direction:"Anchor the harmony with clear roots, connect chord changes tastefully and lock with the kick."}
+];
+let jwtOtherParts=jwtOtherDefaults.map(x=>({...x}));
+function newOtherPart(){return {type:"Other instrument",role:"Support",register:"Mid register",technique:"Sustained / supportive",tuning:"",chords:"",direction:"Add instrument-specific playing directions."};}
+function renderOtherDesks(){
+ const host=$("jwtOtherDesks");$("jwtOtherCount").textContent=jwtOtherParts.length+" instrument part"+(jwtOtherParts.length===1?"":"s");
+ host.innerHTML=jwtOtherParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-other="'+i+'"><h4>'+escapeHtml(p.type)+' '+(i+1)+' <button type="button" class="danger" data-other-remove="'+i+'">Remove</button></h4><div class="field"><label>Instrument</label><select data-other-field="type">'+["Rhythm guitar","Lead guitar","Acoustic guitar","Bass guitar","Violin / strings","Brass","Saxophone","Other instrument"].map(v=>'<option'+(p.type===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="grid"><div class="field"><label>Musical role</label><input data-other-field="role" value="'+escapeHtml(p.role)+'"></div><div class="field"><label>Register</label><select data-other-field="register">'+["Low register","Mid register","Upper register","Wide / layered"].map(v=>'<option'+(p.register===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Technique / playing approach</label><input data-other-field="technique" value="'+escapeHtml(p.technique)+'"></div><div class="field"><label>Tuning / setup</label><input data-other-field="tuning" value="'+escapeHtml(p.tuning)+'" placeholder="Tuning, capo, instrument setup"></div><div class="field"><label>Chord / note part</label><input data-other-field="chords" value="'+escapeHtml(p.chords)+'" placeholder="Chord progression, bass line or note cues"></div><div class="field"><label>Playing instructions</label><textarea data-other-field="direction">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
+ host.querySelectorAll("[data-other-field]").forEach(el=>el.addEventListener("input",()=>{const card=el.closest("[data-other]");jwtOtherParts[Number(card.dataset.other)][el.dataset.otherField]=el.value;}));
+ host.querySelectorAll("[data-other-remove]").forEach(el=>el.addEventListener("click",()=>{if(jwtOtherParts.length<=1){$("saveStatus").textContent="Keep at least one instrument part.";return;}jwtOtherParts.splice(Number(el.dataset.otherRemove),1);renderOtherDesks();}));
+}
+renderOtherDesks();
+$("jwtAddOther").onclick=()=>{if(jwtOtherParts.length>=24){$("saveStatus").textContent="Maximum 24 additional instrument parts reached.";return;}jwtOtherParts.push(newOtherPart());renderOtherDesks();};
+$("jwtClearOther").onclick=()=>{jwtOtherParts=jwtOtherDefaults.map(x=>({...x,chords:""}));renderOtherDesks();};
+/* Dedicated bass groove plan */
+let jwtBassPlan={style:"Root-note foundation",technique:"Fingerstyle",register:"Low–mid",time:"4/4",line:"",passing:"",dynamics:"",direction:""};
+function renderBassPlan(){
+ $("jwtBassStyle").value=jwtBassPlan.style;$("jwtBassTechnique").value=jwtBassPlan.technique;$("jwtBassRegister").value=jwtBassPlan.register;$("jwtBassTime").value=jwtBassPlan.time;
+ $("jwtBassLine").value=jwtBassPlan.line;$("jwtBassPassing").value=jwtBassPlan.passing;$("jwtBassDynamics").value=jwtBassPlan.dynamics;$("jwtBassDirection").value=jwtBassPlan.direction;
+}
+function readBassPlan(){
+ jwtBassPlan={style:$("jwtBassStyle").value,technique:$("jwtBassTechnique").value,register:$("jwtBassRegister").value,time:$("jwtBassTime").value,line:$("jwtBassLine").value.trim(),passing:$("jwtBassPassing").value.trim(),dynamics:$("jwtBassDynamics").value.trim(),direction:$("jwtBassDirection").value.trim()};
+}
+["jwtBassStyle","jwtBassTechnique","jwtBassRegister","jwtBassTime","jwtBassLine","jwtBassPassing","jwtBassDynamics","jwtBassDirection"].forEach(id=>$(id).addEventListener("input",readBassPlan));
+$("jwtBassApply").onclick=()=>{
+ readBassPlan();let index=jwtOtherParts.findIndex(x=>/bass/i.test(x.type));
+ if(index<0){if(jwtOtherParts.length>=24){$("jwtBassStatus").textContent="No space for another instrument part.";return;}jwtOtherParts.push(newOtherPart());index=jwtOtherParts.length-1;}
+ jwtOtherParts[index]={...jwtOtherParts[index],type:"Bass guitar",role:"Bass foundation",register:jwtBassPlan.register+" register",technique:jwtBassPlan.style+" · "+jwtBassPlan.technique,tuning:jwtOtherParts[index].tuning||"Standard tuning · E A D G",chords:jwtBassPlan.line,direction:[jwtBassPlan.passing&&("Passing notes: "+jwtBassPlan.passing),jwtBassPlan.dynamics&&("Dynamics: "+jwtBassPlan.dynamics),jwtBassPlan.direction].filter(Boolean).join("\\n")};
+ renderOtherDesks();$("jwtBassStatus").textContent="Bass plan applied to the bass instrument desk.";
+};
+$("jwtBassClear").onclick=()=>{jwtBassPlan={style:"Root-note foundation",technique:"Fingerstyle",register:"Low–mid",time:"4/4",line:"",passing:"",dynamics:"",direction:""};renderBassPlan();$("jwtBassStatus").textContent="Bass plan cleared.";};
+renderBassPlan();
+/* Drum groove and 16-step pattern editor */
+const jwtDrumLanes=["Kick","Snare","Closed hat","Open hat","High tom","Low tom","Crash","Ride"];
+const jwtDrumDefaults={"Kick":[0,8],"Snare":[4,12],"Closed hat":[0,2,4,6,8,10,12,14],"Open hat":[],"High tom":[],"Low tom":[],"Crash":[0],"Ride":[]};
+let jwtDrumPlan={style:"Contemporary gospel",meter:"4/4",feel:"Straight 8ths",dynamics:"Medium",patterns:Object.fromEntries(jwtDrumLanes.map(x=>[x,[...(jwtDrumDefaults[x]||[])]])),fill:"",cues:"",notes:""};
+function renderDrumGrid(){
+ const host=$("jwtDrumGrid");
+ host.innerHTML=jwtDrumLanes.map(lane=>'<div class="jwt-drum-lane"><strong>'+lane+'</strong>'+Array.from({length:16},(_,i)=>'<button type="button" class="jwt-drum-step'+(jwtDrumPlan.patterns[lane].includes(i)?' on':'')+'" data-drum-lane="'+lane+'" data-drum-step="'+i+'" aria-label="'+lane+' step '+(i+1)+'">'+(i+1)+'</button>').join("")+'</div>').join("");
+ host.querySelectorAll("[data-drum-step]").forEach(b=>b.onclick=()=>{const lane=b.dataset.drumLane,step=Number(b.dataset.drumStep),hits=jwtDrumPlan.patterns[lane],at=hits.indexOf(step);if(at>=0)hits.splice(at,1);else hits.push(step);hits.sort((a,b)=>a-b);renderDrumGrid();});
+}
+function renderDrumPlan(){
+ $("jwtDrumStyle").value=jwtDrumPlan.style;$("jwtDrumMeter").value=jwtDrumPlan.meter;$("jwtDrumFeel").value=jwtDrumPlan.feel;$("jwtDrumDynamics").value=jwtDrumPlan.dynamics;
+ $("jwtDrumFill").value=jwtDrumPlan.fill;$("jwtDrumCues").value=jwtDrumPlan.cues;$("jwtDrumNotes").value=jwtDrumPlan.notes;renderDrumGrid();
+}
+function readDrumPlan(){jwtDrumPlan={...jwtDrumPlan,style:$("jwtDrumStyle").value,meter:$("jwtDrumMeter").value,feel:$("jwtDrumFeel").value,dynamics:$("jwtDrumDynamics").value,fill:$("jwtDrumFill").value,cues:$("jwtDrumCues").value,notes:$("jwtDrumNotes").value};}
+["jwtDrumStyle","jwtDrumMeter","jwtDrumFeel","jwtDrumDynamics","jwtDrumFill","jwtDrumCues","jwtDrumNotes"].forEach(id=>$(id).addEventListener("input",readDrumPlan));
+renderDrumPlan();
+$("jwtDrumApply").onclick=()=>{
+ readDrumPlan();let index=jwtOtherParts.findIndex(x=>/drum|percussion/i.test(x.type));
+ if(index<0){if(jwtOtherParts.length>=24){$("jwtDrumStatus").textContent="No space for another instrument part.";return;}jwtOtherParts.push(newOtherPart());index=jwtOtherParts.length-1;}
+ const pattern=jwtDrumLanes.map(lane=>lane+": "+(jwtDrumPlan.patterns[lane].length?jwtDrumPlan.patterns[lane].map(x=>x+1).join(", "):"—")).join("\\n");
+ jwtOtherParts[index]={...jwtOtherParts[index],type:"Drum kit",role:"Drum groove",register:"Full kit",technique:jwtDrumPlan.style+" · "+jwtDrumPlan.feel+" · "+jwtDrumPlan.dynamics,tuning:jwtDrumPlan.meter,chords:pattern,direction:[jwtDrumPlan.fill&&("Fills: "+jwtDrumPlan.fill),jwtDrumPlan.cues&&("MD cues: "+jwtDrumPlan.cues),jwtDrumPlan.notes].filter(Boolean).join("\\n")};
+ renderOtherDesks();$("jwtDrumStatus").textContent="Drum plan applied to the drum-kit instrument desk.";
+};
+$("jwtDrumClear").onclick=()=>{jwtDrumPlan={style:"Contemporary gospel",meter:"4/4",feel:"Straight 8ths",dynamics:"Medium",patterns:Object.fromEntries(jwtDrumLanes.map(x=>[x,[...(jwtDrumDefaults[x]||[])]])),fill:"",cues:"",notes:""};renderDrumPlan();$("jwtDrumStatus").textContent="Drum plan cleared.";};
+/* Expandable vocal arrangement desks */
+const jwtVocalDefaults=[
+ {voice:"Lead vocal",role:"Lead melody",range:"Comfortable lead range",harmony:"Main melody",entrance:"Intro / first verse",lyrics:"",direction:"Lead clearly; shape phrases and communicate with the MD."},
+ {voice:"Soprano",role:"Upper harmony",range:"Upper register",harmony:"Third / fifth above melody",entrance:"Chorus",lyrics:"",direction:"Blend above the lead; avoid overpowering the melody."},
+ {voice:"Alto",role:"Middle harmony",range:"Mid register",harmony:"Inner harmony",entrance:"Chorus",lyrics:"",direction:"Hold the middle harmony steadily and listen across the section."},
+ {voice:"Tenor",role:"Lower harmony",range:"Lower-mid register",harmony:"Third below / inner harmony",entrance:"Chorus",lyrics:"",direction:"Support the chord tone and keep vowels aligned with the group."},
+ {voice:"Backing vocals",role:"Response / support",range:"Comfortable group range",harmony:"Unison / response",entrance:"As cued by MD",lyrics:"",direction:"Follow call-and-response cues; keep responses together."}
+];
+let jwtVocalParts=jwtVocalDefaults.map(x=>({...x}));
+let jwtVocalMeta={key:"",tempo:"",style:"Contemporary gospel",direction:""};
+function newVocalPart(){return {voice:"Additional vocal",role:"Support",range:"Comfortable range",harmony:"",entrance:"As cued by MD",lyrics:"",direction:"Add vocal instructions."};}
+function renderVocalDesks(){
+ const host=$("jwtVocalDesks");$("jwtVocalCount").textContent=jwtVocalParts.length+" vocal part"+(jwtVocalParts.length===1?"":"s");
+ const options={voice:["Lead vocal","Soprano","Alto","Tenor","Backing vocals","Ad-lib","Choir","Additional vocal"],role:["Lead melody","Upper harmony","Middle harmony","Lower harmony","Unison / doubling","Call and response","Ad-lib / runs","Choir support"],range:["Low register","Lower-mid register","Mid register","Upper register","Comfortable lead range","Wide range"],harmony:["Main melody","Third above","Fifth above","Third below","Inner harmony","Unison","Octave","Custom harmony"]};
+ host.innerHTML=jwtVocalParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-vocal="'+i+'"><h4>'+escapeHtml(p.voice)+' '+(i+1)+' <button type="button" class="danger" data-vocal-remove="'+i+'">Remove</button></h4><div class="grid"><div class="field"><label>Voice / part</label><select data-vocal-field="voice">'+options.voice.map(v=>'<option'+(p.voice===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Musical role</label><select data-vocal-field="role">'+options.role.map(v=>'<option'+(p.role===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Vocal range</label><select data-vocal-field="range">'+options.range.map(v=>'<option'+(p.range===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Harmony / interval</label><select data-vocal-field="harmony">'+options.harmony.map(v=>'<option'+(p.harmony===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Entrance / section cue</label><input data-vocal-field="entrance" value="'+escapeHtml(p.entrance)+'" placeholder="e.g. Chorus bar 1 / after lead phrase"></div><div class="field"><label>Assigned lyrics / response</label><textarea data-vocal-field="lyrics" rows="2" placeholder="Enter this voice's exact lyric or response">'+escapeHtml(p.lyrics)+'</textarea></div><div class="field"><label>Delivery / rehearsal instructions</label><textarea data-vocal-field="direction" rows="2">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
+ host.querySelectorAll("[data-vocal-field]").forEach(el=>el.addEventListener("input",()=>{const card=el.closest("[data-vocal]");jwtVocalParts[Number(card.dataset.vocal)][el.dataset.vocalField]=el.value;}));
+ host.querySelectorAll("[data-vocal-remove]").forEach(el=>el.addEventListener("click",()=>{if(jwtVocalParts.length<=1){$("jwtVocalStatus").textContent="Keep at least one vocal part.";return;}jwtVocalParts.splice(Number(el.dataset.vocalRemove),1);renderVocalDesks();}));
+}
+function renderVocalMeta(){$("jwtVocalKey").value=jwtVocalMeta.key;$("jwtVocalTempo").value=jwtVocalMeta.tempo;$("jwtVocalStyle").value=jwtVocalMeta.style;$("jwtVocalDirection").value=jwtVocalMeta.direction;}
+function readVocalMeta(){jwtVocalMeta={key:$("jwtVocalKey").value,tempo:$("jwtVocalTempo").value,style:$("jwtVocalStyle").value,direction:$("jwtVocalDirection").value};}
+["jwtVocalKey","jwtVocalTempo","jwtVocalStyle","jwtVocalDirection"].forEach(id=>$(id).addEventListener("input",readVocalMeta));
+renderVocalMeta();renderVocalDesks();
+$("jwtAddVocal").onclick=()=>{if(jwtVocalParts.length>=24){$("jwtVocalStatus").textContent="Maximum 24 vocal parts reached.";return;}jwtVocalParts.push(newVocalPart());renderVocalDesks();};
+$("jwtCopyLyricsToVocals").onclick=()=>{const lyrics=$("songLyrics").value.trim();jwtVocalParts=jwtVocalParts.map(p=>({...p,lyrics:lyrics||p.lyrics}));renderVocalDesks();$("jwtVocalStatus").textContent=lyrics?"Song lyrics copied to all vocal parts.":"Enter song lyrics first.";};
+$("jwtClearVocals").onclick=()=>{jwtVocalParts=jwtVocalDefaults.map(x=>({...x,lyrics:""}));renderVocalDesks();$("jwtVocalStatus").textContent="Default vocal parts restored.";};
+/* Find My Voice: browser microphone pitch sampling */
+let jwtVoiceStream=null,jwtVoiceContext=null,jwtVoiceAnalyser=null,jwtVoiceTimer=null,jwtVoiceMidiSamples=[],jwtVoiceSuggested=null;
+function jwtVoiceStopCapture(){
+ if(jwtVoiceTimer){clearInterval(jwtVoiceTimer);jwtVoiceTimer=null;}
+ if(jwtVoiceStream){jwtVoiceStream.getTracks().forEach(t=>t.stop());jwtVoiceStream=null;}
+ if(jwtVoiceContext){jwtVoiceContext.close().catch(()=>{});jwtVoiceContext=null;}
+ jwtVoiceAnalyser=null;$("jwtVoiceStart").disabled=false;$("jwtVoiceStop").disabled=true;
+}
+function jwtVoiceSummary(){
+ const vals=jwtVoiceMidiSamples.slice().sort((a,b)=>a-b);
+ $("jwtVoiceSamples").textContent=vals.length+" notes";
+ if(!vals.length){$("jwtVoiceLow").textContent="—";$("jwtVoiceHigh").textContent="—";return;}
+ const low=vals[Math.floor((vals.length-1)*.1)],high=vals[Math.ceil((vals.length-1)*.9)];
+ $("jwtVoiceLow").textContent=noteName(low);$("jwtVoiceHigh").textContent=noteName(high);
+ const bins=new Map();vals.forEach(n=>bins.set(n,(bins.get(n)||0)+1));
+ const repeated=[...bins.values()].filter(n=>n>=3).length;
+ const stability=vals.length>1?Math.max(0,100-(vals.reduce((a,n)=>a+Math.abs(n-(vals.reduce((x,y)=>x+y,0)/vals.length)),0)/vals.length)*18):0;
+ $("jwtVoiceStability").textContent=stability>=75?"Good":stability>=50?"Variable":"Unsteady";
+ $("jwtVoiceConsistency").textContent=repeated+" repeated notes";
+ const mid=(low+high)/2;
+ // Approximate adult voice-part ranges only; final assignment requires a comfortable tessitura check.
+ let voice=mid>=67?"Soprano":mid>=59?"Alto":mid>=52?"Tenor":"Bass";
+ if(high-low<5||vals.length<12||stability<45)voice="Uncertain — repeat the guided assessment";
+ jwtVoiceSuggested=voice;
+ $("jwtVoiceResult").textContent=voice==="Uncertain — sing a wider comfortable range"?voice:("Tentative suggestion: "+voice+". Sampled comfortable notes "+noteName(low)+" to "+noteName(high)+". Confirm with a vocal coach or MD, and check sustained singing comfort.");
+ $("jwtVoiceAssign").disabled=voice.startsWith("Uncertain");
+}
+$("jwtVoiceStart").onclick=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia){$("jwtVoiceResult").textContent="Microphone access is unavailable in this browser context.";return;}
+ try{
+  jwtVoiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}});
+  jwtVoiceContext=new (window.AudioContext||window.webkitAudioContext)();await jwtVoiceContext.resume();
+  jwtVoiceAnalyser=jwtVoiceContext.createAnalyser();jwtVoiceAnalyser.fftSize=4096;
+  jwtVoiceContext.createMediaStreamSource(jwtVoiceStream).connect(jwtVoiceAnalyser);
+  jwtVoiceMidiSamples=[];$("jwtVoiceResult").textContent="Follow the four steps above. Hold each comfortable note steadily for 2–3 seconds. Avoid speaking or singing over instruments.";
+  $("jwtVoiceStart").disabled=true;$("jwtVoiceStop").disabled=false;
+  const buf=new Float32Array(jwtVoiceAnalyser.fftSize);
+  jwtVoiceTimer=setInterval(()=>{
+   jwtVoiceAnalyser.getFloatTimeDomainData(buf);
+   const p=detectPitch(buf,jwtVoiceContext.sampleRate);
+   if(p&&p.score>0.55){$("jwtVoiceLive").textContent=noteName(p.midi);jwtVoiceMidiSamples.push(p.midi);if(jwtVoiceMidiSamples.length>900)jwtVoiceMidiSamples.shift();jwtVoiceSummary();}
+  },180);
+ }catch(e){jwtVoiceStopCapture();$("jwtVoiceResult").textContent="Microphone permission or audio setup failed. Allow microphone access and try again.";}
+};
+$("jwtVoiceStop").onclick=()=>{jwtVoiceStopCapture();jwtVoiceSummary();};
+$("jwtVoiceAssign").onclick=()=>{
+ if(!jwtVoiceSuggested)return;
+ const voice=jwtVoiceSuggested;
+ let part=jwtVocalParts.find(p=>p.voice===voice);
+ if(!part){if(jwtVocalParts.length>=24){$("jwtVoiceResult").textContent="No space for another vocal part.";return;}part=newVocalPart();part.voice=voice;part.role=voice==="Soprano"?"Upper harmony":voice==="Alto"?"Middle harmony":voice==="Tenor"?"Lower harmony":"Bass vocal";jwtVocalParts.push(part);}
+ part.range=$("jwtVoiceLow").textContent+" – "+$("jwtVoiceHigh").textContent;
+ renderVocalDesks();$("jwtVoiceResult").textContent="Tentative "+voice+" placement added to vocal parts. MD should confirm by listening to the singer.";
+};
+$("jwtVoiceReset").onclick=()=>{jwtVoiceStopCapture();jwtVoiceMidiSamples=[];jwtVoiceSuggested=null;$("jwtVoiceStability").textContent="—";$("jwtVoiceConsistency").textContent="—";$("jwtVoiceLive").textContent="Waiting for microphone";$("jwtVoiceSamples").textContent="0 notes";$("jwtVoiceLow").textContent="—";$("jwtVoiceHigh").textContent="—";$("jwtVoiceResult").textContent="Assessment reset. Sing comfortable notes to begin again.";$("jwtVoiceAssign").disabled=true;};
+window.addEventListener("beforeunload",jwtVoiceStopCapture);
+/* Progressive vocal exercise sequence and local practice history */
+let jwtExerciseNotes=[],jwtExerciseIndex=0,jwtExerciseHits=[],jwtExerciseActive=false;
+function jwtExerciseBuild(){
+ const base=Number($("jwtPracticeNote").value),level=$("jwtExerciseLevel").value,offset=level==="gentle"?0:level==="standard"?2:4;
+ const type=$("jwtExerciseType").value;
+ const intervals=type==="thirds"?[0,4]:type==="fifths"?[0,7]:type==="octave"?[0,12]:type==="scale"?[0,2,4,5,7]:[0];
+ jwtExerciseNotes=intervals.map(x=>base+offset+x);jwtExerciseIndex=0;jwtExerciseHits=[];
+ $("jwtExerciseTarget").textContent=noteName(jwtExerciseNotes[0]);$("jwtPracticeNote").value=jwtExerciseNotes[0];$("jwtPracticeTarget").textContent=noteName(jwtExerciseNotes[0]);
+ $("jwtExerciseCompleted").textContent="0";$("jwtExerciseScore").textContent="—";$("jwtExerciseNext").disabled=true;
+ jwtExerciseActive=true;$("jwtExerciseStatus").textContent="Play the reference tone, then sing it back. Use the pitch trainer's singing check; finish each note before moving on.";
+}
+$("jwtExerciseStart").onclick=()=>jwtExerciseBuild();
+$("jwtExerciseNext").onclick=()=>{if(!jwtExerciseActive)return;if(jwtExerciseIndex<jwtExerciseNotes.length-1){jwtExerciseIndex++;const n=jwtExerciseNotes[jwtExerciseIndex];$("jwtPracticeNote").value=n;$("jwtPracticeTarget").textContent=noteName(n);$("jwtExerciseTarget").textContent=noteName(n);$("jwtExerciseCompleted").textContent=String(jwtExerciseIndex);$("jwtExerciseNext").disabled=true;$("jwtExerciseStatus").textContent="New target: play the reference and sing it back.";}else{jwtExerciseFinish();}};
+function jwtExerciseFinish(){
+ jwtExerciseActive=false;const score=jwtExerciseHits.length?Math.round(jwtExerciseHits.reduce((a,b)=>a+b,0)/jwtExerciseHits.length):0;
+ $("jwtExerciseScore").textContent=score+"%";$("jwtExerciseCompleted").textContent=String(jwtExerciseNotes.length);
+ $("jwtExerciseStatus").textContent="Exercise completed. Accuracy is an approximate pitch-match score, not a vocal-quality assessment.";
+ try{const key="jwt_vocal_practice_history_v1",history=JSON.parse(localStorage.getItem(key)||"[]");history.unshift({date:new Date().toISOString(),exercise:$("jwtExerciseType").selectedOptions[0].textContent,score,count:jwtExerciseNotes.length});localStorage.setItem(key,JSON.stringify(history.slice(0,20)));jwtExerciseRenderHistory();}catch(e){$("jwtExerciseStatus").textContent+=" History could not be saved on this device.";}
+}
+function jwtExerciseRenderHistory(){try{const h=JSON.parse(localStorage.getItem("jwt_vocal_practice_history_v1")||"[]");$("jwtExerciseHistory").textContent=h.length?h.slice(0,8).map(x=>new Date(x.date).toLocaleDateString()+" · "+x.exercise+" · "+x.score+"%").join("\\n"):"No sessions recorded yet.";}catch(e){$("jwtExerciseHistory").textContent="Practice history unavailable.";}}
+jwtExerciseRenderHistory();
+/* Vocal pitch imitation trainer */
+let jwtPracticeContext=null,jwtPracticeStream=null,jwtPracticeAnalyser=null,jwtPracticeTimer=null;
+function jwtPracticeStop(){if(jwtPracticeTimer){clearInterval(jwtPracticeTimer);jwtPracticeTimer=null;}if(jwtPracticeStream){jwtPracticeStream.getTracks().forEach(t=>t.stop());jwtPracticeStream=null;}jwtPracticeAnalyser=null;if(jwtPracticeContext){jwtPracticeContext.close().catch(()=>{});jwtPracticeContext=null;}$("jwtPracticeListen").disabled=false;$("jwtPracticeStop").disabled=true;}
+$("jwtPracticeNote").onchange=()=>{$("jwtPracticeTarget").textContent=noteName(Number($("jwtPracticeNote").value));};
+$("jwtPracticePlay").onclick=async()=>{try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C();await ctx.resume();const osc=ctx.createOscillator(),gain=ctx.createGain(),midi=Number($("jwtPracticeNote").value),duration=Number($("jwtPracticeDuration").value);osc.type="sine";osc.frequency.value=440*Math.pow(2,(midi-69)/12);gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.16,ctx.currentTime+.04);gain.gain.setTargetAtTime(.0001,ctx.currentTime+duration,.08);osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration+.5);osc.onended=()=>ctx.close().catch(()=>{});$("jwtPracticeTarget").textContent=noteName(midi);$("jwtPracticeStatus").textContent="Listen carefully, then sing the same note.";}catch(e){$("jwtPracticeStatus").textContent="Audio playback is unavailable on this device.";}}
+$("jwtPracticeListen").onclick=async()=>{if(!navigator.mediaDevices?.getUserMedia){$("jwtPracticeStatus").textContent="Microphone access is unavailable in this browser context.";return;}try{jwtPracticeStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}});const C=window.AudioContext||window.webkitAudioContext;jwtPracticeContext=new C();await jwtPracticeContext.resume();jwtPracticeAnalyser=jwtPracticeContext.createAnalyser();jwtPracticeAnalyser.fftSize=4096;jwtPracticeContext.createMediaStreamSource(jwtPracticeStream).connect(jwtPracticeAnalyser);$("jwtPracticeListen").disabled=true;$("jwtPracticeStop").disabled=false;$("jwtPracticeStatus").textContent="Sing the reference note and hold it steadily. Avoid playing the tone while checking.";const buf=new Float32Array(jwtPracticeAnalyser.fftSize);jwtPracticeTimer=setInterval(()=>{jwtPracticeAnalyser.getFloatTimeDomainData(buf);const p=detectPitch(buf,jwtPracticeContext.sampleRate);if(!p||p.score<.55)return;const target=Number($("jwtPracticeNote").value),diff=(p.midi-target)*100,abs=Math.abs(diff);$("jwtPracticeDetected").textContent=noteName(p.midi);$("jwtPracticeCents").textContent=(diff>0?"+":"")+Math.round(diff)+" cents";$("jwtPracticeResult").textContent=abs<=25?"Good match":abs<=60?"Close — adjust gently":"Keep practising";if(jwtExerciseActive){jwtExerciseHits.push(Math.max(0,100-Math.min(100,abs/2)));$("jwtExerciseScore").textContent=Math.round(jwtExerciseHits.reduce((a,b)=>a+b,0)/jwtExerciseHits.length)+"%";$("jwtExerciseNext").disabled=false;}},160);}catch(e){jwtPracticeStop();$("jwtPracticeStatus").textContent="Microphone permission or audio setup failed. Allow access and try again.";}}
+$("jwtPracticeStop").onclick=()=>{jwtPracticeStop();$("jwtPracticeStatus").textContent="Practice check stopped.";};window.addEventListener("beforeunload",jwtPracticeStop);
+/* MD cue broadcast: same-browser tabs/windows only */
+let jwtMDCueChannel=null,jwtMDCueActive=false;
+try{if("BroadcastChannel" in window)jwtMDCueChannel=new BroadcastChannel("jwt-worship-rehearsal-v1");}catch(e){}
+function jwtMDSendCue(type){
+ if(!jwtMDCueChannel){$("jwtMDRehearsalStatus").textContent="BroadcastChannel is unavailable in this browser.";return;}
+ const payload={app:"JWT Worship OS",type,session:$("jwtMDRehearsalSong").value.trim()||"JWT rehearsal",section:$("jwtMDRehearsalSection").value.trim(),chord:$("jwtMDRehearsalChord").value.trim(),message:$("jwtMDRehearsalMessage").value.trim(),tempo:Math.max(30,Math.min(240,Number($("jwtMDRehearsalTempo").value)||80)),sentAt:Date.now()};
+ jwtMDCueChannel.postMessage(payload);
+ $("jwtMDRehearsalStatus").textContent=type==="end"?"Rehearsal broadcast ended.":"Cue broadcast locally: "+payload.section+" · "+payload.chord;
+}
+$("jwtMDRehearsalStart").onclick=()=>{jwtMDCueActive=true;jwtMDSendCue("start");};
+$("jwtMDRehearsalSend").onclick=()=>{if(!jwtMDCueActive){$("jwtMDRehearsalStatus").textContent="Start the broadcast first.";return;}jwtMDSendCue("cue");};
+$("jwtMDRehearsalStop").onclick=()=>{if(jwtMDCueActive)jwtMDSendCue("end");jwtMDCueActive=false;};
+/* Live rehearsal companion: manual section/chord stepping and local metronome */
+let jwtLiveRehearsalData=null,jwtLiveRehearsalIndex=0,jwtLiveMetronomeTimer=null,jwtLiveMetronomeAudio=null,jwtLiveBeat=0;
+function jwtLiveRehearsalBuildItems(data){
+ const items=[],sections=Array.isArray(data.sections)?data.sections:[];
+ sections.forEach((sec,si)=>{const name=sec.name||sec.title||("Section "+(si+1)),chords=String(sec.chords||sec.progression||"").split(/[\\s,|]+/).filter(Boolean);if(chords.length)chords.forEach((ch,ci)=>items.push({section:name,chord:ch,lyrics:sec.lyrics||sec.notes||"",cue:sec.cue||sec.directions||""}));else items.push({section:name,chord:"—",lyrics:sec.lyrics||sec.notes||"",cue:sec.cue||sec.directions||""});});
+ if(!items.length){const chords=String(data.song?.chords||"").split(/[\\s,|]+/).filter(Boolean);chords.forEach((ch,i)=>items.push({section:"Song progression",chord:ch,lyrics:i===0?data.song?.lyrics||"": "",cue:""}));}
+ return items;
+}
+function jwtLiveRehearsalRender(){
+ const items=jwtLiveRehearsalData?.items||[],n=items.length,idx=jwtLiveRehearsalIndex,x=items[idx];
+ $("jwtLiveRehearsalPrev").disabled=!n||idx===0;$("jwtLiveRehearsalNext").disabled=!n||idx>=n-1;$("jwtLiveRehearsalReset").disabled=!n;
+ $("jwtLiveRehearsalSection").textContent=x?.section||"Not loaded";$("jwtLiveRehearsalChord").textContent=x?.chord||"—";$("jwtLiveRehearsalCount").textContent=n?(idx+1)+" / "+n:"—";
+ $("jwtLiveRehearsalLyrics").textContent=x?[x.lyrics,x.cue].filter(Boolean).join("\\nMD / part cue: "):"Load a part file to begin.";
+ $("jwtLiveRehearsalTempo").textContent=(jwtLiveRehearsalData?.song?.tempo||"—")+" BPM";$("jwtLiveRehearsalBpm").value=jwtLiveRehearsalData?.song?.tempo||80;
+}
+$("jwtLiveRehearsalLoad").onclick=()=>{if(!jwtViewerCurrentData){$("jwtLiveRehearsalStatus").textContent="Load a musician part file in the viewer first.";return;}jwtLiveRehearsalData={...jwtViewerCurrentData,items:jwtLiveRehearsalBuildItems(jwtViewerCurrentData)};jwtLiveRehearsalIndex=0;jwtLiveRehearsalRender();$("jwtLiveRehearsalStatus").textContent=jwtLiveRehearsalData.items.length+" rehearsal positions loaded. Use Next to follow the arrangement.";};
+$("jwtLiveRehearsalPrev").onclick=()=>{jwtLiveRehearsalIndex=Math.max(0,jwtLiveRehearsalIndex-1);jwtLiveRehearsalRender();};
+$("jwtLiveRehearsalNext").onclick=()=>{jwtLiveRehearsalIndex=Math.min(jwtLiveRehearsalData.items.length-1,jwtLiveRehearsalIndex+1);jwtLiveRehearsalRender();};
+$("jwtLiveRehearsalReset").onclick=()=>{jwtLiveRehearsalIndex=0;jwtLiveRehearsalRender();};
+function jwtLiveMetroStop(){if(jwtLiveMetronomeTimer){clearInterval(jwtLiveMetronomeTimer);jwtLiveMetronomeTimer=null;}if(jwtLiveMetronomeAudio){jwtLiveMetronomeAudio.close().catch(()=>{});jwtLiveMetronomeAudio=null;}$("jwtLiveRehearsalMetronome").disabled=false;$("jwtLiveRehearsalStop").disabled=true;}
+$("jwtLiveRehearsalMetronome").onclick=async()=>{try{const C=window.AudioContext||window.webkitAudioContext;jwtLiveMetronomeAudio=new C();await jwtLiveMetronomeAudio.resume();jwtLiveBeat=0;const bpm=Math.max(30,Math.min(240,Number($("jwtLiveRehearsalBpm").value)||80)),beats=Number($("jwtLiveRehearsalMeter").value);const tick=()=>{if(!jwtLiveMetronomeAudio)return;const t=jwtLiveMetronomeAudio.currentTime,osc=jwtLiveMetronomeAudio.createOscillator(),gain=jwtLiveMetronomeAudio.createGain();osc.frequency.value=jwtLiveBeat===0?1200:800;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.13,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+.06);osc.connect(gain).connect(jwtLiveMetronomeAudio.destination);osc.start(t);osc.stop(t+.07);jwtLiveBeat=(jwtLiveBeat+1)%beats;};tick();jwtLiveMetronomeTimer=setInterval(tick,60000/bpm);$("jwtLiveRehearsalMetronome").disabled=true;$("jwtLiveRehearsalStop").disabled=false;$("jwtLiveRehearsalStatus").textContent="Metronome running at "+bpm+" BPM. Stop if you need to change tempo."; }catch(e){jwtLiveMetroStop();$("jwtLiveRehearsalStatus").textContent="Metronome audio is unavailable.";}}
+$("jwtLiveRehearsalStop").onclick=()=>{jwtLiveMetroStop();$("jwtLiveRehearsalStatus").textContent="Metronome stopped.";};
+window.addEventListener("beforeunload",jwtLiveMetroStop);
+/* Musician-side listener for same-device MD cue broadcasts */
+let jwtMusicianCueChannel=null;
+try{if("BroadcastChannel" in window){jwtMusicianCueChannel=new BroadcastChannel("jwt-worship-rehearsal-v1");jwtMusicianCueChannel.onmessage=e=>{const d=e.data;if(!d||d.app!=="JWT Worship OS")return;const status=$("jwtLiveRehearsalStatus");if(!status)return;if(d.type==="end"){status.textContent="MD ended the rehearsal broadcast.";return;}status.textContent="LIVE MD CUE · "+(d.session||"Rehearsal")+" · "+(d.section||"Section")+" · "+(d.chord||"")+" · "+(d.message||"")+" · "+(d.tempo||"")+" BPM";const section=$("jwtLiveRehearsalSection"),chord=$("jwtLiveRehearsalChord"),lyrics=$("jwtLiveRehearsalLyrics"),tempo=$("jwtLiveRehearsalTempo");if(section)section.textContent=d.section||"MD cue";if(chord)chord.textContent=d.chord||"—";if(lyrics)lyrics.textContent=d.message||"Follow the Music Director.";if(tempo)tempo.textContent=(d.tempo||"—")+" BPM";const bpm=$("jwtLiveRehearsalBpm");if(bpm&&d.tempo)bpm.value=d.tempo;};}}catch(e){}
+/* Local JSON musician-part viewer */
+function jwtViewerText(v){if(v===null||v===undefined||v==="")return "—";if(typeof v==="object")return JSON.stringify(v,null,2);return String(v);}
+function jwtViewerCard(title,obj){
+ const rows=Object.entries(obj||{}).filter(([k,v])=>v!==null&&v!==undefined&&v!=="").map(([k,v])=>'<p><strong>'+escapeHtml(k.replace(/([A-Z])/g," $1"))+':</strong> '+escapeHtml(jwtViewerText(v))+'</p>').join("");
+ return '<article class="jwt-viewer-card"><strong>'+escapeHtml(title)+'</strong>'+rows+'</article>';
+}
+function jwtViewerRender(data){
+ if(!data||data.app!=="JWT Worship OS · Musician Part"||data.version!==1)throw new Error("This is not a recognised JWT musician part file.");
+ const song=data.song||{},parts=Array.isArray(data.parts)?data.parts:[];
+ let body='<h2>'+escapeHtml(data.arrangementName||"JWT Arrangement")+'</h2><div class="jwt-viewer-meta">'+escapeHtml(data.role||"Part")+' · '+escapeHtml(data.recipient||"Musician")+' · '+escapeHtml(data.createdAt||"")+'</div>';
+ if(data.message)body+='<div class="jwt-viewer-card"><strong>Message from Music Director</strong><p>'+escapeHtml(data.message)+'</p></div>';
+ body+='<h3>Song details</h3>'+jwtViewerCard("Foundation",{Tempo:song.tempo+" BPM",Key:song.key,Chords:song.chords,Lyrics:song.lyrics});
+ if(parts.length)body+='<h3>Your assigned part</h3>'+parts.map((p,i)=>jwtViewerCard(p.voice||p.type||p.role||"Part "+(i+1),p)).join("");
+ if(data.bassPlan)body+='<h3>Bass instructions</h3>'+jwtViewerCard("Bass workstation",data.bassPlan);
+ if(data.drumPlan)body+='<h3>Drum instructions</h3>'+jwtViewerCard("Drum workstation",data.drumPlan);
+ if(Array.isArray(data.sections)&&data.sections.length)body+='<h3>Song sections and cues</h3>'+data.sections.map((x,i)=>jwtViewerCard((i+1)+". "+(x.name||x.title||"Section"),x)).join("");
+ if(data.harmony?.length)body+='<h3>Harmony references</h3>'+data.harmony.map((x,i)=>jwtViewerCard(x.chord||"Harmony "+(i+1),x)).join("");
+ if(data.arrangement)body+='<h3>Full arrangement package</h3><p>Full MD arrangement data is included in this file. Open it in the Music Director workstation to edit the complete arrangement.</p>';
+ $("jwtPartViewerContent").innerHTML='<div class="jwt-viewer-toolbar"><button id="jwtViewerRehearsal">Rehearsal display</button><button id="jwtViewerTextSize">Increase text</button><button id="jwtViewerPrint">Print part</button></div>'+body;
+ const root=$("jwtPartViewerContent");
+ $("jwtViewerRehearsal").onclick=()=>root.classList.toggle("jwt-rehearsal-mode");
+ $("jwtViewerTextSize").onclick=()=>{const n=Number(root.dataset.textScale||1)+.1;root.dataset.textScale=n;root.style.fontSize=n+"em";};
+ $("jwtViewerPrint").onclick=()=>{document.body.classList.add("jwt-print-part");window.print();setTimeout(()=>document.body.classList.remove("jwt-print-part"),800);};
+ $("jwtPartViewerStatus").textContent="Part loaded locally. Check the song, instructions and assigned part with your Music Director.";
+}
+$("jwtPartFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(file.size>2*1024*1024){$("jwtPartViewerStatus").textContent="File is too large. Select a JSON file smaller than 2 MB.";e.target.value="";return;}
+ try{const text=await file.text(),data=JSON.parse(text);jwtViewerRender(data);}
+ catch(err){$("jwtPartViewerContent").innerHTML='<div class="hint">Unable to display this file. Check that it is a valid JWT musician part JSON export.</div>';$("jwtPartViewerStatus").textContent=err.message||"Invalid JSON file.";}
+});
+/* Role-specific musician part export */
+function jwtShareCurrentData(){return jwtArrangementSnapshot();}
+function jwtShareData(){
+ const chosen=$("jwtShareArrangement").value;
+ const saved=chosen==="current"?null:jwtArrangementRead().find(x=>x.id===chosen);
+ const d=saved?.data||jwtShareCurrentData(),role=$("jwtShareRole").value;
+ const base={app:"JWT Worship OS · Musician Part",version:1,arrangementName:saved?.name||$("jwtPackTitle").value||"Current arrangement",role,recipient:$("jwtShareRecipient").value.trim(),message:$("jwtShareMessage").value.trim(),song:{tempo:d.tempo,key:d.vocalMeta?.key||"",chords:d.chords,lyrics:d.lyrics},sections:d.sections||[],createdAt:new Date().toISOString()};
+ if(role==="all")return {...base,arrangement:d};
+ if(role==="keyboard")return {...base,parts:d.keyboardParts||[]};
+ if(role==="guitar")return {...base,parts:(d.otherParts||[]).filter(x=>/guitar/i.test(x.type))};
+ if(role==="bass")return {...base,parts:(d.otherParts||[]).filter(x=>/bass/i.test(x.type)),bassPlan:d.bassPlan};
+ if(role==="drums")return {...base,drumPlan:d.drumPlan,parts:(d.otherParts||[]).filter(x=>/drum|percussion/i.test(x.type))};
+ const names={lead:"Lead vocal",soprano:"Soprano",alto:"Alto",tenor:"Tenor",backing:"Backing vocals"};
+ return {...base,parts:(d.vocalParts||[]).filter(x=>role==="backing"?/backing|choir/i.test(x.voice):x.voice.toLowerCase()===names[role].toLowerCase()),harmony:d.harmony||[]};
+}
+function jwtShareRender(){
+ const role=$("jwtShareRole").selectedOptions[0].textContent,data=jwtShareData();
+ let lines=[];
+ if(data.parts)lines=data.parts.map(x=>(x.type||x.voice||x.role||"Part")+": "+(x.direction||x.lyrics||x.chords||"See part details"));
+ if(data.bassPlan)lines.push("Bass groove: "+data.bassPlan.style+" · "+data.bassPlan.technique);
+ if(data.drumPlan)lines.push("Drum groove: "+data.drumPlan.style+" · "+data.drumPlan.feel);
+ if(data.arrangement)lines.push("Full arrangement: keyboards, instruments, drums, vocals, harmony and song sections");
+ $("jwtSharePreviewBox").innerHTML='<h4>'+escapeHtml(role)+'</h4><p><strong>Song:</strong> '+escapeHtml(data.arrangementName)+'<br><strong>Recipient:</strong> '+escapeHtml(data.recipient||"Not specified")+'<br><strong>Tempo:</strong> '+escapeHtml(data.song.tempo||"—")+' BPM</p><p>'+escapeHtml(data.message||"No MD message")+'</p><ul>'+lines.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul>';
+ return data;
+}
+function jwtShareRefresh(){
+ const select=$("jwtShareArrangement"),current=select.value||"current",list=jwtArrangementRead();
+ select.innerHTML='<option value="current">Current workspace</option>'+list.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.name)+'</option>').join("");
+ if([...select.options].some(o=>o.value===current))select.value=current;
+}
+$("jwtShareRefresh").onclick=jwtShareRefresh;
+$("jwtShareRole").onchange=()=>jwtShareRender();
+$("jwtShareArrangement").onchange=()=>jwtShareRender();
+$("jwtSharePreview").onclick=()=>jwtShareRender();
+$("jwtShareExport").onclick=()=>{
+ const data=jwtShareRender(),blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ const base=(data.arrangementName+"-"+data.role).replace(/[^a-z0-9]+/gi,"-").toLowerCase();a.href=url;a.download=base+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("jwtShareStatus").textContent="Musician part exported. Share the downloaded JSON file through your approved JWT channel.";
+};
+jwtShareRefresh();
+/* Local Song Arrangement Library */
+const JWT_ARRANGEMENT_LIBRARY_KEY="jwt_arrangement_library_v1";
+function jwtArrangementSnapshot(){
+ return {app:"JWT Worship OS Arrangement",version:1,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes:JSON.parse(JSON.stringify(notes)),lyrics:$("songLyrics").value,chords:$("songChords").value,cues:JSON.parse(JSON.stringify(jwtCues)),sections:JSON.parse(JSON.stringify(jwtSections)),keyboardParts:JSON.parse(JSON.stringify(jwtKeyboardParts)),otherParts:JSON.parse(JSON.stringify(jwtOtherParts)),bassPlan:JSON.parse(JSON.stringify(jwtBassPlan)),drumPlan:JSON.parse(JSON.stringify(jwtDrumPlan)),vocalParts:JSON.parse(JSON.stringify(jwtVocalParts)),vocalMeta:JSON.parse(JSON.stringify(jwtVocalMeta)),pianoRole:$("jwtPianoRole").value};
+}
+function jwtArrangementRead(){try{const a=JSON.parse(localStorage.getItem(JWT_ARRANGEMENT_LIBRARY_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function jwtArrangementWrite(a){localStorage.setItem(JWT_ARRANGEMENT_LIBRARY_KEY,JSON.stringify(a));}
+function jwtArrangementRender(){
+ const list=jwtArrangementRead();$("jwtArrangementCount").textContent=list.length+" saved arrangement"+(list.length===1?"":"s");
+ $("jwtArrangementList").innerHTML=list.length?list.map(x=>'<article class="jwt-arrangement-item" data-arrangement="'+escapeHtml(x.id)+'"><h4>'+escapeHtml(x.name)+'</h4><div class="jwt-arrangement-meta">'+escapeHtml(x.notes||"No version notes")+' · '+new Date(x.updated).toLocaleString()+' · '+(x.data?.tempo||"—")+' BPM</div><div class="row"><button type="button" data-arr-load="'+escapeHtml(x.id)+'" class="primary">Open</button><button type="button" data-arr-duplicate="'+escapeHtml(x.id)+'">Duplicate</button><button type="button" data-arr-rename="'+escapeHtml(x.id)+'">Rename</button><button type="button" data-arr-delete="'+escapeHtml(x.id)+'">Delete</button></div></article>').join(""):'<div class="hint">No saved arrangements yet. Save the current arrangement to begin.</div>';
+ $("jwtArrangementList").querySelectorAll("[data-arr-load]").forEach(b=>b.onclick=()=>jwtArrangementLoad(b.dataset.arrLoad));
+ $("jwtArrangementList").querySelectorAll("[data-arr-duplicate]").forEach(b=>b.onclick=()=>{const a=jwtArrangementRead(),x=a.find(v=>v.id===b.dataset.arrDuplicate);if(!x)return;const copy={...x,id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2),name:x.name+" (copy)",updated:new Date().toISOString(),data:JSON.parse(JSON.stringify(x.data))};a.unshift(copy);jwtArrangementWrite(a);jwtArrangementRender();$("jwtArrangementStatus").textContent="Arrangement duplicated.";});
+ $("jwtArrangementList").querySelectorAll("[data-arr-rename]").forEach(b=>b.onclick=()=>{const a=jwtArrangementRead(),x=a.find(v=>v.id===b.dataset.arrRename);if(!x)return;const name=prompt("New arrangement name",x.name);if(name&&name.trim()){x.name=name.trim();x.updated=new Date().toISOString();jwtArrangementWrite(a);jwtArrangementRender();}});
+ $("jwtArrangementList").querySelectorAll("[data-arr-delete]").forEach(b=>b.onclick=()=>{const a=jwtArrangementRead(),x=a.find(v=>v.id===b.dataset.arrDelete);if(!x||!confirm('Delete "'+x.name+'" from this device?'))return;jwtArrangementWrite(a.filter(v=>v.id!==x.id));jwtArrangementRender();$("jwtArrangementStatus").textContent="Arrangement deleted from this device.";});
+}
+function jwtArrangementLoad(id){
+ const x=jwtArrangementRead().find(v=>v.id===id);if(!x?.data)return;const d=x.data;
+ if(!confirm('Open "'+x.name+'" and replace the current unsaved workspace? Save the current work first if needed.'))return;
+ notes=Array.isArray(d.notes)?d.notes:[];$("tempo").value=d.tempo||80;$("clef").value=d.clef||"treble";$("songLyrics").value=d.lyrics||"";$("songChords").value=d.chords||"";$("jwtPianoRole").value=d.pianoRole||"none";
+ jwtCues=Array.isArray(d.cues)?d.cues:[];renderCues();jwtSections=Array.isArray(d.sections)?d.sections:[];renderSections();
+ jwtKeyboardParts=Array.isArray(d.keyboardParts)?d.keyboardParts:jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();
+ jwtOtherParts=Array.isArray(d.otherParts)?d.otherParts:jwtOtherDefaults.map(x=>({...x}));renderOtherDesks();
+ if(d.bassPlan)jwtBassPlan={...jwtBassPlan,...d.bassPlan};renderBassPlan();
+ if(d.drumPlan)jwtDrumPlan={...jwtDrumPlan,...d.drumPlan};renderDrumPlan();
+ if(Array.isArray(d.vocalParts))jwtVocalParts=d.vocalParts;renderVocalDesks();
+ if(d.vocalMeta)jwtVocalMeta={...jwtVocalMeta,...d.vocalMeta};renderVocalMeta();
+ refreshMusicSheet();updateKey();render();$("jwtArrangementStatus").textContent='Opened "'+x.name+'".';
+}
+$("jwtArrangementSave").onclick=()=>{const name=$("jwtArrangementName").value.trim();if(!name){$("jwtArrangementStatus").textContent="Enter an arrangement name first.";return;}const a=jwtArrangementRead();a.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2),name,notes:$("jwtArrangementNotes").value.trim(),updated:new Date().toISOString(),data:jwtArrangementSnapshot()});jwtArrangementWrite(a);jwtArrangementRender();$("jwtArrangementStatus").textContent="Arrangement saved on this device.";};
+$("jwtArrangementRefresh").onclick=jwtArrangementRender;
+jwtArrangementRender();
+/* Complete Gospel Arrangement Exporter */
+function jwtPackCell(value){return escapeHtml(value==null?"":String(value)).replace(/\\n/g,"<br>");}
+function jwtPackTable(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+jwtPackCell(v)+'</td>').join("")+'</tr>').join("")+'</tbody></table>';}
+function jwtPackBuild(){
+ const title=$("jwtPackTitle").value.trim()||$("songTitle")?.value||"JWT Gospel Arrangement";
+ const prepared=$("jwtPackPrepared").value.trim()||"Music Director";
+ const sections=Array.isArray(jwtSections)?jwtSections:[];
+ const keyboard=jwtKeyboardParts.map((p,i)=>["Keyboard "+(i+1),p.role,p.register,p.voicing,p.chords,p.direction]);
+ const instruments=jwtOtherParts.map(p=>[p.type,p.role,p.register,p.technique,p.tuning,p.chords,p.direction]);
+ const vocals=jwtVocalParts.map(p=>[p.voice,p.role,p.range,p.harmony,p.entrance,p.lyrics,p.direction,p.harmonyNotes||""]);
+ const drumRows=jwtDrumLanes.map(l=>[l,(jwtDrumPlan.patterns[l]||[]).map(n=>n+1).join(", ")||"No hits"]);
+ const sectionRows=sections.map((x,i)=>[i+1,x.name||x.title||"Section",x.chords||x.progression||"",x.groove||x.dynamics||"",x.directions||x.notes||"",x.cue||""]);
+ const html='<h2>'+escapeHtml(title)+'</h2><div class="jwt-pack-meta">JWT Worship OS · Gospel Arrangement Pack · Prepared by '+escapeHtml(prepared)+' · '+new Date().toLocaleDateString()+'</div><h3>Song foundation</h3>'+jwtPackTable(["Item","Details"],[["Key",jwtVocalMeta.key||"Not specified"],["Tempo",jwtVocalMeta.tempo||$("tempo").value+" BPM"],["Vocal style",jwtVocalMeta.style],["Chords",$("songChords").value],["Lyrics",$("songLyrics").value]])+'<h3>Song sections</h3>'+jwtPackTable(["#","Section","Chords","Groove / dynamics","Directions","MD cue"],sectionRows)+'<h3>Keyboard desks</h3>'+jwtPackTable(["Desk","Role","Register","Voicing","Chord part","Instructions"],keyboard)+'<h3>Other instruments</h3>'+jwtPackTable(["Instrument","Role","Register","Technique","Setup","Part / notes","Instructions"],instruments)+'<h3>Bass workstation</h3>'+jwtPackTable(["Setting","Details"],[["Groove",jwtBassPlan.style],["Technique",jwtBassPlan.technique],["Register / meter",jwtBassPlan.register+" · "+jwtBassPlan.time],["Bass line",jwtBassPlan.line],["Passing notes",jwtBassPlan.passing],["Dynamics",jwtBassPlan.dynamics],["MD instructions",jwtBassPlan.direction]])+'<h3>Drum workstation</h3>'+jwtPackTable(["Drum lane","Active steps (1–16)"],drumRows)+jwtPackTable(["Setting","Details"],[["Style / feel",jwtDrumPlan.style+" · "+jwtDrumPlan.feel],["Meter / dynamics",jwtDrumPlan.meter+" · "+jwtDrumPlan.dynamics],["Fills",jwtDrumPlan.fill],["MD cues",jwtDrumPlan.cues],["Drummer notes",jwtDrumPlan.notes]])+'<h3>Vocal parts</h3>'+jwtPackTable(["Part","Role","Range","Harmony","Entrance","Lyrics / response","Directions","Suggested notes"],vocals)+'<h3>Harmony progression</h3>'+jwtPackTable(["Chord","Lead","Soprano","Alto","Tenor"],jwtGroupVoicings.map(v=>[v.chord,v.lead,v.soprano,v.alto,v.tenor]))+'<h3>Rehearsal notes</h3><p>Confirm vocal comfort and harmony accuracy with each singer. Check instrument entrances, dynamics, transitions and Music Director cues together before performance.</p>';
+ $("jwtPackPreview").innerHTML=html;$("jwtPackPrint").disabled=false;$("jwtPackStatus").textContent="Arrangement pack generated from current workstation data. Check every part before distribution.";
+}
+$("jwtPackBuild").onclick=jwtPackBuild;
+$("jwtPackPrint").onclick=()=>{document.body.classList.add("jwt-print-pack");window.print();setTimeout(()=>document.body.classList.remove("jwt-print-pack"),800);};
+$("jwtPackJson").onclick=()=>{const data={app:"JWT Worship OS Gospel Arrangement Pack",version:1,title:$("jwtPackTitle").value,preparedBy:$("jwtPackPrepared").value,song:{key:jwtVocalMeta.key,tempo:$("tempo").value,chords:$("songChords").value,lyrics:$("songLyrics").value},sections:jwtSections,keyboardParts:jwtKeyboardParts,otherParts:jwtOtherParts,bassPlan:jwtBassPlan,drumPlan:jwtDrumPlan,vocalParts:jwtVocalParts,vocalMeta:jwtVocalMeta,harmony:jwtGroupVoicings};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(($("jwtPackTitle").value||"jwt-gospel-arrangement").replace(/[^a-z0-9]+/gi,"-").toLowerCase())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+/* Printable lyric-and-chord rehearsal sheet builder */
+let jwtSheetRows=[];
+function jwtSheetBuild(){
+ const rawChords=$("jwtSheetChords").value.trim(),rawLyrics=$("jwtSheetLyrics").value.trim();
+ const chords=rawChords.split(/[|,\\s]+/).filter(Boolean),lyrics=rawLyrics.split(/\\n/).map(x=>x.trim()).filter(Boolean);
+ if(!chords.length){$("jwtSheetStatus").textContent="Enter a chord progression first.";return;}
+ jwtSheetRows=chords.map((ch,i)=>({chord:ch,lyric:lyrics[i]||""}));
+ const part=$("jwtSheetPart").value,voiceMap={lead:"Lead",soprano:"Soprano",alto:"Alto",tenor:"Tenor"};
+ const title=$("jwtSheetTitle").value.trim()||"JWT Vocal Rehearsal Sheet";
+ $("jwtSheetPreview").innerHTML='<h2>'+escapeHtml(title)+'</h2><div class="jwt-sheet-part">'+(part==="all"?"FULL GROUP":voiceMap[part].toUpperCase())+'</div>'+jwtSheetRows.map((r,i)=>'<div class="jwt-sheet-line"><div class="jwt-sheet-cell"><strong>'+escapeHtml(r.chord)+'</strong><span>'+escapeHtml(r.lyric||"—")+'</span></div><div class="jwt-sheet-cell"><strong>'+(i+1)+'</strong><span>Position</span></div><div class="jwt-sheet-cell"><strong>'+escapeHtml(part==="all"?"Lead · S · A · T":voiceMap[part])+'</strong><span>Vocal part</span></div><div class="jwt-sheet-cell"><strong>MD cue</strong><span>Confirm entrance and phrasing</span></div></div>').join("");
+ $("jwtSheetPrint").disabled=false;$("jwtSheetStatus").textContent=lyrics.length===chords.length?"Chord and lyric positions aligned. Check phrasing before printing.":lyrics.length<chords.length?"Some chord positions have no lyric phrase; blank positions are marked.":"More lyric phrases than chord positions; extra phrases were not included.";
+}
+$("jwtSheetUseSong").onclick=()=>{$("jwtSheetChords").value=$("songChords").value;$("jwtSheetLyrics").value=$("songLyrics").value;};
+$("jwtSheetUseGroup").onclick=()=>{$("jwtSheetChords").value=$("jwtGroupProgression").value;};
+$("jwtSheetBuild").onclick=jwtSheetBuild;
+$("jwtSheetPart").onchange=()=>{if(jwtSheetRows.length)jwtSheetBuild();};
+$("jwtSheetPrint").onclick=()=>{document.body.classList.add("jwt-print-sheet");window.print();setTimeout(()=>document.body.classList.remove("jwt-print-sheet"),700);};
+/* SATB group rehearsal reference synthesiser */
+let jwtGroupVoicings=[],jwtGroupAudio=null,jwtGroupTimers=[];
+function jwtGroupStop(){
+ jwtGroupTimers.forEach(t=>clearTimeout(t));jwtGroupTimers=[];
+ if(jwtGroupAudio){jwtGroupAudio.close().catch(()=>{});jwtGroupAudio=null;}
+ $("jwtGroupPlay").disabled=!jwtGroupVoicings.length;$("jwtGroupLead").disabled=!jwtGroupVoicings.length;$("jwtGroupStop").disabled=true;
+}
+function jwtGroupMidi(note){const m=String(note).match(/^([A-G])([#b]?)(-?\\d+)$/);if(!m)return 60;const pc=({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0);return (Number(m[3])+1)*12+pc;}
+function jwtGroupBuild(){
+ const tokens=$("jwtGroupProgression").value.trim().split(/[\\s,|]+/).filter(Boolean).slice(0,32),parsed=tokens.map(jwtParseChord).filter(Boolean);
+ if(!parsed.length){$("jwtGroupStatus").textContent="Enter chord symbols such as C G/B Am7 Fmaj7.";return;}
+ const mode=$("jwtGroupMode").value;
+ jwtGroupVoicings=parsed.map(ch=>{const n=jwtHarmonyNotes(ch,mode,"standard");return {chord:ch.label,lead:n.lead,soprano:n.soprano,alto:n.alto,tenor:n.tenor};});
+ $("jwtGroupParts").innerHTML=jwtGroupVoicings.map((v,i)=>'<div class="jwt-harmony-chord"><div><strong>'+escapeHtml(v.chord)+'</strong><small>STEP '+(i+1)+'</small></div><div><strong>'+v.lead+'</strong><small>LEAD REF</small></div><div><strong>'+v.soprano+'</strong><small>SOPRANO</small></div><div><strong>'+v.alto+'</strong><small>ALTO</small></div><div><strong>'+v.tenor+'</strong><small>TENOR</small></div></div>').join("");
+ const scoreVoices=["lead","soprano","alto","tenor"],scoreLabels=["LEAD","SOPRANO","ALTO","TENOR"];
+ $("jwtGroupScore").innerHTML=scoreVoices.map((voice,vi)=>{
+  const midiVals=jwtGroupVoicings.map(v=>jwtGroupMidi(v[voice]));
+  const minMidi=Math.min(...midiVals),maxMidi=Math.max(...midiVals);
+  const yFor=m=>Math.max(8,Math.min(108,88-(m-60)*3.2));
+  const notes=jwtGroupVoicings.map((v,i)=>{const midi=jwtGroupMidi(v[voice]),x=42+i*76,y=yFor(midi),bar=i%4===0&&i>0?'<line x1="'+(x-30)+'" y1="20" x2="'+(x-30)+'" y2="108" stroke="#9aa69d" stroke-dasharray="3 3"/>':"";const ledger=midi<60?'<line x1="'+(x-8)+'" y1="'+y+'" x2="'+(x+8)+'" y2="'+y+'" stroke="#d6b66f"/>':"";return bar+ledger+'<ellipse class="jwt-score-note" cx="'+x+'" cy="'+y+'" rx="6" ry="4" transform="rotate(-18 '+x+' '+y+')"/><line x1="'+(x+5)+'" y1="'+(y-1)+'" x2="'+(x+5)+'" y2="'+(y-27)+'" stroke="#d6b66f" stroke-width="1.5"/><text class="jwt-score-label" x="'+x+'" y="'+(y-10)+'" text-anchor="middle">'+noteName(midi)+'</text><text class="jwt-score-chord" x="'+x+'" y="125" text-anchor="middle">'+escapeHtml(v.chord)+'</text>';}).join("");
+  const width=Math.max(460,42+jwtGroupVoicings.length*76),lines=[28,48,68,88,108].map(y=>'<line x1="14" y1="'+y+'" x2="'+(width-8)+'" y2="'+y+'"/>').join("");
+  const ledgerTop=minMidi<60?'<line x1="14" y1="8" x2="'+(width-8)+'" y2="8"/>':"";
+  return '<div class="jwt-score-lane"><strong>'+scoreLabels[vi]+'<small>Treble clef</small></strong><svg viewBox="0 0 '+width+' 138" role="img" aria-label="'+scoreLabels[vi]+' treble staff pitch positions"><text x="1" y="77" fill="#d6b66f" font-size="46">𝄞</text><g stroke="rgba(220,230,220,.7)" stroke-width="1">'+lines+ledgerTop+'</g>'+notes+'</svg></div>';
+ }).join("");
+ $("jwtGroupPlay").disabled=false;$("jwtGroupLead").disabled=false;$("jwtGroupStatus").textContent=jwtGroupVoicings.length+" chord positions prepared. Review the voicings with the singers before using them.";
+}
+$("jwtPrintGroupScore").onclick=()=>window.print();
+function jwtGroupAudition(leadOnly=false){
+ jwtGroupStop();const C=window.AudioContext||window.webkitAudioContext;
+ if(!C){$("jwtGroupStatus").textContent="Audio playback is unavailable.";return;}
+ jwtGroupAudio=new C();const ctx=jwtGroupAudio;ctx.resume();
+ const bpm=Math.max(40,Math.min(200,Number($("jwtGroupTempo").value)||80)),step=60/bpm*4,focus=leadOnly?"lead":$("jwtGroupFocus").value;
+ const voices=focus==="all"?["lead","soprano","alto","tenor"]:[focus];
+ jwtGroupVoicings.forEach((v,i)=>{const start=ctx.currentTime+i*step;voices.forEach((voice,j)=>{const midi=jwtGroupMidi(v[voice]);const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=voice==="lead"?"triangle":"sine";osc.frequency.value=440*Math.pow(2,(midi-69)/12);const t=start+j*.018;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.06);gain.gain.setValueAtTime(.075,t+step*.72);gain.gain.exponentialRampToValueAtTime(.0001,t+step*.9);osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+step);});});
+ $("jwtGroupStop").disabled=false;$("jwtGroupPlay").disabled=true;$("jwtGroupLead").disabled=true;
+ const timer=setTimeout(()=>{jwtGroupStop();$("jwtGroupStatus").textContent="Rehearsal playback complete. Sing the parts again without the reference tones.";},(jwtGroupVoicings.length*step+1)*1000);jwtGroupTimers.push(timer);
+ $("jwtGroupStatus").textContent="Playing "+(focus==="all"?"all vocal parts":focus+" part")+" reference tones. Sing along.";
+}
+$("jwtGroupUseHarmony").onclick=()=>{$("jwtGroupProgression").value=$("jwtHarmonyProgression").value||$("songChords").value;};
+$("jwtGroupGenerate").onclick=jwtGroupBuild;
+$("jwtGroupPlay").onclick=()=>jwtGroupAudition(false);
+$("jwtGroupLead").onclick=()=>jwtGroupAudition(true);
+$("jwtGroupStop").onclick=()=>{jwtGroupStop();$("jwtGroupStatus").textContent="Playback stopped.";};
+/* Diatonic chord-tone harmony suggestions */
+const jwtPitchNames=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function jwtParseChord(token){
+ const m=String(token).match(/^([A-G])([#b]?)(.*)$/);if(!m)return null;
+ const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]],root=(base+(m[2]==="#"?1:m[2]==="b"?-1:0)+12)%12;
+ const q=m[3].toLowerCase();let intervals=[0,4,7];
+ if(/dim|°/.test(q))intervals=[0,3,6];else if(/aug|\+/.test(q))intervals=[0,4,8];else if(/sus2/.test(q))intervals=[0,2,7];else if(/sus4|sus/.test(q))intervals=[0,5,7];else if(/m(?!aj)/.test(q))intervals=[0,3,7];
+ if(/maj7/.test(q))intervals.push(11);else if(/7/.test(q))intervals.push(10);
+ if(/9/.test(q))intervals.push(14);if(/11/.test(q))intervals.push(17);if(/13/.test(q))intervals.push(21);
+ return {label:token,root,intervals:[...new Set(intervals.map(x=>x%12))]};
+}
+function jwtClosestPitch(pc,target){let n=target;while(((n%12)+12)%12!==pc)n++;return n;}
+function jwtHarmonyNotes(chord,mode,reg){
+ const shift=reg==="low"?-3:reg==="high"?3:0;
+ const bass=36+chord.root+shift,tones=chord.intervals.map(x=>(chord.root+x)%12);
+ const melody=jwtClosestPitch(tones.includes((bass+28)%12)?(bass+28)%12:tones[1]??tones[0],60+shift);
+ const altoPc=tones.length>2?tones[2]:tones[1],tenorPc=tones[1]??tones[0];
+ let tenor=jwtClosestPitch(tenorPc,52+shift),alto=jwtClosestPitch(altoPc,60+shift),sop=jwtClosestPitch(tones[1]??tones[0],67+shift);
+ if(mode==="open"){tenor-=12;alto+=0;sop+=12;}else if(mode==="gospel"&&tones.length>3){sop=jwtClosestPitch(tones[3],72+shift);}
+ if(mode==="triad"){sop=jwtClosestPitch(tones[2]??tones[1],72+shift);}
+ const name=n=>jwtPitchNames[((n%12)+12)%12]+(Math.floor(n/12)-1);
+ return {tenor:name(tenor),alto:name(alto),soprano:name(sop),bass:name(bass),lead:name(melody)};
+}
+$("jwtGenerateHarmony").onclick=()=>{
+ const tokens=$("jwtHarmonyProgression").value.trim().split(/[\\s,|]+/).filter(Boolean).slice(0,32);
+ const parsed=tokens.map(jwtParseChord).filter(Boolean);
+ if(!parsed.length){$("jwtHarmonyStatus").textContent="Enter recognised chord symbols, for example C G/B Am7 Fmaj7.";return;}
+ const mode=$("jwtHarmonyMode").value,reg=$("jwtHarmonyRegister").value;
+ $("jwtHarmonyResults").innerHTML=parsed.map(ch=>{const n=jwtHarmonyNotes(ch,mode,reg);return '<div class="jwt-harmony-chord"><div><strong>'+escapeHtml(ch.label)+'</strong><small>CHORD</small></div><div><strong>'+n.soprano+'</strong><small>SOPRANO</small></div><div><strong>'+n.alto+'</strong><small>ALTO</small></div><div><strong>'+n.tenor+'</strong><small>TENOR</small></div></div>';}).join("");
+ $("jwtHarmonyStatus").textContent=parsed.length+" chord voicings suggested. Check voice leading, melody fit, range and chord extensions manually.";
+ jwtVocalParts=jwtVocalParts.map(p=>({...p, harmonyNotes:parsed.map(ch=>{const n=jwtHarmonyNotes(ch,mode,reg);return p.voice==="Soprano"?n.soprano:p.voice==="Alto"?n.alto:p.voice==="Tenor"?n.tenor:"";}).filter(Boolean).join(" · ")}));
+ renderVocalDesks();
+};
+$("jwtHarmonyUseSong").onclick=()=>{$("jwtHarmonyProgression").value=$("songChords").value;};
+/* Structured song sections */
+let jwtSections=[];
+function sectionTime(v){return Math.max(0,Number(v)||0);}
+function renderSections(){
+ const host=$("jwtSectionList");
+ if(!jwtSections.length){host.innerHTML='<div class="hint">No sections added yet. Create Intro, Verse, Chorus and other song parts.</div>';return;}
+ host.innerHTML=jwtSections.map((x,i)=>'<div class="jwt-cue jwt-section-row" data-section-index="'+i+'"><div><strong>'+escapeHtml(x.name)+'</strong><small>START '+fmtTime(x.start)+' · '+escapeHtml(x.chords||"No chords entered")+'</small><small>'+escapeHtml(x.lyrics||"No lyrics / direction")+'</small></div><button data-section-jump="'+i+'">Go</button><button data-section-up="'+i+'">↑</button><button data-section-down="'+i+'">↓</button><button data-section-delete="'+i+'" class="danger">×</button></div>').join("");
+ host.querySelectorAll("[data-section-jump]").forEach(b=>b.onclick=()=>{const x=jwtSections[Number(b.dataset.sectionJump)];if(audio.src){audio.currentTime=x.start;audio.play();}else updateLiveCue();});
+ host.querySelectorAll("[data-section-up]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.sectionUp);if(i>0){[jwtSections[i-1],jwtSections[i]]=[jwtSections[i],jwtSections[i-1]];renderSections();updateLiveCue();}});
+ host.querySelectorAll("[data-section-down]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.sectionDown);if(i<jwtSections.length-1){[jwtSections[i+1],jwtSections[i]]=[jwtSections[i],jwtSections[i+1]];renderSections();updateLiveCue();}});
+ host.querySelectorAll("[data-section-delete]").forEach(b=>b.onclick=()=>{jwtSections.splice(Number(b.dataset.sectionDelete),1);renderSections();updateLiveCue();});
+}
+$("jwtAddSection").onclick=()=>{
+ const item={name:$("jwtSectionName").value,start:sectionTime($("jwtSectionStart").value),chords:$("jwtSectionChords").value.trim(),lyrics:$("jwtSectionLyrics").value.trim()};
+ if(jwtSections.length>=40){$("saveStatus").textContent="Maximum 40 song sections reached.";return;}
+ if(jwtSections.some(x=>x.start===item.start)){ $("saveStatus").textContent="A section already starts at that time. Change the start time.";return;}
+ jwtSections.push(item);jwtSections.sort((a,b)=>a.start-b.start);renderSections();updateLiveCue();$("saveStatus").textContent="Section added to this transcription.";
+};
+$("jwtClearSection").onclick=()=>{$("jwtSectionChords").value="";$("jwtSectionLyrics").value="";$("jwtSectionStart").value=audio.currentTime||0;};
+/* Audio-file transcription, lyric/chord sheet and piano visualiser */
+let transposeOffset=0;
+function drawPiano(){
+ const roll=$("jwtPianoRoll"),keys=$("jwtPianoKeys");
+ if(!notes.length){roll.textContent="Capture or import notes to populate the piano roll.";keys.innerHTML="";return;}
+ const timed=notes.some(n=>Number.isFinite(n.startTime));
+ const min=Math.min(...notes.map(n=>n.midi)),max=Math.max(...notes.map(n=>n.midi));
+ const low=Math.max(24,Math.floor(min/12)*12-12),high=Math.min(96,Math.ceil(max/12)*12+12);
+ if(timed){
+  const duration=Math.max(audio.duration||0,...notes.map(n=>(n.startTime||0)+(n.durationSeconds||.15)),1);
+  const visible=notes.filter(n=>(n.startTime||0)<=duration).slice(0,1800);
+  roll.innerHTML='<div class="jwt-timeline-head"><span>0:00</span><span>'+fmtTime(duration)+'</span></div><div class="jwt-timeline-grid" style="--timeline-duration:'+duration+'s">'+visible.map(n=>{const left=(n.startTime||0)/duration*100,width=Math.max(.35,(n.durationSeconds||.15)/duration*100);return '<span class="jwt-timeline-note" style="left:'+left+'%;width:'+width+'%" title="'+noteName(n.midi)+' · '+fmtTime(n.startTime||0)+'">'+escapeHtml(noteName(n.midi))+'</span>';}).join("")+'<i id="jwtPianoPlayhead" style="left:'+(audio.duration?audio.currentTime/audio.duration*100:0)+'%"></i></div><div class="jwt-timeline-caption">Note events positioned against recording time · '+visible.length+' events</div>';
+ }else{
+  roll.innerHTML='<div class="jwt-roll-track">'+notes.slice(-64).map(n=>'<span class="jwt-roll-note" title="'+noteName(n.midi)+'">'+escapeHtml(noteName(n.midi))+'</span>').join("")+'</div><div class="jwt-timeline-caption">Sequence view · add audio timing by importing a recording.</div>';
+ }
+ const activeMidi=timed?new Set(notes.filter(n=>audio.currentTime>=(n.startTime||0)&&audio.currentTime<=(n.startTime||0)+(n.durationSeconds||.15)).map(n=>n.midi)):new Set(notes.map(n=>n.midi));
+ const firstC=Math.max(24,Math.floor(low/12)*12),lastC=Math.min(96,Math.ceil(high/12)*12);
+ const whiteMidi=[];for(let m=firstC;m<=lastC+11;m++){if(m%12!==1&&m%12!==3&&m%12!==6&&m%12!==8&&m%12!==10)whiteMidi.push(m);}
+ const whiteIndex=new Map(whiteMidi.map((m,i)=>[m,i]));
+ const blackNotes=whiteMidi.map((m,i)=>{const next=m+1;if([1,3,6,8,10].includes(next%12)&&next<=lastC+11)return {m:next,left:(i+1)*100/whiteMidi.length};return null;}).filter(Boolean);
+ keys.innerHTML='<div class="jwt-white-keys">'+whiteMidi.map(m=>'<span class="jwt-piano-key white" title="'+noteName(m)+'"><small>'+noteName(m)+'</small></span>').join("")+'</div><div class="jwt-black-keys">'+blackNotes.map(n=>'<span class="jwt-piano-key black" style="left:'+n.left+'%" title="'+noteName(n.m)+'"></span>').join("")+'</div>';
+ const role=$("jwtPianoRole").value;$("jwtPianoLegend").textContent=(role?role+" · ":"")+"Standard black-and-white piano layout. Use the chord and lyric display above as your musical guide.";
+}
+function renderChordRoadmap(activeChord=""){
+ const tokens=$("songChords").value.trim().split(/[\\s|,]+/).filter(Boolean).slice(0,48);
+ const normal=v=>v.replace(/[♯]/g,"#").replace(/[♭]/g,"b");
+ $("jwtChordRoadmap").innerHTML=tokens.length?tokens.map((ch,i)=>'<div class="jwt-chord-step'+(activeChord&&normal(ch)===normal(activeChord)?' active':'')+'">'+escapeHtml(ch)+'<small>STEP '+(i+1)+'</small></div>').join(""):'<span class="hint">Enter a chord progression to build its roadmap.</span>';
+}
+function updateLiveCue(){
+ const cue=[...jwtCues].reverse().find(c=>c.time<=audio.currentTime);
+ const section=[...jwtSections].reverse().find(x=>x.start<=audio.currentTime);
+ const chord=cue?.chord||section?.chords||$("songChords").value.trim()||"—";
+ const lyric=cue?.lyric||section?.lyrics||$("songLyrics").value.trim()||"Lyrics not entered";
+ $("jwtChordPreview").textContent=chord;
+ $("jwtLyricPreview").textContent=lyric;
+ $("jwtNowTime").textContent=fmtTime(audio.currentTime);
+ $("jwtNowChord").textContent=chord;
+ $("jwtNowLyric").textContent=lyric;
+ $("jwtNowProgression").textContent=$("songChords").value.trim()||"No full chord progression entered.";
+ $("jwtNowSection").textContent=section?(section.name+" · starts "+fmtTime(section.start)):(cue?("Cue at "+fmtTime(cue.time)):"General song sheet");
+ $("jwtSectionList").querySelectorAll(".jwt-section-row").forEach((el,i)=>el.classList.toggle("active",jwtSections[i]===section));
+ renderChordRoadmap(cue?.chord||"");
+ $("jwtCueList").querySelectorAll(".jwt-cue").forEach((el,i)=>el.classList.toggle("active",jwtCues[i]===cue));
+ const playhead=$("jwtPianoPlayhead");if(playhead&&audio.duration)playhead.style.left=(audio.currentTime/audio.duration*100)+"%";
+ $("jwtLiveClock").textContent=fmtTime(audio.currentTime)+" / "+fmtTime(audio.duration||0);
+ $("jwtLiveProgressFill").style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+"%";
+ $("jwtLiveState").textContent=audio.paused?"PAUSED":"PLAYING";
+ $("jwtLiveMeter").textContent="BPM · "+($("tempo")?.value||"—");
+}
+$("jwtPianoRole").addEventListener("change",()=>{const role=$("jwtPianoRole").value;$("jwtPianoLegend").textContent=(role?role+" · ":"")+"Horizontal keyboard · highlighted notes follow playback when timestamps are available.";});
+function refreshMusicSheet(){
+ renderChordRoadmap();
+ $("jwtChordPreview").textContent=$("songChords").value.trim()||"Add chord symbols above";
+ $("jwtLyricPreview").textContent=$("songLyrics").value.trim()||"Add lyrics above";
+ $("jwtNowProgression").textContent=$("songChords").value.trim()||"No full chord progression entered.";
+ if(!audio.src){$("jwtNowChord").textContent=$("songChords").value.trim().split(/\s+/)[0]||"—";$("jwtNowLyric").textContent=$("songLyrics").value.trim().split("\n")[0]||"Waiting for playback…";}
+}
+["songLyrics","songChords"].forEach(id=>$(id).addEventListener("input",refreshMusicSheet));
+function transposeChords(amount){
+ const roots=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+ const aliases={"Db":"C#","Eb":"D#","Gb":"F#","Ab":"G#","Bb":"A#"};
+ $("songChords").value=$("songChords").value.replace(/(^|[\s|])([A-G])([#b]?)(?=[^A-Za-z]|$)/g,(all,sep,letter,acc)=>{let root=aliases[letter+acc]||letter+acc;let idx=roots.indexOf(root);return idx<0?all:sep+roots[(idx+amount+12)%12];});
+ transposeOffset+=amount;refreshMusicSheet();
+}
+$("transposeUp").addEventListener("click",()=>transposeChords(1));
+$("transposeDown").addEventListener("click",()=>transposeChords(-1));
+$("transposeReset").addEventListener("click",()=>{if(transposeOffset)transposeChords(-transposeOffset);});
+async function analyseUploadedAudio(){
+ const file=$("audioUpload").files[0];if(!file){$("uploadStatus").textContent="Choose an audio file first.";return;}
+ if(file.size>150*1024*1024){$("uploadStatus").textContent="This file exceeds the 150 MB browser-processing limit.";return;}await loadAudioForDesk(file);
+ const button=$("transcribeUpload");button.disabled=true;$("uploadProgress").hidden=false;
+ try{
+  $("uploadStatus").textContent="Loading audio locally…";$("uploadProgress").textContent="Decoding "+file.name;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio is unavailable in this browser.");
+  const ac=new AC();const buffer=await ac.decodeAudioData(await file.arrayBuffer());const channel=buffer.getChannelData(0);
+  const frame=4096,hop=Math.max(1024,Math.floor(buffer.sampleRate*.12)),found=[];
+  const total=Math.max(1,Math.floor((channel.length-frame)/hop));
+  for(let pos=0;pos+frame<channel.length;pos+=hop){
+   const data=channel.slice(pos,pos+frame),p=detectPitch(data,buffer.sampleRate);
+   if(p){const prev=found[found.length-1];if(prev&&prev.midi===p.midi&&pos-prev.end<buffer.sampleRate*.45){prev.end=pos;prev.count++;}else found.push({midi:p.midi,start:pos,end:pos,count:1});}
+   if(found.length%15===0){$("uploadProgress").textContent="Scanning audio · "+Math.min(100,Math.round(pos/channel.length*100))+"%";await new Promise(resolve=>setTimeout(resolve,0));}
+  }
+  await ac.close();
+  if(!found.length)throw Error("No stable dominant notes detected. Try a clearer recording or microphone/MIDI capture.");
+  const detected=found.filter(x=>x.count>=1);
+  notes=detected.slice(0,2000).map(x=>({midi:x.midi,duration:estimateDuration(Math.max(100,(x.end-x.start)/buffer.sampleRate*1000)),frequency:midiToFrequency(x.midi),startTime:x.start/buffer.sampleRate,durationSeconds:Math.max(.12,(x.end-x.start+frame)/buffer.sampleRate)}));
+  render();updateKey();
+  $("uploadStatus").textContent="Draft transcription created from "+file.name+". "+notes.length+" note events detected across "+Math.round(buffer.duration)+" seconds. Please review the notes; this is dominant-pitch extraction, not full polyphonic transcription.";
+  $("uploadProgress").textContent="Audio analysis complete · "+buffer.sampleRate+" Hz · "+buffer.numberOfChannels+" channel(s).";
+ }catch(error){$("uploadStatus").textContent="Audio analysis failed: "+error.message;$("uploadProgress").textContent="Try WAV or MP3, or use microphone/MIDI capture.";}
+ finally{button.disabled=false;}
+}
+$("transcribeUpload").addEventListener("click",analyseUploadedAudio);
+
 function addNote(midi,duration=4,freq=null){
  if(!Number.isFinite(midi)||midi<24||midi>96)return;
  notes.push({midi:Number(midi),duration:Number(duration),frequency:freq?Number(freq):midiToFrequency(midi)});
@@ -218,6 +1123,7 @@ function render(){
   notes.splice(Number(el.dataset.delete),1);render();updateKey();
  }));
  drawStaff();
+ drawPiano();
 }
 
 function drawStaff(){
@@ -417,13 +1323,13 @@ function updateKey(){if(notes.length>=8)estimateKey();}
 $("analyseBtn").addEventListener("click",estimateKey);
 
 function save(){
- const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ const data={app:"JWT Musical Transcriber",version:3,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues,sections:jwtSections,keyboardParts:jwtKeyboardParts,otherParts:jwtOtherParts,bassPlan:jwtBassPlan,drumPlan:jwtDrumPlan,vocalParts:jwtVocalParts,vocalMeta:jwtVocalMeta,pianoRole:$("jwtPianoRole").value};
  localStorage.setItem("jwt_transcriber_v2",JSON.stringify(data));
  $("saveStatus").textContent="Saved locally on this device.";
 }
 $("saveBtn").addEventListener("click",save);
 $("exportBtn").addEventListener("click",()=>{
- const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ const data={app:"JWT Musical Transcriber",version:3,tempo:Number($("tempo").value),clef:$("clef").value,notes,lyrics:$("songLyrics").value,chords:$("songChords").value,cues:jwtCues,sections:jwtSections,keyboardParts:jwtKeyboardParts,otherParts:jwtOtherParts,bassPlan:jwtBassPlan,drumPlan:jwtDrumPlan,vocalParts:jwtVocalParts,vocalMeta:jwtVocalMeta};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="JWT-Melody-Transcription-V2.json";a.click();
@@ -440,10 +1346,12 @@ $("fileInput").addEventListener("change",async e=>{
   const clean=data.notes.map(n=>{
    const midi=Number(n.midi),duration=Number(n.duration);
    if(!Number.isInteger(midi)||midi<24||midi>96||![1,2,4,8,16].includes(duration))throw new Error("Invalid note data.");
-   return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi)};
+   return {midi,duration,frequency:Number(n.frequency)||midiToFrequency(midi),...(Number.isFinite(n.startTime)?{startTime:n.startTime}:{}),...(Number.isFinite(n.durationSeconds)?{durationSeconds:n.durationSeconds}:{})};
   });
   notes=clean;
+  $("songLyrics").value=String(data.lyrics||"");$("songChords").value=String(data.chords||"");refreshMusicSheet();jwtCues=Array.isArray(data.cues)?data.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0).slice(0,500):[];renderCues();jwtSections=Array.isArray(data.sections)?data.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(data.keyboardParts)?data.keyboardParts.slice(0,24).map((x,i)=>({...jwtDeskDefaults[i]||newKeyboardPart(),...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();jwtOtherParts=Array.isArray(data.otherParts)?data.otherParts.slice(0,24).map((x,i)=>({...jwtOtherDefaults[i]||newOtherPart(),...x})):jwtOtherDefaults.map(x=>({...x}));renderOtherDesks();if(data.bassPlan){jwtBassPlan={...jwtBassPlan,...data.bassPlan};renderBassPlan();}if(data.drumPlan){jwtDrumPlan={...jwtDrumPlan,...data.drumPlan};renderDrumPlan();}if(Array.isArray(data.vocalParts)){jwtVocalParts=data.vocalParts.slice(0,24).map((x,i)=>({...jwtVocalDefaults[i]||newVocalPart(),...x}));renderVocalDesks();}if(data.vocalMeta){jwtVocalMeta={...jwtVocalMeta,...data.vocalMeta};renderVocalMeta();}
   if(data.tempo)$("tempo").value=Math.max(40,Math.min(240,Number(data.tempo)));
+  if(typeof data.pianoRole==="string")$("jwtPianoRole").value=data.pianoRole;
   if(["treble","bass"].includes(data.clef))$("clef").value=data.clef;
   render();updateKey();$("saveStatus").textContent="Transcription imported successfully.";
  }catch(err){$("saveStatus").textContent="Import failed: "+err.message;}
@@ -453,13 +1361,101 @@ $("fileInput").addEventListener("change",async e=>{
 try{
  const saved=JSON.parse(localStorage.getItem("jwt_transcriber_v2")||"null");
  if(saved&&Array.isArray(saved.notes)){
-  notes=saved.notes.filter(n=>Number.isInteger(n.midi)&&n.midi>=24&&n.midi<=96&&[1,2,4,8,16].includes(Number(n.duration)));
+  notes=saved.notes.filter(n=>Number.isInteger(n.midi)&&n.midi>=24&&n.midi<=96&&[1,2,4,8,16].includes(Number(n.duration))).map(n=>({...n}));
   if(saved.tempo)$("tempo").value=saved.tempo;
+  if(saved.pianoRole)$("jwtPianoRole").value=saved.pianoRole;
   if(["treble","bass"].includes(saved.clef))$("clef").value=saved.clef;
+  $("songLyrics").value=String(saved.lyrics||"");$("songChords").value=String(saved.chords||"");refreshMusicSheet();
+  jwtCues=Array.isArray(saved.cues)?saved.cues.filter(c=>Number.isFinite(c.time)&&c.time>=0&&c.time<=86400).slice(0,500):[];renderCues();jwtSections=Array.isArray(saved.sections)?saved.sections.filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.start)&&x.start>=0&&x.start<=86400).slice(0,40).map(x=>({name:x.name,start:x.start,chords:String(x.chords||""),lyrics:String(x.lyrics||"")})).sort((a,b)=>a.start-b.start):[];renderSections();jwtKeyboardParts=Array.isArray(saved.keyboardParts)?saved.keyboardParts.slice(0,24).map((x,i)=>({...jwtDeskDefaults[i]||newKeyboardPart(),...x})):jwtDeskDefaults.map(x=>({...x}));renderKeyboardDesks();jwtOtherParts=Array.isArray(saved.otherParts)?saved.otherParts.slice(0,24).map((x,i)=>({...jwtOtherDefaults[i]||newOtherPart(),...x})):jwtOtherDefaults.map(x=>({...x}));renderOtherDesks();if(saved.bassPlan){jwtBassPlan={...jwtBassPlan,...saved.bassPlan};renderBassPlan();}if(saved.drumPlan){jwtDrumPlan={...jwtDrumPlan,...saved.drumPlan};renderDrumPlan();}if(Array.isArray(saved.vocalParts)){jwtVocalParts=saved.vocalParts.slice(0,24).map((x,i)=>({...jwtVocalDefaults[i]||newVocalPart(),...x}));renderVocalDesks();}if(saved.vocalMeta){jwtVocalMeta={...jwtVocalMeta,...saved.vocalMeta};renderVocalMeta();}
  }
 }catch(e){}
 render();
 if(notes.length)updateKey();
+</script>
+<script type="module">
+/* JWT authenticated Firestore rehearsal adapter. Profile contract matches studio.html: users/{uid}, status=active, role=music_director. */
+import {auth,db} from "../firebase-config.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import {doc,getDoc,collection,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const $id=id=>document.getElementById(id);
+const jwtRehearsalFunctions=getFunctions(undefined,"africa-south1");
+let jwtOnlineUser=null,jwtOnlineRole="",jwtOnlineSession=null,jwtOnlineUnsub=null,jwtOnlineCueUnsub=null,jwtOnlineLastSeq=0;
+function jwtOnlineStatus(msg){const n=$id("jwtMDRehearsalStatus");if(n)n.textContent=msg;}
+function jwtOnlineSetControls(allowed){["jwtMDRehearsalStart","jwtMDRehearsalSend","jwtMDRehearsalStop"].forEach(id=>{const n=$id(id);if(n)n.disabled=!allowed;});}
+async function jwtOnlineProfile(user){
+ const snap=await getDoc(doc(db,"users",user.uid));
+ if(!snap.exists())throw new Error("JWT member profile not found.");
+ const p=snap.data();
+ if(p.status!=="active")throw new Error("JWT membership is not active.");
+ return String(p.role||"member").toLowerCase();
+}
+function jwtOnlineClose(){jwtOnlineUnsub?.();jwtOnlineCueUnsub?.();jwtOnlineUnsub=null;jwtOnlineCueUnsub=null;jwtOnlineSession=null;}
+function jwtOnlineApply(data){
+ if(!data)return;
+ const put=(id,v)=>{const n=$id(id);if(n)n.textContent=v??"—";};
+ put("jwtLiveRehearsalSection",data.currentSection||"MD cue");
+ put("jwtLiveRehearsalChord",data.currentChord||"—");
+ put("jwtLiveRehearsalLyrics",data.instruction||"Follow the Music Director.");
+ put("jwtLiveRehearsalTempo",(data.tempo||"—")+" BPM");
+ const status=$id("jwtLiveRehearsalStatus");if(status)status.textContent=data.status==="ended"?"MD ended this online rehearsal.":"ONLINE MD CUE · "+(data.songTitle||"JWT rehearsal")+" · "+(data.currentSection||"")+" · "+(data.currentChord||"")+" · "+(data.instruction||"");
+}
+async function jwtOnlineJoin(sessionId){
+ jwtOnlineClose();jwtOnlineSession=sessionId;
+ jwtOnlineUnsub=onSnapshot(doc(db,"rehearsalSessions",sessionId),snap=>{
+  if(!snap.exists()){jwtOnlineStatus("Online rehearsal session no longer exists.");return;}
+  const d=snap.data();jwtOnlineApply(d);
+  if(d.status==="ended"){jwtOnlineClose();return;}
+ },err=>jwtOnlineStatus("Online session listener error: "+err.message));
+ const q=query(collection(db,"rehearsalSessions",sessionId,"cues"),orderBy("sequence","desc"),limit(1));
+ jwtOnlineCueUnsub=onSnapshot(q,snap=>{if(snap.empty)return;const d=snap.docs[0].data();if(d.sequence>jwtOnlineLastSeq){jwtOnlineLastSeq=d.sequence;jwtOnlineApply(d);}},err=>jwtOnlineStatus("Cue listener error: "+err.message));
+}
+onAuthStateChanged(auth,async user=>{
+ jwtOnlineClose();jwtOnlineUser=user;jwtOnlineRole="";
+ if(!user){jwtOnlineSetControls(false);jwtOnlineStatus("Sign in to JWT to use online rehearsal.");return;}
+ try{
+  jwtOnlineRole=await jwtOnlineProfile(user);
+  const md=jwtOnlineRole==="music_director";jwtOnlineSetControls(md);
+  jwtOnlineStatus(md?"Authenticated as Music Director. Online rehearsal controls are available.":"Authenticated JWT member. Waiting for an MD session ID to join.");
+ }catch(e){jwtOnlineSetControls(false);jwtOnlineStatus("JWT profile verification failed: "+e.message);}
+});
+$id("jwtMDRehearsalStart")?.addEventListener("click",async()=>{
+ if(!jwtOnlineUser||jwtOnlineRole!=="music_director"){jwtOnlineStatus("Only an active Music Director can start an online rehearsal.");return;}
+ try{
+  const result=await httpsCallable(jwtRehearsalFunctions,"startRehearsalSession")({
+   songTitle:$id("jwtMDRehearsalSong").value.trim()||"JWT rehearsal",
+   currentSection:$id("jwtMDRehearsalSection").value.trim(),
+   currentChord:$id("jwtMDRehearsalChord").value.trim(),
+   instruction:$id("jwtMDRehearsalMessage").value.trim(),
+   tempo:Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80))
+  });
+  jwtOnlineLastSeq=0;await jwtOnlineJoin(result.data.sessionId);
+  jwtOnlineStatus("ONLINE SESSION ACTIVE · Session ID: "+result.data.sessionId+" · Share this ID with musicians.");
+ }catch(e){jwtOnlineStatus("Could not start online session: "+e.message);}
+});
+$id("jwtMDRehearsalSend")?.addEventListener("click",async()=>{
+ if(!jwtOnlineSession||jwtOnlineRole!=="music_director"){jwtOnlineStatus("Start an online session first.");return;}
+ try{
+  const result=await httpsCallable(jwtRehearsalFunctions,"publishRehearsalCue")({
+   sessionId:jwtOnlineSession,currentSection:$id("jwtMDRehearsalSection").value.trim(),
+   currentChord:$id("jwtMDRehearsalChord").value.trim(),
+   instruction:$id("jwtMDRehearsalMessage").value.trim(),
+   tempo:Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80))
+  });
+  jwtOnlineStatus("Online cue published · Sequence "+result.data.sequence+".");
+ }catch(e){jwtOnlineStatus("Cue was not sent: "+e.message);}
+});
+$id("jwtMDRehearsalStop")?.addEventListener("click",async()=>{
+ if(!jwtOnlineSession||jwtOnlineRole!=="music_director")return;
+ try{await httpsCallable(jwtRehearsalFunctions,"endRehearsalSession")({sessionId:jwtOnlineSession});jwtOnlineStatus("Online rehearsal ended.");jwtOnlineClose();}
+ catch(e){jwtOnlineStatus("Could not end session: "+e.message);}
+});
+const joinWrap=document.createElement("div");joinWrap.className="field";joinWrap.innerHTML='<label for="jwtOnlineSessionId">Join an online rehearsal (session ID from MD)</label><input id="jwtOnlineSessionId" autocomplete="off" placeholder="Paste session ID"><button type="button" id="jwtOnlineJoin" class="action">Join online session</button>';
+$id("jwtLiveRehearsalStatus")?.parentElement?.append(joinWrap);
+$id("jwtOnlineJoin")?.addEventListener("click",async()=>{
+ const id=$id("jwtOnlineSessionId").value.trim();if(!id||!jwtOnlineUser){jwtOnlineStatus("Sign in and enter the session ID shared by the MD.");return;}
+ try{await jwtOnlineJoin(id);jwtOnlineStatus("Connecting to online rehearsal…");}catch(e){jwtOnlineStatus("Unable to join session: "+e.message);}
+});
 </script>
 </body>
 </html>
