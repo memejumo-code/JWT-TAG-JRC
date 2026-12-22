@@ -161,6 +161,14 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // PERSONAL REHEARSAL SESSIONS
+    // Session documents are created and updated only by trusted Cloud Functions.
+    // A member may read only their own practice history.
+    match /personalPracticeSessions/{userId}/sessions/{sessionId} {
+      allow read: if activeMember() && request.auth.uid == userId;
+      allow create, update, delete: if false;
+    }
+
     // MUSIC DIRECTOR CONTROLLED SUPER ADMIN SONG-EDIT DELEGATION
     match /settings/songEditorAccess {
       allow read: if activeMember();
