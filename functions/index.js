@@ -535,6 +535,10 @@ export const createGeneralRehearsalProgramme = onCall(
         (Array.isArray(item?.assignedRoles) ? item.assignedRoles : [])
           .map(value => String(value).trim()).filter(Boolean)
       )].slice(0, 12);
+      const assignedTeacherUids = [...new Set(
+        (Array.isArray(item?.assignedTeacherUids) ? item.assignedTeacherUids : [])
+          .map(value => String(value).trim()).filter(Boolean)
+      )].slice(0, 20);
       const songId = String(item?.songId || "").trim();
       const dueAtMs = item?.dueAt ? Date.parse(item.dueAt) : null;
       if (!taskTitle || (!assignedMemberUids.length && !assignedRoles.length)) {
@@ -559,6 +563,7 @@ export const createGeneralRehearsalProgramme = onCall(
         songTitle,
         assignedMemberUids,
         assignedRoles,
+        assignedTeacherUids,
         dueAt: dueAtMs ? Timestamp.fromMillis(dueAtMs) : null
       });
     }
@@ -669,7 +674,7 @@ export const assessGeneralRehearsalTask = onCall(
   { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
   async (request) => {
     const uid = requireAuth(request);
-    await requireMusicDirector(uid);
+    const assessorProfile = await getActiveProfile(uid);
     const programmeId = String(request.data?.programmeId || "").trim();
     const taskId = String(request.data?.taskId || "").trim();
     const memberUid = String(request.data?.memberUid || "").trim();
@@ -684,6 +689,13 @@ export const assessGeneralRehearsalTask = onCall(
       const [taskSnap, submissionSnap] = await Promise.all([tx.get(taskRef), tx.get(submissionRef)]);
       if (!taskSnap.exists || !submissionSnap.exists) {
         throw new HttpsError("not-found", "The member submission could not be found.");
+      }
+      const task = taskSnap.data();
+      const isMusicDirector = assessorProfile.role === "music_director";
+      const isAssignedTeacher = Array.isArray(task.assignedTeacherUids)
+        && task.assignedTeacherUids.includes(uid);
+      if (!isMusicDirector && !isAssignedTeacher) {
+        throw new HttpsError("permission-denied", "Only the Music Director or a teacher assigned to this task can assess it.");
       }
       if (submissionSnap.data()?.status !== "submitted" && submissionSnap.data()?.status !== "revision") {
         throw new HttpsError("failed-precondition", "Only submitted work or work awaiting revision can be assessed.");
