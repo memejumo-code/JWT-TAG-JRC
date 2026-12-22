@@ -1904,7 +1904,7 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 <script type="module">
 import { auth, db } from "../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { doc, getDoc, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, getDoc, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
 const delegationPanel = document.getElementById("songEditDelegationPanel");
@@ -1986,12 +1986,11 @@ function startPracticeNotifications(uid) {
   panel.hidden = false;
   const notices = query(
     collection(db, "notifications", uid, "items"),
-    where("type", "==", "personal_practice_completed"),
     orderBy("createdAt", "desc"),
-    // Keep the visible leadership feed compact.
+    limit(50)
   );
   onSnapshot(notices, snapshot => {
-    const docs = snapshot.docs.slice(0, 20);
+    const docs = snapshot.docs.filter(item => item.data().type === "personal_practice_completed").slice(0, 20);
     const unread = docs.filter(item => item.data().read !== true).length;
     count.textContent = String(unread);
     summary.textContent = unread
