@@ -151,6 +151,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // MEMBER DEVELOPMENT ACTIVITY
+    // Events are written only by trusted Cloud Functions using the Admin SDK.
+    // Members can inspect their own events; authorised leadership can inspect
+    // the minimal activity summaries used for follow-up.
+    match /memberActivity/{userId}/events/{eventId} {
+      allow read: if activeMember()
+        && (request.auth.uid == userId || canManageMembers());
+      allow create, update, delete: if false;
+    }
+
     // MUSIC DIRECTOR CONTROLLED SUPER ADMIN SONG-EDIT DELEGATION
     match /settings/songEditorAccess {
       allow read: if activeMember();
