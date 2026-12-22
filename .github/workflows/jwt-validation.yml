@@ -40,6 +40,9 @@ jobs:
       - name: Check Cloud Functions syntax
         run: npm --prefix functions run lint
 
+      - name: Check Computer Studio module syntax
+        run: node --check assets/js/computer-studio.js
+
       - name: Test core Firestore security rules
         run: npm run test:rules
 
