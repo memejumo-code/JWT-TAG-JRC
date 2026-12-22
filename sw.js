@@ -1,6 +1,5 @@
 const CACHE = 'jwt-app-shell-v10';
 const ASSETS = [
-  './',
   './index.html',
   './login.html',
   './register.html',
