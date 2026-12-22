@@ -661,10 +661,14 @@ export const createGeneralRehearsalProgramme = onCall(
       throw new HttpsError("invalid-argument", "Enter a programme title and between 1 and 30 tasks.");
     }
 
-    const activeUsersSnap = await db.collection("users").where("status", "==", "active").get();
+    const [activeUsersSnap, activeTeachersSnap] = await Promise.all([
+      db.collection("users").where("status", "==", "active").get(),
+      db.collection("jwtTeachers").where("status", "==", "active").get()
+    ]);
     const activeProfiles = new Map(activeUsersSnap.docs
       .filter(docSnap => docSnap.data()?.deviceType !== "projector")
       .map(docSnap => [docSnap.id, docSnap.data()]));
+    const activeTeacherUids = new Set(activeTeachersSnap.docs.map(docSnap => docSnap.id));
     const validRoles = new Set(
       [...activeProfiles.values()].flatMap(data => Array.isArray(data.memberTypes) ? data.memberTypes : [])
     );
@@ -692,8 +696,11 @@ export const createGeneralRehearsalProgramme = onCall(
       if (assignedRoles.some(role => role.length > 60 || !validRoles.has(role))) {
         throw new HttpsError("invalid-argument", "A task contains an unknown ministry role. Refresh the active member assignments and try again.");
       }
-      if ([...assignedMemberUids, ...assignedTeacherUids].some(id => !activeProfiles.has(id))) {
-        throw new HttpsError("failed-precondition", "Every assigned member and assessor must be an active JWT member.");
+      if (assignedMemberUids.some(id => !activeProfiles.has(id))) {
+        throw new HttpsError("failed-precondition", "Every assigned member must be an active JWT member.");
+      }
+      if (assignedTeacherUids.some(id => !activeProfiles.has(id) || !activeTeacherUids.has(id))) {
+        throw new HttpsError("failed-precondition", "Every assigned assessor must be an active JWT member with an active teacher appointment.");
       }
       if (item?.dueAt && (!Number.isFinite(dueAtMs) || dueAtMs <= 0)) {
         throw new HttpsError("invalid-argument", "A task contains an invalid deadline.");
