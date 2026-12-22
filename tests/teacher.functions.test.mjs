@@ -83,14 +83,21 @@ test("only the Music Director can appoint, suspend, remove and reinstate a JWT t
   await testEnv.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
     const current = await db.doc("jwtTeachers/" + member.uid).get();
+    const publicRecord = await db.doc("jwtTeacherPublic/" + member.uid).get();
     const history = await db.collection("jwtTeacherHistory").doc(member.uid).collection("events").get();
     state = {
       exists: current.exists,
       document: current.exists ? current.data() : null,
+      publicIsTeacher: publicRecord.exists
+        ? publicRecord.data().isTeacher
+        : false,
       events: history.size
     };
   });
+
+  assert.equal(state.exists, true, JSON.stringify(state));
   assert.equal(state.document?.status, "active", JSON.stringify(state));
+  assert.equal(state.publicIsTeacher, true, JSON.stringify(state));
   assert.equal(state.events, 4);
 });
 

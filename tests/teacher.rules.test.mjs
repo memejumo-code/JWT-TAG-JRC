@@ -26,6 +26,7 @@ beforeEach(async () => {
       await setDoc(doc(db, "users", uid), { role, status: "active", memberTypes: [] });
     }
     await setDoc(doc(db, "jwtTeachers", "teacher"), { uid: "teacher", status: "active" });
+    await setDoc(doc(db, "jwtTeacherPublic", "teacher"), { uid: "teacher", displayName: "Teacher", isTeacher: true });
     await setDoc(doc(db, "jwtTeachers", "suspended"), { uid: "suspended", status: "suspended" });
     await setDoc(doc(db, "jwtTeacherHistory", "teacher", "events", "event-1"), {
       teacherUid: "teacher", operation: "appoint"
@@ -84,4 +85,11 @@ test("teacher registry, history, submissions and assessment history are server-w
 
 test("legacy Admin cannot read the protected teacher registry", async () => {
   await assertFails(getDoc(doc(dbFor("admin"), "jwtTeachers", "teacher")));
+});
+
+
+test("active members can read the safe teacher designation but cannot forge it", async () => {
+  await assertSucceeds(getDoc(doc(dbFor("student"), "jwtTeacherPublic", "teacher")));
+  await assertFails(setDoc(doc(dbFor("student"), "jwtTeacherPublic", "forged"), { uid: "forged", displayName: "Fake", isTeacher: true }));
+  await assertFails(setDoc(doc(dbFor("md"), "jwtTeacherPublic", "teacher"), { uid: "teacher", displayName: "Changed", isTeacher: false }));
 });

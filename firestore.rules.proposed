@@ -385,6 +385,12 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // Minimal public-safe directory designation; only trusted Functions maintain it.
+    match /jwtTeacherPublic/{teacherUid} {
+      allow read: if activeMember();
+      allow create, update, delete: if false;
+    }
+
     // GENERAL REHEARSAL PROGRAMMES
     // Programme and task writes are performed only by trusted Cloud Functions.
     // Members may read published programme metadata and only tasks assigned to

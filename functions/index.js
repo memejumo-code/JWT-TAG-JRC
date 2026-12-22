@@ -530,6 +530,7 @@ export const manageJwtTeacher = onCall(
 
     const targetRef = db.collection("users").doc(targetUid);
     const teacherRef = db.collection("jwtTeachers").doc(targetUid);
+    const publicTeacherRef = db.collection("jwtTeacherPublic").doc(targetUid);
     const historyRef = db.collection("jwtTeacherHistory").doc(targetUid)
       .collection("events").doc(randomUUID());
     const auditRef = db.collection("auditLogs").doc(randomUUID());
@@ -617,6 +618,12 @@ export const manageJwtTeacher = onCall(
           createdBy: actorUid
         });
       }
+      tx.set(publicTeacherRef, {
+        uid: targetUid,
+        displayName: String(target.displayName || "").slice(0, 80),
+        isTeacher: resultingStatus === "active",
+        updatedAt: now
+      });
       tx.create(historyRef, {
         teacherUid: targetUid,
         actorUid,
