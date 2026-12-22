@@ -146,6 +146,8 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 const $ = id => document.getElementById(id);
 const names = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
 let notes = [];
+let estimatedKey = "";
+let keyConfidenceValue = null;
 let audioContext = null;
 let analyser = null;
 let microphone = null;
@@ -368,7 +370,7 @@ $("startBtn").addEventListener("click",startRecording);
 $("stopBtn").addEventListener("click",stopRecording);
 $("resetBtn").addEventListener("click",()=>{
  if(recording)stopRecording();
- notes=[];frequencies=[];$("songKey").textContent="Not analysed";
+ notes=[];frequencies=[];estimatedKey="";keyConfidenceValue=null;$("songKey").textContent="Not analysed";
  $("keyConfidence").textContent="Record a melody to estimate its key.";
  render();$("status").textContent="Melody cleared.";
 });
@@ -410,14 +412,16 @@ function estimateKey(){
  const sorted=scores.slice().sort((a,b)=>b-a);
  const margin=best.score-sorted[1];
  const confidence=Math.max(0,Math.min(99,Math.round((best.score+1)*35+margin*25)));
- $("songKey").textContent=best.name;
+ estimatedKey=best.name;
+ keyConfidenceValue=confidence;
+ $("songKey").textContent=estimatedKey;
  $("keyConfidence").textContent="Relative estimate: "+confidence+"% indicator · "+notes.length+" notes analysed. Confirm against the full song and chords.";
 }
 function updateKey(){if(notes.length>=8)estimateKey();}
 $("analyseBtn").addEventListener("click",estimateKey);
 
 function save(){
- const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ const data={app:"JWT Musical Transcriber",version:2,updated:new Date().toISOString(),tempo:Number($("tempo").value),clef:$("clef").value,estimatedKey,keyConfidence:keyConfidenceValue,notes};
  localStorage.setItem("jwt_transcriber_v2",JSON.stringify(data));
  $("saveStatus").textContent="Saved locally on this device.";
 }
