@@ -34,6 +34,14 @@ beforeEach(async () => {
     await setDoc(doc(db, "jwtTeacherHistory", "suspended", "events", "event-1"), {
       teacherUid: "suspended", operation: "suspend"
     });
+    await setDoc(doc(db, "jwtPoints", "student"), { totalPoints: 17, totalEarned: 17 });
+    await setDoc(doc(db, "jwtPoints", "student", "events", "practice-1"), {
+      points: 2, eventType: "personal_practice_completed"
+    });
+    await setDoc(doc(db, "notifications", "student", "items", "notice-1"), {
+      title: "New rehearsal task", message: "A task has been assigned.", type: "rehearsal_assigned",
+      read: false, createdAt: new Date()
+    });
     await setDoc(doc(db, "rehearsalProgrammes", "programme"), { status: "published" });
     await setDoc(doc(db, "rehearsalProgrammes", "programme", "tasks", "task"), {
       assignedTeacherUids: ["teacher", "suspended"], assignedMemberUids: [], assignedRoles: []
@@ -92,4 +100,38 @@ test("active members can read the safe teacher designation but cannot forge it",
   await assertSucceeds(getDoc(doc(dbFor("student"), "jwtTeacherPublic", "teacher")));
   await assertFails(setDoc(doc(dbFor("student"), "jwtTeacherPublic", "forged"), { uid: "forged", displayName: "Fake", isTeacher: true }));
   await assertFails(setDoc(doc(dbFor("md"), "jwtTeacherPublic", "teacher"), { uid: "teacher", displayName: "Changed", isTeacher: false }));
+});
+
+
+test("members can read only their own private points balance and ledger", async () => {
+  const studentDb = dbFor("student");
+  await assertSucceeds(getDoc(doc(studentDb, "jwtPoints", "student")));
+  await assertSucceeds(getDoc(doc(studentDb, "jwtPoints", "student", "events", "practice-1")));
+  await assertFails(getDoc(doc(studentDb, "jwtPoints", "teacher")));
+  await assertFails(setDoc(doc(studentDb, "jwtPoints", "student"), { totalPoints: 999 }));
+  await assertFails(setDoc(doc(studentDb, "jwtPoints", "student", "events", "forged"), { points: 500 }));
+});
+
+test("Music Director can inspect member points but cannot alter the ledger from a client", async () => {
+  const mdDb = dbFor("md");
+  await assertSucceeds(getDoc(doc(mdDb, "jwtPoints", "student")));
+  await assertSucceeds(getDoc(doc(mdDb, "jwtPoints", "student", "events", "practice-1")));
+  await assertFails(setDoc(doc(mdDb, "jwtPoints", "student"), { totalPoints: 0 }));
+});
+
+test("notifications are private and members can only mark their own notice as read", async () => {
+  const studentDb = dbFor("student");
+  await assertSucceeds(getDoc(doc(studentDb, "notifications", "student", "items", "notice-1")));
+  await assertFails(getDoc(doc(studentDb, "notifications", "teacher", "items", "notice-1")));
+  await assertSucceeds((await import("firebase/firestore")).updateDoc(
+    doc(studentDb, "notifications", "student", "items", "notice-1"),
+    { read: true, readAt: (await import("firebase/firestore")).serverTimestamp() }
+  ));
+  await assertFails(setDoc(doc(studentDb, "notifications", "student", "items", "forged"), {
+    title: "Forged", message: "No", read: false
+  }));
+  await assertFails((await import("firebase/firestore")).updateDoc(
+    doc(studentDb, "notifications", "student", "items", "notice-1"),
+    { title: "Tampered" }
+  ));
 });
