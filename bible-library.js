@@ -96,7 +96,7 @@ function cleanUsfm(text) {
  return text
   .replace(/\\f\b[\s\S]*?\\f\*/g," ")
   .replace(/\\x\b[\s\S]*?\\x\*/g," ")
-  .replace(/\|[^\\\s}]*/g,"")
+  .replace(/\|[^\\]*/g,"")
   .replace(/\\[a-zA-Z0-9-]+\*?/g," ")
   .replace(/[{}]/g," ")
   .replace(/\s+/g," ")
