@@ -427,7 +427,7 @@ function save(){
 }
 $("saveBtn").addEventListener("click",save);
 $("exportBtn").addEventListener("click",()=>{
- const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,notes};
+ const data={app:"JWT Musical Transcriber",version:2,tempo:Number($("tempo").value),clef:$("clef").value,estimatedKey,keyConfidence:keyConfidenceValue,notes};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="JWT-Melody-Transcription-V2.json";a.click();
