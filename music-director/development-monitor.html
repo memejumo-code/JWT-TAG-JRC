@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123C32"><title>JWT · Member Development Monitor</title>
+<style>
+:root{--bg:#123C32;--bg2:#205848;--gold:#D4AF62;--text:#F5F0E5;--muted:rgba(255,255,255,.72);--glass:rgba(255,255,255,.10);--line:rgba(255,255,255,.18)}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Arial,sans-serif}main{max-width:1150px;margin:auto;padding:22px 16px 50px}.top,.toolbar,.stats{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.brand{color:var(--gold);font-weight:900;letter-spacing:2px}.panel,.stat,.member{background:var(--glass);border:1px solid var(--line);border-radius:17px;padding:17px;margin:13px 0}h1,h2,h3,strong{color:var(--gold)}.muted,small{color:var(--muted);line-height:1.5}.stat{flex:1;min-width:150px;margin:0}.stat b{font-size:25px;display:block;color:var(--text)}input,select,button{font:inherit;color:var(--text);background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:10px}button{cursor:pointer}a{color:var(--gold)}.member-head{display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;margin:3px;font-size:12px}.activity{border-top:1px solid var(--line);padding:10px 0}.empty{padding:15px;background:#0002;border-radius:10px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.badge{font-size:12px;padding:5px 8px;border-radius:8px;background:#0002}.hidden{display:none!important}
+</style></head><body><main>
+<header class="top"><div><div class="brand">JWT · JERUSALEM WORSHIP TEAM</div><div class="muted">MEMBER DEVELOPMENT MONITOR · LEADERSHIP VIEW</div></div><div><a href="studio.html">← Music Director Studio</a></div></header>
+<section class="panel"><h1>Member Development Monitor</h1><p class="muted">Monitor recorded practice participation and encourage consistent preparation. This dashboard displays activity summaries only; it does not expose private voice recordings or personal rehearsal content.</p><div class="toolbar"><input id="search" placeholder="Search member or role" aria-label="Search members"><select id="filter"><option value="all">All active members</option><option value="practised">Practised in last 30 days</option><option value="inactive">No recorded practice in last 30 days</option><option value="never">No recorded practice yet</option></select><button id="refresh">Refresh</button></div></section>
+<section class="stats"><div class="stat"><small>Active members</small><b id="total">—</b></div><div class="stat"><small>Practised in last 30 days</small><b id="active">—</b></div><div class="stat"><small>Completed sessions</small><b id="sessions">—</b></div><div class="stat"><small>Recorded practice time</small><b id="hours">—</b></div></section>
+<section class="panel"><div class="toolbar"><h2>Member activity</h2><span class="muted" id="updated">Loading member activity…</span></div><div id="members" class="grid"><div class="empty">Loading…</div></div></section>
+</main><script type="module">
+import{auth,db}from"../firebase-config.js";
+import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{collection,getDocs,query,where,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const $=id=>document.getElementById(id);let all=[];
+const roleNames={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",projector_operator:"Projector Operator",other:"Other"};
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmt(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+"h "+m+"m":m+"m";}
+function date(v){return v?.toDate?v.toDate().toLocaleString():"Not recorded";}
+function render(){
+ const term=$("search").value.trim().toLowerCase(),filter=$("filter").value,cutoff=Date.now()-30*86400000;
+ const shown=all.filter(m=>{const recent=m.lastPracticeMs>=cutoff,none=!m.sessionCount;return(!term||(m.name+" "+m.email+" "+m.roles.join(" ")).toLowerCase().includes(term))&&(filter==="all"||(filter==="practised"&&recent)||(filter==="inactive"&&!recent&&!none)||(filter==="never"&&none));});
+ $("members").innerHTML=shown.length?shown.map(m=>'<article class="member"><div class="member-head"><div><h3>'+esc(m.name)+'</h3><small>'+esc(m.email)+'</small></div><span class="badge">'+(m.lastPracticeMs>=cutoff?"Practised recently":m.sessionCount?"Needs follow-up":"No practice recorded")+'</span></div><p>'+m.roles.map(r=>'<span class="chip">'+esc(roleNames[r]||r)+'</span>').join("")+'</p><p class="muted">Last sign-in: '+date(m.lastSignInAt)+'<br>Last recorded practice: '+(m.lastPracticeAt?date(m.lastPracticeAt):"None recorded")+'</p><p><strong>'+m.sessionCount+'</strong> completed session(s) · <strong>'+fmt(m.duration)+'</strong> recorded practice</p>'+(m.recent.length?'<div class="activity"><strong>Recent practice</strong>'+m.recent.slice(0,3).map(a=>'<div class="muted">'+esc(a.songTitle||"Practice")+' · '+esc(roleNames[a.role]||a.role||"Role not specified")+' · '+fmt(a.durationSeconds)+' · '+date(a.occurredAt)+'</div>').join("")+'</div>':'')+'</article>').join(""):'<div class="empty">No members match this filter.</div>';
+}
+async function load(){
+ $("refresh").disabled=true;$("updated").textContent="Refreshing…";
+ try{
+  const users=await getDocs(query(collection(db,"users"),where("status","==","active")));
+  const records=await Promise.all(users.docs.map(async d=>{
+   const p=d.data();let events=[];
+   try{const snap=await getDocs(query(collection(db,"memberActivity",d.id,"events"),where("eventType","==","personal_practice_completed"),orderBy("occurredAt","desc"),limit(100)));events=snap.docs.map(x=>x.data());}
+   catch(e){console.warn("Activity unavailable for member",d.id,e);}
+   const duration=events.reduce((s,x)=>s+(Number(x.durationSeconds)||0),0),latest=events[0]||null;
+   return{uid:d.id,name:p.displayName||p.name||"JWT Member",email:p.email||"",roles:Array.isArray(p.memberTypes)?p.memberTypes:[],lastSignInAt:p.lastSignInAt||null,sessionCount:events.length,duration,lastPracticeAt:latest?.occurredAt||null,lastPracticeMs:latest?.occurredAt?.toMillis?.()||0,recent:events};
+  }));
+  all=records.sort((a,b)=>a.name.localeCompare(b.name));
+  const totalSessions=all.reduce((s,m)=>s+m.sessionCount,0),totalDuration=all.reduce((s,m)=>s+m.duration,0),cutoff=Date.now()-30*86400000;
+  $("total").textContent=all.length;$("active").textContent=all.filter(m=>m.lastPracticeMs>=cutoff).length;$("sessions").textContent=totalSessions;$("hours").textContent=fmt(totalDuration);$("updated").textContent="Updated "+new Date().toLocaleTimeString();render();
+ }catch(e){$("members").innerHTML='<div class="empty">Could not load member activity: '+esc(e.message||e)+'</div>';$("updated").textContent="Load failed";}
+ finally{$("refresh").disabled=false;}
+}
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+onAuthStateChanged(auth,async user=>{if(!user){location.replace("../login.html");return;}try{const snap=await getDocs(query(collection(db,"users"),where("__name__","==",user.uid)));const p=snap.docs[0]?.data();if(!p||p.status!=="active"||!["music_director","super_admin","admin"].includes(p.role)){document.body.innerHTML="<main><h2>Access restricted</h2><p>Only authorised JWT leadership can view this dashboard.</p><a href='../member-dashboard.html'>Return</a></main>";return;}await load();}catch(e){$("members").textContent="Unable to verify leadership access.";}}); 
+</script></body></html>
