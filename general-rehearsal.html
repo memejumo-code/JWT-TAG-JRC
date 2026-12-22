@@ -42,12 +42,19 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}.empty{color:var(--mu
 <div class="field"><label for="taskRoles">Assign ministry roles (select multiple)</label><select id="taskRoles" multiple></select><div class="hint">Members with any selected role will receive this task.</div></div>
 <div class="field"><label for="taskMembers">Assign specific members (optional, select multiple)</label><select id="taskMembers" multiple></select><div class="hint">Use Ctrl or Command to select more than one member.</div></div>
 </div>
-<div class="grid"><div class="field"><label for="taskDue">Task deadline (optional)</label><input id="taskDue" type="datetime-local"></div><div class="field"><label>Task list</label><div id="taskCount" class="status">No tasks added yet.</div></div></div>
+<div class="grid">
+<div class="field"><label for="taskTeachers">Assign teacher / assessor (optional, select multiple)</label><select id="taskTeachers" multiple></select><div class="hint">Only the Music Director and selected teachers can assess submissions.</div></div>
+<div class="field"><label for="taskDue">Task deadline (optional)</label><input id="taskDue" type="datetime-local"></div>
+<div class="field"><label>Task list</label><div id="taskCount" class="status">No tasks added yet.</div></div>
+</div>
 <div class="actions"><button id="addTask">Add task to programme</button><button class="primary" id="publishProgramme" disabled>Publish programme</button></div>
 <div id="taskDrafts"></div>
 <div id="createStatus" class="status">Create at least one assigned task before publishing.</div>
 </div>
 <div class="panel"><h2>Published programmes & assessment</h2><div id="leaderProgrammes" class="status">Loading programmes…</div></div>
+</section>
+<section id="teacherView" hidden>
+<div class="panel"><h2>Tasks assigned to me for assessment</h2><p>Review submissions only for tasks where the Music Director has appointed you as an assessor.</p><div id="teacherTasks" class="status">Loading your assessment assignments…</div></div>
 </section>
 <section id="memberView" hidden>
 <div class="panel"><h2>My assigned rehearsal tasks</h2><p>Update your progress as you practise. Submit your work when it is ready for review. The Music Director can request revision or mark it completed.</p><div id="memberTasks" class="status">Loading your assigned tasks…</div></div>
@@ -80,8 +87,8 @@ function addDraftTask(){
  if(!roles.length&&!members.length){setStatus("createStatus","Assign at least one ministry role or one specific member.");return;}
  const songId=$("taskSong").value,song=approvedSongs.find(s=>s.id===songId);
  const dueValue=$("taskDue").value;
- draftTasks.push({title,description:$("taskDescription").value.trim(),assignedRoles:roles,assignedMemberUids:members,songId:songId||null,songTitle:song?.title||"",dueAt:dueValue?new Date(dueValue).toISOString():null});
- $("taskTitle").value="";$("taskDescription").value="";$("taskDue").value="";$("taskRoles").selectedIndex=-1;$("taskMembers").selectedIndex=-1;$("taskSong").value="";
+ draftTasks.push({title,description:$("taskDescription").value.trim(),assignedRoles:roles,assignedMemberUids:members,assignedTeacherUids:selectedValues($("taskTeachers")),songId:songId||null,songTitle:song?.title||"",dueAt:dueValue?new Date(dueValue).toISOString():null});
+ $("taskTitle").value="";$("taskDescription").value="";$("taskDue").value="";$("taskRoles").selectedIndex=-1;$("taskMembers").selectedIndex=-1;$("taskTeachers").selectedIndex=-1;$("taskSong").value="";
  renderDrafts();setStatus("createStatus","Task added. Add more tasks or publish the programme.");
 }
 async function loadLeaderSetup(){
@@ -90,6 +97,7 @@ async function loadLeaderSetup(){
  const roles=[...new Set(activeMembers.flatMap(m=>Array.isArray(m.memberTypes)?m.memberTypes:[]))].sort();
  $("taskRoles").innerHTML=roles.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join("");
  $("taskMembers").innerHTML=activeMembers.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.displayName||m.email||m.id)+' · '+esc((m.memberTypes||[]).join(", "))+'</option>').join("");
+ $("taskTeachers").innerHTML=activeMembers.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.displayName||m.email||m.id)+'</option>').join("");
  const songSnap=await getDocs(query(collection(db,"songs"),where("status","==","approved")));
  approvedSongs=songSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.title||"").localeCompare(b.title||""));
  $("taskSong").innerHTML='<option value="">No specific song</option>'+approvedSongs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title||"Untitled song")+'</option>').join("");
@@ -123,7 +131,7 @@ async function loadLeaderProgrammes(){
     const t={id:td.id,...td.data()},taskBox=document.createElement("div");taskBox.className="task";
     const th=document.createElement("h3");th.textContent=t.title;
     const desc=document.createElement("p");desc.textContent=t.description||"No additional instructions.";
-    const assignees=document.createElement("p");assignees.textContent="Roles: "+(t.assignedRoles||[]).join(", ")+" · Named members: "+(t.assignedMemberUids||[]).length+" · Deadline: "+dateText(t.dueAt);
+    const assignees=document.createElement("p");assignees.textContent="Roles: "+(t.assignedRoles||[]).join(", ")+" · Named members: "+(t.assignedMemberUids||[]).length+" · Assessors: "+(t.assignedTeacherUids||[]).length+" · Deadline: "+dateText(t.dueAt);
     taskBox.append(th,desc,assignees);
     const submissions=await getDocs(collection(db,"rehearsalProgrammes",p.id,"tasks",t.id,"submissions"));
     const membersById=new Map(activeMembers.map(m=>[m.id,m]));
@@ -148,6 +156,46 @@ async function loadLeaderProgrammes(){
    box.append(wrap);
   }
  }catch(error){box.textContent="Unable to load programmes: "+error.message;}
+}
+async function loadTeacherTasks(){
+ const box=$("teacherTasks");
+ try{
+  const pSnap=await getDocs(query(collection(db,"rehearsalProgrammes"),where("status","==","published")));
+  const assigned=[];
+  for(const p of pSnap.docs){
+   const tasksRef=collection(db,"rehearsalProgrammes",p.id,"tasks");
+   const snap=await getDocs(query(tasksRef,where("assignedTeacherUids","array-contains",currentUser.uid)));
+   for(const td of snap.docs)assigned.push({id:td.id,programmeId:p.id,programmeTitle:p.data().title,...td.data()});
+  }
+  if(!assigned.length){box.innerHTML='<div class="empty">No tasks have been assigned to you for assessment.</div>';return;}
+  box.innerHTML="";
+  for(const task of assigned){
+   const card=document.createElement("article");card.className="task";
+   const heading=document.createElement("h3");heading.textContent=task.title;
+   const context=document.createElement("p");context.textContent="Programme: "+task.programmeTitle+" · Deadline: "+dateText(task.dueAt);
+   card.append(heading,context);
+   const submissions=await getDocs(collection(db,"rehearsalProgrammes",task.programmeId,"tasks",task.id,"submissions"));
+   if(submissions.empty){const none=document.createElement("p");none.textContent="No member submissions yet.";card.append(none);}
+   for(const sd of submissions.docs){
+    const sub=sd.data();const row=document.createElement("div");row.className="task";
+    const name=document.createElement("strong");name.textContent=(sub.memberDisplayName||"JWT member")+" · "+sub.status;
+    const note=document.createElement("p");note.textContent="Submission: "+(sub.note||"No note")+(sub.feedback?" · Previous feedback: "+sub.feedback:"");
+    row.append(name,note);
+    if(["submitted","revision"].includes(sub.status)){
+     const feedback=document.createElement("textarea");feedback.className="feedback";feedback.placeholder="Feedback or correction required (optional)";
+     const actions=document.createElement("div");actions.className="task-actions";
+     for(const [outcome,label] of [["completed","Mark completed"],["revision","Request revision"]]){
+      const btn=document.createElement("button");btn.textContent=label;btn.className=outcome==="completed"?"primary":"";
+      btn.addEventListener("click",async()=>{btn.disabled=true;try{await assessTask({programmeId:task.programmeId,taskId:task.id,memberUid:sd.id,status:outcome,feedback:feedback.value.trim()});await loadTeacherTasks();}catch(e){alert(e.message||"Assessment failed.");btn.disabled=false;}});
+      actions.append(btn);
+     }
+     row.append(feedback,actions);
+    }
+    card.append(row);
+   }
+   box.append(card);
+  }
+ }catch(error){box.textContent="Unable to load teacher assessment tasks: "+error.message;}
 }
 async function loadMemberTasks(){
  const box=$("memberTasks");
@@ -208,7 +256,7 @@ onAuthStateChanged(auth,async user=>{
   if(role==="music_director"){
    $("leaderView").hidden=false;await loadLeaderSetup();renderDrafts();await loadLeaderProgrammes();
   }else{
-   $("memberView").hidden=false;await loadMemberTasks();
+   $("memberView").hidden=false;$("teacherView").hidden=false;await Promise.all([loadMemberTasks(),loadTeacherTasks()]);
   }
   document.body.classList.remove("jwt-auth-pending");
  }catch(error){alert(error.message||"JWT access could not be verified.");await signOut(auth);location.replace("login.html");}
