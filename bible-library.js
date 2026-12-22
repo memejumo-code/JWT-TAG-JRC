@@ -187,7 +187,7 @@ async function importZip(file) {
   $("readerPanel").hidden=false;
   populateBooks();
   populateChapters();
-  status("WEB installed offline · "+present+" books · "+totalVerses.toLocaleString()+" verses · SHA-256 verified.");
+  status("WEB installed offline · "+present+" books · "+totalVerses.toLocaleString()+" verses · SHA-256 recorded.");
   $("connectionStatus").textContent="WEB installed · offline ready";
   $("removeButton").disabled=false;
  } catch(error) {
