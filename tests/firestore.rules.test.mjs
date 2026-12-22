@@ -691,3 +691,77 @@ test("Music Director cannot assign more ministry leadership teams than the suppo
     ]
   }));
 });
+
+test("general rehearsal programme access is scoped to active members and assigned tasks", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users", "role-member"), {
+      displayName: "Vocalist", role: "member", status: "active", memberTypes: ["vocalist"]
+    });
+    await setDoc(doc(db, "users", "teacher-1"), {
+      displayName: "Teacher", role: "member", status: "active", memberTypes: []
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme-1"), {
+      title: "Sunday Preparation", status: "published"
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme-1", "tasks", "role-task"), {
+      title: "Prepare vocal harmony",
+      assignedRoles: ["vocalist"],
+      assignedMemberUids: [],
+      assignedTeacherUids: ["teacher-1"]
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme-1", "tasks", "named-task"), {
+      title: "Prepare keyboard intro",
+      assignedRoles: [],
+      assignedMemberUids: ["member-1"],
+      assignedTeacherUids: []
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme-1", "tasks", "private-task"), {
+      title: "Private assignment",
+      assignedRoles: [],
+      assignedMemberUids: ["member-2"],
+      assignedTeacherUids: []
+    });
+  });
+
+  const roleDb = testEnv.authenticatedContext("role-member").firestore();
+  const namedDb = testEnv.authenticatedContext("member-1").firestore();
+  const teacherDb = testEnv.authenticatedContext("teacher-1").firestore();
+  const outsiderDb = testEnv.authenticatedContext("super-1").firestore();
+
+  await assertSucceeds(getDoc(doc(roleDb, "rehearsalProgrammes", "programme-1")));
+  await assertSucceeds(getDoc(doc(roleDb, "rehearsalProgrammes", "programme-1", "tasks", "role-task")));
+  await assertFails(getDoc(doc(roleDb, "rehearsalProgrammes", "programme-1", "tasks", "named-task")));
+  await assertSucceeds(getDoc(doc(namedDb, "rehearsalProgrammes", "programme-1", "tasks", "named-task")));
+  await assertFails(getDoc(doc(namedDb, "rehearsalProgrammes", "programme-1", "tasks", "private-task")));
+  await assertSucceeds(getDoc(doc(teacherDb, "rehearsalProgrammes", "programme-1", "tasks", "role-task")));
+  await assertFails(getDoc(doc(outsiderDb, "rehearsalProgrammes", "programme-1", "tasks", "role-task")));
+});
+
+test("general rehearsal submissions are visible only to their owner, leadership and assigned assessors", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "rehearsalProgrammes", "programme-2"), {
+      title: "Choir Practice", status: "published"
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme-2", "tasks", "task-1"), {
+      title: "Harmony", assignedRoles: ["vocalist"],
+      assignedMemberUids: ["member-1"], assignedTeacherUids: ["teacher-1"]
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme-2", "tasks", "task-1", "submissions", "member-1"), {
+      memberUid: "member-1", status: "submitted"
+    });
+  });
+
+  const ownerDb = testEnv.authenticatedContext("member-1").firestore();
+  const teacherDb = testEnv.authenticatedContext("teacher-1").firestore();
+  const mdDb = testEnv.authenticatedContext("md-1").firestore();
+  const otherDb = testEnv.authenticatedContext("role-member").firestore();
+  const submission = db => doc(db, "rehearsalProgrammes", "programme-2", "tasks", "task-1", "submissions", "member-1");
+
+  await assertSucceeds(getDoc(submission(ownerDb)));
+  await assertSucceeds(getDoc(submission(teacherDb)));
+  await assertSucceeds(getDoc(submission(mdDb)));
+  await assertFails(getDoc(submission(otherDb)));
+  await assertFails(setDoc(submission(ownerDb), { status: "completed" }));
+});
