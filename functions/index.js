@@ -137,8 +137,10 @@ export const startPersonalPractice = onCall(
     if (!songId || !songTitle || !role) {
       throw new HttpsError("invalid-argument", "Select a song and an assigned practice role.");
     }
-    if (!Array.isArray(profile.memberTypes) || !profile.memberTypes.includes(role)) {
-      throw new HttpsError("permission-denied", "You can practise only a role assigned to your JWT account.");
+    const assignedPracticePart = String(profile.practicePart || "").trim();
+    const assignedMinistryRoles = Array.isArray(profile.memberTypes) ? profile.memberTypes : [];
+    if (assignedPracticePart !== role && !assignedMinistryRoles.includes(role)) {
+      throw new HttpsError("permission-denied", "You can practise only a role or practice part assigned to your JWT account.");
     }
 
     const songSnap = await db.collection("songs").doc(songId).get();
