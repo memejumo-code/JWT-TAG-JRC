@@ -624,6 +624,13 @@ header .topbar{padding:12px 16px;border:1px solid var(--line);border-radius:18px
  <label for="arrTempo">Target tempo (BPM)</label>
  <input id="arrTempo" type="number" min="30" max="300" placeholder="e.g. 96">
 
+ <div class="jwt-workshop" id="jwtArrangementWorkshop">
+  <div class="jwt-workshop-head"><div><span class="jwt-workshop-kicker">MUSIC DIRECTOR WORKSHOP</span><h3>Arrangement by song section</h3><p>Build the musical journey from the opening to the final hit. Each section can carry its own chords, dynamics, groove and instrument cues.</p></div><span class="jwt-workshop-mark">01 / FORM</span></div>
+  <div class="jwt-section-toolbar"><label for="jwtSectionPreset">Add a song section</label><select id="jwtSectionPreset"><option>Intro</option><option>Verse 1</option><option>Pre-Chorus</option><option>Chorus</option><option>Interlude</option><option>Verse 2</option><option>Bridge</option><option>Vamp</option><option>Final Chorus</option><option>Outro</option><option>Custom section</option></select><button type="button" class="primary action" id="jwtAddSection">＋ Add section</button></div>
+  <div id="jwtArrangementSections" class="jwt-arrangement-sections"><p class="empty">No sections added yet. Start with an Intro or Verse.</p></div>
+  <p class="muted status" id="jwtWorkshopStatus" aria-live="polite">Section details are saved with the arrangement on this device.</p>
+ </div>
+
  <label for="arrVocals">Vocal arrangement</label>
  <textarea id="arrVocals" placeholder="Lead vocal, harmonies, backing vocals, entrances and dynamics..."></textarea>
 
@@ -1265,12 +1272,51 @@ function clearArrangementForm(){
  $("arrLibrarySong").value="";
  $("arrSongReference").textContent="No library song loaded.";
 
+ jwtArrangementSections=[];
+ jwtRenderSections();
  $("arrMessage").textContent="";
 
  $("saveArrangement").textContent="Save Arrangement";
 
  $("cancelArrangement").classList.add("hidden");
 }
+
+/* JWT GOSPEL WORKSHOP — structured song-section composer */
+const jwtSectionDefaults={
+ "Intro":{purpose:"Establish the feel and lead into the first verse.",dynamics:"Build gently",groove:"Intro groove",chords:"",mdCue:"Watch MD for the entrance."},
+ "Verse 1":{purpose:"Support the lead vocal; leave space for the lyric.",dynamics:"Soft / restrained",groove:"Main groove",chords:"",mdCue:""},
+ "Pre-Chorus":{purpose:"Create lift and anticipation.",dynamics:"Build",groove:"Build groove",chords:"",mdCue:""},
+ "Chorus":{purpose:"Full, clear congregational section.",dynamics:"Full",groove:"Main chorus groove",chords:"",mdCue:""},
+ "Interlude":{purpose:"Instrumental transition.",dynamics:"Medium",groove:"Instrumental",chords:"",mdCue:""},
+ "Verse 2":{purpose:"Return to verse texture.",dynamics:"Medium",groove:"Verse groove",chords:"",mdCue:""},
+ "Bridge":{purpose:"Develop intensity and harmonic movement.",dynamics:"Build to peak",groove:"Bridge groove",chords:"",mdCue:""},
+ "Vamp":{purpose:"Repeat and extend under MD direction.",dynamics:"Flexible",groove:"Vamp",chords:"",mdCue:"Repeat until MD cue."},
+ "Final Chorus":{purpose:"Final full statement.",dynamics:"Strong / peak",groove:"Full groove",chords:"",mdCue:""},
+ "Outro":{purpose:"Controlled ending and final hit.",dynamics:"Resolve",groove:"Ending",chords:"",mdCue:"Watch MD for cutoff."}
+};
+let jwtArrangementSections=[];
+function jwtEsc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function jwtRenderSections(){
+ const host=$("jwtArrangementSections"); if(!host)return;
+ host.innerHTML="";
+ if(!jwtArrangementSections.length){host.innerHTML='<p class="empty">No sections added yet. Start with an Intro or Verse.</p>';return;}
+ jwtArrangementSections.forEach((s,i)=>{
+  const card=document.createElement("article");card.className="jwt-section-card";
+  card.innerHTML='<div class="jwt-section-card-head"><div><span class="jwt-section-number">SECTION '+String(i+1).padStart(2,"0")+'</span><input class="jwt-section-name" aria-label="Section name" value="'+jwtEsc(s.name)+'"></div><div class="jwt-section-order"><button type="button" data-move="-1" aria-label="Move section up">↑</button><button type="button" data-move="1" aria-label="Move section down">↓</button><button type="button" data-remove="1" aria-label="Remove section">×</button></div></div>'+
+  '<div class="jwt-section-fields"><label>Chord progression <input data-field="chords" placeholder="e.g. C | G/B | Am7 | Fmaj7" value="'+jwtEsc(s.chords)+'"></label><label>Feel / groove <input data-field="groove" placeholder="e.g. 6/8 gospel, broken feel, straight 4/4" value="'+jwtEsc(s.groove)+'"></label><label>Dynamics <select data-field="dynamics">'+["Very soft","Soft / restrained","Medium","Build","Build to peak","Full","Strong / peak","Drop / breakdown","Resolve","Flexible"].map(v=>'<option '+(s.dynamics===v?'selected':'')+'>'+v+'</option>').join("")+'</select></label><label>Musical direction <textarea data-field="purpose" rows="2" placeholder="What should the band play or avoid?">'+jwtEsc(s.purpose)+'</textarea></label><label>MD cues / transitions <textarea data-field="mdCue" rows="2" placeholder="Stops, pickups, modulation, repeat, cutoff, hand signals...">'+jwtEsc(s.mdCue)+'</textarea></label></div>';
+  card.querySelector(".jwt-section-name").addEventListener("input",e=>s.name=e.target.value);
+  card.querySelectorAll("[data-field]").forEach(el=>el.addEventListener("input",()=>s[el.dataset.field]=el.value));
+  card.querySelector("[data-remove]").addEventListener("click",()=>{jwtArrangementSections.splice(i,1);jwtRenderSections();});
+  card.querySelectorAll("[data-move]").forEach(btn=>btn.addEventListener("click",()=>{const next=i+Number(btn.dataset.move);if(next<0||next>=jwtArrangementSections.length)return;[jwtArrangementSections[i],jwtArrangementSections[next]]=[jwtArrangementSections[next],jwtArrangementSections[i]];jwtRenderSections();}));
+  host.append(card);
+ });
+}
+$("jwtAddSection").addEventListener("click",()=>{
+ const name=$("jwtSectionPreset").value;
+ const base=jwtSectionDefaults[name]||{purpose:"",dynamics:"Medium",groove:"",chords:"",mdCue:""};
+ jwtArrangementSections.push({name:name==="Custom section"?"Custom section":name,...base});
+ jwtRenderSections();
+});
 
 function saveArrangement(){
 
@@ -1296,6 +1342,7 @@ function saveArrangement(){
   bass:$("arrBass").value,
   drums:$("arrDrums").value,
   other:$("arrOther").value,
+  sections:jwtArrangementSections.map(s=>({...s})),
   librarySongId:$("arrSongId").value||null,
   librarySongTitle:$("arrSongTitle").value||null,
   updatedAt:new Date().toISOString()
@@ -1347,6 +1394,8 @@ function editArrangement(id){
  $("arrBass").value=item.bass||"";
  $("arrDrums").value=item.drums||"";
  $("arrOther").value=item.other||"";
+ jwtArrangementSections=Array.isArray(item.sections)?item.sections.map(s=>({...s})):[];
+ jwtRenderSections();
 
  refreshLibrarySongs();
  if($("arrSongId").value){
