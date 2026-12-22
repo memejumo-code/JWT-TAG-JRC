@@ -313,7 +313,7 @@ select.innerHTML='<option value="">'+(programmeSlidesMode?'Programme slide seque
 ordered.forEach((song,i)=>select.add(new Option(song.title||'Untitled song',String(i))));
 select.disabled=programmeSlidesMode;
 if(programmeSlidesMode){
-slides=programme.slides.map((item,index)=>({heading:String(item.title||item.heading||'WORSHIP'),lines:String(item.lines||'').split(/\\r?\\n/).map((text,lineIndex)=>({text,index:lineIndex})).filter(line=>line.text.trim())})).filter(item=>item.lines.length||item.heading);
+slides=programme.slides.map((item,index)=>({heading:String(item.title||item.heading||'WORSHIP'),lines:String(item.lines||'').split(/\r?\n/).map((text,lineIndex)=>({text,index:lineIndex})).filter(line=>line.text.trim())})).filter(item=>item.lines.length||item.heading);
 activeSong={title:activeProgrammeTitle||'JWT Worship Programme'};slideIndex=0;updateProgrammeProgress();send();
 }else if(ordered.length){select.disabled=false;select.value='0';chooseSong();}
 else{activeSong=null;slides=[];slideIndex=0;send();}
@@ -352,7 +352,7 @@ fontSize:Number($('fontSize')?.value||48),theme:localStorage.getItem('jwt_theme'
 blank:document.body.classList.contains('blank'),preset:selectedPreset,mediaId:selectedMediaId,
 dim:Number($('dim')?.value||35),brightness:Number($('brightness')?.value||100),
 loop:videoLoop,muted:videoMuted,backgroundOnly,hiddenControls,
-programmeProgress:activeProgrammeSongs.length?((Number($('songSelect').value)+1)/activeProgrammeSongs.length)*100:0};
+programmeProgress:programmeSlidesMode?(slides.length?((slideIndex+1)/slides.length)*100:0):(activeProgrammeSongs.length?((Number($('songSelect').value)+1)/activeProgrammeSongs.length)*100:0)};
 }
 function send(){const data=payload();if(channel)channel.postMessage(data);if(screenMode)draw(data);
 if(!screenMode&&$('slideStatus'))$('slideStatus').textContent=data.ready?'Slide '+(slideIndex+1)+' of '+slides.length+' · '+data.section:'No slide selected.';}
