@@ -617,6 +617,12 @@ export const manageJwtTeacher = onCall(
           createdBy: actorUid
         });
       }
+      tx.set(publicTeacherRef, {
+        uid: targetUid,
+        displayName: String(target.displayName || "").slice(0, 80),
+        isTeacher: resultingStatus === "active",
+        updatedAt: now
+      });
       tx.create(historyRef, {
         teacherUid: targetUid,
         actorUid,
