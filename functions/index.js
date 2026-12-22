@@ -883,6 +883,16 @@ export const setGeneralRehearsalTaskProgress = onCall(
         awardJwtPointsInTransaction(tx, uid, "task_submitted_" + programmeId + "_" + taskId, 5, "rehearsal_task_submitted", { programmeId, taskId });
       }
       tx.set(submissionRef, data, { merge: true });
+      if (status === "submitted") {
+        for (const teacherUid of (Array.isArray(task.assignedTeacherUids) ? task.assignedTeacherUids : [])) {
+          tx.create(notificationRef(teacherUid), buildNotification(
+            "Rehearsal work submitted",
+            String(profile.displayName || "A JWT member") + " submitted: " + String(task.title || "Assigned task"),
+            "rehearsal_submission",
+            { programmeId, taskId }
+          ));
+        }
+      }
       tx.create(db.collection("memberActivity").doc(uid).collection("events").doc(randomUUID()), {
         eventType: status === "submitted"
           ? "general_rehearsal_task_submitted"
@@ -969,6 +979,14 @@ export const assessGeneralRehearsalTask = onCall(
       if (status === "completed") {
         awardJwtPointsInTransaction(tx, memberUid, "task_completed_" + programmeId + "_" + taskId, 10, "rehearsal_task_completed", { programmeId, taskId, rating });
       }
+      tx.create(notificationRef(memberUid), buildNotification(
+        status === "completed" ? "Rehearsal task completed" : "Rehearsal task needs revision",
+        status === "completed"
+          ? "Your task was assessed as completed. Rating: " + rating + "/5."
+          : "Your assessor requested a revision. Open the rehearsal programme to review feedback.",
+        status === "completed" ? "assessment_completed" : "assessment_revision",
+        { programmeId, taskId }
+      ));
       tx.create(db.collection("memberActivity").doc(memberUid).collection("events").doc(randomUUID()), {
         eventType: status === "completed" ? "general_rehearsal_task_completed" : "general_rehearsal_task_revision_requested",
         actorUid: uid,
