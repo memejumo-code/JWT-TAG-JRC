@@ -646,6 +646,7 @@ export const setGeneralRehearsalTaskProgress = onCall(
       }
       const data = {
         memberUid: uid,
+        memberDisplayName: String(profile.displayName || request.auth.token?.name || "JWT member").slice(0, 80),
         status,
         note,
         updatedAt: FieldValue.serverTimestamp()
