@@ -107,6 +107,37 @@ body[data-jwt-theme="forest"] nav{background:#081a12d9;border-color:#c5d9a855;ba
 body[data-jwt-theme="forest"] #jwtThemeToggle{background:#14291ee8;border-color:#c5d9a866}
 @keyframes jwtMistDrift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){body[data-jwt-theme="forest"] .home-intro:before{animation:none}}
+/* HOME DASHBOARD — editorial information arrangement */
+#home.home-dashboard .home-intro{min-height:340px;padding:clamp(28px,5vw,58px);border-radius:30px}
+#home.home-dashboard .home-section-heading{margin-top:8px;margin-bottom:18px}
+#home.home-dashboard .home-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}
+#home.home-dashboard .home-tile{grid-column:span 4;min-height:218px;padding:21px 20px;border-radius:23px;justify-content:flex-start}
+#home.home-dashboard .home-tile:nth-child(1){grid-column:span 5;min-height:245px}
+#home.home-dashboard .home-tile:nth-child(2){grid-column:span 7;min-height:245px}
+#home.home-dashboard .home-tile:nth-child(3){grid-column:span 4}
+#home.home-dashboard .home-tile:nth-child(4){grid-column:span 4}
+#home.home-dashboard .home-tile:nth-child(5){grid-column:span 4}
+#home.home-dashboard .home-tile .tile-icon{width:48px;height:48px;border-radius:16px;font-size:23px;margin-bottom:22px}
+#home.home-dashboard .home-tile strong{font-size:19px;letter-spacing:-.25px}
+#home.home-dashboard .home-tile small{max-width:32ch;font-size:12px;line-height:1.6}
+#home.home-dashboard .home-tile .tile-open{margin-top:auto;padding-top:20px}
+#home.home-dashboard .home-footer-note{margin-top:22px;backdrop-filter:blur(14px)}
+@media(max-width:760px){
+ #home.home-dashboard .home-intro{min-height:285px;padding:27px 22px}
+ #home.home-dashboard .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #home.home-dashboard .home-tile,#home.home-dashboard .home-tile:nth-child(n){grid-column:span 1;min-height:190px;padding:16px 14px;border-radius:19px}
+ #home.home-dashboard .home-tile:nth-child(2),#home.home-dashboard .home-tile:nth-child(4){grid-column:span 1}
+ #home.home-dashboard .home-tile strong{font-size:16px}
+ #home.home-dashboard .home-tile .tile-icon{width:42px;height:42px;margin-bottom:15px}
+}
+@media(max-width:380px){#home.home-dashboard .home-grid{grid-template-columns:1fr}#home.home-dashboard .home-tile,#home.home-dashboard .home-tile:nth-child(n){min-height:160px}}
+/* Forest Mist gets a restrained blue haze, not a blue wash */
+body[data-jwt-theme="forest"]{background:radial-gradient(ellipse at 84% 10%,#91b9d52b 0,transparent 18%),radial-gradient(ellipse at 12% 42%,#83a9c51b 0,transparent 24%),radial-gradient(ellipse at 76% 12%,#a7c99b30 0,transparent 22%),radial-gradient(ellipse at 22% 65%,#477b5930 0,transparent 35%),linear-gradient(145deg,#071710 0%,#183b29 48%,#091a13 100%)}
+body[data-jwt-theme="forest"] #home:before{background:radial-gradient(ellipse at 78% 13%,#a9cce42b 0,transparent 19%),radial-gradient(ellipse at 68% 12%,#d4e5bd24 0,transparent 24%),radial-gradient(ellipse at 35% 55%,#a8cba51c 0,transparent 35%),linear-gradient(180deg,transparent,#0b1d13aa)}
+body[data-jwt-theme="forest"] .home-intro{background:linear-gradient(112deg,#10291fe8 0%,#173c2acb 48%,#253f4bb0 100%)}
+body[data-jwt-theme="forest"] .home-tile{background:linear-gradient(145deg,#ffffff20,#a7c8dc0b 48%,#071b1180),linear-gradient(145deg,#244632d1,#11271dd9)}
+body[data-jwt-theme="forest"] .home-tile:nth-child(2){background:linear-gradient(145deg,#b7d3e01b,#ffffff0b 48%,#071b1180),linear-gradient(145deg,#29443dcf,#11271dd9)}
+
 \n
 </style><link rel="stylesheet" href="assets/css/jwt-cover-flow.css"></head><body class="jwt-auth-pending">
 <div id="jwtAccountBar"><span id="jwtAccountLabel">Verifying JWT access…</span><button id="jwtSignOut" type="button">Sign out</button></div><div id="jwtThemeDock"><button id="jwtThemeToggle" type="button" aria-expanded="false" aria-controls="jwtThemePanel">◐ Appearance</button><div id="jwtThemePanel" role="group" aria-label="Choose JWT theme"><strong>Make JWT yours</strong><div class="jwt-theme-options"><button class="jwt-theme-choice" data-theme="emerald" aria-pressed="true"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#1b4936,#e4c477)"></i>Emerald Glass</button><button class="jwt-theme-choice" data-theme="ocean" aria-pressed="false"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#174b70,#75d4df)"></i>Ocean Blue</button><button class="jwt-theme-choice" data-theme="violet" aria-pressed="false"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#49316e,#d7a8ff)"></i>Royal Violet</button><button class="jwt-theme-choice" data-theme="sunset" aria-pressed="false"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#743b2d,#ffbd78)"></i>Sunset Ember</button><button class="jwt-theme-choice" data-theme="rose" aria-pressed="false"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#713b58,#f3a9c6)"></i>Rose Quartz</button><button class="jwt-theme-choice" data-theme="mono" aria-pressed="false"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#34383b,#f0f0ed)"></i>Mono Studio</button><button class="jwt-theme-choice" data-theme="forest" aria-pressed="false"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#123b2b,#a8c79b)"></i>Forest Mist</button><button class="jwt-theme-choice" data-theme="golden" aria-pressed="false"><i class="jwt-theme-swatch" style="background:linear-gradient(135deg,#b86b3d,#f6d58b)"></i>Golden Hour</button></div><small>Your theme is saved on this device and applies throughout the JWT home experience.</small></div></div><header><div class="brand">JWT</div><div class="full">JERUSALEM WORSHIP TEAM</div><div class="tagline">Worship in Spirit and Truth</div></header><main>
