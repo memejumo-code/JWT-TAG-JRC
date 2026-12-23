@@ -136,6 +136,7 @@ body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #
 </div>
 <div class="actions">
 <button id="jwtCloudSync" type="button">Upload local songs to cloud</button>
+<button id="jwtSongConflictExport" type="button">Export sync conflicts</button>
 <button class="primary" id="export">Export Library JSON</button>
 <button id="import">Import Library JSON</button>
 <input id="file" type="file" accept=".json,application/json" hidden>
@@ -361,6 +362,8 @@ stop.addEventListener('click',stopMelodyPlayback);
 }
 
 let editId=null;
+let editBaseVersion=null;
+let editBaseKnown=false;
 let current=null;
 let editingChordIndex=null;
 let previewReturnPage='editor';
@@ -635,6 +638,7 @@ showLibraryCoverSong(filtered.length?filtered[Math.min(libraryCoverFlow.getIndex
 $('libraryListMode').addEventListener('click',()=>setLibraryView('list'));
 $('libraryCoverMode').addEventListener('click',()=>setLibraryView('coverflow'));
 window.jwtLibraryGetLocalSongs=()=>JSON.parse(JSON.stringify(songs));
+window.jwtSongTimestampMillis=value=>{if(!value)return null;if(typeof value.toMillis==='function')return value.toMillis();const seconds=Number(value.seconds??value._seconds);const nanos=Number(value.nanoseconds??value._nanoseconds??0);return Number.isFinite(seconds)?seconds*1000+nanos/1e6:null;};
 window.jwtLibraryMergeCloud=cloudSongs=>{
 const byId=new Map();
 (cloudSongs||[]).forEach(song=>byId.set(String(song.id),song));
@@ -668,6 +672,8 @@ window.jwtLibrarySetCloudReady=ready=>{$('jwtCloudSync').disabled=!ready||!!wind
 function fresh(){
 resetChordEdit();
 editId=null;
+editBaseVersion=null;
+editBaseKnown=false;
 chords=[];
 melodyGuide=null;
 practiceParts={};
@@ -695,6 +701,8 @@ const song=songs.find(item=>String(item.id)===String(id));
 if(!song)return;
 resetChordEdit();
 editId=song.id;
+editBaseVersion=window.jwtSongTimestampMillis?.(song.updatedAt) ?? null;
+editBaseKnown=editBaseVersion!==null;
 chords=JSON.parse(JSON.stringify(song.chords||[]));
 practiceParts=JSON.parse(JSON.stringify(song.parts||{}));
 $('practicePartRole').value=Object.keys(practiceParts)[0]||'lead';
@@ -852,7 +860,7 @@ songs.push(song);
 }
 saveData();
 list();
-window.jwtLibrarySyncSongToCloud?.(song);
+window.jwtLibrarySyncSongToCloud?.(song, editId!==null ? {exists:true,known:editBaseKnown,updatedAtMillis:editBaseVersion} : {exists:false,known:true,updatedAtMillis:null});
 resetChordEdit();
 alert('Song saved locally. Cloud synchronisation will be attempted automatically.');
 page('library');
@@ -1112,62 +1120,69 @@ function writeOutbox(items) {
   localStorage.setItem(key, JSON.stringify(items));
 }
 
-function queueSong(song) {
-  const items = readOutbox().filter(item => String(item.id) !== String(song.id));
-  items.push({ ...song, _queuedAt: new Date().toISOString() });
+function queueSong(song, baseline = { exists:false, known:true, updatedAtMillis:null }) {
+  const items=readOutbox().filter(item=>String(item.id)!==String(song.id));
+  items.push({...song,_baseExists:baseline.exists===true,_baseKnown:baseline.known===true,
+    _baseUpdatedAtMillis:Number.isFinite(baseline.updatedAtMillis)?baseline.updatedAtMillis:null,_queuedAt:new Date().toISOString()});
   writeOutbox(items);
 }
-
-async function flushSongOutbox() {
-  if (syncRunning || !navigator.onLine || !currentUser || !isAdmin) return;
-  const pending = readOutbox();
-  if (!pending.length) return;
-  syncRunning = true;
-  let synced = 0;
-  const remaining = [];
-  try {
-    for (const song of pending) {
-      try {
-        const payload = { ...song };
-        delete payload.id;
-        delete payload._queuedAt;
-        payload.status = payload.status || "approved";
-        payload.createdBy = payload.createdBy || currentUser.uid;
-        payload.updatedAt = serverTimestamp();
-        const songRef = doc(db, "songs", String(song.id));
-        const existing = await getDocFromServer(songRef);
-        const auditRef = doc(collection(db, "auditLogs"));
-        const action = existing.exists() ? "SONG_UPDATED" : "SONG_CREATED";
-        payload.auditId = auditRef.id;
-        const batch = writeBatch(db);
-        batch.set(auditRef, {
-          actorUid: currentUser.uid,
-          action,
-          target: "songs/" + String(song.id),
-          details: { title: payload.title || "" },
-          createdAt: serverTimestamp()
-        });
-        batch.set(songRef, payload, { merge: true });
-        await batch.commit();
-        synced++;
-      } catch (error) {
-        console.warn("JWT queued song sync remains pending:", error);
-        remaining.push(song);
-      }
-    }
-    writeOutbox(remaining);
-    syncStatusUntil = Date.now() + 15000;
-    cloudStatus(remaining.length
-      ? synced + " song(s) synchronised; " + remaining.length + " remain queued until connection is restored."
-      : synced + " queued song(s) synchronised with the cloud.");
-  } finally {
-    syncRunning = false;
-  }
+function readSongConflicts(){
+  const key=outboxKey()?outboxKey()+"_conflicts":null;if(!key)return [];
+  try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch(_){return [];}
 }
-
-window.jwtLibrarySyncSongToCloud = async song => {
+function writeSongConflicts(items){
+  const key=outboxKey();if(!key)throw new Error("Cannot save conflicts without an authenticated account.");
+  localStorage.setItem(key+"_conflicts",JSON.stringify(items));
+}
+window.jwtLibraryGetSongSyncConflicts=readSongConflicts;
+window.jwtLibraryExportSongSyncConflicts=()=>{
+  const conflicts=readSongConflicts();if(!conflicts.length){cloudStatus("There are no unresolved song conflicts.");return;}
+  const blob=new Blob([JSON.stringify({format:"JWT-Song-Sync-Conflicts",version:1,exportedAt:new Date().toISOString(),conflicts},null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="JWT-Song-Sync-Conflicts.json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+async function flushSongOutbox(){
+  if(syncRunning||!navigator.onLine||!currentUser||!isAdmin)return;
+  const pending=readOutbox();if(!pending.length)return;syncRunning=true;
+  let synced=0,conflictCount=0;const remaining=[],conflicts=readSongConflicts();
+  try{
+    for(const song of pending){
+      if(song._conflict===true){remaining.push(song);conflictCount++;continue;}
+      try{
+        const payload={...song};delete payload.id;delete payload._queuedAt;delete payload._baseExists;
+        delete payload._baseKnown;delete payload._baseUpdatedAtMillis;delete payload._conflict;
+        payload.status=payload.status||"approved";payload.createdBy=payload.createdBy||currentUser.uid;payload.updatedAt=serverTimestamp();
+        const songRef=doc(db,"songs",String(song.id)),existing=await getDocFromServer(songRef),existsNow=existing.exists();
+        const serverMillis=existsNow?window.jwtSongTimestampMillis?.(existing.data()?.updatedAt):null;
+        const matches=song._baseExists===true
+          ? song._baseKnown===true&&serverMillis!==null&&serverMillis===song._baseUpdatedAtMillis
+          : !existsNow;
+        if(!matches){
+          const conflict={...song,_conflict:true,_conflictDetectedAt:new Date().toISOString(),
+            _conflictReason:song._baseKnown!==true?"No trustworthy server baseline was captured when editing began."
+              :!existsNow&&song._baseExists===true?"Cloud song was deleted after this offline edit began."
+              :!song._baseExists&&existsNow?"A cloud song with this ID was created after this local song was drafted."
+              :"Cloud song changed after this offline edit began.",_serverUpdatedAtMillis:serverMillis};
+          const index=conflicts.findIndex(item=>String(item.id)===String(song.id));
+          if(index>=0)conflicts[index]=conflict;else conflicts.push(conflict);
+          conflictCount++;continue;
+        }
+        const auditRef=doc(collection(db,"auditLogs")),action=existsNow?"SONG_UPDATED":"SONG_CREATED";
+        payload.auditId=auditRef.id;const batch=writeBatch(db);
+        batch.set(auditRef,{actorUid:currentUser.uid,action,target:"songs/"+String(song.id),
+          details:{title:payload.title||"",source:"offline-conflict-checked-sync"},createdAt:serverTimestamp()});
+        batch.set(songRef,payload,{merge:true});await batch.commit();synced++;
+      }catch(error){console.warn("JWT queued song sync remains pending:",error);remaining.push(song);}
+    }
+    writeOutbox(remaining);writeSongConflicts(conflicts);syncStatusUntil=Date.now()+15000;
+    cloudStatus(conflictCount?synced+" song(s) synchronised; "+conflictCount+" conflict(s) preserved locally. Export the conflict file for review."
+      :remaining.length?synced+" song(s) synchronised; "+remaining.length+" remain queued."
+      :synced+" queued song(s) synchronised with the cloud.");
+  }finally{syncRunning=false;}
+}
+window.jwtLibrarySyncSongToCloud = async (song, baseline) => {
   if (!song || song.id === undefined || song.id === null) return;
-  queueSong(song);
+  queueSong(song, baseline);
   if (!currentUser || !isAdmin) {
     cloudStatus("Song saved on this device. Cloud sync will run when the Music Director is online.");
     return;
@@ -1185,6 +1200,8 @@ document.getElementById("jwtSignOut").addEventListener("click", async () => {
   await signOut(auth);
   window.location.replace("../login.html");
 });
+
+document.getElementById("jwtSongConflictExport")?.addEventListener("click", () => window.jwtLibraryExportSongSyncConflicts?.());
 
 cloudButton.addEventListener("click", async () => {
   if (!currentUser || !isAdmin) {
