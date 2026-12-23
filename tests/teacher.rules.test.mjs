@@ -21,7 +21,7 @@ beforeEach(async () => {
     const db = context.firestore();
     for (const [uid, role] of [
       ["md", "music_director"], ["teacher", "member"],
-      ["suspended", "member"], ["student", "member"], ["admin", "admin"]
+      ["suspended", "member"], ["student", "member"], ["outsider", "member"], ["admin", "admin"]
     ]) {
       await setDoc(doc(db, "users", uid), { role, status: "active", memberTypes: [] });
     }
@@ -44,10 +44,16 @@ beforeEach(async () => {
     });
     await setDoc(doc(db, "rehearsalProgrammes", "programme"), { status: "published" });
     await setDoc(doc(db, "rehearsalProgrammes", "programme", "tasks", "task"), {
-      assignedTeacherUids: ["teacher", "suspended"], assignedMemberUids: [], assignedRoles: []
+      assignedTeacherUids: ["teacher", "suspended"], assignedMemberUids: ["student"], assignedRoles: []
     });
     await setDoc(doc(db, "rehearsalProgrammes", "programme", "tasks", "task", "submissions", "student"), {
       memberUid: "student", status: "completed"
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme", "tasks", "task", "submissions", "outsider"), {
+      memberUid: "outsider", status: "completed"
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", "programme", "tasks", "task", "submissions", "outsider", "assessmentHistory", "assessment-2"), {
+      assessorUid: "teacher", status: "completed"
     });
     await setDoc(doc(db, "rehearsalProgrammes", "programme", "tasks", "task", "submissions", "student", "assessmentHistory", "assessment-1"), {
       assessorUid: "teacher", status: "completed"
@@ -78,6 +84,8 @@ test("only actively appointed assigned teachers can read assigned tasks and asse
   await assertSucceeds(getDoc(doc(activeDb, ...taskPath)));
   await assertSucceeds(getDoc(doc(activeDb, ...submissionPath)));
   await assertSucceeds(getDoc(doc(activeDb, ...submissionPath, "assessmentHistory", "assessment-1")));
+  await assertFails(getDoc(doc(activeDb, ...taskPath, "submissions", "outsider")));
+  await assertFails(getDoc(doc(activeDb, ...taskPath, "submissions", "outsider", "assessmentHistory", "assessment-2")));
   await assertFails(getDoc(doc(suspendedDb, ...taskPath)));
   await assertFails(getDoc(doc(suspendedDb, ...submissionPath)));
   await assertFails(getDoc(doc(suspendedDb, ...submissionPath, "assessmentHistory", "assessment-1")));
