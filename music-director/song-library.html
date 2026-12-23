@@ -1077,7 +1077,10 @@ let isAdmin = false;
 let unsubscribeSongs = null;
 let migrationInProgress = false;
 let syncStatusUntil = 0;
-const OUTBOX_KEY = "jwt_song_sync_outbox_v1";
+// Keep pending writes isolated by authenticated account. Never replay another account's queue.
+const outboxKey = () => currentUser
+  ? "jwt_song_sync_outbox_v2_" + currentUser.uid
+  : null;
 let syncRunning = false;
 
 window.jwtLibraryWriteSongLock=async(songId,locked,reason)=>{
@@ -1091,8 +1094,10 @@ window.jwtLibraryWriteSongLock=async(songId,locked,reason)=>{
 let unsubscribeSongLocks=null;
 
 function readOutbox() {
+  const key = outboxKey();
+  if (!key) return [];
   try {
-    const value = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]");
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(value) ? value : [];
   } catch (_) {
     return [];
@@ -1100,7 +1105,9 @@ function readOutbox() {
 }
 
 function writeOutbox(items) {
-  localStorage.setItem(OUTBOX_KEY, JSON.stringify(items));
+  const key = outboxKey();
+  if (!key) throw new Error("Cannot write the song sync queue without an authenticated account.");
+  localStorage.setItem(key, JSON.stringify(items));
 }
 
 function queueSong(song) {
