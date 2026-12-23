@@ -180,14 +180,21 @@ export const finishPersonalPractice = onCall(
       .collection("sessions").doc(sessionId);
     let durationSeconds = 0;
     let completedSession = null;
+    let alreadyCompleted = false;
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(sessionRef);
       if (!snap.exists || snap.data()?.memberUid !== uid) {
         throw new HttpsError("not-found", "Practice session not found.");
       }
       const data = snap.data();
+      if (data.status === "completed") {
+        durationSeconds = Number(data.durationSeconds) || 0;
+        completedSession = { songId: data.songId, songTitle: data.songTitle, role: data.role };
+        alreadyCompleted = true;
+        return;
+      }
       if (data.status !== "in_progress" || !data.startedAt) {
-        throw new HttpsError("failed-precondition", "This practice session is already finished.");
+        throw new HttpsError("failed-precondition", "This practice session cannot be completed.");
       }
       durationSeconds = Math.max(0, Math.floor((Date.now() - data.startedAt.toMillis()) / 1000));
       completedSession = { songId: data.songId, songTitle: data.songTitle, role: data.role };
@@ -214,6 +221,9 @@ export const finishPersonalPractice = onCall(
         }
       );
     });
+    if (alreadyCompleted) {
+      return { completed: true, durationSeconds, pointsAwarded: 0, notified: 0 };
+    }
 
     // Notify the Music Director and only teachers assigned to this member
     // through a published rehearsal task. Notification content is summary-only.
@@ -232,9 +242,12 @@ export const finishPersonalPractice = onCall(
         const task = taskDoc.data();
         const directlyAssigned = Array.isArray(task.assignedMemberUids)
           && task.assignedMemberUids.includes(uid);
+        const memberRoles = [
+          ...(Array.isArray(memberProfile.memberTypes) ? memberProfile.memberTypes : []),
+          String(memberProfile.practicePart || "").trim()
+        ].filter(Boolean);
         const roleAssigned = Array.isArray(task.assignedRoles)
-          && Array.isArray(memberProfile.memberTypes)
-          && task.assignedRoles.some(role => memberProfile.memberTypes.includes(role));
+          && task.assignedRoles.some(role => memberRoles.includes(role));
         if (!directlyAssigned && !roleAssigned) continue;
         (Array.isArray(task.assignedTeacherUids) ? task.assignedTeacherUids : [])
           .forEach(teacherUid => assignedTeacherUids.add(teacherUid));
@@ -1010,7 +1023,11 @@ export const getPracticeActivitySummary = onCall(
           const roles = Array.isArray(task.assignedRoles) ? task.assignedRoles : [];
           if (roles.length) {
             for (const [memberUid, member] of activeProfiles.entries()) {
-              if (Array.isArray(member.memberTypes) && roles.some(role => member.memberTypes.includes(role))) assigned.add(memberUid);
+              const memberRoles = [
+                ...(Array.isArray(member.memberTypes) ? member.memberTypes : []),
+                String(member.practicePart || "").trim()
+              ].filter(Boolean);
+              if (roles.some(role => memberRoles.includes(role))) assigned.add(memberUid);
             }
           }
         }
