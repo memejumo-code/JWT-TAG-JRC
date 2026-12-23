@@ -94,6 +94,9 @@ test("voice recording files cannot be overwritten or accessed by unauthenticated
   await assertSucceeds(uploadBytes(file, new Uint8Array([1, 2]), { contentType: "audio/ogg" }));
   await assertFails(uploadBytes(file, new Uint8Array([3, 4]), { contentType: "audio/ogg" }));
 
+  const otherMemberStorage = testEnv.authenticatedContext("member-2").storage();
+  await assertFails(deleteObject(ref(otherMemberStorage, "personalVoiceRecordings/member-1/take-2.ogg")));
+
   const unauthenticatedStorage = testEnv.unauthenticatedContext().storage();
   await assertFails(getBytes(ref(unauthenticatedStorage, "personalVoiceRecordings/member-1/take-2.ogg")));
 });
