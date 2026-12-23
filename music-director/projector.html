@@ -288,11 +288,17 @@ merged.push(song);
 }
 return merged;
 }
+function isCurrentApprovedProgramme(programme){
+if(!programme||programme.status!=='approved'||!programme.id||!programme.publishedByUid)return false;
+const publishedAt=Number(programme.publishedAt),expiresAt=Number(programme.expiresAt);
+const maxLifetime=12*60*60*1000;
+return Number.isFinite(publishedAt)&&Number.isFinite(expiresAt)&&publishedAt>0&&publishedAt<=Date.now()+60*1000&&expiresAt>Date.now()&&expiresAt>publishedAt&&expiresAt-publishedAt<=maxLifetime;
+}
 function loadSongs(){
 const modernSongs=readLocalArray('jwt02_songs');
 const legacySongs=readLocalArray('jwt_songs_v1');
 songs=mergeSongLibraries(modernSongs,legacySongs);
-const programmes=readLocalArray('jwt02_programmes').filter(p=>p&&p.status==='approved');
+const programmes=readLocalArray('jwt02_programmes').filter(isCurrentApprovedProgramme);
 const programmeSelect=$('programmeSelect'),previousProgramme=programmeSelect.value;
 programmeSelect.innerHTML='<option value="">Choose an approved programme…</option>';
 programmes.forEach(p=>programmeSelect.add(new Option((p.date?p.date+' — ':'')+(p.title||'Untitled programme'),p.id)));
@@ -303,7 +309,7 @@ $('status').textContent=songs.length+' song(s) found · '+programmes.length+' ap
 function populateProgrammeSongs(){
 const programmeId=$('programmeSelect').value;
 const programmes=readLocalArray('jwt02_programmes');
-const programme=programmes.find(p=>p.id===programmeId&&p.status==='approved');
+const programme=programmes.find(p=>p.id===programmeId&&isCurrentApprovedProgramme(p));
 const ordered=programme?programme.songIds.map(id=>songs.find(song=>String(song.id)===String(id))).filter(Boolean):songs;
 activeProgrammeSongs=ordered;
 activeProgrammeTitle=programme?.title||'';
