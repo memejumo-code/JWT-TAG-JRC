@@ -233,7 +233,7 @@ currentServerProgrammeId=result.data.programmeId;
 activeProgrammeTitle=String(result.data.title||"JWT Service");
 slides=(Array.isArray(result.data.slides)?result.data.slides:[]).map(item=>({
 heading:String(item.title||"WORSHIP"),
-lines:String(item.lines||"").split(/\\r?\\n/).map((text,index)=>({text,index})).filter(line=>line.text.trim())
+lines:String(item.lines||"").split(/\r?\n/).map((text,index)=>({text,index})).filter(line=>line.text.trim())
 })).filter(item=>item.lines.length||item.heading);
 programmeSlidesMode=true;activeProgrammeSongs=[];activeSong={title:activeProgrammeTitle};slideIndex=0;
 $("programmeSelect").value="";$("songSelect").innerHTML='<option value="">Secure server programme loaded</option>';$("songSelect").disabled=true;
