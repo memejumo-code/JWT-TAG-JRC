@@ -3,6 +3,7 @@
 // and Firestore Security Rules. Never place service-account credentials here.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 import {
   getAuth,
   GoogleAuthProvider
@@ -24,6 +25,13 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
+
+// Firebase App Check: reCAPTCHA Enterprise site key for JWT Hosting domains.
+export const appCheck = initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider("6Lf-8U4uAAAAABhm6lGPBH4gjJCk9GA3VdorKTUk"),
+  isTokenAutoRefreshEnabled: true
+});
+
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
