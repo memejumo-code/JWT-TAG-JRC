@@ -539,18 +539,17 @@ export const getProjectorProgramme = onCall(
         sessionSnap.data().expiresAt.toMillis() <= Date.now()) {
       throw new HttpsError("permission-denied", "This projector session is not active for your device.");
     }
-    const snap = await db.collection("projectorProgrammes")
-      .where("sessionId", "==", sessionId)
-      .where("status", "==", "published")
-      .limit(10).get();
-    const current = snap.docs
-      .filter(docSnap => docSnap.data()?.expiresAt?.toMillis?.() > Date.now())
-      .sort((a, b) => (b.data()?.publishedAt?.toMillis?.() || 0) - (a.data()?.publishedAt?.toMillis?.() || 0))[0];
-    if (!current) return { found: false };
-    const data = current.data();
+    const programmeId = String(sessionSnap.data()?.currentProgrammeId || "");
+    if (!programmeId) return { found: false };
+    const programmeSnap = await db.collection("projectorProgrammes").doc(programmeId).get();
+    if (!programmeSnap.exists) return { found: false };
+    const data = programmeSnap.data();
+    if (data.sessionId !== sessionId || data.projectorUid !== projectorUid ||
+        data.status !== "published" || !data.expiresAt ||
+        data.expiresAt.toMillis() <= Date.now()) return { found: false };
     return {
       found: true,
-      programmeId: current.id,
+      programmeId: programmeSnap.id,
       title: data.title,
       slides: data.slides,
       expiresAt: data.expiresAt.toMillis()
