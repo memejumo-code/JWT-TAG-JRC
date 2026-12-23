@@ -453,6 +453,99 @@ export const sendProjectorCommand = onCall(
 );
 
 /**
+ * Publish an approved projector programme through a trusted server write.
+ * Only the Music Director who owns the active paired session may publish.
+ */
+export const publishProjectorProgramme = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const mdUid = requireAuth(request);
+    await requireMusicDirector(mdUid);
+    const sessionId = String(request.data?.sessionId || "").trim();
+    const title = String(request.data?.title || "").trim().slice(0, 160);
+    const rawSlides = request.data?.slides;
+    if (!sessionId || !title || !Array.isArray(rawSlides) || rawSlides.length < 1 || rawSlides.length > 100) {
+      throw new HttpsError("invalid-argument", "Provide an active projector session, title and 1–100 slides.");
+    }
+    const slides = rawSlides.map((slide, index) => {
+      const heading = String(slide?.title || "").trim().slice(0, 160);
+      const lines = String(slide?.lines || "").slice(0, 5000);
+      const align = ["center", "left", "right"].includes(slide?.align) ? slide.align : "center";
+      const style = ["emerald", "midnight", "warm"].includes(slide?.style) ? slide.style : "emerald";
+      if (!heading && !lines.trim()) {
+        throw new HttpsError("invalid-argument", "Slide " + (index + 1) + " is empty.");
+      }
+      return { title: heading, lines, align, style, order: index };
+    });
+    const sessionRef = db.collection("projectorSessions").doc(sessionId);
+    const programmeRef = db.collection("projectorProgrammes").doc(randomUUID());
+    const publishedAt = Date.now();
+    const expiresAt = publishedAt + 12 * 60 * 60 * 1000;
+    let projectorUid = "";
+    await db.runTransaction(async (tx) => {
+      const sessionSnap = await tx.get(sessionRef);
+      if (!sessionSnap.exists) {
+        throw new HttpsError("not-found", "Projector session not found.");
+      }
+      const session = sessionSnap.data();
+      if (session.status !== "active" || session.mdUid !== mdUid || !session.expiresAt || session.expiresAt.toMillis() <= publishedAt) {
+        throw new HttpsError("permission-denied", "An active projector session controlled by your account is required.");
+      }
+      projectorUid = session.projectorUid;
+      tx.create(programmeRef, {
+        title, slides, status: "published", mdUid, projectorUid, sessionId,
+        publishedAt: FieldValue.serverTimestamp(),
+        expiresAt: Timestamp.fromMillis(expiresAt),
+        createdAt: FieldValue.serverTimestamp()
+      });
+    });
+    return { published: true, programmeId: programmeRef.id, projectorUid, expiresAt };
+  }
+);
+
+/**
+ * Projector retrieves only the current programme published for its own active
+ * paired session. Programme data is never accepted from local browser storage.
+ */
+export const getProjectorProgramme = onCall(
+  { enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" },
+  async (request) => {
+    const projectorUid = requireAuth(request);
+    const profile = await getActiveProfile(projectorUid);
+    if (profile.deviceType !== "projector") {
+      throw new HttpsError("permission-denied", "An authorised projector device is required.");
+    }
+    const sessionId = String(request.data?.sessionId || "").trim();
+    if (!sessionId) {
+      throw new HttpsError("invalid-argument", "An active projector session is required.");
+    }
+    const sessionSnap = await db.collection("projectorSessions").doc(sessionId).get();
+    if (!sessionSnap.exists || sessionSnap.data()?.projectorUid !== projectorUid ||
+        sessionSnap.data()?.status !== "active" ||
+        !sessionSnap.data()?.expiresAt ||
+        sessionSnap.data().expiresAt.toMillis() <= Date.now()) {
+      throw new HttpsError("permission-denied", "This projector session is not active for your device.");
+    }
+    const snap = await db.collection("projectorProgrammes")
+      .where("sessionId", "==", sessionId)
+      .where("status", "==", "published")
+      .limit(10).get();
+    const current = snap.docs
+      .filter(docSnap => docSnap.data()?.expiresAt?.toMillis?.() > Date.now())
+      .sort((a, b) => (b.data()?.publishedAt?.toMillis?.() || 0) - (a.data()?.publishedAt?.toMillis?.() || 0))[0];
+    if (!current) return { found: false };
+    const data = current.data();
+    return {
+      found: true,
+      programmeId: current.id,
+      title: data.title,
+      slides: data.slides,
+      expiresAt: data.expiresAt.toMillis()
+    };
+  }
+);
+
+/**
  * Paired projector acknowledges a command after processing it. The Admin SDK
  * verifies the projector UID against the session; clients cannot forge ACKs.
  */
