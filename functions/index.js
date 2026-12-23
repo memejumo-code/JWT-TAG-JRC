@@ -507,6 +507,10 @@ export const publishProjectorProgramme = onCall(
         expiresAt: Timestamp.fromMillis(expiresAt),
         createdAt: FieldValue.serverTimestamp()
       });
+      tx.update(sessionRef, {
+        currentProgrammeId: programmeRef.id,
+        programmeUpdatedAt: FieldValue.serverTimestamp()
+      });
     });
     return { published: true, programmeId: programmeRef.id, projectorUid, expiresAt };
   }
