@@ -113,3 +113,39 @@ test("projector pairing, command acknowledgement and revocation enforce account 
     error => error.code === "functions/permission-denied"
   );
 });
+
+test("server projector programmes are published only by the paired Music Director and fetched only by that projector", async () => {
+  const md = await makeActor("publisher", { role: "music_director", status: "active" });
+  const projector = await makeActor("programme-projector", {
+    role: "member", status: "active", deviceType: "projector"
+  });
+  const otherProjector = await makeActor("other-projector", {
+    role: "member", status: "active", deviceType: "projector"
+  });
+  const member = await makeActor("programme-member", { role: "member", status: "active" });
+  const call = (actor, name) => httpsCallable(actor.functions, name);
+
+  const issued = await call(projector, "createProjectorPairingCode")({});
+  const paired = await call(md, "pairProjector")({ code: issued.data.code });
+  const slides = [{ title: "Opening Song", lines: "Praise the Lord\\nAll the earth", align: "center", style: "emerald" }];
+
+  await assert.rejects(
+    call(member, "publishProjectorProgramme")({ title: "Unauthorised", slides }),
+    error => error.code === "functions/permission-denied"
+  );
+  const published = await call(md, "publishProjectorProgramme")({ title: "Sunday Service", slides });
+  assert.equal(published.data.published, true);
+  assert.ok(published.data.programmeId);
+  assert.ok(published.data.expiresAt > Date.now());
+
+  const fetched = await call(projector, "getProjectorProgramme")({ sessionId: paired.data.sessionId });
+  assert.equal(fetched.data.found, true);
+  assert.equal(fetched.data.title, "Sunday Service");
+  assert.equal(fetched.data.slides.length, 1);
+  assert.equal(fetched.data.slides[0].title, "Opening Song");
+
+  await assert.rejects(
+    call(otherProjector, "getProjectorProgramme")({ sessionId: paired.data.sessionId }),
+    error => error.code === "functions/permission-denied"
+  );
+});
