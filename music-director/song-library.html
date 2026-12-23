@@ -938,20 +938,22 @@ const imported=Array.isArray(data)?data:data.songs;
 if(!Array.isArray(imported))throw new Error('Invalid JWT song backup.');
 if(!confirm('Import '+imported.length+' song(s)? Existing IDs will not be duplicated.'))return;
 let added=0;
+const addedSongs=[];
 imported.forEach(song=>{
 if(song&&song.id&&!songs.some(existing=>String(existing.id)===String(song.id))){
 songs.push(song);
+addedSongs.push(song);
 added++;
 }
 });
 saveData();
 list();
-imported.forEach(song=>{
-if(song&&song.id&&songs.some(saved=>String(saved.id)===String(song.id))){
-window.jwtLibrarySyncSongToCloud?.(songs.find(saved=>String(saved.id)===String(song.id)));
-}
+// Only newly imported records are eligible for cloud sync. Existing local IDs
+// are deliberately left untouched to prevent stale local data overwriting cloud songs.
+addedSongs.forEach(song=>{
+window.jwtLibrarySyncSongToCloud?.(song);
 });
-alert('Import complete. Added '+added+' new song(s). Cloud synchronisation will be attempted automatically.');
+alert('Import complete. Added '+added+' new song(s). Existing IDs were left unchanged. Cloud synchronisation will be attempted for newly added songs only.');
 }catch(error){
 alert('Import failed: '+error.message);
 }finally{
