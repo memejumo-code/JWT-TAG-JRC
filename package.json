@@ -8,7 +8,8 @@
     "provision:super-admin": "node scripts/provision-super-admin.mjs",
     "test:teacher-functions": "firebase emulators:exec --project jwt-tag-jrc-functions-tests --only auth,firestore,functions \"node --test tests/teacher.functions.test.mjs\"",
     "test:teacher-rules": "firebase emulators:exec --project jwt-tag-jrc-teacher-rules-tests --only firestore \"node --test tests/teacher.rules.test.mjs\"",
-    "test:personal-practice": "firebase emulators:exec --project jwt-tag-jrc-functions-tests --only auth,firestore,functions \"node --test tests/personal-practice.functions.test.mjs\""
+    "test:personal-practice": "firebase emulators:exec --project jwt-tag-jrc-functions-tests --only auth,firestore,functions \"node --test tests/personal-practice.functions.test.mjs\"",
+    "test:storage-rules": "firebase emulators:exec --project jwt-tag-jrc-storage-rules-tests --only firestore,storage \"node --test tests/storage.rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "3.0.3",
