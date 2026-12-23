@@ -113,8 +113,10 @@ test("completion awards exactly two points once, records activity and notifies a
   const retry = await call(member, "finishPersonalPractice")({ sessionId });
   assert.equal(first.data.completed, true);
   assert.equal(first.data.pointsAwarded, 2);
+  assert.equal(first.data.notified, 2);
   assert.equal(retry.data.completed, true);
   assert.equal(retry.data.pointsAwarded, 0);
+  assert.equal(retry.data.notified, 0);
   await seed(async db => {
     const [session, ledger, activity, balance, mdNotice, teacherNotice, suspendedNotice, unassignedNotice] = await Promise.all([
       db.doc("personalPracticeSessions/" + member.uid + "/sessions/" + sessionId).get(),
@@ -163,6 +165,7 @@ test("malformed notification routing cannot undo a completed practice session", 
   const result = await call(member, "finishPersonalPractice")({ sessionId });
   assert.equal(result.data.completed, true);
   assert.equal(result.data.pointsAwarded, 2);
+  assert.equal(result.data.notified, 0);
   const session = await adminDb.doc("personalPracticeSessions/" + member.uid + "/sessions/" + sessionId).get();
   assert.equal(session.data().status, "completed");
 });
