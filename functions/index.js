@@ -928,8 +928,12 @@ export const setGeneralRehearsalTaskProgress = onCall(
       }
       const task = taskSnap.data();
       const byMember = Array.isArray(task.assignedMemberUids) && task.assignedMemberUids.includes(uid);
-      const memberTypes = Array.isArray(profile.memberTypes) ? profile.memberTypes : [];
-      const byRole = Array.isArray(task.assignedRoles) && task.assignedRoles.some(role => memberTypes.includes(role));
+      const memberRoles = [
+        ...(Array.isArray(profile.memberTypes) ? profile.memberTypes : []),
+        String(profile.practicePart || "").trim()
+      ].filter(Boolean);
+      const byRole = Array.isArray(task.assignedRoles)
+        && task.assignedRoles.some(role => memberRoles.includes(role));
       if (!byMember && !byRole) {
         throw new HttpsError("permission-denied", "This task is not assigned to your account or ministry role.");
       }
@@ -1100,14 +1104,16 @@ export const assessGeneralRehearsalTask = onCall(
     const programmeRef = db.collection("rehearsalProgrammes").doc(programmeId);
     const taskRef = programmeRef.collection("tasks").doc(taskId);
     const submissionRef = taskRef.collection("submissions").doc(memberUid);
+    const memberRef = db.collection("users").doc(memberUid);
     const teacherRef = db.collection("jwtTeachers").doc(uid);
     const assessmentEventRef = submissionRef.collection("assessmentHistory").doc(randomUUID());
     await db.runTransaction(async tx => {
       const isMusicDirector = assessorProfile.role === "music_director";
-      const reads = [tx.get(programmeRef), tx.get(taskRef), tx.get(submissionRef)];
+      const reads = [tx.get(programmeRef), tx.get(taskRef), tx.get(submissionRef), tx.get(memberRef)];
       if (!isMusicDirector) reads.push(tx.get(teacherRef));
-      const [programmeSnap, taskSnap, submissionSnap, teacherSnap] = await Promise.all(reads);
-      if (!programmeSnap.exists || programmeSnap.data()?.status !== "published" || !taskSnap.exists || !submissionSnap.exists) {
+      const [programmeSnap, taskSnap, submissionSnap, memberSnap, teacherSnap] = await Promise.all(reads);
+      if (!programmeSnap.exists || programmeSnap.data()?.status !== "published" || !taskSnap.exists || !submissionSnap.exists
+        || !memberSnap.exists || memberSnap.data()?.status !== "active") {
         throw new HttpsError("not-found", "The published task or member submission could not be found.");
       }
       const task = taskSnap.data();
@@ -1118,6 +1124,17 @@ export const assessGeneralRehearsalTask = onCall(
       );
       if (!isMusicDirector && (!isAssignedTeacher || !hasActiveAppointment)) {
         throw new HttpsError("permission-denied", "Only the Music Director or an actively appointed teacher assigned to this task can assess it.");
+      }
+      const memberProfile = memberSnap.data();
+      const memberRoles = [
+        ...(Array.isArray(memberProfile.memberTypes) ? memberProfile.memberTypes : []),
+        String(memberProfile.practicePart || "").trim()
+      ].filter(Boolean);
+      const memberAssigned = Array.isArray(task.assignedMemberUids) && task.assignedMemberUids.includes(memberUid);
+      const memberRoleAssigned = Array.isArray(task.assignedRoles)
+        && task.assignedRoles.some(role => memberRoles.includes(role));
+      if (!isMusicDirector && !memberAssigned && !memberRoleAssigned) {
+        throw new HttpsError("permission-denied", "This member is not assigned to the task being assessed.");
       }
       if (!["submitted", "revision"].includes(submissionSnap.data()?.status)) {
         throw new HttpsError("failed-precondition", "Only submitted work or work awaiting revision can be assessed.");
