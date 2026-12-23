@@ -999,7 +999,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, writeBatch, query, where
+  collection, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, writeBatch, runTransaction, query, where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
@@ -1152,26 +1152,35 @@ async function flushSongOutbox(){
         const payload={...song};delete payload.id;delete payload._queuedAt;delete payload._baseExists;
         delete payload._baseKnown;delete payload._baseUpdatedAtMillis;delete payload._conflict;
         payload.status=payload.status||"approved";payload.createdBy=payload.createdBy||currentUser.uid;payload.updatedAt=serverTimestamp();
-        const songRef=doc(db,"songs",String(song.id)),existing=await getDocFromServer(songRef),existsNow=existing.exists();
-        const serverMillis=existsNow?window.jwtSongTimestampMillis?.(existing.data()?.updatedAt):null;
-        const matches=song._baseExists===true
-          ? song._baseKnown===true&&serverMillis!==null&&serverMillis===song._baseUpdatedAtMillis
-          : !existsNow;
-        if(!matches){
-          const conflict={...song,_conflict:true,_conflictDetectedAt:new Date().toISOString(),
-            _conflictReason:song._baseKnown!==true?"No trustworthy server baseline was captured when editing began."
+        const songRef=doc(db,"songs",String(song.id)),auditRef=doc(collection(db,"auditLogs"));
+        let conflictReason=null,serverMillis=null,action=null;
+        await runTransaction(db,async tx=>{
+          const existing=await tx.get(songRef),existsNow=existing.exists();
+          serverMillis=existsNow?window.jwtSongTimestampMillis?.(existing.data()?.updatedAt):null;
+          const matches=song._baseExists===true
+            ? song._baseKnown===true&&serverMillis!==null&&serverMillis===song._baseUpdatedAtMillis
+            : !existsNow;
+          if(!matches){
+            conflictReason=song._baseKnown!==true?"No trustworthy server baseline was captured when editing began."
               :!existsNow&&song._baseExists===true?"Cloud song was deleted after this offline edit began."
               :!song._baseExists&&existsNow?"A cloud song with this ID was created after this local song was drafted."
-              :"Cloud song changed after this offline edit began.",_serverUpdatedAtMillis:serverMillis};
+              :"Cloud song changed after this offline edit began.";
+            return;
+          }
+          action=existsNow?"SONG_UPDATED":"SONG_CREATED";
+          payload.auditId=auditRef.id;
+          tx.set(auditRef,{actorUid:currentUser.uid,action,target:"songs/"+String(song.id),
+            details:{title:payload.title||"",source:"offline-conflict-checked-sync"},createdAt:serverTimestamp()});
+          tx.set(songRef,payload,{merge:true});
+        });
+        if(conflictReason){
+          const conflict={...song,_conflict:true,_conflictDetectedAt:new Date().toISOString(),
+            _conflictReason:conflictReason,_serverUpdatedAtMillis:serverMillis};
           const index=conflicts.findIndex(item=>String(item.id)===String(song.id));
           if(index>=0)conflicts[index]=conflict;else conflicts.push(conflict);
           conflictCount++;continue;
         }
-        const auditRef=doc(collection(db,"auditLogs")),action=existsNow?"SONG_UPDATED":"SONG_CREATED";
-        payload.auditId=auditRef.id;const batch=writeBatch(db);
-        batch.set(auditRef,{actorUid:currentUser.uid,action,target:"songs/"+String(song.id),
-          details:{title:payload.title||"",source:"offline-conflict-checked-sync"},createdAt:serverTimestamp()});
-        batch.set(songRef,payload,{merge:true});await batch.commit();synced++;
+        synced++;
       }catch(error){console.warn("JWT queued song sync remains pending:",error);remaining.push(song);}
     }
     writeOutbox(remaining);writeSongConflicts(conflicts);syncStatusUntil=Date.now()+15000;
