@@ -225,65 +225,61 @@ export const finishPersonalPractice = onCall(
       return { completed: true, durationSeconds, pointsAwarded: 0, notified: 0 };
     }
 
-    // Notify the Music Director and only teachers assigned to this member
-    // through a published rehearsal task. Notification content is summary-only.
-    const memberProfile = await getActiveProfile(uid);
-    const recipients = new Set();
-    const activeUsersSnap = await db.collection("users").where("status", "==", "active").get();
-    activeUsersSnap.docs.filter(item => item.data()?.role === "music_director")
-      .forEach(item => recipients.add(item.id));
-
-    const programmesSnap = await db.collection("rehearsalProgrammes")
-      .where("status", "==", "published").get();
-    const assignedTeacherUids = new Set();
-    for (const programmeDoc of programmesSnap.docs) {
-      const tasksSnap = await programmeDoc.ref.collection("tasks").get();
-      for (const taskDoc of tasksSnap.docs) {
-        const task = taskDoc.data();
-        const directlyAssigned = Array.isArray(task.assignedMemberUids)
-          && task.assignedMemberUids.includes(uid);
-        const memberRoles = [
-          ...(Array.isArray(memberProfile.memberTypes) ? memberProfile.memberTypes : []),
-          String(memberProfile.practicePart || "").trim()
-        ].filter(Boolean);
-        const roleAssigned = Array.isArray(task.assignedRoles)
-          && task.assignedRoles.some(role => memberRoles.includes(role));
-        if (!directlyAssigned && !roleAssigned) continue;
-        (Array.isArray(task.assignedTeacherUids) ? task.assignedTeacherUids : [])
-          .forEach(teacherUid => assignedTeacherUids.add(teacherUid));
-      }
-    }
-    for (const teacherUid of assignedTeacherUids) {
-      const teacherSnap = await db.collection("jwtTeachers").doc(teacherUid).get();
-      const teacherUserSnap = await db.collection("users").doc(teacherUid).get();
-      if (teacherSnap.exists && teacherSnap.data()?.status === "active"
-        && teacherUserSnap.exists && teacherUserSnap.data()?.status === "active") {
-        recipients.add(teacherUid);
-      }
-    }
-    recipients.delete(uid);
-    const memberName = String(memberProfile.displayName || memberProfile.name || "A JWT member").slice(0, 80);
-    const songTitle = String(completedSession?.songTitle || "Personal practice").slice(0, 120);
-    const practiceRole = String(completedSession?.role || "Unspecified").slice(0, 60);
-    const notificationWrites = [...recipients].map(recipientUid =>
-      notificationRef(recipientUid, "practice_" + sessionId).set(buildNotification(
-        "Personal practice completed",
-        memberName + " completed " + songTitle + " · " + practiceRole
-          + " · " + Math.round(durationSeconds / 60) + " min · 2 JWT points earned.",
-        "personal_practice_completed",
-        { memberUid: uid, songId: completedSession?.songId || null, role: practiceRole, durationSeconds, points: 2 }
-      ))
-    );
+    // Notification routing is best-effort. A malformed assignment or failed
+    // notification write must never undo a committed practice completion.
     let notificationsSent = 0;
     try {
-      const results = await Promise.allSettled(notificationWrites);
-      notificationsSent = results.filter(result => result.status === "fulfilled").length;
-      results.filter(result => result.status === "rejected")
-        .forEach(result => console.warn("Practice notification could not be delivered:", result.reason));
+      const memberProfile = await getActiveProfile(uid);
+      const recipients = new Set();
+      const activeUsersSnap = await db.collection("users").where("status", "==", "active").get();
+      activeUsersSnap.docs.filter(item => item.data()?.role === "music_director")
+        .forEach(item => recipients.add(item.id));
+  
+      const programmesSnap = await db.collection("rehearsalProgrammes")
+        .where("status", "==", "published").get();
+      const assignedTeacherUids = new Set();
+      for (const programmeDoc of programmesSnap.docs) {
+        const tasksSnap = await programmeDoc.ref.collection("tasks").get();
+        for (const taskDoc of tasksSnap.docs) {
+          const task = taskDoc.data();
+          const directlyAssigned = Array.isArray(task.assignedMemberUids)
+            && task.assignedMemberUids.includes(uid);
+          const memberRoles = [
+            ...(Array.isArray(memberProfile.memberTypes) ? memberProfile.memberTypes : []),
+            String(memberProfile.practicePart || "").trim()
+          ].filter(Boolean);
+          const roleAssigned = Array.isArray(task.assignedRoles)
+            && task.assignedRoles.some(role => memberRoles.includes(role));
+          if (!directlyAssigned && !roleAssigned) continue;
+          (Array.isArray(task.assignedTeacherUids) ? task.assignedTeacherUids : [])
+            .forEach(teacherUid => assignedTeacherUids.add(teacherUid));
+        }
+      }
+      for (const teacherUid of assignedTeacherUids) {
+        const teacherSnap = await db.collection("jwtTeachers").doc(teacherUid).get();
+        const teacherUserSnap = await db.collection("users").doc(teacherUid).get();
+        if (teacherSnap.exists && teacherSnap.data()?.status === "active"
+          && teacherUserSnap.exists && teacherUserSnap.data()?.status === "active") {
+          recipients.add(teacherUid);
+        }
+      }
+      recipients.delete(uid);
+      const memberName = String(memberProfile.displayName || memberProfile.name || "A JWT member").slice(0, 80);
+      const songTitle = String(completedSession?.songTitle || "Personal practice").slice(0, 120);
+      const practiceRole = String(completedSession?.role || "Unspecified").slice(0, 60);
+      const notificationWrites = [...recipients].map(recipientUid =>
+        notificationRef(recipientUid, "practice_" + sessionId).set(buildNotification(
+          "Personal practice completed",
+          memberName + " completed " + songTitle + " · " + practiceRole
+            + " · " + Math.round(durationSeconds / 60) + " min · 2 JWT points earned.",
+          "personal_practice_completed",
+          { memberUid: uid, songId: completedSession?.songId || null, role: practiceRole, durationSeconds, points: 2 }
+        ))
+      );
+      return { completed: true, durationSeconds, pointsAwarded: 2, notified: notificationsSent };
     } catch (error) {
       console.warn("Practice notifications could not be delivered:", error);
     }
-
     return { completed: true, durationSeconds, pointsAwarded: 2, notified: notificationsSent };
   }
 );
