@@ -441,6 +441,43 @@ test("Super Admin cannot control global or individual library locks", async () =
   }));
 });
 
+test("private voice recording metadata is owner-only and accepts assigned practicePart", async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users", "member-1"), {
+      displayName: "JWT Member", email: "member@example.com",
+      role: "member", status: "active", memberTypes: [], practicePart: "alto"
+    });
+    await setDoc(doc(db, "jwtTeachers", "teacher-1"), { status: "active" });
+    await setDoc(doc(db, "users", "teacher-1"), {
+      displayName: "Teacher", role: "member", status: "active", memberTypes: []
+    });
+    await setDoc(doc(db, "personalVoiceRecordings", "member-1", "items", "private-1"), {
+      memberUid: "member-1", title: "Alto practice", songId: "approved-song",
+      songTitle: "Approved Song", role: "alto",
+      storagePath: "personalVoiceRecordings/member-1/private-1",
+      contentType: "audio/webm", sizeBytes: 1024, durationSeconds: 30,
+      createdAt: new Date()
+    });
+  });
+  const ownerDb = testEnv.authenticatedContext("member-1").firestore();
+  const otherDb = testEnv.authenticatedContext("member-2").firestore();
+  const mdDb = testEnv.authenticatedContext("md-1").firestore();
+  const teacherDb = testEnv.authenticatedContext("teacher-1").firestore();
+  const recording = db => doc(db, "personalVoiceRecordings", "member-1", "items", "private-1");
+  await assertSucceeds(getDoc(recording(ownerDb)));
+  await assertFails(getDoc(recording(otherDb)));
+  await assertFails(getDoc(recording(mdDb)));
+  await assertFails(getDoc(recording(teacherDb)));
+  await assertFails(setDoc(doc(ownerDb, "personalVoiceRecordings", "member-1", "items", "wrong-role"), {
+    memberUid: "member-1", title: "Wrong role", songId: "approved-song",
+    songTitle: "Approved Song", role: "drums",
+    storagePath: "personalVoiceRecordings/member-1/wrong-role",
+    contentType: "audio/webm", sizeBytes: 1024, durationSeconds: 30,
+    createdAt: serverTimestamp()
+  }));
+});
+
 test("unmatched collections are denied", async () => {
   const db = testEnv.authenticatedContext("md-1", {
     email: "md@example.com"
