@@ -28,6 +28,29 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/jwtTeachers/$(request.auth.uid)).data.status == 'active';
     }
 
+    function teacherCanAccessMemberSubmission(programmeId, taskId, memberUid) {
+      let taskPath = /databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId);
+      let memberPath = /databases/$(database)/documents/users/$(memberUid);
+      return exists(taskPath) && exists(memberPath)
+        && isActiveJwtTeacher()
+        && get(taskPath).data.assignedTeacherUids is list
+        && request.auth.uid in get(taskPath).data.assignedTeacherUids
+        && get(memberPath).data.status == 'active'
+        && (
+          (get(taskPath).data.assignedMemberUids is list
+            && memberUid in get(taskPath).data.assignedMemberUids)
+          || (
+            get(taskPath).data.assignedRoles is list
+            && (
+              (get(memberPath).data.memberTypes is list
+                && get(taskPath).data.assignedRoles.hasAny(get(memberPath).data.memberTypes))
+              || (get(memberPath).data.practicePart is string
+                && get(memberPath).data.practicePart in get(taskPath).data.assignedRoles)
+            )
+          )
+        );
+    }
+
     // Temporary migration compatibility: existing admin accounts retain
     // their current access until they are explicitly migrated.
     function isLegacyAdmin() {
@@ -443,9 +466,11 @@ service cloud.firestore {
                   && isActiveJwtTeacher()
                 )
                 || (
-                  profile().memberTypes is list
-                  && resource.data.assignedRoles is list
-                  && resource.data.assignedRoles.hasAny(profile().memberTypes)
+                  resource.data.assignedRoles is list
+                  && (
+                    (profile().memberTypes is list && resource.data.assignedRoles.hasAny(profile().memberTypes))
+                    || (profile().practicePart is string && profile().practicePart in resource.data.assignedRoles)
+                  )
                 )
               )
             )
@@ -458,9 +483,7 @@ service cloud.firestore {
               request.auth.uid == memberUid
               || canManageMembers()
               || (
-                exists(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId))
-                && request.auth.uid in get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId)).data.assignedTeacherUids
-                && isActiveJwtTeacher()
+                teacherCanAccessMemberSubmission(programmeId, taskId, memberUid)
               )
             );
           allow create, update, delete: if false;
@@ -471,9 +494,7 @@ service cloud.firestore {
                 request.auth.uid == memberUid
                 || canManageMembers()
                 || (
-                  exists(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId))
-                  && request.auth.uid in get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId)).data.assignedTeacherUids
-                  && isActiveJwtTeacher()
+                  teacherCanAccessMemberSubmission(programmeId, taskId, memberUid)
                 )
               );
             allow create, update, delete: if false;
