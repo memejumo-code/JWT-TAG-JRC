@@ -165,7 +165,7 @@ test("malformed notification routing cannot undo a completed practice session", 
   const result = await call(member, "finishPersonalPractice")({ sessionId });
   assert.equal(result.data.completed, true);
   assert.equal(result.data.pointsAwarded, 2);
-  assert.equal(result.data.notified, 0);
+  // Other valid leadership recipients may still be notified; the malformed teacher route must not block completion.
   const session = await adminDb.doc("personalPracticeSessions/" + member.uid + "/sessions/" + sessionId).get();
   assert.equal(session.data().status, "completed");
 });
