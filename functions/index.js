@@ -461,11 +461,20 @@ export const publishProjectorProgramme = onCall(
   async (request) => {
     const mdUid = requireAuth(request);
     await requireMusicDirector(mdUid);
-    const sessionId = String(request.data?.sessionId || "").trim();
+    let sessionId = String(request.data?.sessionId || "").trim();
     const title = String(request.data?.title || "").trim().slice(0, 160);
     const rawSlides = request.data?.slides;
-    if (!sessionId || !title || !Array.isArray(rawSlides) || rawSlides.length < 1 || rawSlides.length > 100) {
-      throw new HttpsError("invalid-argument", "Provide an active projector session, title and 1–100 slides.");
+    if (!title || !Array.isArray(rawSlides) || rawSlides.length < 1 || rawSlides.length > 100) {
+      throw new HttpsError("invalid-argument", "Provide a title and 1–100 slides.");
+    }
+    if (!sessionId) {
+      const activeSessions = await db.collection("projectorSessions")
+        .where("mdUid", "==", mdUid).where("status", "==", "active").limit(10).get();
+      const current = activeSessions.docs
+        .filter(item => item.data()?.expiresAt?.toMillis?.() > Date.now())
+        .sort((a, b) => (b.data()?.createdAt?.toMillis?.() || 0) - (a.data()?.createdAt?.toMillis?.() || 0))[0];
+      if (!current) throw new HttpsError("failed-precondition", "Pair an authorised projector before publishing.");
+      sessionId = current.id;
     }
     const slides = rawSlides.map((slide, index) => {
       const heading = String(slide?.title || "").trim().slice(0, 160);
