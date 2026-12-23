@@ -165,7 +165,7 @@ const functions=getFunctions(undefined,"africa-south1");
 const createPairingCodeCall=httpsCallable(functions,"createProjectorPairingCode");
 const acknowledgeCommandCall=httpsCallable(functions,"acknowledgeProjectorCommand");
 const getProjectorProgrammeCall=httpsCallable(functions,"getProjectorProgramme");
-let currentServerProgrammeId=null;
+let currentServerProgrammeId=null,serverProgrammeRequest=0,desiredServerProgrammeId=null;
 
 function setRemoteStatus(message){const el=$("remoteStatus");if(el)el.textContent=message;}
 function stopRemoteListeners(){
@@ -224,9 +224,11 @@ remoteCommandQueue=remoteCommandQueue.then(()=>processRemoteCommand(sessionId,st
 }
 async function loadServerProgramme(sessionId,programmeId){
 if(!programmeId||programmeId===currentServerProgrammeId)return;
+desiredServerProgrammeId=programmeId;
+const requestId=++serverProgrammeRequest;
 try{
 const result=await getProjectorProgrammeCall({sessionId});
-if(remoteSessionId!==sessionId||!result.data?.found)return;
+if(remoteSessionId!==sessionId||requestId!==serverProgrammeRequest||desiredServerProgrammeId!==programmeId||!result.data?.found||result.data.programmeId!==programmeId)return;
 currentServerProgrammeId=result.data.programmeId;
 activeProgrammeTitle=String(result.data.title||"JWT Service");
 slides=(Array.isArray(result.data.slides)?result.data.slides:[]).map(item=>({
@@ -243,14 +245,16 @@ function watchProjectorSessions(uid){
 const sessionsRef=collection(db,"projectorSessions");
 const q=query(sessionsRef,where("projectorUid","==",uid),where("status","==","active"));
 remoteSessionUnsubscribe=onSnapshot(q,snapshot=>{
-if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
+if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;serverProgrammeRequest++;desiredServerProgrammeId=null;currentServerProgrammeId=null;programmeSlidesMode=false;activeProgrammeSongs=[];activeProgrammeTitle="";slides=[];activeSong=null;slideIndex=0;send();setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
 const session=snapshot.docs[0];
 const expiresAt=session.data().expiresAt?.toMillis?.()||0;
 if(expiresAt&&expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
 if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);
 if(expiresAt)remoteExpiryTimer=setTimeout(()=>{if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");},Math.max(0,expiresAt-Date.now()));
-if(remoteSessionId!==session.id){remoteSessionId=session.id;currentServerProgrammeId=null;listenForRemoteCommands(remoteSessionId);}
-if(session.data()?.currentProgrammeId)loadServerProgramme(session.id,session.data().currentProgrammeId);
+if(remoteSessionId!==session.id){remoteSessionId=session.id;currentServerProgrammeId=null;desiredServerProgrammeId=null;serverProgrammeRequest++;listenForRemoteCommands(remoteSessionId);}
+const programmeId=String(session.data()?.currentProgrammeId||"");
+if(programmeId)loadServerProgramme(session.id,programmeId);
+else if(currentServerProgrammeId){serverProgrammeRequest++;desiredServerProgrammeId=null;currentServerProgrammeId=null;programmeSlidesMode=false;activeProgrammeSongs=[];activeProgrammeTitle="";slides=[];activeSong=null;slideIndex=0;send();}
 setRemoteStatus("Connected to Music Director remote control.");
 },error=>{console.error("Projector session listener",error);setRemoteStatus("Unable to monitor remote session.");});
 }
