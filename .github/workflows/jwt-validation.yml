@@ -54,3 +54,6 @@ jobs:
 
       - name: Test teacher assessment and notification workflows
         run: npm run test:teacher-functions
+
+      - name: Test Personal Rehearsal sessions, points, privacy and notifications
+        run: npm run test:personal-practice
