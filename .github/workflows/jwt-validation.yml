@@ -46,6 +46,9 @@ jobs:
       - name: Test core Firestore security rules
         run: npm run test:rules
 
+      - name: Test Firebase Storage voice recording privacy rules
+        run: npm run test:storage-rules
+
       - name: Test projector pairing and control workflows
         run: npm run test:projector-functions
 
