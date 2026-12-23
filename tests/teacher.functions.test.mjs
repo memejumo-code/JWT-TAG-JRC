@@ -132,7 +132,8 @@ test("only an active assigned teacher or the Music Director can assess a submiss
   const md = await makeActor("md", { role: "music_director", status: "active" });
   const teacher = await makeActor("teacher", { role: "member", status: "active", displayName: "Teacher" });
   const otherTeacher = await makeActor("other-teacher", { role: "member", status: "active" });
-  const member = await makeActor("student", { role: "member", status: "active", displayName: "Student" });
+  const member = await makeActor("student", { role: "member", status: "active", displayName: "Student", memberTypes: ["vocalist"] });
+  const outsider = await makeActor("outsider", { role: "member", status: "active", displayName: "Outsider", memberTypes: ["instrumentalist"] });
   const programmeId = "programme-test";
   const taskId = "task-test";
 
@@ -142,10 +143,13 @@ test("only an active assigned teacher or the Music Director can assess a submiss
     await setDoc(doc(db, "jwtTeachers", otherTeacher.uid), { uid: otherTeacher.uid, status: "suspended" });
     await setDoc(doc(db, "rehearsalProgrammes", programmeId), { status: "published" });
     await setDoc(doc(db, "rehearsalProgrammes", programmeId, "tasks", taskId), {
-      assignedTeacherUids: [teacher.uid, otherTeacher.uid], assignedMemberUids: [], assignedRoles: []
+      assignedTeacherUids: [teacher.uid, otherTeacher.uid], assignedMemberUids: [], assignedRoles: ["vocalist"]
     });
     await setDoc(doc(db, "rehearsalProgrammes", programmeId, "tasks", taskId, "submissions", member.uid), {
       memberUid: member.uid, status: "submitted", note: "Ready for assessment"
+    });
+    await setDoc(doc(db, "rehearsalProgrammes", programmeId, "tasks", taskId, "submissions", outsider.uid), {
+      memberUid: outsider.uid, status: "submitted", note: "Not assigned to this task"
     });
   });
 
@@ -162,6 +166,10 @@ test("only an active assigned teacher or the Music Director can assess a submiss
   );
   await assert.rejects(
     call(member, "assessGeneralRehearsalTask")(args),
+    error => error.code === "functions/permission-denied"
+  );
+  await assert.rejects(
+    call(teacher, "assessGeneralRehearsalTask")({ ...args, memberUid: outsider.uid }),
     error => error.code === "functions/permission-denied"
   );
   const result = await call(teacher, "assessGeneralRehearsalTask")(args);
