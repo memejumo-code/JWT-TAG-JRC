@@ -148,4 +148,19 @@ test("server projector programmes are published only by the paired Music Directo
     call(otherProjector, "getProjectorProgramme")({ sessionId: paired.data.sessionId }),
     error => error.code === "functions/permission-denied"
   );
+
+  const replacement = await call(md, "publishProjectorProgramme")({
+    title: "Updated Sunday Service",
+    slides: [{ title: "Closing Song", lines: "Go in peace", align: "center", style: "midnight" }]
+  });
+  assert.notEqual(replacement.data.programmeId, published.data.programmeId);
+  const latest = await call(projector, "getProjectorProgramme")({ sessionId: paired.data.sessionId });
+  assert.equal(latest.data.programmeId, replacement.data.programmeId);
+  assert.equal(latest.data.title, "Updated Sunday Service");
+
+  await call(md, "revokeProjectorSession")({ sessionId: paired.data.sessionId });
+  await assert.rejects(
+    call(projector, "getProjectorProgramme")({ sessionId: paired.data.sessionId }),
+    error => error.code === "functions/permission-denied"
+  );
 });
