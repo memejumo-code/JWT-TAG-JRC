@@ -276,6 +276,8 @@ export const finishPersonalPractice = onCall(
           { memberUid: uid, songId: completedSession?.songId || null, role: practiceRole, durationSeconds, points: 2 }
         ))
       );
+      await Promise.all(notificationWrites);
+      notificationsSent = notificationWrites.length;
       return { completed: true, durationSeconds, pointsAwarded: 2, notified: notificationsSent };
     } catch (error) {
       console.warn("Practice notifications could not be delivered:", error);
