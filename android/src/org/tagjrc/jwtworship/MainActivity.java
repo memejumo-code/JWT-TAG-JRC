@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
     s.setUseWideViewPort(true);
     s.setLoadWithOverviewMode(true);
     s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.4");
+    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.5");
     CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); /* App Check runs in a Google frame */
     v.addJavascriptInterface(new Bridge(), "JWTAndroid");
     v.setWebViewClient(new Pages());
@@ -332,7 +332,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "1.4.0"; }
+    @JavascriptInterface public String version() { return "1.5.0"; }
     @JavascriptInterface public void saveFile(final String name, final String type, final String data) {
       runOnUiThread(new Runnable() { @Override public void run() {
         String n = safe(name), t = type == null || type.isEmpty() ? "application/octet-stream" : type.split(";")[0];
