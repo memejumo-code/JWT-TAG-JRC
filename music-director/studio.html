@@ -6,436 +6,23 @@
 <meta name="theme-color" content="#123C32">
 <title>JWT | Musician's Studio</title>
 
-<style>
-:root {
- --bg:#123C32;
- --bg2:#205848;
- --gold:#D4AF62;
- --text:#F5F0E5;
- --muted:rgba(255,255,255,.72);
- --glass:rgba(255,255,255,.10);
- --line:rgba(255,255,255,.18);
- --control-bg:rgba(0,0,0,.16);
- --primary-text:#18362d;
- --font:Inter,Roboto,Arial,sans-serif;
-}
+<link rel="preload" as="image" href="../assets/img/sanctuary.jpg">
+<link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><link rel="stylesheet" href="../assets/css/jwt-sanctuary.css">
+<script src="../assets/js/jwt-cover-flow.js"></script>
+</head>
 
-*{box-sizing:border-box}
-
-body{
- margin:0;
- min-height:100vh;
- color:var(--text);
- background:linear-gradient(145deg,var(--bg),var(--bg2));
- font-family:var(--font);
- transition:.25s;
-}
-
-/* JWT DASHBOARD THEMES — MATCHED PALETTES */
-
-body.theme-emerald{
- --bg:#123C32;
- --bg2:#205848;
- --text:#F5F0E5;
- --gold:#D4AF62;
- --primary-text:#18362d;
- --muted:rgba(255,255,255,.72);
- --glass:rgba(255,255,255,.10);
- --line:rgba(255,255,255,.18);
- --control-bg:rgba(0,0,0,.16);
-}
-
-body.theme-blue{
- --bg:#102C4C;
- --bg2:#1C496E;
- --text:#F4F7FA;
- --gold:#8CCBD0;
- --primary-text:#102C4C;
- --muted:rgba(244,247,250,.76);
- --glass:rgba(255,255,255,.11);
- --line:rgba(255,255,255,.20);
- --control-bg:rgba(0,0,0,.18);
-}
-
-body.theme-dark{
- --bg:#101820;
- --bg2:#1C2A33;
- --text:#F3F5F6;
- --gold:#D4AF62;
- --primary-text:#18231f;
- --muted:rgba(243,245,246,.72);
- --glass:rgba(255,255,255,.09);
- --line:rgba(255,255,255,.18);
- --control-bg:rgba(0,0,0,.22);
-}
-
-body.theme-light{
- --bg:#F5F0E5;
- --bg2:#E7E1D4;
- --text:#26332F;
- --gold:#98732D;
- --primary-text:#FFFFFF;
- --muted:#59645E;
- --glass:rgba(255,255,255,.72);
- --line:rgba(38,51,47,.16);
- --control-bg:rgba(38,51,47,.07);
-}
-
-body.theme-mono{
- --bg:#111111;
- --bg2:#292929;
- --text:#F5F5F5;
- --gold:#FFFFFF;
- --primary-text:#111111;
- --muted:#C8C8C8;
- --glass:rgba(255,255,255,.08);
- --line:rgba(255,255,255,.20);
- --control-bg:rgba(255,255,255,.07);
-}
-
-/* HEADER */
-
-header{
- padding:22px 16px 14px;
- text-align:center;
-}
-
-.topbar{
- max-width:1100px;
- margin:auto;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- flex-wrap:wrap;
-}
-
-.brand{text-align:left}
-
-.brand strong{
- display:block;
- letter-spacing:3px;
- color:var(--gold);
- font-size:20px;
-}
-
-.brand small{
- color:var(--muted);
- letter-spacing:1.5px;
-}
-
-.back{
- text-decoration:none;
- color:var(--text);
- border:1px solid var(--line);
- padding:10px 14px;
- border-radius:12px;
- background:var(--glass);
-}
-
-.tagline{
- font:italic 14px Georgia,serif;
- color:var(--gold);
- margin-top:15px;
-}
-
-/* MAIN LAYOUT */
-
-main{
- max-width:1100px;
- margin:18px auto;
- padding:0 14px 35px;
-}
-
-.hero{
- padding:25px;
- border-radius:26px;
- border:1px solid var(--line);
- background:var(--glass);
- backdrop-filter:blur(18px);
- box-shadow:0 18px 45px rgba(0,0,0,.18),
- inset 0 1px 1px rgba(255,255,255,.16);
-}
-
-h1{
- font-size:clamp(25px,5vw,38px);
- margin:0 0 8px;
- color:var(--gold);
-}
-
-h2{
- font-size:21px;
- color:var(--gold);
- margin:0 0 12px;
-}
-
-h3{
- font-size:16px;
- margin:0 0 7px;
-}
-
-p{
- line-height:1.55;
- color:var(--muted);
-}
-
-/* NAVIGATION */
-
-.nav{
- display:flex;
- gap:8px;
- overflow-x:auto;
- padding:15px 0;
- position:sticky;
- top:0;
- z-index:5;
- background:var(--bg);
- background:color-mix(in srgb,var(--bg) 90%,transparent);
-}
-
-.nav button{
- white-space:nowrap;
- border:1px solid var(--line);
- background:var(--glass);
- color:var(--text);
- padding:11px 15px;
- border-radius:12px;
-}
-
-.nav button.active{
- background:var(--gold);
- color:var(--primary-text);
- font-weight:bold;
-}
-
-/* SECTIONS AND CARDS */
-
-.section{
- display:none;
- padding:22px;
- border:1px solid var(--line);
- border-radius:23px;
- background:var(--glass);
- box-shadow:0 12px 30px rgba(0,0,0,.10);
-}
-
-.section.active{display:block}
-
-.grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:13px;
-}
-
-.tool{
- display:block;
- text-decoration:none;
- color:var(--text);
- border:1px solid var(--line);
- background:var(--glass);
- border-radius:18px;
- padding:19px;
- min-height:120px;
- transition:transform .15s;
-}
-
-.tool:active{transform:scale(.98)}
-
-.tool .symbol{
- font-size:25px;
- color:var(--gold);
- display:block;
- margin-bottom:10px;
-}
-
-.tool small{
- display:block;
- color:var(--muted);
- line-height:1.45;
- margin-top:6px;
-}
-
-.panel{
- border:1px solid var(--line);
- background:var(--glass);
- border-radius:17px;
- padding:17px;
- margin:14px 0;
-}
-
-/* FORMS */
-
-label{
- display:block;
- font-size:12px;
- color:var(--muted);
- margin:12px 0 6px;
-}
-
-input,select,textarea{
- width:100%;
- padding:12px;
- border:1px solid var(--line);
- border-radius:10px;
- background:var(--control-bg);
- color:var(--text);
- font:inherit;
-}
-
-input[type=checkbox]{
- width:auto;
-}
-
-textarea{
- resize:vertical;
- min-height:90px;
-}
-
-button{font:inherit;cursor:pointer}
-
-.action{
- padding:11px 15px;
- border:1px solid var(--line);
- background:var(--glass);
- color:var(--text);
- border-radius:11px;
-}
-
-.primary{
- background:var(--gold);
- color:var(--primary-text);
- border:0;
- font-weight:bold;
-}
-
-.actions{
- display:flex;
- gap:9px;
- flex-wrap:wrap;
- margin-top:13px;
-}
-
-.entry{
- border-top:1px solid var(--line);
- padding:13px 0;
-}
-
-.entry p{
- white-space:pre-wrap;
- margin:6px 0;
-}
-
-.muted{
- color:var(--muted);
- font-size:12px;
-}
-
-.empty{
- color:var(--muted);
- font-style:italic;
-}
-
-.hidden{display:none!important}
-
-.status{min-height:18px}
-
-footer{
- text-align:center;
- color:var(--muted);
- padding:25px;
- font:italic 13px Georgia,serif;
-}
-
-@media(max-width:600px){
- .grid{grid-template-columns:1fr}
- .hero{padding:19px}
- .section{padding:16px}
- .brand strong{font-size:17px}
-}
-
-.jwt-auth-pending{visibility:hidden}#jwtAccountBar{max-width:1100px;margin:10px auto 0;padding:10px 14px;display:flex;justify-content:flex-end;align-items:center;gap:12px;color:var(--text);font-size:13px}#jwtSignOut{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--gold);color:var(--primary-text);font-weight:700}
-.md-mobile-overview{margin:18px 0 20px;padding:16px;border:1px solid var(--line);border-radius:19px;background:var(--glass)}
-.md-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-.md-eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--muted)}
-.md-overview-heading h3{font-size:18px;margin:4px 0 0}
-.md-live-indicator{font-size:9px;letter-spacing:1px;font-weight:800;border:1px solid var(--line);padding:6px 8px;border-radius:20px;color:var(--muted)}
-.md-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.md-stat{min-width:0;padding:12px 10px;border:1px solid var(--line);border-radius:13px;background:var(--control-bg)}
-.md-stat span,.md-stat small{display:block;color:var(--muted);font-size:10px;line-height:1.35}
-.md-stat strong{display:block;font-size:25px;line-height:1.3;color:var(--gold);margin:3px 0}
-.md-quick-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:13px}
-.md-quick-actions button,.md-quick-actions a{font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--glass);color:var(--text)}
-.md-quick-actions .md-quick-primary{background:var(--gold);color:var(--primary-text);font-weight:800;border-color:transparent}
-.md-quick-actions a{margin-left:auto}
-.md-member-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:13px 15px;border:1px solid var(--gold);border-radius:14px;background:var(--control-bg)}.md-member-alert strong{color:var(--gold)}.md-member-alert .count{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 7px;border-radius:30px;background:var(--gold);color:var(--primary-text);font-weight:900}.md-member-alert .muted{margin:3px 0 0}.md-member-alert-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.md-member-alert-actions a,.md-member-alert-actions button{font:inherit;font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--glass);color:var(--text);cursor:pointer}.md-member-alert-actions a{background:var(--gold);color:var(--primary-text);font-weight:800}#mdMemberToast{position:fixed;right:18px;bottom:18px;z-index:9999;width:min(390px,calc(100% - 36px));padding:15px 17px;border:1px solid var(--gold);border-radius:14px;background:var(--bg);color:var(--text);box-shadow:0 12px 35px #0005;display:none}#mdMemberToast.show{display:block}#mdMemberToast strong{color:var(--gold)}
-.md-admin-panel{margin:18px 0}.md-admin-panel>.grid{margin:12px 0}.md-admin-panel .tool{min-height:105px}.md-admin-panel .panel{margin:15px 0 0}
-@media(max-width:420px){.md-mobile-overview{padding:13px}.md-stat-grid{gap:6px}.md-stat{padding:10px 7px}.md-stat span,.md-stat small{font-size:9px}.md-stat strong{font-size:22px}.md-quick-actions a{margin-left:0}}
-</style>
-<link rel="stylesheet" href="../assets/css/jwt-scenic-glass.css"><link rel="stylesheet" href="../assets/css/jwt-musician-studio-premium.css">
-<link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><script src="../assets/js/jwt-cover-flow.js"></script>
-<link rel="stylesheet" href="../assets/css/jwt-product-foundation.css"></head>
-
-<body class="theme-emerald jwt-auth-pending">
-<div class="jwt-brand-watermark" aria-hidden="true">JWT</div>
-<div id="jwtAccountBar"><span id="jwtAccountLabel">Verifying JWT access…</span><button id="jwtSignOut" type="button">Sign out</button></div>
-<header>
- <div class="topbar">
-  <div class="brand">
-   <strong>JWT · MUSICIAN'S STUDIO</strong>
-   <small>JERUSALEM WORSHIP TEAM</small>
-  </div>
-  <a class="back" href="members.html">Members</a>
-  <a class="back" href="audit.html">Audit & Activity</a>
-  <a class="back" href="../bible-library.html">Bible Library</a>
-  <a class="back" href="computer-studio.html">Computer Studio</a>
-  <a class="back" href="../index.html">← Main Dashboard</a>
- </div>
-
- <div class="tagline">
-  Worship in Spirit and Truth. · John 4:23
- </div>
-</header>
-
+<body class="jwt-app studio theme-emerald jwt-auth-pending">
+<div class="topbar"><span class="who" id="jwtAccountLabel">Verifying JWT access…</span><a class="icon-btn" href="../index.html" aria-label="JWT home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg><span class="word">JWT home</span></a>
+<select class="theme-pick" aria-label="Theme"></select>
+<button class="icon-btn" id="jwtBell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="jwtBellPanel" hidden><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bell"/></svg><span class="bell-count" hidden></span></button>
+<button class="icon-btn" id="jwtSignOut" type="button" aria-label="Sign out"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#signout"/></svg><span class="word">Sign out</span></button>
+<div class="bell-panel" id="jwtBellPanel" hidden><h3>Notifications</h3><div class="muted" data-list>Loading notifications…</div></div></div>
+<nav class="side nav" aria-label="Studio navigation"><a class="side-brand" href="../index.html"><b>JWT</b><span>Jerusalem Worship Team<br>TAG Jerusalem Revival Centre</span></a><button type="button" class="active" data-section="home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg>Studio home</button><button type="button" data-section="tools"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#tools"/></svg>Musical tools</button><button type="button" data-section="arrangements"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrange"/></svg>Arrangements</button><button type="button" data-section="rehearsal"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#notes"/></svg>Rehearsal notes</button><button type="button" data-section="training"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#train"/></svg>Training</button><button type="button" data-section="live"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#live"/></svg>Live worship</button><button type="button" data-section="settings"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#settings"/></svg>Settings</button><div class="side-label">Other workspaces</div><a class="item" href="song-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>Song library</a><a class="item" href="computer-studio.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#screen"/></svg>Computer Studio</a><a class="item" href="../bible-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bible"/></svg>Bible library</a><a class="item" href="../index.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#back"/></svg>JWT home</a><div class="side-foot">Worship in Spirit and Truth<br>John 4:23</div></nav>
 <main>
-
-<section class="hero">
- <h1>Musician's Studio</h1>
- <p>
- A dedicated workspace for musical development,
- melody analysis, pitch accuracy, arrangements
- and rehearsal preparation.
- </p>
- <div class="muted">TAG – Jerusalem Revival Centre</div>
-</section>
-
-<nav class="nav" aria-label="Studio navigation">
- <button class="active" data-section="home">Studio Home</button>
- <button data-section="tools">Musical Tools</button>
- <button data-section="arrangements">Arrangements</button>
- <button data-section="rehearsal">Rehearsal Notes</button>
- <button data-section="training">Musical Training</button>
- <button data-section="settings">Settings</button>
- <button data-section="live">Live Worship</button>
-</nav>
-
-<!-- HOME -->
+<section class="hero"><h1>Musician's Studio</h1><p>Shape the arrangement, prepare the team and carry it into Sunday.</p>
+<div class="actions"><button type="button" class="action primary" onclick="openSection('arrangements')">New arrangement</button><button type="button" class="action" onclick="openSection('rehearsal')">Write a rehearsal note</button></div></section>
 
 <section class="section active" id="home">
-  <h2>JWT Musician's Studio</h2>
-  <p>
-    Welcome to the Jerusalem Worship Team musical workspace.
-    Select a workspace below to continue.
-  </p>
-
-  <div class="md-mobile-overview" aria-label="Music Director overview">
-    <div class="md-overview-heading"><div><span class="md-eyebrow">MUSIC DIRECTOR DESK</span><h3>Quick overview</h3></div><span class="md-live-indicator">WORKSPACE</span></div>
-    <div class="md-stat-grid">
-      <div class="md-stat"><span>Official songs</span><strong id="mdSongCount">—</strong><small>Library records</small></div>
-      <div class="md-stat"><span>Arrangements</span><strong id="mdArrangementCount">—</strong><small>Saved on this device</small></div>
-      <div class="md-stat"><span>Rehearsal notes</span><strong id="mdRehearsalCount">—</strong><small>Saved on this device</small></div>
-    </div>
-    <div class="md-quick-actions"><button type="button" class="md-quick-primary" onclick="openSection('arrangements')">＋ New arrangement</button><button type="button" onclick="openSection('rehearsal')">＋ Rehearsal note</button><a href="song-library.html">Open song library ↗</a></div>
-  </div>
   <section class="md-member-alert" id="mdMemberAlert" hidden aria-live="polite">
     <div><strong>Membership approvals <span class="count" id="mdPendingMemberCount">0</span></strong><p class="muted" id="mdPendingMemberText">Checking for pending applications…</p></div>
     <div class="md-member-alert-actions"><button type="button" id="mdEnableBrowserNotifications">Enable browser alerts</button><a href="members.html">Review applications →</a></div>
@@ -445,61 +32,24 @@ footer{
     <div class="md-member-alert-actions"><a href="development-monitor.html">Open development monitor →</a></div>
     <div id="mdPracticeNotificationList" style="flex-basis:100%;width:100%"></div>
   </section>
-  <section class="panel md-admin-panel" aria-label="Music ministry administration">
-    <div class="md-overview-heading"><div><span class="md-eyebrow">MINISTRY LEADERSHIP</span><h3>Music Director administration</h3></div><span class="md-live-indicator">MD AUTHORITY</span></div>
-    <p class="muted">Coordinate the worship team, manage membership and maintain the official music programme from one place.</p>
-    <div class="grid">
-      <a class="tool" href="members.html"><span class="symbol">♙</span><strong>Members & ministry roles</strong><small>Review applications, approve members and assign ministry responsibilities.</small></a>
-      <a class="tool" href="teacher-management.html"><span class="symbol">♙</span><strong>JWT Teacher Management</strong><small>Appoint, suspend, reinstate and review JWT teacher appointments.</small></a>
-      <a class="tool" href="development-monitor.html"><span class="symbol">◉</span><strong>Member development monitor</strong><small>Review practice participation, progress summaries and members needing encouragement.</small></a>
-      <a class="tool" href="audit.html"><span class="symbol">◷</span><strong>Audit & activity</strong><small>Review recorded administrative and library activity.</small></a>
-      <a class="tool" href="../general-rehearsal.html">
-   <span class="symbol">◷</span>
-   <strong>General Rehearsal Manager</strong>
-   <small>Create official rehearsal programmes, assign tasks and assess member submissions.</small>
-  </a>
-
-  <a class="tool" href="song-library.html"><span class="symbol">♫</span><strong>Official song library</strong><small>Maintain the approved JWT song collection and its arrangements.</small></a>
-      <a class="tool" href="../index.html"><span class="symbol">▤</span><strong>Service planning</strong><small>Prepare worship programmes and coordinate service selections.</small></a>
-    </div>
-    <div class="panel">
-      <h3>Leadership boundaries</h3>
-      <p class="muted">The Music Director administers the music ministry and controls official song-library editing. Super Admin platform authority does not automatically grant song-editing access; only the Music Director can explicitly delegate or revoke that access in Studio Settings.</p>
-      <div class="actions"><button type="button" class="action" onclick="openSection('settings')">Review delegation & studio settings</button></div>
-    </div>
+  <div class="shelf">
+  <section><h2>Music</h2>
+  <dl class="facts" style="margin:14px 0 18px"><div><dt>Official songs</dt><dd id="mdSongCount">0</dd></div><div><dt>Arrangements</dt><dd id="mdArrangementCount">0</dd></div><div><dt>Rehearsal notes</dt><dd id="mdRehearsalCount">0</dd></div></dl>
+<a class="door" href="song-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg><span><b>Official song library</b><small>Approved songs, keys, chords and parts</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="key-detector.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#key"/></svg><span><b>Vocal key detector</b><small>Find the key a singer is using</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="precision-pitch.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#pitch"/></svg><span><b>Precision pitch</b><small>Check tuning note by note</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="remote-control.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#remote"/></svg><span><b>Projector remote</b><small>Control the live screen from your phone</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="../index.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#plan"/></svg><span><b>Service planning</b><small>Build and approve the programme</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
   </section>
-
-  <div class="grid">
-
-    <button class="tool" onclick="openSection('tools')">
-      <strong>🎹 Musical Tools</strong>
-      <span>Transcription, pitch detection, key detection and metronome.</span>
-    </button>
-
-    <button class="tool" onclick="openSection('arrangements')">
-      <strong>🎼 Arrangements</strong>
-      <span>Create, view, edit and manage song arrangements.</span>
-    </button>
-
-    <button class="tool" onclick="openSection('rehearsal')">
-      <strong>📝 Rehearsal Notes</strong>
-      <span>Record rehearsal observations and improvement areas.</span>
-    </button>
-
-    <button class="tool" onclick="openSection('training')">
-      <strong>🎓 Musical Training</strong>
-      <span>Develop musicianship and track musical progress.</span>
-    </button>
-
-  </div>
-
-  <div class="panel">
-    <h3>JWT Musical Development</h3>
-    <p>
-      A central workspace for musical preparation, technical development,
-      arrangement management and worship team coordination.
-    </p>
-  </div>
+  <section aria-label="Music ministry administration"><h2>Ministry</h2>
+<a class="door" href="members.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#members"/></svg><span><b>Members and roles</b><small>Approve applications and assign roles</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="teacher-management.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#teacher"/></svg><span><b>Teachers</b><small>Appoint and review JWT teachers</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="development-monitor.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#monitor"/></svg><span><b>Member development</b><small>Practice activity and follow up</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="../general-rehearsal.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#rehearse"/></svg><span><b>General rehearsal</b><small>Assign tasks and assess submissions</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="ministry.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#leader"/></svg><span><b>Ministry administration</b><small>Teams and leadership overview</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="audit.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#audit"/></svg><span><b>Audit and activity</b><small>Recorded library and admin changes</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+  </section></div>
+  <p class="muted" style="margin:18px 4px 0">Only the Music Director can let a Super Admin edit official songs. <button type="button" class="action" style="min-height:40px" onclick="openSection('settings')">Review this permission</button></p>
 </section>
 
 <!-- MUSICAL TOOLS -->
@@ -512,25 +62,25 @@ footer{
  <div class="grid">
 
   <a class="tool" href="musical-transcriber.html">
-   <span class="symbol">♫</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>
    <strong>Musical Transcriber V1</strong>
    <small>Manual note capture and editing.</small>
   </a>
 
   <a class="tool" href="musical-transcriber-v2.html">
-   <span class="symbol">〰</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#tools"/></svg>
    <strong>Automatic Melody Transcriber V2</strong>
    <small>Microphone-based melody capture.</small>
   </a>
 
   <a class="tool" href="key-detector.html">
-   <span class="symbol">🎤</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#key"/></svg>
    <strong>Vocal Key Detector</strong>
    <small>Vocal melody key estimation.</small>
   </a>
 
   <a class="tool" href="precision-pitch.html">
-   <span class="symbol">◎</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#pitch"/></svg>
    <strong>Precision Pitch Detector</strong>
    <small>Frequency and tuning analysis.</small>
   </a>
@@ -664,7 +214,7 @@ footer{
  <div class="grid">
 
   <a class="tool" href="projector.html">
-   <span class="symbol">▣</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#project"/></svg>
    <strong>Projector Control</strong>
    <small>
    Open the computer-based projector operator console.
@@ -673,13 +223,13 @@ footer{
   </a>
 
   <a class="tool" href="remote-control.html">
-   <span class="symbol">⌁</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#remote"/></svg>
    <strong>MD Remote Control</strong>
    <small>Open the Music Director remote console for live projector control.</small>
   </a>
 
   <a class="tool" href="song-library.html">
-   <span class="symbol">♫</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>
    <strong>Official Song Library</strong>
    <small>
    Access approved songs, lyrics, chords, keys and BPM.
@@ -687,7 +237,7 @@ footer{
   </a>
 
   <a class="tool" href="index.html">
-   <span class="symbol">▤</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#plan"/></svg>
    <strong>Service Planner</strong>
    <small>
    Open the main dashboard to prepare and organise
@@ -696,7 +246,7 @@ footer{
   </a>
 
   <button class="tool" onclick="openSection('arrangements')">
-   <span class="symbol">♬</span>
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrange"/></svg>
    <strong>Musical Arrangements</strong>
    <small>
    Review and manage documented arrangements,
@@ -859,6 +409,7 @@ footer{
   <option value="sunset">Sunset Ember · Warm horizon</option>
   <option value="dark">Midnight Dark · Low-glare studio</option>
   <option value="light">Classic Light · Soft ivory</option>
+  <option value="rose">Rose Quartz · Rose and warm neutral</option>
   <option value="mono">Mono Studio · Minimal contrast</option>
  </select>
  <div class="actions" style="margin:10px 0">
@@ -874,7 +425,7 @@ footer{
  <label for="studioFont">Font family</label>
 
  <select id="studioFont">
-  <option value="Inter,Roboto,Arial,sans-serif">Inter / Roboto</option>
+  <option value="Inter,Roboto,Arial,sans-serif">JWT standard</option>
   <option value="Arial,sans-serif">Arial</option>
   <option value="Georgia,serif">Georgia</option>
   <option value="Verdana,sans-serif">Verdana</option>
@@ -971,7 +522,7 @@ document.querySelectorAll(".nav button").forEach(b=>{
 
 /* GLOBAL THEMES */
 
-const themes=["emerald","blue","dark","light","mono","violet","sunset","golden-hour","forest-mist"];
+const themes=["emerald","blue","dark","light","mono","violet","sunset","golden-hour","forest-mist","rose"];
 
 const themeColors={
  emerald:"#123C32",
@@ -980,6 +531,7 @@ const themeColors={
  light:"#F5F0E5",
  mono:"#111111",
  violet:"#38245b",
+ rose:"#24141c",
  sunset:"#75402f",
  "golden-hour":"#76503b",
  "forest-mist":"#486653"
@@ -993,6 +545,7 @@ function applyTheme(value,save=true){
  document.body.classList.add("theme-"+safe);
 
  $("studioTheme").value=safe;
+ document.querySelectorAll("select.theme-pick").forEach(s=>s.value=safe);
 
  document.querySelector('meta[name="theme-color"]').content=
   themeColors[safe];
@@ -1013,7 +566,8 @@ function applyFont(value,save=true){
 
  const safe=allowedFonts.includes(value)?value:allowedFonts[0];
 
- document.documentElement.style.setProperty("--font",safe);
+ if(safe===allowedFonts[0])document.documentElement.style.removeProperty("--font");
+ else document.documentElement.style.setProperty("--font",safe);
 
  $("studioFont").value=safe;
 
@@ -1045,6 +599,7 @@ const jwtThemeOptions=[
  {id:"light",title:"Classic Light",meta:"Bright and readable",description:"Warm ivory with restrained bronze accents."},
  {id:"mono",title:"JWT Monochrome",meta:"Minimal black and white",description:"High-contrast monochrome styling."},
  {id:"violet",title:"Violet Atmosphere",meta:"Elegant purple glass",description:"A rich violet landscape with soft ambient light."},
+ {id:"rose",title:"Rose Quartz",meta:"Rose and warm neutral",description:"Restrained rose light over the still water."},
  {id:"sunset",title:"Evening Sunrays",meta:"Warm sunset atmosphere",description:"Golden evening light with visible atmospheric sunrays."},
  {id:"golden-hour",title:"Golden Hour",meta:"Amber sunlight",description:"Warm amber light, sunset glow and luminous glass."},
  {id:"forest-mist",title:"Forest Mist",meta:"Quiet nature palette",description:"Layered forest greens with a soft misty atmosphere."}
@@ -1915,7 +1470,9 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 </script>
 
 
+<script src="../assets/js/jwt-theme.js"></script>
 <script type="module">
+import { mountBell } from "../assets/js/jwt-bell.js";
 import { auth, db } from "../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { doc, getDoc, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -1924,6 +1481,7 @@ const accountLabel = document.getElementById("jwtAccountLabel");
 const delegationPanel = document.getElementById("songEditDelegationPanel");
 const delegationStatus = document.getElementById("songEditDelegationStatus");
 let currentUser = null;
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let currentRole = "";
 
 let pendingMemberIds = null;
@@ -2106,7 +1664,8 @@ onAuthStateChanged(auth, async user => {
       window.location.replace("../member-dashboard.html");
       return;
     }
-    accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + " · " + (profile.role || "member");
+    accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + ", " + String(profile.role || "member").replace(/_/g, " ");
+    mountBell(db, user.uid);
     delegationPanel.hidden = false;
     if (role === "music_director") {
       document.getElementById("grantSongEditAccess").hidden = false;

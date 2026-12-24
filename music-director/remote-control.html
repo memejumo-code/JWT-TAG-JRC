@@ -117,7 +117,8 @@ onAuthStateChanged(auth,async user=>{
   if(profile.status!=="active")throw new Error("Your JWT membership is not active.");
   if(role!=="music_director"){document.getElementById("accessMessage").textContent="Access restricted: only the Music Director can operate this console.";document.getElementById("account").textContent=profile.displayName||user.email||"JWT member";return;}
   document.getElementById("account").textContent=(profile.displayName||user.displayName||user.email)+" · Music Director";
-  document.getElementById("accessMessage").textContent="Music Director access verified. Pair the projector using its six-digit code.";\n  watchSessions(user.uid);
+  document.getElementById("accessMessage").textContent="Music Director access verified. Pair the projector using its six-digit code.";
+  watchSessions(user.uid);
  }catch(error){document.getElementById("accessMessage").textContent=error.message;}
 });
 </script>
