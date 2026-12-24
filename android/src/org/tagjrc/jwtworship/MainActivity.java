@@ -367,8 +367,8 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "1.6.0"; }
-    @JavascriptInterface public int code() { return 3; }
+    @JavascriptInterface public String version() { return "1.6.1"; }
+    @JavascriptInterface public int code() { return 4; }
     @JavascriptInterface public String build() { return updates == null ? "" : updates.build(); }
     @JavascriptInterface public String badBuild() { return updates == null ? "" : updates.bad(); }
     @JavascriptInterface public void checkUpdate() { update(false); }
