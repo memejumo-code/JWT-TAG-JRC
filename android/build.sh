@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Builds the whole JWT Worship app into one signed APK. No Gradle needed.
+# Ubuntu: apt-get install -y openjdk-17-jdk-headless aapt apksigner zipalign dalvik-exchange libandroid-23-java
+# Signing: set JWT_KEYSTORE and JWT_KEYSTORE_PASS (alias "jwt"). Without them a throwaway test key is made.
+set -euo pipefail
+cd "$(dirname "$0")"; SITE="$(cd .. && pwd)"; OUT="${1:-$PWD/out}"; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
+JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
+mkdir -p "$W"/{gen,classes,assets/www,assets/sdk} "$OUT"
+cd "$SITE"
+cp -r ./*.html bible-library.js firebase-config.js manifest.webmanifest assets music-director "$W/assets/www/"
+rm -f "$W/assets/www/music-director/JWT-Song-Library-Backup-Layout-Fix.html" "$W/assets/www/JWT_Key_Detector.html"
+cat android/web/jwt-app.js assets/js/jwt-theme.js > "$W/assets/www/assets/js/jwt-theme.js"
+cp android/sdk/*.js "$W/assets/sdk/"
+cd android
+aapt package -f -m -J "$W/gen" -M AndroidManifest.xml -S res -I "$JAR"
+javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d "$W/classes" $(find src "$W/gen" -name '*.java')
+dalvik-exchange --dex --min-sdk-version=23 --output="$W/classes.dex" "$W/classes"
+# resources.arsc must stay uncompressed for Android 11 and newer
+aapt package -f -0 arsc -M AndroidManifest.xml -S res -A "$W/assets" -I "$JAR" -F "$W/raw.apk"
+(cd "$W" && aapt add raw.apk classes.dex >/dev/null)
+zipalign -f -p 4 "$W/raw.apk" "$W/aligned.apk"
+if [ -z "${JWT_KEYSTORE:-}" ]; then JWT_KEYSTORE="$W/test.jks"; JWT_KEYSTORE_PASS=testtest; keytool -genkeypair -keystore "$JWT_KEYSTORE" -storepass testtest -alias jwt -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=JWT test build" 2>/dev/null; fi
+export JWT_KEYSTORE_PASS
+apksigner sign --ks "$JWT_KEYSTORE" --ks-key-alias jwt --ks-pass env:JWT_KEYSTORE_PASS --key-pass env:JWT_KEYSTORE_PASS --out "$OUT/JWT-Worship.apk" "$W/aligned.apk"
+rm -f "$OUT"/*.idsig; apksigner verify --verbose --min-sdk-version 23 "$OUT/JWT-Worship.apk" | head -6; ls -la "$OUT/JWT-Worship.apk"
