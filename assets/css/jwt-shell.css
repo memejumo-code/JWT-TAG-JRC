@@ -1,0 +1,31 @@
+/* The JWT shell: side panel, member card, drawer and theme heading. */
+body.jwt-app{--side:262px}body.jwt-app.folded{--side:82px}
+.jwt-app .side{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:22px 14px 14px;transition:width .34s cubic-bezier(.2,.9,.24,1)}.jwt-app.home{transition:padding .34s cubic-bezier(.2,.9,.24,1)}
+.jwt-app .side span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jwt-app .side .side-brand span{white-space:normal}
+.member{display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 17%,transparent),transparent 72%);color:var(--ink)!important;text-decoration:none}.member:hover{border-color:var(--gold)}
+.face{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--on-gold);font:600 17px/1 var(--display);overflow:hidden;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 26%,transparent)}.face img{width:100%;height:100%;object-fit:cover}
+.who-is{min-width:0;display:grid}.who-is b{font:600 15px/1.3 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who-is small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who-is small:first-of-type::first-letter{text-transform:uppercase}
+.side-end{margin-top:auto;padding-top:14px;display:grid;gap:2px}.jwt-app .side .side-foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.jwt-app .side .mine .item{display:flex}
+.folded .side :is(.side-brand span,.who-is,.side-label,.side-foot,button>span,a.item>span){display:none}.folded .side :is(button,a.item){justify-content:center;padding-inline:0}.folded .side .side-brand{padding:0 0 14px;text-align:center}.folded .side .side-brand b{font-size:21px}.folded .side .member{justify-content:center;padding:6px;border-color:transparent;background:none}.folded .side .ico{width:21px;height:21px}
+@media(min-width:1000px){.my-btn{display:none!important}.jwt-app .topbar :is(#jwtSignOut,[data-atmosphere]){display:none}.jwt-app .topbar .who{visibility:hidden}}
+/* heading that belongs to the theme */
+.hello{font:500 clamp(19px,1.7vw,25px)/1.3 var(--editorial)!important;color:var(--ink)!important;margin:0 0 10px!important}[data-theme=christmas]:not([data-letters]) .hello{font:400 clamp(30px,3vw,44px)/1.1 "JWT Vibes",cursive!important;color:var(--gold)!important}
+.theme-verse{margin:30px 0 0;padding:0 0 0 18px;border-left:2px solid var(--gold);max-width:44ch}.theme-verse p{margin:0 0 3px!important;font:italic 400 17px/1.5 var(--editorial)!important;color:var(--ink)!important}.theme-verse cite{font:500 13.5px var(--ui);color:var(--gold)}
+html:is([data-theme=redemption],[data-theme=crown],[data-theme=sword]):not([data-letters]) .theme-verse p,html[data-letters=cinzel] .theme-verse p{font-style:normal!important;font-size:15.5px!important}
+.stage h1,.hero h1{text-shadow:0 2px 30px rgba(var(--deep),.55)}
+/* drawer */
+.drawer,.drawer-veil{position:fixed;inset:0 auto 0 0;z-index:70}.drawer{width:min(320px,86vw);display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));background:rgba(var(--deep),.97);border-right:1px solid var(--line);transform:translateX(-102%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.24,1),visibility 0s .4s;overflow:auto}.drawer.dragging{transition:none;visibility:visible}.drawer-open .drawer{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.9,.24,1)}
+.drawer-veil{right:0;background:rgba(0,0,0,.56);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.drawer-open .drawer-veil{opacity:1;visibility:visible;transition:opacity .3s}
+.drawer .face{width:58px;height:58px;font-size:21px}.drawer .member{padding:14px;margin-bottom:16px}.drawer .who-is b{font-size:18px;white-space:normal}
+.drawer :is(.item,button){display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 12px;margin:0;border:0;border-radius:12px;background:none;color:var(--ink);font:500 16px var(--ui);text-decoration:none;cursor:pointer;text-align:left}.drawer :is(.item,button):hover{background:var(--hover)}.drawer .ico{color:var(--gold);width:21px;height:21px}.drawer-foot{margin:14px 12px 0!important;font-size:13px!important;color:var(--muted)}
+@media(max-width:999px){.jwt-app .side :is(.member,.mine,.side-end){display:none!important}.my-btn{padding:0!important;border:0!important;background:none!important;order:-2}.my-btn .face{width:44px;height:44px}.jwt-app .topbar :is(#jwtSignOut,[data-atmosphere]){display:none}.topbar .who{order:-1}.theme-verse{margin-top:22px}.theme-verse p{font-size:15.5px!important}}
+/* the bell */
+@keyframes jwtRing{0%,100%{rotate:0deg}12%{rotate:17deg}28%{rotate:-14deg}44%{rotate:10deg}60%{rotate:-6deg}78%{rotate:3deg}}#jwtBell.ringing .ico{animation:jwtRing .95s ease-in-out 2;transform-origin:50% 8%}
+.bell-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 12px;margin:0 0 4px}.bell-tools select{flex:1;min-width:120px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:var(--ink);padding:0 10px;font:500 14px var(--ui)}.bell-tools select option{background:rgb(var(--deep));color:var(--ink)}.bell-tools button{min-height:42px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:var(--ink);font:600 14px var(--ui);cursor:pointer}.bell-tools input{flex:1;min-width:90px;accent-color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.jwt-app .side,.drawer,.drawer-veil{transition:none!important}#jwtBell.ringing .ico{animation:none}}
+/* the app icon in the side heading */
+.jwt-app .side .side-brand,.jwt-app .side-brand{position:relative}
+.jwt-app .side .side-brand b{display:flex;align-items:center;gap:12px}
+.jwt-app .side .side-brand b::before{content:"";flex:none;width:44px;height:44px;border-radius:11px;background:url(../icons/app/icon.svg) center/cover;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.folded .side .side-brand b{font-size:0;justify-content:center;gap:0}
