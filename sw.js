@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v10';
+const CACHE = 'jwt-app-shell-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -14,10 +14,13 @@ const ASSETS = [
   './assets/css/jwt-cover-flow.css',
   './assets/css/jwt-scenic-glass.css',
   './assets/css/jwt-product-foundation.css',
-  './assets/img/sanctuary.jpg',
+  './assets/css/jwt-scenes.css',
+  './assets/css/jwt-skin.css',
+  './assets/img/scenes/emerald.webp',
   './assets/icons/jwt-icons.svg',
-  './assets/fonts/marcellus.woff2',
-  './assets/fonts/figtree.woff2',
+  './assets/fonts/playfair.woff2',
+  './assets/fonts/manrope.woff2',
+  './assets/fonts/inter.woff2',
   './assets/js/jwt-theme.js',
   './assets/js/jwt-bell.js',
   './assets/js/jwt-cover-flow.js',

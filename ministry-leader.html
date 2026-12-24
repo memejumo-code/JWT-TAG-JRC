@@ -12,8 +12,8 @@ body.theme-light{--bg:#F5F0E5;--bg2:#E7E1D4;--gold:#98732D;--text:#26332F;--mute
 body.theme-mono{--bg:#111;--bg2:#292929;--gold:#fff;--text:#f5f5f5;--muted:#c8c8c8;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.2)}
 .wrap{max-width:1050px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:800}h1,h2,h3{color:var(--gold)}h1{font-size:clamp(28px,5vw,42px);margin:10px 0}p{line-height:1.55}.muted{color:var(--muted);font-size:13px}.panel,.team{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;backdrop-filter:blur(12px)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.team h3{margin:0 0 8px}.badge{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 9px;font-size:11px;color:var(--gold);margin:3px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,a.btn{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--glass);color:var(--text);font:inherit;text-decoration:none;cursor:pointer}.primary{background:var(--gold);color:#18362d;border:0;font-weight:800}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:var(--glass);border-radius:8px}.hidden{display:none!important}#status{white-space:pre-wrap}.jwt-auth-pending{visibility:hidden}
 </style>
-</head>
-<body class="jwt-auth-pending">
+<link rel="stylesheet" href="assets/css/jwt-skin.css"><script src="assets/js/jwt-theme.js"></script></head>
+<body class="jwt-auth-pending jwt-skin" data-atmosphere-button>
 <main class="wrap">
 <header class="top"><div><div class="brand">JWT · JERUSALEM WORSHIP TEAM</div><div class="eyebrow">MINISTRY LEADER WORKSPACE</div></div><div class="actions"><button id="themeBtn" type="button">Theme</button><button id="signOut" type="button">Sign out</button></div></header>
 <section class="panel"><div class="eyebrow">WELCOME</div><h1 id="welcome">Loading your ministry workspace…</h1><p class="muted">Your assigned ministry responsibilities and team resources appear here.</p><div id="status" class="notice" role="status" aria-live="polite">Verifying account and ministry assignment…</div></section>
@@ -28,7 +28,7 @@ import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-fi
 const $=id=>document.getElementById(id);
 const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
 function applyTheme(){const t=localStorage.getItem("jwt_theme")||"emerald";document.body.classList.remove("theme-blue","theme-dark","theme-light","theme-mono");if(t!=="emerald")document.body.classList.add("theme-"+t);}
-applyTheme();$("themeBtn").addEventListener("click",()=>{const ts=["emerald","blue","dark","light","mono"],now=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(now)+1)%ts.length]);applyTheme();});
+applyTheme();$("themeBtn").addEventListener("click",()=>{const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"],now=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(now)+1)%ts.length]);applyTheme();});
 $("signOut").addEventListener("click",()=>signOut(auth).then(()=>location.replace("login.html")));
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("login.html");return;}

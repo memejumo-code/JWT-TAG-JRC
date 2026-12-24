@@ -16,8 +16,8 @@ button.primary{background:var(--gold);color:#111;font-weight:800}.panel,.stat{ba
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
 @media(max-width:360px){.grid{gap:7px}.stat{padding:12px}.stat strong{font-size:25px}}
 </style>
-</head>
-<body class="jwt-auth-pending">
+<link rel="stylesheet" href="assets/css/jwt-skin.css"><script src="assets/js/jwt-theme.js"></script></head>
+<body class="jwt-auth-pending jwt-skin" data-atmosphere-button>
 <main class="wrap">
 <header class="top"><div><div class="brand">JWT · PLATFORM CONTROL</div><div class="sub">SUPER ADMINISTRATION CONSOLE</div></div><div><a class="btn" href="index.html">Main dashboard</a> <button id="signOut">Sign out</button></div></header>
 <h1>Platform overview</h1><p class="muted">Governance and account oversight for Jerusalem Worship Team. Music-library authority remains with the Music Director unless explicitly delegated.</p>
@@ -54,7 +54,7 @@ const $=id=>document.getElementById(id);
 const functions=getFunctions(undefined,"africa-south1");
 const manageMusicDirector=httpsCallable(functions,"manageMusicDirector");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const allowed=["emerald","blue","dark","light","mono"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
+function theme(){const allowed=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
 theme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")theme();});
 $("signOut").onclick=async()=>{await signOut(auth);location.replace("login.html");};
 function showError(id,msg){$(id).textContent=msg;$(id).classList.add("error");}
