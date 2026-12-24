@@ -1,0 +1,51 @@
+/* JWT GLOBAL SCENIC GLASS SYSTEM — shared across the ministry workspace */
+:root{
+ --jwt-scene-forest:linear-gradient(125deg,#071d17 0%,#123c32 48%,#315b43 100%);
+ --jwt-glass:rgba(238,248,239,.105);--jwt-glass-line:rgba(255,255,255,.22);
+ --jwt-glass-shadow:0 22px 60px rgba(0,12,8,.22),inset 0 1px rgba(255,255,255,.2);
+}
+html{min-height:100%;background:#102b22}
+body{
+ min-height:100vh!important;position:relative;isolation:isolate;
+ background:var(--jwt-scene-forest)!important;
+ background-attachment:fixed!important;
+ transition:background .6s ease,color .35s ease;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 82% 7%,rgba(255,220,145,.27),transparent 30%),
+ radial-gradient(ellipse at 12% 85%,rgba(93,165,119,.22),transparent 38%),
+ linear-gradient(120deg,rgba(4,20,14,.42),transparent 58%,rgba(5,24,17,.25));
+}
+body:after{
+ content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;opacity:.52;
+ background:repeating-conic-gradient(from 244deg at 82% 4%,transparent 0deg 5deg,rgba(255,224,164,.045) 5.5deg 7deg,transparent 7.5deg 12deg);
+ mask-image:linear-gradient(125deg,#000 0%,transparent 67%);
+ animation:jwt-rays 24s ease-in-out infinite alternate;
+}
+@keyframes jwt-rays{from{transform:translate3d(-1%,0,0) rotate(-1deg);opacity:.32}to{transform:translate3d(1%,1%,0) rotate(1deg);opacity:.62}}
+body.theme-emerald{--jwt-scene-forest:linear-gradient(125deg,#071d17,#123c32 48%,#315b43)}
+body.theme-blue{--jwt-scene-forest:linear-gradient(125deg,#071b32,#123c5a 48%,#39718a)}
+body.theme-dark{--jwt-scene-forest:linear-gradient(125deg,#080d12,#17232b 55%,#263a3d)}
+body.theme-light{--jwt-scene-forest:linear-gradient(125deg,#d9e4d9,#f1eadb 55%,#d3dfd5)}
+body.theme-mono{--jwt-scene-forest:linear-gradient(125deg,#090b0a,#202522 55%,#343a35)}
+body.theme-violet{--jwt-scene-forest:linear-gradient(125deg,#17102d,#38245b 55%,#70518b)}
+body.theme-sunset{--jwt-scene-forest:linear-gradient(120deg,#321b24 0%,#75402f 42%,#d18a4c 100%)}
+body.theme-golden-hour{--jwt-scene-forest:linear-gradient(120deg,#2b2026 0%,#76503b 42%,#d5a45e 100%)}
+body.theme-forest-mist{--jwt-scene-forest:linear-gradient(125deg,#102820 0%,#486653 52%,#a2b49a 100%)}
+body.theme-golden-hour:before,body.theme-sunset:before{
+ background:radial-gradient(ellipse at 78% 8%,rgba(255,226,165,.58),transparent 34%),linear-gradient(118deg,rgba(32,18,25,.45),transparent 55%,rgba(255,197,115,.14));
+}
+body.theme-golden-hour:after,body.theme-sunset:after{opacity:.9;background:repeating-conic-gradient(from 245deg at 78% 5%,transparent 0deg 4deg,rgba(255,225,169,.11) 4.5deg 6deg,transparent 6.5deg 11deg)}
+body.theme-forest-mist:before{background:radial-gradient(ellipse at 75% 8%,rgba(236,245,218,.2),transparent 32%),radial-gradient(ellipse at 25% 45%,rgba(201,225,204,.13),transparent 48%)}
+.panel,.section,.hero,.stat,.team,.tool,.md-mobile-overview,.md-admin-panel,.md-stat,.md-member-alert{
+ background:var(--jwt-glass)!important;border-color:var(--jwt-glass-line)!important;
+ box-shadow:var(--jwt-glass-shadow);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);
+}
+header,.nav{background:transparent!important}
+.nav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand,.tagline,h1,h2,h3{ text-shadow:0 2px 18px rgba(0,0,0,.16)}
+.jwt-brand-watermark{position:fixed;right:2vw;bottom:1vh;z-index:-1;pointer-events:none;opacity:.085;font:900 clamp(110px,24vw,300px)/1 Georgia,serif;letter-spacing:.08em;color:#fff}
+@media(max-width:600px){body:after{opacity:.32}.panel,.section,.hero{backdrop-filter:blur(15px)}}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
