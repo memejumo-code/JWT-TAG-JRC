@@ -21,8 +21,8 @@
   </section>
 </main>
 <script type="module">
-import{auth,db,googleProvider}from"./firebase-config.js";
-import{createUserWithEmailAndPassword,updateProfile,signOut,signInWithPopup,signInWithCredential,GoogleAuthProvider}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{auth,db}from"./firebase-config.js";
+import{createUserWithEmailAndPassword,updateProfile,signOut,signInWithCredential,GoogleAuthProvider}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{doc,getDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 $("registerForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("name").value.trim(),email=$("email").value.trim(),password=$("password").value,confirm=$("confirm").value;
@@ -37,13 +37,15 @@ finally{button.disabled=false;}
 });
 /* Google registration makes the same pending application as the form */
 const phone=window.JWTAndroid?.googleSignIn?window.JWTAndroid:null;
-$("googleRegister").addEventListener("click",()=>{if(phone){$("status").textContent="Choose your Google account in the browser, then tap Open JWT Worship.";phone.googleSignIn()}else withGoogle()});
+$("googleRegister").addEventListener("click",()=>{if(phone){$("status").textContent="Choose your Google account in the browser, then tap Open JWT Worship.";phone.googleSignIn()}else{$("status").textContent="Opening Google…";location.href="app-signin.html#register"}});
 if(phone)window.JWTGoogle=()=>{const token=phone.takeGoogle();if(token)withGoogle(token)};
-async function withGoogle(token){const button=$("googleRegister"),say=t=>$("status").textContent=t;button.disabled=true;say("Opening Google…");let user=null;
-try{user=(token?await signInWithCredential(auth,GoogleAuthProvider.credential(token)):await signInWithPopup(auth,googleProvider)).user;const ref=doc(db,"users",user.uid),old=await getDoc(ref);
+const fromGoogle = () => { try{ const g = JSON.parse(sessionStorage.getItem("jwt_google") || "null"); sessionStorage.removeItem("jwt_google"); return g && Date.now() - g.at < 120000 ? g.token : ""; }catch{ return ""; } };
+if(!phone){const token=fromGoogle();if(token)withGoogle(token)}
+async function withGoogle(token){const button=$("googleRegister"),say=t=>$("status").textContent=t;button.disabled=true;say("Checking your Google account…");let user=null;
+try{user=(await signInWithCredential(auth,GoogleAuthProvider.credential(token))).user;const ref=doc(db,"users",user.uid),old=await getDoc(ref);
 if(old.exists()){const s=old.data().status;if(s==="active"){say("You are already a member. Opening JWT…");location.replace("login.html");return;}await signOut(auth);say(s==="pending"?"You have already registered. Your application is waiting for Music Director approval.":"This membership is not active. Please contact the Music Director.");return;}
 await setDoc(ref,{displayName:(user.displayName||user.email).trim().slice(0,80),email:user.email,role:"member",status:"pending",memberTypes:[],createdAt:serverTimestamp()});
 await signOut(auth);say("Registration submitted successfully. Your account is pending Music Director approval. After approval, sign in with the same Google account.");
-}catch(error){console.error(error);if(user)await signOut(auth).catch(()=>{});say(/popup-closed|cancelled-popup/.test(error.code||"")?"Google registration was cancelled.":error.code==="auth/popup-blocked"?"Your browser blocked the Google window. Allow pop-ups for this page and try again.":"Google registration could not be completed: "+(error.message||error.code));}
+}catch(error){console.error(error);if(user)await signOut(auth).catch(()=>{});say("Google registration could not be completed: "+(error.message||error.code));}
 finally{button.disabled=false;}}
 </script></body></html>

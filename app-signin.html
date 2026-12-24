@@ -1,19 +1,30 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#041d17"><meta name="robots" content="noindex"><title>JWT · Google sign in for the app</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 20%,#0f4a3a,#041d17 70%);color:#f5f0e5;font:16px/1.55 system-ui,Roboto,Arial,sans-serif}main{width:min(420px,100%);text-align:center}img{width:132px;height:132px;border-radius:50%}h1{font:600 27px/1.2 Georgia,serif;margin:20px 0 8px}p{margin:0 0 20px;color:#d3ddd6}button,a.go{display:block;width:100%;min-height:54px;padding:14px 18px;border:0;border-radius:14px;background:#e8c37a;color:#17241e;font-family:inherit;font-size:17px;font-weight:650;line-height:1.4;text-decoration:none;cursor:pointer}button:disabled{opacity:.55}[hidden]{display:none!important}</style></head>
 <body><main><img src="assets/icons/app/icon-512.png" width="132" height="132" alt="Jerusalem Revival Center logo"><h1 id="head">Sign in to JWT Worship</h1><p id="say" role="status">Choose your Google account. You then return to the app.</p><button type="button" id="google">Continue with Google</button><a class="go" id="back" hidden>Open JWT Worship</a></main>
-<script type="module">
-/* Opened by the JWT Android app, because Google does not allow its sign in inside apps.
-   The result goes back only to the installed JWT app, together with the one time number the app made. */
-import{auth,googleProvider}from"./firebase-config.js";
-import{signInWithPopup,signOut,GoogleAuthProvider}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-const $=i=>document.getElementById(i),key=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1];history.replaceState(null,"",location.pathname);
-if(!key){$("head").textContent="This page is for the JWT app";$("say").textContent="Open JWT Worship on your phone and tap Continue with Google.";$("google").hidden=true}
-$("google").onclick=async()=>{const b=$("google");b.disabled=true;$("say").textContent="Opening Google…";
- try{await auth.authStateReady();const before=auth.currentUser;googleProvider.setCustomParameters({prompt:"select_account"});
-  const r=await signInWithPopup(auth,googleProvider),token=GoogleAuthProvider.credentialFromResult(r)?.idToken;
-  if(!before)await signOut(auth).catch(()=>{}); /* leave this browser as it was */
-  if(!token)throw Error("Google did not send the sign in. Please try again.");
-  $("back").href="intent://signin#Intent;scheme=jwtworship;package=org.tagjrc.jwtworship;S.key="+key+";S.token="+encodeURIComponent(token)+";end";
-  b.hidden=true;$("back").hidden=false;$("head").textContent="Google sign in is ready";$("say").textContent="Tap the button to go back to the app.";$("back").focus();location.href=$("back").href;
- }catch(e){b.disabled=false;$("say").textContent=/popup-closed|cancelled-popup/.test(e.code||"")?"Google was closed before you finished. Tap the button to try again.":e.code==="auth/popup-blocked"?"Your browser blocked the Google window. Allow pop-ups for this page and try again.":e.code==="auth/network-request-failed"?"There is no internet. Try again when you are connected.":e.message||"Please try again."}};
+<script>
+/* Google sign in without a second window. This page sends the member to Google, Google returns here,
+   and the result goes on to the JWT app or to the page that asked. Google puts the result after the # sign,
+   so it is never sent to a server. */
+(()=>{
+ const CLIENT="436838229049-r2aspr48mammkh4h9bojgqses8parbiu.apps.googleusercontent.com",HERE=location.origin+location.pathname,$=i=>document.getElementById(i);
+ const hash=location.hash.slice(1),back=new URLSearchParams(hash);history.replaceState(null,"",location.pathname);
+ const get=()=>{try{return JSON.parse(sessionStorage.getItem("jwt_ask")||"null")}catch{return null}};
+ const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+ function show(head,say,again){$("head").textContent=head;$("say").textContent=say;$("google").hidden=!again;$("google").onclick=again||null}
+ function go(to){const ask={to,state:rand(),nonce:rand(),at:Date.now()};sessionStorage.setItem("jwt_ask",JSON.stringify(ask));show("Opening Google","Choose your Google account.",()=>go(to));
+  location.replace("https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CLIENT,redirect_uri:HERE,response_type:"id_token",scope:"openid email profile",state:ask.state,nonce:ask.nonce,prompt:"select_account"}))}
+ const token=back.get("id_token"),error=back.get("error");
+ if(token||error){
+  const ask=get();sessionStorage.removeItem("jwt_ask");
+  if(!ask||ask.state!==back.get("state")||Date.now()-ask.at>9e5)return show("Please start again","Go back to JWT and tap Continue with Google.");
+  const again=()=>go(ask.to);
+  if(error)return show("Google sign in stopped",error==="access_denied"?"You closed Google before you finished.":"Google did not finish the sign in ("+error+").",again);
+  let c={};try{c=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))}catch{}
+  if(c.nonce!==ask.nonce||c.aud!==CLIENT)return show("Google sign in stopped","The answer from Google was not for this request.",again);
+  if(ask.to==="login"||ask.to==="register"){sessionStorage.setItem("jwt_google",JSON.stringify({token,at:Date.now()}));show("Signed in with Google","Opening JWT…");return location.replace(ask.to+".html")}
+  $("back").href="intent://signin#Intent;scheme=jwtworship;package=org.tagjrc.jwtworship;S.key="+ask.to+";S.token="+encodeURIComponent(token)+";end";
+  show("Google sign in is ready","Tap the button to go back to the app.");$("back").hidden=false;$("back").focus();location.href=$("back").href;return}
+ if(hash==="login"||hash==="register"||/^[0-9a-f]{32}$/.test(hash))return go(hash);
+ show("This page is for signing in","Open JWT and tap Continue with Google.");
+})();
 </script></body></html>

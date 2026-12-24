@@ -67,10 +67,9 @@ html body #updateBtn[hidden]{display:none!important}
 </main>
 
 <script type="module">
-import { auth, db, googleProvider } from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js";
 import {
   signInWithEmailAndPassword,
-  signInWithPopup,
   signInWithCredential,
   GoogleAuthProvider,
   sendPasswordResetEmail,
@@ -150,25 +149,21 @@ $("loginForm").addEventListener("submit", async event=>{
 });
 $("googleBtn").addEventListener("click", async ()=>{
   if(phone){ message("Choose your Google account in the browser, then tap Open JWT Worship."); phone.googleSignIn(); return; }
-  message("Opening Google sign-in…");
-  try{
-    const credential = await signInWithPopup(auth, googleProvider);
-    // Authentication state listener performs profile verification and routing.
-  }catch(error){
-    message(/popup-closed|cancelled-popup/.test(error.code || "") ? "Google sign in was cancelled." : explain(error));
-  }
+  message("Opening Google…");
+  location.href = "app-signin.html#login";
 });
+const fromGoogle = () => { try{ const g = JSON.parse(sessionStorage.getItem("jwt_google") || "null"); sessionStorage.removeItem("jwt_google"); return g && Date.now() - g.at < 120000 ? g.token : ""; }catch{ return ""; } };
+async function useGoogle(token){
+  if(!token) return;
+  message("Signing in with Google…");
+  try{ await signInWithCredential(auth, GoogleAuthProvider.credential(token)); }
+  catch(error){ message(error.code === "auth/invalid-credential" ? "Google sign in did not finish. Tap Continue with Google again." : explain(error)); }
+}
 /* In the Android app Google opens in the browser and the result comes back here. */
 if(phone){
-  window.JWTGoogle = async () => {
-    const token = phone.takeGoogle();
-    if(!token) return;
-    message("Signing in with Google…");
-    try{ await signInWithCredential(auth, GoogleAuthProvider.credential(token)); }
-    catch(error){ message(error.code === "auth/invalid-credential" ? "Google sign in did not finish. Tap Continue with Google again." : explain(error)); }
-  };
+  window.JWTGoogle = () => useGoogle(phone.takeGoogle());
   window.JWTGoogle();
-}
+}else useGoogle(fromGoogle());
 if(window.JWTAndroid){
   $("updateBtn").hidden = false;
   $("updateBtn").addEventListener("click", () => window.JWTCheckUpdate?.());
