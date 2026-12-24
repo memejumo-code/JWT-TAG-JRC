@@ -1,0 +1,75 @@
+/* JWT HOME — Sanctuary dashboard composition
+   Scoped to the root dashboard. No application logic or component IDs changed. */
+body:has(#home.home-dashboard){
+ --home-ink:#f4f1e8;--home-muted:rgba(244,241,232,.7);--home-gold:#dfc58d;
+ background:
+  radial-gradient(ellipse at 78% 9%,rgba(224,194,139,.19),transparent 25%),
+  radial-gradient(ellipse at 8% 68%,rgba(104,155,121,.22),transparent 36%),
+  linear-gradient(145deg,#071b14 0%,#103b2c 48%,#203d32 100%)!important;
+ background-attachment:fixed!important;color:var(--home-ink);
+}
+body:has(#home.home-dashboard):before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 245deg at 80% 0%,transparent 0deg 5deg,rgba(255,228,178,.035) 6deg 7deg,transparent 8deg 13deg);mask-image:linear-gradient(120deg,#000,transparent 70%)}
+body:has(#home.home-dashboard) #jwtAccountBar{background:rgba(4,18,13,.42);border-bottom:1px solid rgba(255,255,255,.1);padding:10px max(18px,calc((100vw - 1240px)/2));backdrop-filter:blur(18px);color:var(--home-muted)}
+body:has(#home.home-dashboard) #jwtAccountBar button{background:rgba(223,197,141,.15);border:1px solid rgba(223,197,141,.35);color:var(--home-gold);border-radius:999px}
+body:has(#home.home-dashboard)>header{max-width:1240px;margin:auto;padding:25px 20px 17px;background:transparent;border:0;display:flex;align-items:center;gap:18px;position:relative}
+body:has(#home.home-dashboard)>header:after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:linear-gradient(90deg,rgba(223,197,141,.42),rgba(255,255,255,.08),transparent)}
+body:has(#home.home-dashboard)>header .brand{font-size:34px;letter-spacing:.14em;color:#f0d69d;text-shadow:0 5px 25px #0005}
+body:has(#home.home-dashboard)>header .full{font-size:10px;letter-spacing:.2em;color:rgba(244,241,232,.86)}
+body:has(#home.home-dashboard)>header .tagline{margin:4px 0 0;font:italic 13px Georgia,serif;color:rgba(244,241,232,.62)}
+body:has(#home.home-dashboard)>main{max-width:1240px;padding:30px 20px 88px}
+body:has(#home.home-dashboard) #home.home-dashboard{padding:0 0 30px}
+body:has(#home.home-dashboard) .home-intro{
+ min-height:390px;padding:clamp(30px,5vw,62px);margin:0 0 36px;border:1px solid rgba(255,255,255,.18);border-radius:30px;overflow:hidden;isolation:isolate;
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ background:
+  radial-gradient(ellipse at 80% 4%,rgba(244,213,160,.3),transparent 30%),
+  radial-gradient(ellipse at 78% 105%,rgba(122,178,176,.23),transparent 38%),
+  linear-gradient(112deg,rgba(5,24,17,.93) 0%,rgba(12,48,35,.82) 56%,rgba(31,67,55,.52) 100%);
+ box-shadow:0 32px 80px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.18);backdrop-filter:blur(18px)
+}
+body:has(#home.home-dashboard) .home-intro:before{content:"";position:absolute;z-index:-1;right:-2%;bottom:-36%;width:62%;height:68%;border-radius:50%;border:1px solid rgba(209,224,210,.23);box-shadow:0 -10px 0 -9px rgba(209,224,210,.2),0 -22px 0 -21px rgba(209,224,210,.15),0 -36px 0 -35px rgba(209,224,210,.11);transform:rotate(-8deg);background:radial-gradient(ellipse at 50% 0%,rgba(188,219,211,.16),transparent 65%)}
+body:has(#home.home-dashboard) .home-intro:after{content:"JWT";position:absolute;z-index:-1;right:4%;bottom:-.2em;font:900 clamp(120px,24vw,280px)/.9 Georgia,serif;letter-spacing:-.08em;color:rgba(255,255,255,.055);pointer-events:none}
+body:has(#home.home-dashboard) .home-intro .eyebrow{color:#e3c98e;font-size:10px;letter-spacing:.22em}
+body:has(#home.home-dashboard) .home-intro h1{max-width:760px;font:500 clamp(42px,7vw,76px)/1.02 Georgia,serif;letter-spacing:-.045em;color:#f8f4e9;margin:22px 0 16px}
+body:has(#home.home-dashboard) .home-intro p{max-width:560px;color:rgba(244,241,232,.78);font-size:15px;line-height:1.8}
+body:has(#home.home-dashboard) .home-status{margin-top:28px;padding:10px 14px;border:1px solid rgba(255,255,255,.17);border-radius:999px;background:rgba(4,19,14,.27);font-size:11px;color:rgba(244,241,232,.83);backdrop-filter:blur(10px)}
+body:has(#home.home-dashboard) .status-dot{background:#c6dba7;box-shadow:0 0 0 4px rgba(198,219,167,.12),0 0 16px rgba(198,219,167,.5)}
+body:has(#home.home-dashboard) .home-section-heading{align-items:end;margin:0 2px 18px}
+body:has(#home.home-dashboard) .home-section-heading .eyebrow{color:#d8c38f;letter-spacing:.2em}
+body:has(#home.home-dashboard) .home-section-heading h2{font:500 clamp(25px,3vw,34px)/1.15 Georgia,serif;color:#f4f1e8;margin:8px 0 0}
+body:has(#home.home-dashboard) .home-count{color:rgba(244,241,232,.54);letter-spacing:.16em}
+body:has(#home.home-dashboard) .home-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+body:has(#home.home-dashboard) .home-tile{
+ min-height:250px;padding:22px 20px 18px;border:1px solid rgba(255,255,255,.17);border-radius:22px;
+ background:linear-gradient(150deg,rgba(255,255,255,.105),rgba(255,255,255,.035));
+ color:#f4f1e8;box-shadow:0 16px 38px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.13);
+ backdrop-filter:blur(18px);display:flex;align-items:flex-start;text-align:left;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .28s,background .28s,box-shadow .28s
+}
+body:has(#home.home-dashboard) .home-tile:hover{transform:translateY(-6px);border-color:rgba(223,197,141,.48);background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.055));box-shadow:0 24px 52px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.18)}
+body:has(#home.home-dashboard) .tile-icon{width:48px;height:48px;margin-bottom:26px;border:1px solid rgba(223,197,141,.32);border-radius:16px;background:rgba(223,197,141,.1);color:#e8d19b;font-size:22px}
+body:has(#home.home-dashboard) .tile-kicker{color:rgba(223,197,141,.78);font-size:9px;letter-spacing:.19em}
+body:has(#home.home-dashboard) .home-tile strong{font:500 20px/1.2 Georgia,serif;color:#f7f3e9}
+body:has(#home.home-dashboard) .home-tile small{color:rgba(244,241,232,.65);font-size:12px;line-height:1.65;margin-top:10px}
+body:has(#home.home-dashboard) .tile-open{color:#e4cc96;font-size:11px;letter-spacing:.025em;padding-top:20px}
+body:has(#home.home-dashboard) .home-footer-note{margin-top:24px;padding:17px 20px;border:1px solid rgba(255,255,255,.12);border-left:2px solid #d8b978;border-radius:0 14px 14px 0;background:rgba(4,19,14,.2);color:#f0eadb}
+body:has(#home.home-dashboard) .home-footer-note span{color:rgba(244,241,232,.62)}
+body:has(#home.home-dashboard) nav{background:rgba(6,24,17,.88);border:1px solid rgba(255,255,255,.12);border-bottom:0;backdrop-filter:blur(22px);padding:10px;box-shadow:0 -12px 36px rgba(0,0,0,.16)}
+body:has(#home.home-dashboard) nav button{color:rgba(244,241,232,.72)}
+body:has(#home.home-dashboard) nav button.active{color:#e8cf94}
+@media(max-width:900px){body:has(#home.home-dashboard) .home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body:has(#home.home-dashboard) .home-intro{min-height:350px}}
+@media(max-width:560px){
+ body:has(#home.home-dashboard)>header{padding:19px 16px 14px;gap:12px}
+ body:has(#home.home-dashboard)>header .brand{font-size:29px}
+ body:has(#home.home-dashboard)>header .full{font-size:9px;letter-spacing:.12em}
+ body:has(#home.home-dashboard)>main{padding:20px 14px 90px}
+ body:has(#home.home-dashboard) .home-intro{min-height:350px;padding:28px 23px;border-radius:23px;margin-bottom:29px}
+ body:has(#home.home-dashboard) .home-intro h1{font-size:clamp(40px,11vw,58px)}
+ body:has(#home.home-dashboard) .home-intro p{font-size:14px}
+ body:has(#home.home-dashboard) .home-grid{gap:10px}
+ body:has(#home.home-dashboard) .home-tile{min-height:210px;padding:16px 13px 14px;border-radius:17px}
+ body:has(#home.home-dashboard) .tile-icon{width:42px;height:42px;margin-bottom:19px}
+ body:has(#home.home-dashboard) .home-tile strong{font-size:17px}
+ body:has(#home.home-dashboard) .home-tile small{font-size:11px}
+ body:has(#home.home-dashboard) .home-count{font-size:9px}
+}
+@media(max-width:360px){body:has(#home.home-dashboard) .home-grid{grid-template-columns:1fr}body:has(#home.home-dashboard) .home-tile{min-height:175px}}
