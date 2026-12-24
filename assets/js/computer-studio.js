@@ -71,12 +71,30 @@ function renderProgramme(){
  });
 }
 function moveProgrammeItem(from,to){if(from<0||to<0||from>=programme.length||to>=programme.length||from===to)return;const [item]=programme.splice(from,1);programme.splice(to,0,item);renderProgramme();write()}
-function renderSlideList(){const root=$("slideList");root.replaceChildren();slides.forEach((s,i)=>{const b=document.createElement("button");b.className="slide-item"+(i===selectedSlide?" selected":"");b.textContent=String(i+1).padStart(2,"0")+" · "+(s.title||"Untitled slide");b.addEventListener("click",()=>selectSlide(i));root.append(b)});if(!slides.length)root.textContent="Add a song or create a blank slide to begin."}
+function renderSlideList(){
+ const root=$("slideList");root.replaceChildren();
+ const count=$("slideCount");if(count)count.textContent=slides.length+" slide"+(slides.length===1?"":"s");
+ if(!slides.length){const empty=document.createElement("div");empty.className="slide-empty";empty.textContent="Your slide thumbnails will appear here.";root.append(empty);renderPreview();return}
+ slides.forEach((s,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="slide-item"+(i===selectedSlide?" selected":"");b.setAttribute("aria-label","Edit slide "+(i+1)+": "+(s.title||"Untitled slide"));
+  const thumb=document.createElement("span");thumb.className="slide-thumb "+(s.style||"emerald");
+  const thumbTitle=document.createElement("strong");thumbTitle.textContent=s.title||"Untitled slide";
+  const thumbText=document.createElement("small");thumbText.textContent=String(s.lines||"Add slide text").slice(0,75);
+  thumb.append(thumbTitle,thumbText);
+  const meta=document.createElement("span");meta.className="slide-thumb-meta";meta.textContent=String(i+1).padStart(2,"0")+" · "+(s.auto?"AUTO":"CUSTOM");
+  b.append(thumb,meta);b.addEventListener("click",()=>selectSlide(i));root.append(b)
+ });
+}
+
 function selectSlide(i){selectedSlide=i;const s=slides[i];if(!s)return;$("slideHeading").value=s.title||"";$("slideText").value=s.lines||"";$("slideAlign").value=s.align||"center";$("slideStyle").value=s.style||"emerald";renderSlideList();renderPreview()}
 $("applySlide").addEventListener("click",()=>{const s=slides[selectedSlide];if(!s)return;s.title=$("slideHeading").value;s.lines=$("slideText").value;s.align=$("slideAlign").value;s.style=$("slideStyle").value;s.auto=false;renderSlideList();renderPreview();write()});
 $("addSlide").addEventListener("click",()=>{slides.push({id:crypto.randomUUID(),title:"New slide",lines:"",align:"center",style:"emerald",auto:false});selectSlide(slides.length-1);write()});
 $("resetSlide").addEventListener("click",()=>{const s=slides[selectedSlide];if(!s)return;if(s.sourceSongId){const song=programme.find(p=>p.songId===s.sourceSongId)?.song;if(song){const generated=autoSlides(song);const idx=slides.findIndex(x=>x.sourceSongId===s.sourceSongId);slides.splice(idx,slides.filter(x=>x.sourceSongId===s.sourceSongId).length,...generated);selectedSlide=Math.max(0,idx);selectSlide(selectedSlide)}}else{$("slideHeading").value=s.title||"";$("slideText").value=s.lines||""}});
-function renderPreview(){const s=slides[selectedSlide];const root=$("slidePreview");root.className="slide-preview "+(s?.style==="warm"?"warm":s?.style==="midnight"?"midnight":"");root.replaceChildren();const eyebrow=document.createElement("span");eyebrow.textContent="JWT · JERUSALEM WORSHIP TEAM";const title=document.createElement("h2");title.textContent=s?(s.title+"\n\n"+s.lines):"Your presentation preview appears here.";title.style.textAlign=s?.align||"center";root.append(eyebrow,title)}
+function renderPreview(){
+ const s=slides[selectedSlide];
+ const build=(root,canvas=false)=>{if(!root)return;root.className=(canvas?"slide-canvas":"slide-preview")+" "+(s?.style==="warm"?"warm":s?.style==="midnight"?"midnight":"");root.replaceChildren();const eyebrow=document.createElement("span");eyebrow.textContent="JWT · JERUSALEM WORSHIP TEAM";const title=document.createElement(canvas?"strong":"h2");title.textContent=s?(s.title+"\\n\\n"+s.lines):"Your presentation preview appears here.";title.style.textAlign=s?.align||"center";root.append(eyebrow,title)};
+ build($("slidePreview"),false);build($("slideCanvas"),true);
+}
 $("prevSlide").addEventListener("click",()=>{if(slides.length)selectSlide((selectedSlide-1+slides.length)%slides.length)});$("nextSlide").addEventListener("click",()=>{if(slides.length)selectSlide((selectedSlide+1)%slides.length)});
 $("newProgramme").addEventListener("click",()=>{programme=[];slides=[];selectedSlide=0;$("programmeTitle").value="";renderProgramme();renderSlideList();renderPreview();write();$("programmeStatus").textContent="New programme started."});
 $("saveProgramme").addEventListener("click",()=>{const data={id:"jwt-studio-"+Date.now(),title:$("programmeTitle").value||"Untitled service",date:$("programmeDate").value,programme,slides,updatedAt:new Date().toISOString()};const storageKey=programmeStorageKey(),all=read(storageKey,[]);all.unshift(data);localStorage.setItem(storageKey,JSON.stringify(all.slice(0,50)));write();$("programmeStatus").textContent="Programme saved on this device. Cloud publication remains a separate authorised action."});
