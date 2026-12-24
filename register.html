@@ -6,22 +6,24 @@
 .card{width:min(100%,480px);background:var(--paper);border-radius:22px;padding:28px;box-shadow:0 18px 55px #0004}.brand{text-align:center;color:var(--green);font:800 36px Georgia,serif;letter-spacing:5px}.sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:1.5px}h1{font-size:23px;color:var(--green);margin:25px 0 8px}p{color:var(--muted);line-height:1.5}label{display:block;font-weight:700;font-size:13px;color:var(--green);margin:14px 0 6px}input{width:100%;padding:12px;border:1px solid #c9d0c8;border-radius:10px;font:inherit;background:white}button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:16px;font:700 15px system-ui;cursor:pointer}.primary{background:var(--green);color:white}.status{min-height:42px;padding:11px;border-radius:9px;background:#e9e5d9;margin-top:15px;font-size:13px;white-space:pre-wrap}.links{text-align:center;margin-top:16px}.links a{color:var(--green);font-weight:700}
 </style><link rel="stylesheet" href="assets/css/jwt-skin.css"><script src="assets/js/jwt-theme.js"></script><style>
 .get-app{margin-top:20px;padding-top:18px;border-top:1px solid rgba(128,128,128,.35)}
+.gate-help{margin:18px 0 0;font-size:14px}.gate-help a{font-weight:700}
 .get-app .get-app-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:11px 14px;border:1px solid currentColor;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none!important}
 .get-app .get-app-btn:hover{background:rgba(128,128,128,.16)}
 .get-app p{font-size:13px;line-height:1.5;margin:10px 0 0}
-.jwt-android .get-app{display:none}
+.jwt-android .get-app,.jwt-android #googleRegister{display:none}
 </style></head><body class="jwt-skin jwt-gate" data-atmosphere-button data-water><main class="card"><img class="gate-icon" src="assets/icons/app/icon-192.png" width="84" height="84" alt=""><div class="brand">JWT</div><div class="sub">JERUSALEM WORSHIP TEAM · TAG-JRC</div><h1>Membership registration</h1><p>Register to join the Jerusalem Worship Team. Your account will remain pending until the Music Director reviews and approves your application.</p>
-<form id="registerForm"><label for="name">Full name</label><input id="name" autocomplete="name" maxlength="80" required><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required><label for="password">Create password</label><input id="password" type="password" minlength="6" autocomplete="new-password" required><label for="confirm">Confirm password</label><input id="confirm" type="password" minlength="6" autocomplete="new-password" required><button class="primary" type="submit">Submit registration</button></form>
+<form id="registerForm"><label for="name">Full name</label><input id="name" autocomplete="name" maxlength="80" required><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required><label for="password">Create password</label><input id="password" type="password" minlength="6" autocomplete="new-password" required><label for="confirm">Confirm password</label><input id="confirm" type="password" minlength="6" autocomplete="new-password" required><button class="primary" type="submit">Submit registration</button></form><button type="button" id="googleRegister" class="google">Register with Google</button>
 <div id="status" class="status" role="status" aria-live="polite">Your details will be submitted for approval.</div><div class="links"><a href="login.html">Already registered? Sign in</a></div>
+  <p class="gate-help"><a href="guide.html">New to the app? Read the user guide</a></p>
   <section class="get-app" id="getApp" aria-label="JWT Worship app for Android">
     <a class="get-app-btn" href="downloads/JWT-Worship.apk" download="JWT-Worship.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download app for more features</a>
     <p>Android phones only, 5.5 MB. Opens without internet and shows words on a second screen. Allow the install when your phone asks.</p>
   </section>
 </main>
 <script type="module">
-import{auth,db}from"./firebase-config.js";
-import{createUserWithEmailAndPassword,updateProfile,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{auth,db,googleProvider}from"./firebase-config.js";
+import{createUserWithEmailAndPassword,updateProfile,signOut,signInWithPopup}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{doc,getDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 $("registerForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("name").value.trim(),email=$("email").value.trim(),password=$("password").value,confirm=$("confirm").value;
 if(password!==confirm){$("status").textContent="The passwords do not match.";return;}
@@ -33,4 +35,12 @@ await signOut(auth);$("registerForm").reset();$("status").textContent="Registrat
 }catch(error){console.error(error);$("status").textContent=error.code==="permission-denied"?"Your authentication account was created, but Firestore is not yet configured to accept pending self-registration. Please contact the administrator; do not register repeatedly.":("Registration could not be completed: "+(error.message||error.code));}
 finally{button.disabled=false;}
 });
+/* Google registration makes the same pending application as the form */
+$("googleRegister").addEventListener("click",async e=>{const button=e.currentTarget,say=t=>$("status").textContent=t;button.disabled=true;say("Opening Google…");let user=null;
+try{user=(await signInWithPopup(auth,googleProvider)).user;const ref=doc(db,"users",user.uid),old=await getDoc(ref);
+if(old.exists()){const s=old.data().status;if(s==="active"){say("You are already a member. Opening JWT…");location.replace("login.html");return;}await signOut(auth);say(s==="pending"?"You have already registered. Your application is waiting for Music Director approval.":"This membership is not active. Please contact the Music Director.");return;}
+await setDoc(ref,{displayName:(user.displayName||user.email).trim().slice(0,80),email:user.email,role:"member",status:"pending",memberTypes:[],createdAt:serverTimestamp()});
+await signOut(auth);say("Registration submitted successfully. Your account is pending Music Director approval. After approval, sign in with the same Google account.");
+}catch(error){console.error(error);if(user)await signOut(auth).catch(()=>{});say(/popup-closed|cancelled-popup/.test(error.code||"")?"Google registration was cancelled.":error.code==="auth/popup-blocked"?"Your browser blocked the Google window. Allow pop-ups for this page and try again.":"Google registration could not be completed: "+(error.message||error.code));}
+finally{button.disabled=false;}});
 </script></body></html>

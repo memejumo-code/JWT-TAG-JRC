@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123C32"><title>JWT · User guide</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh}[hidden]{display:none!important}</style><link rel="stylesheet" href="assets/css/jwt-skin.css"><link rel="stylesheet" href="assets/css/jwt-help.css"><script src="assets/js/jwt-theme.js"></script></head>
+<body class="jwt-skin help" data-atmosphere-button data-water>
+<div class="help-bar"><a class="btn" href="index.html">JWT home</a><a class="btn" href="assistant.html">Ask the assistant</a></div>
+<main>
+<header class="help-head"><h1>Know your JWT app</h1><p>Start with your role, or search for what you want to do.</p></header>
+<label class="help-find"><span class="sr">Search the guide</span><input id="find" type="search" placeholder="Search, for example: add a song, password, projector" autocomplete="off"></label>
+<div class="help-roles" role="group" aria-label="Choose your role"><button type="button" data-who="" aria-pressed="true">Everyone</button><button type="button" data-who="new" aria-pressed="false">I am new</button><button type="button" data-who="member" aria-pressed="false">Member</button><button type="button" data-who="md" aria-pressed="false">Music Director</button><button type="button" data-who="projector" aria-pressed="false">Projector</button><button type="button" data-who="teacher" aria-pressed="false">Teacher or leader</button></div>
+<div id="topics"></div><p id="none" class="muted" role="status" hidden>Nothing matches. Try one simple word, such as song or password.</p>
+</main>
+<script src="assets/js/jwt-guide-data.js"></script>
+<script>
+(()=>{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let who="";
+const fits=t=>!who||(who==="new"?t.group==="Start here":who==="teacher"?["teacher","leader"].includes(t.who):t.who===who||(who!=="member"&&false));
+const draw=()=>{const q=$("find").value.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];const list=JWTGuide.filter(t=>q.length?q.every(w=>(t.title+" "+t.words+" "+t.steps.join(" ")+" "+t.group).toLowerCase().includes(w)):fits(t));
+let group="",html="";list.forEach(t=>{if(t.group!==group){if(group)html+="</section>";group=t.group;html+='<section class="help-group"><h2>'+esc(group)+"</h2>"}
+html+='<details class="help-topic" id="'+t.id+'"'+(q.length&&list.length<4?" open":"")+'><summary><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#'+t.icon+'"/></svg><span>'+esc(t.title)+'</span></summary><ol>'+t.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ol>"+(t.note?'<p class="muted">'+esc(t.note)+"</p>":"")+(t.link?'<a class="btn" href="'+t.link[0]+'">'+esc(t.link[1])+"</a>":"")+"</details>"});
+$("topics").innerHTML=html+(group?"</section>":"");$("none").hidden=!!list.length};
+document.querySelector(".help-roles").onclick=e=>{const b=e.target.closest("button");if(!b)return;who=b.dataset.who;$("find").value="";document.querySelectorAll(".help-roles button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()};
+$("find").oninput=draw;draw();const open=()=>{const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e){e.open=true;e.scrollIntoView({block:"start"})}};open();addEventListener("hashchange",open);
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
+</script></body></html>

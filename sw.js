@@ -1,10 +1,16 @@
-const CACHE = 'jwt-app-shell-v15';
+const CACHE = 'jwt-app-shell-v16';
 const ASSETS = [
   './',
   './index.html',
   './login.html',
   './register.html',
   './member-dashboard.html',
+  './guide.html',
+  './assistant.html',
+  './assets/css/jwt-help.css',
+  './assets/js/jwt-guide-data.js',
+  './assets/js/jwt-arranger.js',
+  './assets/js/jwt-ai.js',
   './personal-rehearsal.html',
   './general-rehearsal.html',
   './voice-development.html',
