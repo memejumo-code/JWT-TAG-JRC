@@ -38,12 +38,15 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.SequenceInputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -70,6 +73,8 @@ public class MainActivity extends Activity {
   TextToSpeech tts;
   boolean ttsReady;
   long lastBack;
+  Updates updates;
+  volatile boolean updating;
 
   /** A projector or stage window opened by the app. */
   static class Extra { WebView view; Presentation show; }
@@ -80,6 +85,8 @@ public class MainActivity extends Activity {
     root = new FrameLayout(this);
     root.setBackgroundColor(Color.parseColor("#041D17"));
     setContentView(root);
+    try { updates = new Updates(new File(getFilesDir(), "pages"), "https://" + HOST + ROOT, getAssets().open("app/packed.txt")); }
+    catch (IOException e) { updates = null; } /* the packed pages still open */
     web = make(this);
     root.addView(web, full());
     if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
@@ -108,7 +115,7 @@ public class MainActivity extends Activity {
     s.setUseWideViewPort(true);
     s.setLoadWithOverviewMode(true);
     s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.5");
+    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.6");
     CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); /* App Check runs in a Google frame */
     v.addJavascriptInterface(new Bridge(), "JWTAndroid");
     v.setWebViewClient(new Pages());
@@ -146,7 +153,11 @@ public class MainActivity extends Activity {
     h.put("Access-Control-Allow-Origin", "*");
     h.put("Cache-Control", "no-cache");
     try {
-      return new WebResourceResponse(type, text ? "utf-8" : null, 200, "OK", h, getAssets().open(file));
+      InputStream in = file.startsWith("www/") && updates != null ? updates.open(file.substring(4)) : null;
+      if (in == null) in = getAssets().open(file);
+      /* the part that joins the pages to the phone always comes from the APK */
+      if (file.equals("www/assets/js/jwt-theme.js")) in = new SequenceInputStream(getAssets().open("app/jwt-app.js"), in);
+      return new WebResourceResponse(type, text ? "utf-8" : null, 200, "OK", h, in);
     } catch (IOException e) {
       return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new ByteArrayInputStream(new byte[0]));
     }
@@ -330,9 +341,40 @@ public class MainActivity extends Activity {
     } catch (Exception e) { toast("Could not save " + name + ": " + e.getMessage()); }
   }
 
+  /* ---------- updates without a new APK ---------- */
+  void tell(final String what, final String text) {
+    runOnUiThread(new Runnable() { @Override public void run() {
+      if (isFinishing() || isDestroyed()) return;
+      if (what.equals("done")) web.clearCache(true);
+      web.evaluateJavascript("window.JWTUpdateReply&&JWTUpdateReply(" + JSONObject.quote(what) + "," + JSONObject.quote(text) + ")", null);
+    } });
+  }
+  void update(final boolean apply) {
+    if (updates == null) { tell("fail", "This phone cannot save updates."); return; }
+    if (updating) return;
+    updating = true;
+    new Thread(new Runnable() { @Override public void run() {
+      try {
+        if (!apply) { String t = updates.check(); updating = false; tell("list", t); return; }
+        updates.apply(new Updates.Progress() { int last = -1; @Override public void at(int n) { if (n != last) { last = n; tell("progress", String.valueOf(n)); } } });
+        updating = false; tell("done", updates.build());
+      } catch (Exception e) {
+        updating = false;
+        tell("fail", e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException || e instanceof java.net.SocketTimeoutException ? "There is no internet. Try again when you are connected." : String.valueOf(e.getMessage()));
+      }
+    } }, "jwt-update").start();
+  }
+
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "1.5.0"; }
+    @JavascriptInterface public String version() { return "1.6.0"; }
+    @JavascriptInterface public int code() { return 3; }
+    @JavascriptInterface public String build() { return updates == null ? "" : updates.build(); }
+    @JavascriptInterface public String badBuild() { return updates == null ? "" : updates.bad(); }
+    @JavascriptInterface public void checkUpdate() { update(false); }
+    @JavascriptInterface public void applyUpdate() { update(true); }
+    @JavascriptInterface public void updateOk() { if (updates != null) updates.good(); }
+    @JavascriptInterface public void getApp() { runOnUiThread(new Runnable() { @Override public void run() { outside(Uri.parse("https://" + HOST + ROOT + "downloads/JWT-Worship.apk")); } }); }
     @JavascriptInterface public void saveFile(final String name, final String type, final String data) {
       runOnUiThread(new Runnable() { @Override public void run() {
         String n = safe(name), t = type == null || type.isEmpty() ? "application/octet-stream" : type.split(";")[0];
