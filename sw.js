@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v23';
+const CACHE = 'jwt-app-shell-v24';
 const ASSETS = [
   './',
   './index.html',
@@ -108,6 +108,7 @@ const ASSETS = [
   './music-director/remote-control.html',
   './assets/icons/app/icon.svg',
   './assets/icons/app/icon-192.png',
+  './assets/icons/app/icon-512.png',
   './assets/icons/app/favicon-48.png',
   './assets/icons/app/apple-touch-icon.png'
 ];
