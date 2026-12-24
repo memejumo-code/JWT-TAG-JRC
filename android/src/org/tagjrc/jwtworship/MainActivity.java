@@ -90,6 +90,7 @@ public class MainActivity extends Activity {
     web = make(this);
     root.addView(web, full());
     if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+    fromGoogle(getIntent());
     tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
       @Override public void onInit(int s) { ttsReady = s == TextToSpeech.SUCCESS; }
     });
@@ -115,7 +116,7 @@ public class MainActivity extends Activity {
     s.setUseWideViewPort(true);
     s.setLoadWithOverviewMode(true);
     s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.6");
+    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.7");
     CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); /* App Check runs in a Google frame */
     v.addJavascriptInterface(new Bridge(), "JWTAndroid");
     v.setWebViewClient(new Pages());
@@ -341,6 +342,31 @@ public class MainActivity extends Activity {
     } catch (Exception e) { toast("Could not save " + name + ": " + e.getMessage()); }
   }
 
+  /* ---------- Google sign in, done in the phone's browser because Google refuses it inside apps ---------- */
+  volatile String google = "";
+  volatile long googleAt;
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); fromGoogle(i); }
+  void askGoogle() {
+    byte[] b = new byte[16];
+    new java.security.SecureRandom().nextBytes(b);
+    StringBuilder key = new StringBuilder();
+    for (byte x : b) key.append(String.format("%02x", x));
+    getPreferences(MODE_PRIVATE).edit().putString("key", key.toString()).putLong("asked", System.currentTimeMillis()).apply();
+    outside(Uri.parse("https://" + HOST + ROOT + "app-signin.html#" + key));
+  }
+  /** Accepts a sign in only when it carries the one time number this app made in the last 15 minutes. */
+  void fromGoogle(Intent i) {
+    if (i == null || i.getData() == null || !"jwtworship".equals(i.getData().getScheme())) return;
+    String key = i.getStringExtra("key"), token = i.getStringExtra("token"), mine = getPreferences(MODE_PRIVATE).getString("key", "");
+    long age = System.currentTimeMillis() - getPreferences(MODE_PRIVATE).getLong("asked", 0);
+    setIntent(new Intent(this, MainActivity.class)); /* use it once */
+    if (token == null || token.length() > 8000 || mine.isEmpty() || !mine.equals(key)) return;
+    getPreferences(MODE_PRIVATE).edit().remove("key").remove("asked").apply();
+    if (age < 0 || age > 900000) { toast("The Google sign in took too long. Tap Continue with Google again."); return; }
+    google = token; googleAt = System.currentTimeMillis();
+    web.evaluateJavascript("window.JWTGoogle&&JWTGoogle()", null); /* when the page is still loading, it asks by itself */
+  }
+
   /* ---------- updates without a new APK ---------- */
   void tell(final String what, final String text) {
     runOnUiThread(new Runnable() { @Override public void run() {
@@ -367,8 +393,10 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "1.6.1"; }
-    @JavascriptInterface public int code() { return 4; }
+    @JavascriptInterface public String version() { return "1.7.0"; }
+    @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
+    @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
+    @JavascriptInterface public int code() { return 5; }
     @JavascriptInterface public String build() { return updates == null ? "" : updates.build(); }
     @JavascriptInterface public String badBuild() { return updates == null ? "" : updates.bad(); }
     @JavascriptInterface public void checkUpdate() { update(false); }
