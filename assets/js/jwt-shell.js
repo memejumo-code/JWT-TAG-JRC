@@ -2,14 +2,14 @@
 (()=>{
  const $=i=>document.getElementById(i),side=document.querySelector(".side"),bar=document.querySelector(".topbar");if(!side||!bar)return;
  const inStudio=document.body.classList.contains("studio"),up=inStudio?"../":"",ico=n=>`<svg class="ico" aria-hidden="true"><use href="${up}assets/icons/jwt-icons.svg#${n}"/></svg>`,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- const LINKS=[["member-dashboard.html","mypage","My dashboard"],["personal-rehearsal.html","rehearse","My practice"],["points.html","points","My points"],["voice-development.html","voice","My voice"]];
- const links=LINKS.map(l=>`<a class="item" href="${up}${l[0]}" title="${l[2]}">${ico(l[1])}<span>${l[2]}</span></a>`).join("");
+ const LINKS=[["member-dashboard.html","mypage","My dashboard"],["personal-rehearsal.html","rehearse","My practice"],["points.html","points","My points"],["voice-development.html","voice","My voice"]],HELP=[["guide.html","notes","User guide"],["assistant.html","arrange","JWT Assistant"]];
+ const row=l=>`<a class="item" href="${up}${l[0]}" title="${l[2]}">${ico(l[1])}<span>${l[2]}</span></a>`,links=LINKS.map(row).join(""),help=HELP.map(row).join("");
  const card=()=>{const m=window.JWTMember||{name:"JWT member",role:"",teams:[]},ini=m.name.split(/[\s@.]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("");const more=[m.part,...(m.teams||[])].filter(Boolean).map(t=>String(t).replace(/[_-]/g," ")).join(", ");
   return`<span class="face" aria-hidden="true">${m.photo?`<img alt="" referrerpolicy="no-referrer" src="${esc(m.photo)}">`:esc(ini)}</span><span class="who-is"><b>${esc(m.name)}</b><small>${esc(m.role)}</small>${more?`<small>${esc(more)}</small>`:""}</span>`};
 
  /* side panel */
  const me=document.createElement("a");me.className="member";me.href=up+"member-dashboard.html";me.title="Open my dashboard";
- const mine=document.createElement("div");mine.className="mine";mine.innerHTML='<div class="side-label">My ministry</div>'+links;
+ const mine=document.createElement("div");mine.className="mine";mine.innerHTML='<div class="side-label">My ministry</div>'+links+'<div class="side-label">Help</div>'+help;
  const foot=side.querySelector(".side-foot"),out=document.createElement("div");out.className="side-end";out.innerHTML=`<button type="button" data-do="theme" title="Theme and lettering">${ico("palette")}<span>Theme</span></button><button type="button" data-do="out" title="Sign out">${ico("signout")}<span>Sign out</span></button><button type="button" data-do="fold" title="Collapse the panel" aria-expanded="true">${ico("collapse")}<span>Collapse</span></button>`;
  const brand=side.querySelector(".side-brand");brand.after(me);[...side.querySelectorAll(":scope>button,:scope>a.item")].forEach(b=>{const t=[...b.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());t.forEach(n=>{const s=document.createElement("span");s.textContent=n.textContent.trim();b.title=s.textContent;n.replaceWith(s)})});
  foot?foot.before(mine,out):side.append(mine,out);
@@ -17,7 +17,7 @@
  let folded=false;try{folded=localStorage.jwt_side==="folded"}catch{}fold(folded);
 
  /* phone drawer */
- const d=document.createElement("aside");d.className="drawer";d.setAttribute("aria-label","My JWT");d.inert=true;d.innerHTML=`<a class="member" href="${up}member-dashboard.html"></a><nav>${links}${inStudio?`<a class="item" href="${up}index.html">${ico("home")}<span>JWT home</span></a>`:""}<a class="item" href="${up}music-director/music-studio.html">${ico("wave")}<span>Music Studio</span></a></nav><div class="side-end"><button type="button" data-do="theme">${ico("palette")}<span>Theme and lettering</span></button><button type="button" data-do="out">${ico("signout")}<span>Sign out</span></button></div><p class="drawer-foot">Jerusalem Worship Team<br>TAG Jerusalem Revival Centre</p>`;
+ const d=document.createElement("aside");d.className="drawer";d.setAttribute("aria-label","My JWT");d.inert=true;d.innerHTML=`<a class="member" href="${up}member-dashboard.html"></a><nav>${links}${inStudio?`<a class="item" href="${up}index.html">${ico("home")}<span>JWT home</span></a>`:""}<a class="item" href="${up}music-director/music-studio.html">${ico("wave")}<span>Music Studio</span></a>${help}</nav><div class="side-end"><button type="button" data-do="theme">${ico("palette")}<span>Theme and lettering</span></button><button type="button" data-do="out">${ico("signout")}<span>Sign out</span></button></div><p class="drawer-foot">Jerusalem Worship Team<br>TAG Jerusalem Revival Centre</p>`;
  const veil=document.createElement("div");veil.className="drawer-veil";document.body.append(veil,d);
  const open=document.createElement("button");open.type="button";open.className="icon-btn my-btn";open.setAttribute("aria-label","My account and menu");open.setAttribute("aria-expanded","false");bar.prepend(open);
  const drawer=on=>{d.inert=!on;d.style.transform="";document.body.classList.toggle("drawer-open",on);open.setAttribute("aria-expanded",String(on));if(on)d.querySelector("a").focus({preventScroll:true});else if(d.contains(document.activeElement))open.focus()};
