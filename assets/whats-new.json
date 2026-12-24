@@ -1,0 +1,20 @@
+{
+  "needsApp": 3,
+  "news": [
+    {
+      "id": "2026-12-24b",
+      "title": "Song proposals",
+      "items": [
+        "Propose a song for a service and follow its approval.",
+        "The Music Director and assigned teachers approve songs and add them to a service."
+      ]
+    },
+    {
+      "id": "2026-12-24a",
+      "title": "Updates inside the app",
+      "items": [
+        "When JWT has something new you see it here. Tap Update now, with no new download to install."
+      ]
+    }
+  ]
+}
