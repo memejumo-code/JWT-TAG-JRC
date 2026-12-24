@@ -20,21 +20,20 @@ body{
 }
 body:before{
  content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
- background:
-  radial-gradient(ellipse at 78% 5%,rgba(255,226,166,.28),transparent 29%),
-  radial-gradient(ellipse at 8% 75%,rgba(104,174,137,.2),transparent 39%),
-  radial-gradient(ellipse at 52% 105%,rgba(89,153,171,.19),transparent 44%),
-  linear-gradient(120deg,rgba(3,18,13,.5),transparent 55%,rgba(3,20,15,.23));
+ background-image:linear-gradient(var(--jwt-scene-tint,rgba(40,96,72,.2)),var(--jwt-scene-tint,rgba(40,96,72,.2))),url(../img/sanctuary.jpg);
+ background-size:cover;background-position:62% 50%;background-blend-mode:color,normal;
 }
-body:after{
- content:"";position:fixed;inset:-15%;z-index:-2;pointer-events:none;opacity:.46;
- background:
-  repeating-conic-gradient(from 245deg at 79% 3%,transparent 0deg 4.5deg,rgba(255,228,178,.055) 5deg 6.5deg,transparent 7deg 12deg),
-  radial-gradient(ellipse at 80% 4%,rgba(255,233,192,.13),transparent 32%);
- mask-image:linear-gradient(125deg,#000 0%,transparent 72%);
- animation:jwt-light-drift 30s ease-in-out infinite alternate;
-}
-@keyframes jwt-light-drift{from{transform:translate3d(-1%,0,0) scale(1);opacity:.3}to{transform:translate3d(1%,1%,0) scale(1.035);opacity:.58}}
+body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:rgba(var(--jwt-scene-deep,7,26,19),.66)}
+body.theme-blue{--jwt-scene-deep:7,22,38;--jwt-scene-tint:rgba(34,92,140,.6)}
+body.theme-dark{--jwt-scene-deep:12,16,19;--jwt-scene-tint:rgba(70,80,88,.7)}
+body.theme-violet{--jwt-scene-deep:24,16,38;--jwt-scene-tint:rgba(104,70,150,.58)}
+body.theme-sunset{--jwt-scene-deep:36,18,18;--jwt-scene-tint:rgba(190,84,44,.42)}
+body.theme-rose{--jwt-scene-deep:36,20,28;--jwt-scene-tint:rgba(178,92,118,.5)}
+body.theme-golden-hour{--jwt-scene-deep:34,24,14;--jwt-scene-tint:rgba(200,140,50,.42)}
+body.theme-forest-mist{--jwt-scene-deep:24,40,32;--jwt-scene-tint:rgba(130,160,130,.55)}
+body.theme-mono{--jwt-scene-deep:15,15,15;--jwt-scene-tint:#808080}
+body.theme-light{--jwt-scene-deep:250,247,239;--jwt-scene-tint:rgba(150,170,150,.3)}
+body.theme-light:after{background:rgba(250,247,239,.8)}
 /* Themes change the atmosphere, not merely the button colour. */
 body.theme-emerald{--jwt-scene:linear-gradient(130deg,#071d17 0%,#123c32 48%,#315b43 100%)}
 body.theme-blue{--jwt-scene:linear-gradient(130deg,#071a30 0%,#174362 48%,#477c91 100%)}
@@ -45,12 +44,6 @@ body.theme-violet{--jwt-scene:linear-gradient(130deg,#17102d 0%,#38245b 52%,#795
 body.theme-sunset{--jwt-scene:linear-gradient(130deg,#321b24 0%,#75402f 45%,#d18a4c 100%);--jwt-gold:#ffe0a2}
 body.theme-golden-hour{--jwt-scene:linear-gradient(125deg,#2b2026 0%,#76503b 43%,#d5a45e 100%);--jwt-gold:#ffe0a2}
 body.theme-forest-mist{--jwt-scene:linear-gradient(130deg,#102820 0%,#486653 50%,#a2b9b8 100%);--jwt-gold:#e3d9a9}
-body.theme-golden-hour:before,body.theme-sunset:before{background:radial-gradient(ellipse at 78% 5%,rgba(255,224,164,.55),transparent 34%),linear-gradient(118deg,rgba(32,18,25,.4),transparent 58%,rgba(255,197,115,.13))}
-body.theme-forest-mist:before{background:radial-gradient(ellipse at 80% 5%,rgba(239,246,222,.25),transparent 31%),radial-gradient(ellipse at 24% 46%,rgba(205,229,215,.19),transparent 48%),linear-gradient(120deg,rgba(9,29,23,.34),transparent 64%)}
-body.theme-light:before{background:radial-gradient(ellipse at 80% 5%,rgba(255,255,255,.7),transparent 32%),radial-gradient(ellipse at 20% 85%,rgba(130,168,149,.22),transparent 42%)}
-body.theme-light:after{opacity:.16}
-/* Soft water-like reflections across the lower horizon. */
-body{background-image:radial-gradient(ellipse at 50% 110%,rgba(167,218,213,.12),transparent 48%)!important}
 header{position:relative;z-index:1}
 header .topbar{align-items:center}
 .brand strong,.brand h1{letter-spacing:.13em}
@@ -82,5 +75,5 @@ header .back{backdrop-filter:blur(14px);background:var(--jwt-surface)!important;
 .jwt-brand-watermark{position:fixed;right:2vw;bottom:1vh;z-index:-1;pointer-events:none;opacity:.075;font:900 clamp(110px,24vw,300px)/1 Georgia,serif;letter-spacing:.08em;color:#fff}
 #jwtAccountBar{backdrop-filter:blur(18px)}
 :focus-visible{outline:2px solid var(--jwt-gold)!important;outline-offset:3px}
-@media(max-width:760px){.hero{padding:clamp(18px,5vw,25px)!important}.tool:hover{transform:none}body:after{opacity:.3}}
+@media(max-width:760px){.hero{padding:clamp(18px,5vw,25px)!important}.tool:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
