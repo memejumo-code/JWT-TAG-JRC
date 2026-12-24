@@ -20,19 +20,47 @@
   ["crown","King of Kings","The crown, Revelation 19:16","#170b1f",0,"gold"],
   ["sword","Living Word","Sharper than a two-edged sword, Hebrews 4:12","#0c1117",0],
   ["victory","Faithful and True","The white horse, Revelation 19:11","#1c1718",0],
-  ["christmas","Emmanuel","Christmas, the star over the manger, Matthew 1:23","#070f19",0,"snow"]];
+  ["christmas","Emmanuel","Christmas, the star over the manger, Matthew 1:23","#070f19",0,"snow"],
+  /* id, name, line, bar colour, forest picture, motes, category, living scene */
+  ["glory", "Glory", "Moving light from above, Psalm 104:31", "#140b04", 0, "gold", "live", "glory"],
+  ["newsong", "New Song", "Dancing night sky, Psalm 40:3", "#050d14", 0, "", "live", "newsong"],
+  ["living", "Living Water", "Rivers that never rest, John 7:38", "#04202a", 0, "", "live", "living"],
+  ["heavens", "Thy Heavens", "Drifting stars, Psalm 8:3", "#080a18", 0, "", "live", "heavens"],
+  ["rain", "Latter Rain", "Rain on the city, Joel 2:23", "#07101a", 0, "", "live", "rain"],
+  ["incense", "Incense", "Rising prayers, Revelation 8:4", "#120b0b", 0, "ember", "live", "incense"],
+  ["clouds", "Above the Clouds", "Slow clouds at dawn, Psalm 108:4", "#1c1a2c", 0, "", "live", "clouds"],
+  ["kilimanjaro", "Kilimanjaro", "Snow at sunrise, Psalm 121:1", "#191420", 0, "", "africa", ""],
+  ["serengeti", "Serengeti", "Acacia at sunset, Psalm 50:10", "#1f0a07", 0, "ember", "africa", ""],
+  ["zanzibar", "Zanzibar", "Dhow on the sea, Psalm 95:5", "#042733", 0, "", "africa", ""],
+  ["kitenge", "Kitenge", "Pattern of praise, Psalm 150:4", "#190d0d", 0, "", "africa", ""],
+  ["praise", "Praise Night", "Blue and pink lights, Psalm 150:6", "#090716", 0, "", "stage", "praise"],
+  ["goldstage", "Golden Stage", "Warm lights, Psalm 100:4", "#150c05", 0, "", "stage", "goldstage"],
+  ["bluestage", "Blue Stage", "Cool lights, Psalm 47:1", "#04111d", 0, "", "stage", "bluestage"],
+  ["citylights", "Light of the World", "City lights, Matthew 5:14", "#0c0912", 0, "", "stage", "citylights"],
+  ["night", "Pure Night", "Black, easy on the battery", "#000000", 0, "", "simple", ""],
+  ["slate", "Slate", "Plain grey blue", "#14181d", 0, "", "simple", ""],
+  ["clean", "Clean Page", "Plain white, clear in the sun", "#f7f9fa", 0, "", "simple", ""],
+  ["sand", "Sand", "Soft warm paper", "#f5ecdf", 0, "", "simple", ""]];
  /* King James Version */
- const VERSE={"emerald": ["He leadeth me beside the still waters.", "Psalm 23:2"], "forest-mist": ["Then shall all the trees of the wood rejoice.", "Psalm 96:12"], "golden-hour": ["From the rising of the sun unto the going down of the same the Lord's name is to be praised.", "Psalm 113:3"], "mono": ["Be still, and know that I am God.", "Psalm 46:10"], "sunset": ["Thou makest the outgoings of the morning and evening to rejoice.", "Psalm 65:8"], "blue": ["When thou passest through the waters, I will be with thee.", "Isaiah 43:2"], "violet": ["The lifting up of my hands as the evening sacrifice.", "Psalm 141:2"], "rose": ["They are new every morning: great is thy faithfulness.", "Lamentations 3:23"], "dark": ["The heavens declare the glory of God.", "Psalm 19:1"], "light": ["This is the day which the Lord hath made; we will rejoice and be glad in it.", "Psalm 118:24"], "redemption": ["In whom we have redemption through his blood.", "Ephesians 1:7"], "holiness": ["They have washed their robes, and made them white in the blood of the Lamb.", "Revelation 7:14"], "spirit": ["He saw the Spirit of God descending like a dove.", "Matthew 3:16"], "fire": ["There appeared unto them cloven tongues like as of fire.", "Acts 2:3"], "crown": ["King of Kings, and Lord of Lords.", "Revelation 19:16"], "sword": ["The word of God is quick, and powerful, and sharper than any twoedged sword.", "Hebrews 4:12"], "victory": ["Behold a white horse; and he that sat upon him was called Faithful and True.", "Revelation 19:11"], "christmas": ["They shall call his name Emmanuel, which being interpreted is, God with us.", "Matthew 1:23"]};
- const FAITH=10;window.JWTThemes=THEMES.map(t=>({id:t[0],title:t[1],meta:t[2],faith:THEMES.indexOf(t)>=FAITH,verse:VERSE[t[0]]}));
+ const VERSE={"emerald": ["He leadeth me beside the still waters.", "Psalm 23:2"], "forest-mist": ["Then shall all the trees of the wood rejoice.", "Psalm 96:12"], "golden-hour": ["From the rising of the sun unto the going down of the same the Lord's name is to be praised.", "Psalm 113:3"], "mono": ["Be still, and know that I am God.", "Psalm 46:10"], "sunset": ["Thou makest the outgoings of the morning and evening to rejoice.", "Psalm 65:8"], "blue": ["When thou passest through the waters, I will be with thee.", "Isaiah 43:2"], "violet": ["The lifting up of my hands as the evening sacrifice.", "Psalm 141:2"], "rose": ["They are new every morning: great is thy faithfulness.", "Lamentations 3:23"], "dark": ["The heavens declare the glory of God.", "Psalm 19:1"], "light": ["This is the day which the Lord hath made; we will rejoice and be glad in it.", "Psalm 118:24"], "redemption": ["In whom we have redemption through his blood.", "Ephesians 1:7"], "holiness": ["They have washed their robes, and made them white in the blood of the Lamb.", "Revelation 7:14"], "spirit": ["He saw the Spirit of God descending like a dove.", "Matthew 3:16"], "fire": ["There appeared unto them cloven tongues like as of fire.", "Acts 2:3"], "crown": ["King of Kings, and Lord of Lords.", "Revelation 19:16"], "sword": ["The word of God is quick, and powerful, and sharper than any twoedged sword.", "Hebrews 4:12"], "victory": ["Behold a white horse; and he that sat upon him was called Faithful and True.", "Revelation 19:11"], "christmas": ["They shall call his name Emmanuel, which being interpreted is, God with us.", "Matthew 1:23"], "glory": ["The glory of the Lord shall endure for ever.", "Psalm 104:31"], "newsong": ["He hath put a new song in my mouth, even praise unto our God.", "Psalm 40:3"], "living": ["Out of his belly shall flow rivers of living water.", "John 7:38"], "heavens": ["When I consider thy heavens, the work of thy fingers.", "Psalm 8:3"], "rain": ["He will cause to come down for you the rain.", "Joel 2:23"], "incense": ["The smoke of the incense, which came with the prayers of the saints, ascended up before God.", "Revelation 8:4"], "clouds": ["Thy truth reacheth unto the clouds.", "Psalm 108:4"], "kilimanjaro": ["I will lift up mine eyes unto the hills, from whence cometh my help.", "Psalm 121:1"], "serengeti": ["Every beast of the forest is mine, and the cattle upon a thousand hills.", "Psalm 50:10"], "zanzibar": ["The sea is his, and he made it.", "Psalm 95:5"], "kitenge": ["Praise him with the timbrel and dance.", "Psalm 150:4"], "praise": ["Let every thing that hath breath praise the Lord.", "Psalm 150:6"], "goldstage": ["Enter into his gates with thanksgiving, and into his courts with praise.", "Psalm 100:4"], "bluestage": ["O clap your hands, all ye people; shout unto God with the voice of triumph.", "Psalm 47:1"], "citylights": ["Ye are the light of the world.", "Matthew 5:14"], "night": ["I will both lay me down in peace, and sleep.", "Psalm 4:8"], "slate": ["The Lord is my rock, and my fortress, and my deliverer.", "Psalm 18:2"], "clean": ["Create in me a clean heart, O God.", "Psalm 51:10"], "sand": ["The grass withereth, the flower fadeth: but the word of our God shall stand for ever.", "Isaiah 40:8"]};
+ const FAITH=10;THEMES.forEach((t,i)=>{if(!t[6])t[6]=i>=FAITH?"faith":"nature"});
+ /* each category has its own picture family and its own interface */
+ const CATS=[["live","Live","flow"],["faith","Faith","sanctuary"],["africa","Africa","carved"],["stage","Stage","stage"],["nature","Nature","glass"],["simple","Simple","paper"]];
+ const UIS=[["auto","With the theme","Changes with the category"],["sanctuary","Sanctuary","Gold line, soft corners"],["glass","Glass","Clear cards"],["flow","Flow","Round and light"],["carved","Carved","Square, with a woven edge"],["stage","Stage","Lit outlines"],["paper","Paper","Solid and plain"]];
+ const store=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+ window.JWTThemeGroups=CATS.map(c=>({id:c[0],title:c[1]}));window.JWTMotion=()=>store("jwt_motion","on")!=="off";
+ window.JWTThemes=THEMES.map(t=>({id:t[0],title:t[1],meta:t[2],cat:t[6],live:!!t[7],faith:t[6]==="faith",verse:VERSE[t[0]]}));
  window.JWTVerse=()=>VERSE[read()[0]];
  const LETTERS=[["auto","With the theme",""],["playfair","Playfair","JWT Editorial"],["cinzel","Cinzel","JWT Cinzel"],["cormorant","Cormorant","JWT Cormorant"],["fraunces","Fraunces","JWT Fraunces"],["marcellus","Marcellus","JWT Marcellus"],["lora","Lora","JWT Lora"],["bodoni","Bodoni","JWT Bodoni"],["josefin","Josefin","JWT Josefin"],["vibes","Great Vibes","JWT Vibes"]];
  const letters=()=>{let l="auto";try{l=localStorage.getItem("jwt_letters")||"auto"}catch{}if(l==="auto")delete root.dataset.letters;else root.dataset.letters=l;document.querySelectorAll("[data-letter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.letter===l)))};
  const root=document.documentElement,base=new URL("..",document.currentScript.src).href;
  const read=()=>{let t=null;try{t=localStorage.getItem("jwt_theme")}catch{}return THEMES.find(x=>x[0]===t)||THEMES[0]};
  let water=null;
+ /* the interface follows the category unless the member chose one */
+ function style(){const own=store("jwt_ui","auto"),t=read();root.dataset.ui=UIS.some(u=>u[0]===own&&own!=="auto")?own:CATS.find(c=>c[0]===t[6])[2];document.querySelectorAll("[data-ui-pick]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.uiPick===own)));document.querySelectorAll("[data-motion]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.motion==="on")===window.JWTMotion())))}
  function apply(){
   const t=read();if(root.dataset.theme===t[0]&&apply.done===!!document.body)return;
-  root.dataset.theme=t[0];dispatchEvent(new CustomEvent("jwt:theme",{detail:{id:t[0],title:t[1],verse:VERSE[t[0]]}}));
+  root.dataset.theme=t[0];root.dataset.group=t[6];if(t[7])root.dataset.live=t[7];else delete root.dataset.live;style();dispatchEvent(new CustomEvent("jwt:theme",{detail:{id:t[0],title:t[1],verse:VERSE[t[0]]}}));
   const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=t[3];
   if(!document.body)return;
   apply.done=true;
@@ -43,7 +71,7 @@
  }
  function choose(id){try{localStorage.setItem("jwt_theme",id)}catch{}root.dataset.theme="";apply()}
  apply();letters();
- addEventListener("storage",e=>{if(e.key==="jwt_theme")apply();if(e.key==="jwt_letters")letters()});
+ addEventListener("storage",e=>{if(e.key==="jwt_theme")apply();if(e.key==="jwt_ui")style();if(e.key==="jwt_letters")letters()});
 
  function gallery(){
   let openers=[...document.querySelectorAll("[data-atmosphere]")];
@@ -52,15 +80,21 @@
    f.innerHTML='<svg aria-hidden="true"><use href="'+base+'icons/jwt-icons.svg#palette"/></svg>Theme';document.body.append(f);openers=[f];
   }
   if(!openers.length)return;
-  const p=document.createElement("section");p.className="atmos";p.setAttribute("aria-label","Choose a theme");
-  p.innerHTML='<div class="atmos-head"><h2>Choose your sanctuary</h2><button type="button" class="atmos-close">Done</button></div><h3 class="atmos-sec">Faith</h3><div class="atmos-list">'+[...(new Date().getMonth()===11||new Date().getMonth()===0&&new Date().getDate()<7?[THEMES[THEMES.length-1],...THEMES.slice(FAITH,-1)]:THEMES.slice(FAITH)),0,...THEMES.slice(0,FAITH)].map(t=>t===0?`</div><h3 class="atmos-sec">Nature</h3><div class="atmos-list">`:`<button type="button" class="atmos-tile" data-id="${t[0]}" aria-pressed="false"><img alt="" loading="lazy" width="320" height="179" src="${base}img/scenes/${t[0]}-thumb.webp"><b>${t[1]}</b><span>${t[2]}</span></button>`).join("")+'</div><h3 class="atmos-sec">Lettering</h3><div class="atmos-letters">'+LETTERS.map(l=>`<button type="button" data-letter="${l[0]}" style="font-family:'${l[2]}',${l[2]?"serif":"var(--editorial)"}">Hallelujah<small>${l[1]}</small></button>`).join("")+"</div>";
-  document.body.append(p);let from=null;
-  const close=()=>{p.classList.remove("open");if(from)from.focus();from=null};
-  openers.forEach(o=>o.addEventListener("click",e=>{e.stopPropagation();from=o;p.classList.add("open");(p.querySelector("[aria-pressed=true]")||p.querySelector(".atmos-tile")).focus({preventScroll:true})}));
-  p.addEventListener("click",e=>{const t=e.target.closest(".atmos-tile");if(t)choose(t.dataset.id);const l=e.target.closest("[data-letter]");if(l){try{localStorage.setItem("jwt_letters",l.dataset.letter)}catch{}letters()}});letters();
+  const p=document.createElement("section"),veil=document.createElement("div"),xmas=new Date().getMonth()===11||new Date().getMonth()===0&&new Date().getDate()<7;p.className="atmos";p.setAttribute("aria-label","Choose a theme");veil.className="atmos-veil";
+  const tile=t=>`<button type="button" class="atmos-tile" data-id="${t[0]}" aria-pressed="false"><span class="atmos-pic"><img alt="" loading="lazy" width="320" height="179" src="${base}img/scenes/${t[0]}-thumb.webp">${t[7]?"<i>Live</i>":""}</span><b>${t[1]}</b><span>${t[2]}</span></button>`;
+  const list=c=>{let L=THEMES.filter(t=>t[6]===c);if(c==="faith"&&xmas)L=[...L.filter(t=>t[0]==="christmas"),...L.filter(t=>t[0]!=="christmas")];return L};
+  p.innerHTML='<div class="atmos-head"><h2>Choose your sanctuary</h2><button type="button" class="atmos-close">Done</button></div><div class="atmos-tabs" role="tablist">'+[...CATS,["style","Style"]].map(c=>`<button type="button" role="tab" data-cat="${c[0]}" aria-selected="false">${c[1]}</button>`).join("")+'</div><div class="atmos-body">'+CATS.map(c=>`<div class="atmos-list" data-pane="${c[0]}" hidden>${list(c[0]).map(tile).join("")}</div>`).join("")+'<div data-pane="style" hidden><h3 class="atmos-sec">Interface</h3><div class="atmos-uis">'+UIS.map(u=>`<button type="button" data-ui-pick="${u[0]}"><i class="ui-${u[0]}"></i><span><b>${u[1]}</b><small>${u[2]}</small></span></button>`).join("")+'</div><h3 class="atmos-sec">Moving background</h3><div class="atmos-two"><button type="button" data-motion="on">On</button><button type="button" data-motion="off">Off, still picture</button></div><h3 class="atmos-sec">Lettering</h3><div class="atmos-letters">'+LETTERS.map(l=>`<button type="button" data-letter="${l[0]}" style="font-family:'${l[2]}',${l[2]?"serif":"var(--editorial)"}">Hallelujah<small>${l[1]}</small></button>`).join("")+"</div></div></div>";
+  document.body.append(veil,p);let from=null;const tabs=p.querySelector(".atmos-tabs");
+  const tab=c=>{p.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==c);p.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.cat===c)));p.querySelector(".atmos-body").scrollTop=0;const b=p.querySelector(`[data-cat="${c}"]`);tabs.scrollLeft=b.offsetLeft-(tabs.clientWidth-b.offsetWidth)/2};
+  const shown=on=>{p.classList.toggle("open",on);veil.classList.toggle("open",on);document.documentElement.classList.toggle("atmos-on",on)};
+  const close=()=>{shown(false);if(from)from.focus({preventScroll:true});from=null};
+  openers.forEach(o=>o.addEventListener("click",e=>{e.stopPropagation();from=o;tab(read()[6]);shown(true);(p.querySelector(".atmos-tile[aria-pressed=true]")||p.querySelector(".atmos-close")).focus({preventScroll:true})}));
+  p.addEventListener("click",e=>{const q=x=>e.target.closest(x),t=q(".atmos-tile"),c=q("[data-cat]"),l=q("[data-letter]"),u=q("[data-ui-pick]"),m=q("[data-motion]");if(c)tab(c.dataset.cat);if(t)choose(t.dataset.id);if(l){keep("jwt_letters",l.dataset.letter);letters()}if(u){keep("jwt_ui",u.dataset.uiPick);style()}if(m){keep("jwt_motion",m.dataset.motion);style();dispatchEvent(new Event("jwt:motion"))}});letters();style();
+  tabs.addEventListener("wheel",e=>{if(tabs.scrollWidth>tabs.clientWidth+4){e.preventDefault();tabs.scrollLeft+=e.deltaY||e.deltaX}},{passive:false});
   p.querySelector(".atmos-close").addEventListener("click",close);
+  /* a tap beside the panel only closes it, it does not press what lies under it */
+  veil.addEventListener("click",e=>{e.stopPropagation();close()});window.JWTCloseTheme=()=>p.classList.contains("open")&&(close(),true);
   addEventListener("keydown",e=>{if(e.key==="Escape"&&p.classList.contains("open"))close()});
-  document.addEventListener("click",e=>{if(p.classList.contains("open")&&!p.contains(e.target))close()});
  }
 
  /* Moves only the water below the shoreline. The photograph stays sharp above it.
@@ -75,7 +109,7 @@
    void main(){vec2 u=v*m.xy+m.zw;float d=(u.y-w)/(1.-w);if(d<=0.){gl_FragColor=vec4(0.);return;}
    float k=1./(d+.09),a=smoothstep(0.,.5,d);
    float x=sin(k*26.+t*1.1+u.x*7.)*.5+sin(k*41.-t*1.5+u.x*17.)*.3+sin(u.x*46.+k*13.+t*.8)*.2;
-   float z=0.;for(int i=0;i<6;i++){float g=r[i].z;if(g>=0.&&g<3.5){float e=length(vec2((u.x-r[i].x)*a0,(u.y-r[i].y)*(1.7+k*.12)));z+=sin((e-g*.16)*150.)*exp(-pow((e-g*.16)*17.,2.))*exp(-g*1.25)*(1.-exp(-g*9.));}}
+   float z=0.;for(int i=0;i<6;i++){float g=r[i].z;if(g>=0.&&g<3.5){float e=length(vec2((u.x-r[i].x)*a0,(u.y-r[i].y)*(1.7+k*.12)));z+=0.*e;}}
    x+=z*2.6;
    vec2 q=u+vec2(x*.0042,x*.0026)*a;q.y=max(q.y,w+.002);
    vec3 c=texture2D(s,q).rgb;c+=c*x*.07*a;c+=vec3(1.,.96,.9)*max(z,0.)*.10*a;float o=smoothstep(.02,.16,d);gl_FragColor=vec4(c*o,o);}`));
@@ -84,16 +118,14 @@
   gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,"p");gl.vertexAttribPointer(gl.getAttribLocation(pr,"p"),2,gl.FLOAT,false,0,0);
   const U=n=>gl.getUniformLocation(pr,n),uM=U("m"),uT=U("t"),uW=U("w"),uA=U("a0"),uR=U("r");
   const rings=new Float32Array(18).fill(-1);let ringAt=0,map=null;
-  /* a finger on the scene disturbs the real water */
-  addEventListener("pointerdown",e=>{if(!map||e.target.closest("dialog,.atmos,.jwt-album"))return;const x=e.clientX/innerWidth*map[0]+map[2],y=e.clientY/innerHeight*map[1]+map[3];if(y<map[4]+.01)return;rings.set([x,y,performance.now()/1000],ringAt*3);ringAt=(ringAt+1)%6},{passive:true});
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]].forEach(x=>gl.texParameteri(gl.TEXTURE_2D,...x));
   let img=null,forest=1,focus=.78,last=0,token=0;
   const size=()=>{const r=Math.min(devicePixelRatio||1,1.5);c.width=innerWidth*r;c.height=innerHeight*r;gl.viewport(0,0,c.width,c.height)};
   size();addEventListener("resize",size);document.body.prepend(c);
-  const frame=now=>{requestAnimationFrame(frame);if(!img||document.hidden||now-last<33)return;last=now;
+  const frame=now=>{requestAnimationFrame(frame);if(!img||document.hidden||now-last<33)return;last=now;if(!window.JWTMotion()){c.hidden=true;return}c.hidden=false;
    const box=innerWidth/innerHeight,ph=img.width/img.height,fx=forest?.84:focus;let sx=1,sy=1;if(box<ph)sx=box/ph;else sy=ph/box;
    const wl=forest?.61:.585,now_=now/1000;map=[sx,sy,(1-sx)*fx,(1-sy)*.5,wl];gl.uniform4f(uM,sx,sy,map[2],map[3]);gl.uniform1f(uA,img.width/img.height);gl.uniform3fv(uR,rings.map((v,i)=>i%3===2?(v<0?-1:now_-v):v));gl.uniform1f(uT,now/1000);gl.uniform1f(uW,forest?.61:.585);gl.drawArrays(gl.TRIANGLES,0,3)};
-  water=t=>{rings.fill(-1);const id=++token,i=new Image();img=null;gl.clear(gl.COLOR_BUFFER_BIT);i.onload=()=>{if(id!==token)return;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);img=i;forest=t[4];focus=THEMES.indexOf(t)>=FAITH?.88:.78};i.src=base+"img/scenes/"+t[0]+".webp"};
+  water=t=>{rings.fill(-1);const id=++token,i=new Image();img=null;gl.clear(gl.COLOR_BUFFER_BIT);if(t[6]!=="nature"&&t[6]!=="faith")return;i.onload=()=>{if(id!==token)return;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);img=i;forest=t[4];focus=t[6]==="faith"?.88:.78};i.src=base+"img/scenes/"+t[0]+".webp"};
   water(read());requestAnimationFrame(frame);
  }
  /* Christmas only: mistletoe hangs from the top of the page and the snow falls from under it */
@@ -117,12 +149,12 @@
   const snow=any=>{const z=Math.random()**1.7,b=sprig&&!sprig.hidden?sprig.getBoundingClientRect():null,under=b&&b.width&&b.bottom>0&&Math.random()<.34;
    return{z,x:under?b.left+b.width*(.08+Math.random()*.84):Math.random()*innerWidth*1.1-innerWidth*.05,y:under?b.top+b.height*(.45+Math.random()*.4)+(any?Math.random()**1.5*innerHeight*.8:0):any?Math.random()*innerHeight:-12,r:1.5+z*4.6,v:20+z*48,s:7+z*16,w:Math.random()*6.3,a:.5+z*.45,in:any||!under?1:0}};
   const born=(k,any)=>k==="snow"?snow(any):({x:innerWidth*(k==="light"?.35+Math.random()*.65:.62+Math.random()*.34),y:k==="light"?(any?Math.random()*.6:-.02)*innerHeight:innerHeight*(any?Math.random()*.6:.55),r:.6+Math.random()*(k==="light"?2.2:1.5),v:(k==="light"?7:-16)*(.5+Math.random()),w:Math.random()*6.3,l:any?Math.random():0,d:7+Math.random()*7});
-  const frame=now=>{requestAnimationFrame(frame);const k=read()[5]||"";if(document.hidden||now-last<(k==="snow"?15:33))return;const dt=Math.min(.1,(now-last)/1000);last=now;if(k!==kind){kind=k;P=k?Array.from({length:k==="snow"?Math.round(Math.min(150,60+innerWidth/14)):k==="ember"?26:18},()=>born(k,1)):[]}x.clearRect(0,0,c.width,c.height);if(!k)return;
+  const frame=now=>{requestAnimationFrame(frame);const k=window.JWTMotion()&&read()[5]||"";if(document.hidden||now-last<(k==="snow"?15:33))return;const dt=Math.min(.1,(now-last)/1000);last=now;if(k!==kind){kind=k;P=k?Array.from({length:k==="snow"?Math.round(Math.min(150,60+innerWidth/14)):k==="ember"?26:18},()=>born(k,1)):[]}x.clearRect(0,0,c.width,c.height);if(!k)return;
    if(k==="snow"){const wind=Math.sin(now/9000)*9;for(let i=0;i<P.length;i++){const p=P[i];p.y+=p.v*dt;p.x+=(Math.sin(now/1500+p.w)*p.s+wind*(.4+p.z))*dt;p.in=Math.min(1,p.in+dt*1.6);if(p.y>innerHeight+12){P[i]=snow();continue}x.globalAlpha=p.a*p.in*Math.min(1,(innerHeight+12-p.y)/90);const d=p.r*2.6;x.drawImage(flake,p.x-d/2,p.y-d/2,d,d)}x.globalAlpha=1;return}
    for(let i=0;i<P.length;i++){const p=P[i];p.l+=dt/p.d;if(p.l>=1){P[i]=born(k);continue}p.y+=p.v*dt;p.x+=Math.sin(now/1700+p.w)*9*dt;const a=Math.sin(p.l*Math.PI)*(.45+.35*Math.sin(now/260+p.w*3)*(k==="ember"?1:.35));x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle="rgba("+C[k]+","+Math.max(0,a)+")";x.shadowBlur=9;x.shadowColor="rgb("+C[k]+")";x.fill()}};requestAnimationFrame(frame);
  }
  const ready=()=>{gallery();apply.done=false;apply();startWater();motes();
-  if(!document.documentElement.classList.contains("screen-mode")){const t=document.createElement("script");t.src=base+"js/jwt-touch.js";document.head.append(t);const p=document.createElement("script");p.src=base+"js/jwt-phone.js";document.head.append(p);const l=document.createElement("link");l.rel="stylesheet";l.href=base+"css/jwt-phone.css";document.head.append(l);const u=document.createElement("script");u.src=base+"js/jwt-update.js";document.head.append(u);const k=document.createElement("link");k.rel="stylesheet";k.href=base+"css/jwt-update.css";document.head.append(k)}
+  if(!document.documentElement.classList.contains("screen-mode")){const v=document.createElement("script");v.src=base+"js/jwt-live.js";document.head.append(v);const t=document.createElement("script");t.src=base+"js/jwt-touch.js";document.head.append(t);const p=document.createElement("script");p.src=base+"js/jwt-phone.js";document.head.append(p);const l=document.createElement("link");l.rel="stylesheet";l.href=base+"css/jwt-phone.css";document.head.append(l);const u=document.createElement("script");u.src=base+"js/jwt-update.js";document.head.append(u);const k=document.createElement("link");k.rel="stylesheet";k.href=base+"css/jwt-update.css";document.head.append(k)}
   /* older pages change jwt_theme from their own controls */
   document.addEventListener("change",()=>setTimeout(apply));document.addEventListener("click",()=>setTimeout(apply));};
  document.readyState==="loading"?addEventListener("DOMContentLoaded",ready):ready();

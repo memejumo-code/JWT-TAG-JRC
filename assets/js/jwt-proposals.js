@@ -24,7 +24,7 @@ function card(p,view){
  if(p.reviewNote)h+='<p class="why"><b>'+esc(p.reviewedByName||"Reviewer")+":</b> "+esc(p.reviewNote)+"</p>";
  else if(view!=="mine"&&p.reviewedByName)h+='<p class="by muted">Decided by '+esc(p.reviewedByName)+"</p>";
  if(words)h+="<details><summary>Read the words</summary><pre>"+esc(words)+"</pre></details>";
- const link=/^https:\/\//.test(p.link||"")?'<a class="btn" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Listen</a>':"";
+ const link=/^https:\/\//.test(p.link||"")?'<a class="btn" href="'+esc(p.link)+'">Listen</a>':"";
  let b="";
  if(view==="mine"){if(p.status==="pending")b='<button type="button" data-do="withdraw">Withdraw</button>'}
  else if(!may)h+='<p class="muted">This is your own song, so someone else must decide.</p>';

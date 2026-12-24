@@ -39,7 +39,7 @@ $("signOut").addEventListener("click",async()=>{
   notice.textContent="Sign out could not be completed: "+(error?.message||"Please try again.");
  }
 });
-$("openProjector").addEventListener("click",()=>window.open("projector.html","JWTProjection","popup=yes,width=1200,height=800"));
+$("openProjector").addEventListener("click",()=>{location.href="projector.html"});
 function loadSongs(){const merged=new Map();for(const source of [read("jwt_songs_v1",[]),read("jwt02_songs",[])]){if(!Array.isArray(source))continue;for(const song of source){if(!song||typeof song!=="object")continue;const id=String(song.id??song.songId??song.title??"").trim();if(!id)continue;merged.set(id,{...(merged.get(id)||{}),...song,id:song.id??id});}}songs=[...merged.entries()].map(([id,song])=>({...song,_id:id,title:song.title||song.name||"Untitled song"}));renderCovers()}
 function renderCovers(){const q=$("songSearch").value.toLowerCase();const items=songs.filter(s=>(s.title+" "+(s.artist||"")+" "+(s.key||"")).toLowerCase().includes(q));if(cover){cover.destroy();cover=null}cover=window.JWT?.createCoverFlow({root:$("songCoverFlow"),items,getTitle:s=>s.title,getMeta:s=>[s.key||"",s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · "),onSelect:s=>{selectedSong=s;$("songDetails").textContent=[s.title,s.artist||"",s.key?"Key "+s.key:"",s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ")+" — "+(s.lyrics?"Lyrics available":"Song details available") ;$("addSong").disabled=false},emptyText:"No songs found in the locally available library."})}
 $("songSearch").addEventListener("input",renderCovers);$("refreshLibrary").addEventListener("click",loadSongs);

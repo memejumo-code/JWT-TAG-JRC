@@ -5,12 +5,14 @@
 const base=new URL('../',document.currentScript.src).href,reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* artwork and the light it throws on the stage */
 const ART=[['emerald','#3f7a5c'],['forest-mist','#7d9c90'],['golden-hour','#c98a3c'],['sunset','#c8775a'],['blue','#3f7da6'],['violet','#7f5aa8'],['rose','#c98b98'],['dark','#3d5680'],['mono','#8b8b88'],['redemption','#b3261e'],['holiness','#c9c0ae'],['spirit','#6f9fbd'],['fire','#d0601c'],['crown','#8c4a92'],['sword','#75889a'],['victory','#c79a72'],['christmas','#3f6488']];
+/* covers of the newer themes: shown for the theme itself, never handed to a song */
+const EXTRA=[['glory','#c98a3c'],['newsong','#3f9c78'],['living','#2b8f94'],['heavens','#6a5a9a'],['rain','#4d6f8c'],['incense','#a8663a'],['clouds','#c8906a'],['kilimanjaro','#b5705a'],['serengeti','#d0601c'],['zanzibar','#2f9aa8'],['kitenge','#b3401e'],['praise','#8a3fb0'],['goldstage','#c98a3c'],['bluestage','#2f8fc0'],['citylights','#b0504a'],['night','#444444'],['slate','#5c6b7c'],['clean','#8fa0aa'],['sand','#b89a70']];
 const hash=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);return(h^h>>>15)>>>0};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* a title keeps its cover for good, and songs met one after another never share one */
 let KEEP={};try{KEEP=JSON.parse(localStorage.getItem('jwt_cover_art')||'{}')}catch{}const recent=[];let saveT;
 function pick(title){if(KEEP[title]&&ART.some(a=>a[0]===KEEP[title]))return KEEP[title];let k=hash(title)%ART.length;while(recent.includes(ART[k][0]))k=(k+5)%ART.length;KEEP[title]=ART[k][0];recent.push(ART[k][0]);if(recent.length>5)recent.shift();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('jwt_cover_art',JSON.stringify(KEEP))}catch{}},400);return KEEP[title]}
-function art(title,id){const h=hash(title),k=id==='light'?'mono':id||pick(String(title)),a=ART.find(x=>x[0]===k)||ART[0];return{url:base+'img/covers/'+a[0]+'.webp',color:a[1],layout:(h>>>8)%4,id:a[0]}}
+function art(title,id){const h=hash(title),k=id==='light'?'mono':id||pick(String(title)),a=ART.find(x=>x[0]===k)||EXTRA.find(x=>x[0]===k)||ART[0];return{url:base+'img/covers/'+a[0]+'.webp',color:a[1],layout:(h>>>8)%4,id:a[0]}}
 /* a small square cover for lists */
 function coverThumb(title){return'<span class="jwt-thumb" aria-hidden="true" style="background-image:url('+art(title).url+')"></span>'}
 const face=(title,meta,id)=>{const a=art(title,id);return'<span class="jwt-cover" data-layout="'+a.layout+'" style="background-image:url('+a.url+')"><span class="jwt-cover__title" style="--len:'+Math.min(40,Math.max(...String(title).split(/\s+/).map(w=>w.length),String(title).length/3.2)).toFixed(1)+'">'+esc(title)+'</span>'+(meta?'<span class="jwt-cover__meta">'+esc(meta)+'</span>':'')+'</span>'};
