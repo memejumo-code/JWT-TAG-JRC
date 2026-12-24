@@ -21,10 +21,8 @@ try{Object.defineProperty(navigator,"wakeLock",{configurable:true,value:{request
 const bars=()=>{const c=document.querySelector('meta[name="theme-color"]')?.content;if(!/^#[0-9a-f]{6}$/i.test(c||""))return;const n=parseInt(c.slice(1),16);A.bars(c,(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150)};
 addEventListener("jwt:theme",()=>setTimeout(bars));addEventListener("pageshow",bars);
 /* back: close what is open, then return to Home, then leave the page */
-window.JWTBack=()=>{const d=[...document.querySelectorAll("dialog[open]")].pop();if(d){d.close();return true}
+window.JWTBack=()=>{if(window.JWTCloseTheme?.())return true;const d=[...document.querySelectorAll("dialog[open]")].pop();if(d){d.close();return true}
  const open=()=>document.querySelectorAll('#jwtBellPanel:not([hidden]),.drawer:not([inert]),.atmos.open,.jwt-sheet,[role="dialog"]:not([hidden]):not([inert])').length,was=open();
  if(was){(document.activeElement||document.body).dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));if(open()<was)return true}
  const p=document.querySelector(".side [data-page].active");if(p&&p.dataset.page!=="home"&&typeof window.show==="function"){window.show("home");return true}return false};
-/* Google blocks its own sign in window inside apps, so say so plainly instead of failing */
-addEventListener("DOMContentLoaded",()=>{const g=document.getElementById("googleBtn");if(!g)return;const p=document.createElement("p");p.className="muted";p.style.cssText="font-size:13px;line-height:1.5;margin:10px 0 0";p.textContent="In the app, sign in with your email and password. If you normally use Google, type the same email and tap Send password reset email to set one.";g.replaceWith(p)});
 })();
