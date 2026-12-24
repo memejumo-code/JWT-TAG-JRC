@@ -1,6 +1,22 @@
 {
-  "needsApp": 3,
+  "needsApp": 5,
   "news": [
+    {
+      "id": "2026-12-24e",
+      "title": "New themes and a calmer app",
+      "items": [
+        "Themes now come in groups: Live, Faith, Africa, Stage, Nature and Simple. Live and Stage themes move.",
+        "The shape of the cards and buttons changes with the theme. Open Theme, then Style, to choose your own or stop the movement.",
+        "Touch is quiet, phone pages are much shorter, and pages open in the same tab."
+      ]
+    },
+    {
+      "id": "2026-12-24d",
+      "title": "Google sign in in the Android app",
+      "items": [
+        "Tap Continue with Google in the app, choose your account, and you return signed in."
+      ]
+    },
     {
       "id": "2026-12-24c",
       "title": "The JRC logo",
