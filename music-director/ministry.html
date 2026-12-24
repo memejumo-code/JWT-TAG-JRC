@@ -11,7 +11,7 @@ body.theme-mono{--bg:#111;--bg2:#292929;--gold:#fff;--text:#f5f5f5;--muted:#c8c8
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}@media(max-width:360px){.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:25px}}
 </style>
 <link rel="stylesheet" href="../assets/css/jwt-scenic-glass.css"></head>
-<body class="jwt-auth-pending"><main class="wrap">
+<body class="theme-emerald jwt-auth-pending"><div class="jwt-brand-watermark" aria-hidden="true">JWT</div><main class="wrap">
 <header class="top"><div><div class="brand">JWT · MINISTRY ADMINISTRATION</div><div class="eyebrow">MUSIC DIRECTOR CONTROL CENTRE</div></div><div class="actions"><button id="themeBtn">Theme</button><button id="signOut">Sign out</button></div></header>
 <section class="panel hero"><div class="eyebrow">MINISTRY OVERVIEW</div><h1 id="greeting">Loading ministry overview…</h1><p class="muted">A central view of membership, ministry assignments and team leadership. The Music Director retains ministry administration; platform governance remains separate.</p><div id="status" class="notice">Checking account permissions…</div><div class="actions"><a class="btn primary" href="members.html">Manage members & assignments</a><a class="btn" href="studio.html">Open Musician's Studio</a><a class="btn" href="../super-admin.html" id="superLink" hidden>Platform governance</a></div></section>
 <section class="stats"><article class="stat"><span>Total accounts</span><strong id="total">—</strong><small>Registered JWT profiles</small></article><article class="stat"><span>Active members</span><strong id="active">—</strong><small>Approved membership</small></article><article class="stat"><span>Pending applications</span><strong id="pending">—</strong><small>Awaiting review</small></article><article class="stat"><span>Assigned team leaders</span><strong id="leaders">—</strong><small>Members with leadership roles</small></article></section>
@@ -26,8 +26,8 @@ import{doc,getDoc,collection,query,where,onSnapshot}from"https://www.gstatic.com
 const $=id=>document.getElementById(id);
 const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const ts=["emerald","blue","dark","light","mono"],v=localStorage.getItem("jwt_theme")||"emerald",t=ts.includes(v)?v:"emerald";document.body.classList.remove(...ts.map(x=>"theme-"+x));document.body.classList.add("theme-"+t);}
-theme();$("themeBtn").onclick=()=>{const ts=["emerald","blue","dark","light","mono"],v=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(v)+1)%ts.length]);theme();};
+function theme(){const ts=["emerald","forest-mist","golden-hour","blue","violet","sunset","dark","light","mono"],v=localStorage.getItem("jwt_theme")||"emerald",t=ts.includes(v)?v:"emerald";document.body.classList.remove(...ts.map(x=>"theme-"+x));document.body.classList.add("theme-"+t);$("themeBtn").textContent="Theme · "+t.replaceAll("-"," ");}
+theme();$("themeBtn").onclick=()=>{const ts=["emerald","forest-mist","golden-hour","blue","violet","sunset","dark","light","mono"],v=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(v)+1)%ts.length]);theme();};
 $("signOut").onclick=()=>signOut(auth).then(()=>location.replace("../login.html"));
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("../login.html");return;}
