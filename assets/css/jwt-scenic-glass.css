@@ -1,51 +1,86 @@
-/* JWT GLOBAL SCENIC GLASS SYSTEM — shared across the ministry workspace */
+/* JWT WORSHIP OS — immersive scenic glass design system
+   Atmospheric backgrounds, editorial hierarchy, floating surfaces and accessible motion. */
 :root{
- --jwt-scene-forest:linear-gradient(125deg,#071d17 0%,#123c32 48%,#315b43 100%);
- --jwt-glass:rgba(238,248,239,.105);--jwt-glass-line:rgba(255,255,255,.22);
- --jwt-glass-shadow:0 22px 60px rgba(0,12,8,.22),inset 0 1px rgba(255,255,255,.2);
+ --jwt-scene:linear-gradient(135deg,#071c16 0%,#123b30 43%,#345d45 100%);
+ --jwt-surface:rgba(245,250,244,.105);
+ --jwt-surface-strong:rgba(12,35,27,.66);
+ --jwt-line:rgba(236,247,231,.23);
+ --jwt-gold:#e4c47d;
+ --jwt-ink:#f6f4eb;
+ --jwt-muted:rgba(246,248,239,.72);
+ --jwt-shadow:0 24px 70px rgba(0,12,8,.28),inset 0 1px 0 rgba(255,255,255,.2);
+ --jwt-radius:24px;
 }
-html{min-height:100%;background:#102b22}
+html{min-height:100%;background:#102b22;scroll-behavior:smooth}
 body{
- min-height:100vh!important;position:relative;isolation:isolate;
- background:var(--jwt-scene-forest)!important;
- background-attachment:fixed!important;
- transition:background .6s ease,color .35s ease;
+ min-height:100vh!important;position:relative;isolation:isolate;overflow-x:hidden;
+ color:var(--jwt-ink);background:var(--jwt-scene)!important;background-attachment:fixed!important;
+ font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+ transition:background .7s ease,color .35s ease;
 }
 body:before{
- content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
  background:
- radial-gradient(ellipse at 82% 7%,rgba(255,220,145,.27),transparent 30%),
- radial-gradient(ellipse at 12% 85%,rgba(93,165,119,.22),transparent 38%),
- linear-gradient(120deg,rgba(4,20,14,.42),transparent 58%,rgba(5,24,17,.25));
+  radial-gradient(ellipse at 78% 5%,rgba(255,226,166,.28),transparent 29%),
+  radial-gradient(ellipse at 8% 75%,rgba(104,174,137,.2),transparent 39%),
+  radial-gradient(ellipse at 52% 105%,rgba(89,153,171,.19),transparent 44%),
+  linear-gradient(120deg,rgba(3,18,13,.5),transparent 55%,rgba(3,20,15,.23));
 }
 body:after{
- content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;opacity:.52;
- background:repeating-conic-gradient(from 244deg at 82% 4%,transparent 0deg 5deg,rgba(255,224,164,.045) 5.5deg 7deg,transparent 7.5deg 12deg);
- mask-image:linear-gradient(125deg,#000 0%,transparent 67%);
- animation:jwt-rays 24s ease-in-out infinite alternate;
+ content:"";position:fixed;inset:-15%;z-index:-2;pointer-events:none;opacity:.46;
+ background:
+  repeating-conic-gradient(from 245deg at 79% 3%,transparent 0deg 4.5deg,rgba(255,228,178,.055) 5deg 6.5deg,transparent 7deg 12deg),
+  radial-gradient(ellipse at 80% 4%,rgba(255,233,192,.13),transparent 32%);
+ mask-image:linear-gradient(125deg,#000 0%,transparent 72%);
+ animation:jwt-light-drift 30s ease-in-out infinite alternate;
 }
-@keyframes jwt-rays{from{transform:translate3d(-1%,0,0) rotate(-1deg);opacity:.32}to{transform:translate3d(1%,1%,0) rotate(1deg);opacity:.62}}
-body.theme-emerald{--jwt-scene-forest:linear-gradient(125deg,#071d17,#123c32 48%,#315b43)}
-body.theme-blue{--jwt-scene-forest:linear-gradient(125deg,#071b32,#123c5a 48%,#39718a)}
-body.theme-dark{--jwt-scene-forest:linear-gradient(125deg,#080d12,#17232b 55%,#263a3d)}
-body.theme-light{--jwt-scene-forest:linear-gradient(125deg,#d9e4d9,#f1eadb 55%,#d3dfd5)}
-body.theme-mono{--jwt-scene-forest:linear-gradient(125deg,#090b0a,#202522 55%,#343a35)}
-body.theme-violet{--jwt-scene-forest:linear-gradient(125deg,#17102d,#38245b 55%,#70518b)}
-body.theme-sunset{--jwt-scene-forest:linear-gradient(120deg,#321b24 0%,#75402f 42%,#d18a4c 100%)}
-body.theme-golden-hour{--jwt-scene-forest:linear-gradient(120deg,#2b2026 0%,#76503b 42%,#d5a45e 100%)}
-body.theme-forest-mist{--jwt-scene-forest:linear-gradient(125deg,#102820 0%,#486653 52%,#a2b49a 100%)}
-body.theme-golden-hour:before,body.theme-sunset:before{
- background:radial-gradient(ellipse at 78% 8%,rgba(255,226,165,.58),transparent 34%),linear-gradient(118deg,rgba(32,18,25,.45),transparent 55%,rgba(255,197,115,.14));
+@keyframes jwt-light-drift{from{transform:translate3d(-1%,0,0) scale(1);opacity:.3}to{transform:translate3d(1%,1%,0) scale(1.035);opacity:.58}}
+/* Themes change the atmosphere, not merely the button colour. */
+body.theme-emerald{--jwt-scene:linear-gradient(130deg,#071d17 0%,#123c32 48%,#315b43 100%)}
+body.theme-blue{--jwt-scene:linear-gradient(130deg,#071a30 0%,#174362 48%,#477c91 100%)}
+body.theme-dark{--jwt-scene:linear-gradient(130deg,#090f13 0%,#1a292f 55%,#344448 100%)}
+body.theme-light{--jwt-scene:linear-gradient(130deg,#d7e1d8 0%,#f3eddf 54%,#cbd9d1 100%);--jwt-ink:#20352d;--jwt-muted:rgba(32,53,45,.7);--jwt-surface:rgba(255,255,255,.52);--jwt-surface-strong:rgba(247,249,244,.84);--jwt-line:rgba(36,61,48,.16);--jwt-gold:#98733b}
+body.theme-mono{--jwt-scene:linear-gradient(130deg,#090b0a 0%,#202522 55%,#3b403c 100%);--jwt-gold:#f2f2ed}
+body.theme-violet{--jwt-scene:linear-gradient(130deg,#17102d 0%,#38245b 52%,#795b91 100%);--jwt-gold:#e5c8ff}
+body.theme-sunset{--jwt-scene:linear-gradient(130deg,#321b24 0%,#75402f 45%,#d18a4c 100%);--jwt-gold:#ffe0a2}
+body.theme-golden-hour{--jwt-scene:linear-gradient(125deg,#2b2026 0%,#76503b 43%,#d5a45e 100%);--jwt-gold:#ffe0a2}
+body.theme-forest-mist{--jwt-scene:linear-gradient(130deg,#102820 0%,#486653 50%,#a2b9b8 100%);--jwt-gold:#e3d9a9}
+body.theme-golden-hour:before,body.theme-sunset:before{background:radial-gradient(ellipse at 78% 5%,rgba(255,224,164,.55),transparent 34%),linear-gradient(118deg,rgba(32,18,25,.4),transparent 58%,rgba(255,197,115,.13))}
+body.theme-forest-mist:before{background:radial-gradient(ellipse at 80% 5%,rgba(239,246,222,.25),transparent 31%),radial-gradient(ellipse at 24% 46%,rgba(205,229,215,.19),transparent 48%),linear-gradient(120deg,rgba(9,29,23,.34),transparent 64%)}
+body.theme-light:before{background:radial-gradient(ellipse at 80% 5%,rgba(255,255,255,.7),transparent 32%),radial-gradient(ellipse at 20% 85%,rgba(130,168,149,.22),transparent 42%)}
+body.theme-light:after{opacity:.16}
+/* Soft water-like reflections across the lower horizon. */
+body{background-image:radial-gradient(ellipse at 50% 110%,rgba(167,218,213,.12),transparent 48%)!important}
+header{position:relative;z-index:1}
+header .topbar{align-items:center}
+.brand strong,.brand h1{letter-spacing:.13em}
+.tagline{letter-spacing:.045em}
+main{position:relative;z-index:1}
+.hero,.panel,.section,.stat,.team,.tool,.md-mobile-overview,.md-admin-panel,.md-stat,.md-member-alert{
+ background:var(--jwt-surface)!important;border:1px solid var(--jwt-line)!important;
+ box-shadow:var(--jwt-shadow);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
 }
-body.theme-golden-hour:after,body.theme-sunset:after{opacity:.9;background:repeating-conic-gradient(from 245deg at 78% 5%,transparent 0deg 4deg,rgba(255,225,169,.11) 4.5deg 6deg,transparent 6.5deg 11deg)}
-body.theme-forest-mist:before{background:radial-gradient(ellipse at 75% 8%,rgba(236,245,218,.2),transparent 32%),radial-gradient(ellipse at 25% 45%,rgba(201,225,204,.13),transparent 48%)}
-.panel,.section,.hero,.stat,.team,.tool,.md-mobile-overview,.md-admin-panel,.md-stat,.md-member-alert{
- background:var(--jwt-glass)!important;border-color:var(--jwt-glass-line)!important;
- box-shadow:var(--jwt-glass-shadow);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);
-}
-header,.nav{background:transparent!important}
-.nav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.brand,.tagline,h1,h2,h3{ text-shadow:0 2px 18px rgba(0,0,0,.16)}
-.jwt-brand-watermark{position:fixed;right:2vw;bottom:1vh;z-index:-1;pointer-events:none;opacity:.085;font:900 clamp(110px,24vw,300px)/1 Georgia,serif;letter-spacing:.08em;color:#fff}
-@media(max-width:600px){body:after{opacity:.32}.panel,.section,.hero{backdrop-filter:blur(15px)}}
-@media(prefers-reduced-motion:reduce){body:after{animation:none}}
+.hero{position:relative;overflow:hidden;border-radius:30px!important}
+.hero:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,transparent,var(--jwt-gold),transparent);opacity:.8}
+.panel,.section,.tool{border-radius:var(--jwt-radius)!important}
+.tool{position:relative;overflow:hidden;transition:transform .28s ease,border-color .28s ease,background .28s ease,box-shadow .28s ease}
+.tool:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.11),transparent 38%,transparent 72%,rgba(255,255,255,.045))}
+.tool:hover,.tool:focus-visible{transform:translateY(-4px);border-color:rgba(236,214,160,.48)!important;box-shadow:0 28px 65px rgba(0,10,7,.3),inset 0 1px rgba(255,255,255,.24)}
+.tool .symbol{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--jwt-line);border-radius:16px;background:rgba(255,255,255,.09);color:var(--jwt-gold);font-size:25px;box-shadow:inset 0 1px rgba(255,255,255,.18)}
+h1,h2,h3,.brand,.tagline{text-shadow:0 2px 20px rgba(0,0,0,.16)}
+h1,h2{letter-spacing:-.035em}
+button,input,select,textarea{font:inherit}
+button,.action,.back,select,input,textarea{border-radius:14px}
+button,.action{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.action:hover{filter:brightness(1.08)}
+button:active,.action:active{transform:scale(.985)}
+input,select,textarea{background:var(--jwt-surface-strong)!important;border-color:var(--jwt-line)!important;color:var(--jwt-ink)!important}
+input::placeholder,textarea::placeholder{color:var(--jwt-muted)!important}
+select option{background:#17382b;color:#fff}
+header .back{backdrop-filter:blur(14px);background:var(--jwt-surface)!important;border-color:var(--jwt-line)!important}
+.nav{background:rgba(8,25,19,.48)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.jwt-brand-watermark{position:fixed;right:2vw;bottom:1vh;z-index:-1;pointer-events:none;opacity:.075;font:900 clamp(110px,24vw,300px)/1 Georgia,serif;letter-spacing:.08em;color:#fff}
+#jwtAccountBar{backdrop-filter:blur(18px)}
+:focus-visible{outline:2px solid var(--jwt-gold)!important;outline-offset:3px}
+@media(max-width:760px){.hero{padding:clamp(18px,5vw,25px)!important}.tool:hover{transform:none}body:after{opacity:.3}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
