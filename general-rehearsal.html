@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123c32"><title>JWT | General Rehearsal</title>
+<meta name="theme-color" content="#123c32"><title>JWT | General Rehearsal</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#123c32;--bg2:#205848;--gold:#d4af62;--ink:#f5f0e5;--muted:#c9d4cd;--panel:rgba(255,255,255,.09);--line:rgba(255,255,255,.18)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}
@@ -73,12 +73,14 @@ const assessTask=httpsCallable(functions,"assessGeneralRehearsalTask");
 let currentUser=null,currentProfile=null,activeMembers=[],approvedSongs=[],draftTasks=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateText=value=>{const d=value?.toDate?value.toDate():(value?new Date(value):null);return d&&!Number.isNaN(d.getTime())?d.toLocaleString():"No deadline";};
+const ROLE_NAMES={vocalist:"Singer",lead_guitarist:"Lead guitarist",rhythm_guitarist:"Rhythm guitarist",teacher:"Music teacher",sound_engineer:"Sound engineer",media:"Media team",projector_operator:"Projector operator",worship_leader:"Worship leader",choir_coordinator:"Choir coordinator"};
+const roleName=r=>ROLE_NAMES[r]||String(r||"").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
 function setStatus(id,msg){$(id).textContent=msg;}
 function selectedValues(select){return [...select.selectedOptions].map(o=>o.value);}
 function renderDrafts(){
  $("taskCount").textContent=draftTasks.length+" task(s) ready to publish.";
  $("publishProgramme").disabled=!draftTasks.length;
- $("taskDrafts").innerHTML=draftTasks.length?draftTasks.map((t,i)=>'<article class="task"><div class="task-head"><h3>'+esc(t.title)+'</h3><button data-remove="'+i+'" class="removeDraft">Remove</button></div><p>'+esc(t.description||"No additional instructions")+'</p><div class="chips">'+t.assignedRoles.map(x=>'<span class="chip">'+esc(x)+'</span>').join("")+t.assignedMemberUids.map(uid=>{const m=activeMembers.find(x=>x.id===uid);return '<span class="chip">'+esc(m?.displayName||m?.email||uid)+'</span>';}).join("")+'</div><p>'+esc(t.songTitle||"No song attached")+' · '+esc(t.dueAt?new Date(t.dueAt).toLocaleString():"No deadline")+'</p></article>').join(""):'<div class="empty">No tasks added yet.</div>';
+ $("taskDrafts").innerHTML=draftTasks.length?draftTasks.map((t,i)=>'<article class="task"><div class="task-head"><h3>'+esc(t.title)+'</h3><button data-remove="'+i+'" class="removeDraft">Remove</button></div><p>'+esc(t.description||"No additional instructions")+'</p><div class="chips">'+t.assignedRoles.map(x=>'<span class="chip">'+esc(roleName(x))+'</span>').join("")+t.assignedMemberUids.map(uid=>{const m=activeMembers.find(x=>x.id===uid);return '<span class="chip">'+esc(m?.displayName||m?.email||uid)+'</span>';}).join("")+'</div><p>'+esc(t.songTitle||"No song attached")+' · '+esc(t.dueAt?new Date(t.dueAt).toLocaleString():"No deadline")+'</p></article>').join(""):'<div class="empty">No tasks added yet.</div>';
  document.querySelectorAll(".removeDraft").forEach(b=>b.addEventListener("click",()=>{draftTasks.splice(Number(b.dataset.remove),1);renderDrafts();}));
 }
 function addDraftTask(){
@@ -95,9 +97,11 @@ async function loadLeaderSetup(){
  const usersSnap=await getDocs(query(collection(db,"users"),where("status","==","active")));
  activeMembers=usersSnap.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m.deviceType!=="projector"&&m.role!=="super_admin");
  const roles=[...new Set(activeMembers.flatMap(m=>Array.isArray(m.memberTypes)?m.memberTypes:[]))].sort();
- $("taskRoles").innerHTML=roles.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join("");
- $("taskMembers").innerHTML=activeMembers.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.displayName||m.email||m.id)+' · '+esc((m.memberTypes||[]).join(", "))+'</option>').join("");
- $("taskTeachers").innerHTML=activeMembers.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.displayName||m.email||m.id)+'</option>').join("");
+ $("taskRoles").innerHTML=roles.map(r=>'<option value="'+esc(r)+'">'+esc(roleName(r))+'</option>').join("");
+ $("taskMembers").innerHTML=activeMembers.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.displayName||m.email||m.id)+' · '+esc((m.memberTypes||[]).map(roleName).join(", ")||"No role yet")+'</option>').join("");
+ const teacherIds=new Set(await getDocs(query(collection(db,"jwtTeacherPublic"),where("isTeacher","==",true))).then(s=>s.docs.map(d=>d.id)).catch(()=>[]));
+ const teachers=activeMembers.filter(m=>teacherIds.has(m.id));
+ $("taskTeachers").innerHTML=(teachers.length?"":'<option value="" disabled>No teachers appointed yet</option>')+teachers.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.displayName||m.email||m.id)+'</option>').join("");
  const songSnap=await getDocs(query(collection(db,"songs"),where("status","==","approved")));
  approvedSongs=songSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.title||"").localeCompare(b.title||""));
  $("taskSong").innerHTML='<option value="">No specific song</option>'+approvedSongs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title||"Untitled song")+'</option>').join("");
@@ -131,7 +135,7 @@ async function loadLeaderProgrammes(){
     const t={id:td.id,...td.data()},taskBox=document.createElement("div");taskBox.className="task";
     const th=document.createElement("h3");th.textContent=t.title;
     const desc=document.createElement("p");desc.textContent=t.description||"No additional instructions.";
-    const assignees=document.createElement("p");assignees.textContent="Roles: "+(t.assignedRoles||[]).join(", ")+" · Named members: "+(t.assignedMemberUids||[]).length+" · Assessors: "+(t.assignedTeacherUids||[]).length+" · Deadline: "+dateText(t.dueAt);
+    const assignees=document.createElement("p");assignees.textContent="Roles: "+((t.assignedRoles||[]).map(roleName).join(", ")||"none")+" · Named members: "+(t.assignedMemberUids||[]).length+" · Assessors: "+(t.assignedTeacherUids||[]).length+" · Deadline: "+dateText(t.dueAt);
     taskBox.append(th,desc,assignees);
     const submissions=await getDocs(collection(db,"rehearsalProgrammes",p.id,"tasks",t.id,"submissions"));
     const membersById=new Map(activeMembers.map(m=>[m.id,m]));
@@ -266,7 +270,11 @@ onAuthStateChanged(auth,async user=>{
   if(role==="music_director"){
    $("leaderView").hidden=false;await loadLeaderSetup();renderDrafts();await loadLeaderProgrammes();
   }else{
-   $("memberView").hidden=false;$("teacherView").hidden=false;await Promise.all([loadMemberTasks(),loadTeacherTasks()]);
+   $("memberView").hidden=false;
+   // Assessment tools appear only for members with an active teacher appointment.
+   const teacher=await getDoc(doc(db,"jwtTeachers",user.uid)).then(s=>s.exists()&&s.data().status==="active").catch(()=>false);
+   $("teacherView").hidden=!teacher;
+   await Promise.all([loadMemberTasks(),teacher?loadTeacherTasks():null]);
   }
   document.body.classList.remove("jwt-auth-pending");
  }catch(error){alert(error.message||"JWT access could not be verified.");await signOut(auth);location.replace("login.html");}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111111"><title>JWT · Super Admin Console</title>
+<meta name="theme-color" content="#111111"><title>JWT · Super Admin Console</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#111;--bg2:#292929;--gold:#fff;--text:#f5f5f5;--muted:#c8c8c8;--glass:#ffffff12;--line:#ffffff30;--danger:#e58b8b;--good:#9dd6ad}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Roboto,Arial,sans-serif}
@@ -54,7 +54,7 @@ const $=id=>document.getElementById(id);
 const functions=getFunctions(undefined,"africa-south1");
 const manageMusicDirector=httpsCallable(functions,"manageMusicDirector");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const allowed=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
+function theme(){const allowed=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
 theme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")theme();});
 $("signOut").onclick=async()=>{await signOut(auth);location.replace("login.html");};
 function showError(id,msg){$(id).textContent=msg;$(id).classList.add("error");}

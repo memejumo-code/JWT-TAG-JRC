@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123C32"><title>JWT · Ministry Leader Workspace</title>
+<meta name="theme-color" content="#123C32"><title>JWT · Ministry Leader Workspace</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#123C32;--bg2:#205848;--gold:#D4AF62;--text:#F5F0E5;--muted:rgba(255,255,255,.72);--glass:rgba(255,255,255,.1);--line:rgba(255,255,255,.18)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Arial,sans-serif}
@@ -28,7 +28,7 @@ import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-fi
 const $=id=>document.getElementById(id);
 const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
 function applyTheme(){const t=localStorage.getItem("jwt_theme")||"emerald";document.body.classList.remove("theme-blue","theme-dark","theme-light","theme-mono");if(t!=="emerald")document.body.classList.add("theme-"+t);}
-applyTheme();$("themeBtn").addEventListener("click",()=>{const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"],now=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(now)+1)%ts.length]);applyTheme();});
+applyTheme();$("themeBtn").addEventListener("click",()=>{const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],now=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(now)+1)%ts.length]);applyTheme();});
 $("signOut").addEventListener("click",()=>signOut(auth).then(()=>location.replace("login.html")));
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("login.html");return;}

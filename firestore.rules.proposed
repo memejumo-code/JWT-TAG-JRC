@@ -149,7 +149,7 @@ service cloud.firestore {
         && request.resource.data.role == resource.data.role
         && request.resource.data.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'memberTypes', 'approvedAt', 'deviceType', 'ministryLeadership'])
+          .hasOnly(['status', 'memberTypes', 'approvedAt', 'deviceType', 'ministryLeadership', 'practicePart'])
         && (
           !('status' in request.resource.data)
           || request.resource.data.status in ['pending', 'active', 'rejected', 'inactive']
@@ -166,6 +166,11 @@ service cloud.firestore {
           !('ministryLeadership' in request.resource.data)
           || (request.resource.data.ministryLeadership is list
             && request.resource.data.ministryLeadership.size() <= 12)
+        )
+        && (
+          !('practicePart' in request.resource.data)
+          || request.resource.data.practicePart in ['', 'soprano', 'alto', 'tenor', 'bass',
+            'keyboard', 'guitar', 'drums', 'lead', 'other']
         );
 
       // Members may edit only their own display name.
@@ -352,6 +357,17 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // AUTHENTICATED MUSIC DIRECTOR REHEARSAL BROADCASTS
+    match /rehearsalSessions/{sessionId} {
+      allow get, list: if activeMember();
+      // All session writes and cue sequencing are performed by trusted callables.
+      allow create, update, delete: if false;
+      match /cues/{cueId} {
+        allow get, list: if activeMember();
+        allow create, update, delete: if false;
+      }
+    }
+
     // PROJECTOR PAIRING AND REMOTE CONTROL
     // Pairing codes and sessions are created/updated only by trusted
     // Firebase Functions using the Admin SDK. Clients cannot forge sessions.
@@ -488,6 +504,11 @@ service cloud.firestore {
               )
             );
           allow create, update, delete: if false;
+          // An assigned, active teacher may list this task's submissions. A list
+          // query cannot be checked member by member, and only members assigned
+          // to the task can ever have a submission here.
+          allow list: if isActiveJwtTeacher()
+            && request.auth.uid in get(/databases/$(database)/documents/rehearsalProgrammes/$(programmeId)/tasks/$(taskId)).data.assignedTeacherUids;
 
           match /assessmentHistory/{assessmentId} {
             allow read: if activeMember()

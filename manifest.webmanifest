@@ -1,10 +1,55 @@
-
 {
-  "name": "JWT - Jerusalem Worship Team",
-  "short_name": "JWT",
-  "start_url": "./",
+  "id": "./",
+  "name": "JWT Worship, Jerusalem Worship Team",
+  "short_name": "JWT Worship",
+  "description": "Songs, rehearsal, music studio and projection for the Jerusalem Worship Team, TAG Jerusalem Revival Centre.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f0e3",
-  "theme_color": "#123d32",
-  "description": "Jerusalem Worship Team, TAG-JRC"
+  "background_color": "#041d17",
+  "theme_color": "#0d4a39",
+  "categories": [
+    "music",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/app/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/app/monochrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Song Library",
+      "url": "music-director/song-library.html"
+    },
+    {
+      "name": "Music Studio",
+      "url": "music-director/music-studio.html"
+    },
+    {
+      "name": "Personal rehearsal",
+      "url": "personal-rehearsal.html"
+    }
+  ]
 }
