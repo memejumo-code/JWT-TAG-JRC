@@ -24,12 +24,15 @@
 
  /* Studio and home */
  .topbar{padding-top:calc(12px + env(safe-area-inset-top))}
- .studio .hero{min-height:44svh;padding:20px 0 18px}.stage{min-height:52svh;padding:16px 0 18px}
+ .studio .hero,.stage{min-height:0;padding:14px 0 16px}.stage h1,.studio .hero h1{font-size:31px;margin-bottom:6px}.stage p,.studio .hero p{font-size:15px}.stage .kicker{margin-bottom:4px}.stage .actions,.studio .hero .actions{margin-top:14px}
  .theme-verse{margin-top:14px;order:9}
  .studio .hero .actions,.stage .actions{flex-wrap:nowrap;width:100%}.studio .hero .actions>*,.stage .actions>*{flex:1;padding-inline:8px!important;font-size:14px!important}
  .shelf>section{padding:4px 16px}.shelf>section.jf{border-radius:16px}.shelf{gap:10px;grid-template-columns:minmax(0,1fr)}.shelf>section{min-width:0}html body .shelf .jf.jf>.jf-head.jf-head{font-size:18px!important}
  .md-member-alert{display:block;padding:2px 16px;border-radius:16px}.md-member-alert p{margin:0 0 6px}.jwt-android #mdEnableBrowserNotifications{display:none}
- .door{padding:10px 2px;gap:13px;min-height:52px}.door small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* the ways into the app are a small grid of buttons, not a long list */
+ .shelf>section:has(>.door){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.shelf>section:has(>.door)>:not(.door){grid-column:1/-1}.shelf>section.jf:has(>.door):not(.open){display:block}.shelf>section.jf.open:has(>.door){padding-bottom:12px!important}
+ .door[hidden]{display:none!important}.shelf .door{flex-direction:column;justify-content:center;gap:7px;min-height:80px;padding:10px 4px;border:0;border-radius:var(--r-s,10px);background:var(--fill);text-align:center}.shelf .door>span{flex:none;width:100%}.shelf .door b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}.shelf .door small,.shelf .door>.ico:last-child{display:none}
+ .ribbon,.stats,.shelf .stat-row{margin-bottom:10px}
  .section:not(#home).active{margin-top:16px;padding:16px 16px 12px;border-radius:16px}.section h2{font-size:24px;margin-bottom:4px}.section>h2+p{font-size:14.5px;margin-bottom:10px}
  .panel{margin-top:14px;padding-top:14px}
  .section .grid{display:block;margin-top:8px}
@@ -45,18 +48,35 @@
  #songs:has(#songForm:not(.hidden))>:not(#songForm),#planner:has(#programmeForm:not(.hidden))>:not(#programmeForm){display:none!important}
 
  /* pages with their own layout */
- .atmos-fab{left:auto!important;width:46px!important;min-width:0!important;max-width:46px!important;flex:none!important;height:46px;padding:0!important;justify-content:center;font-size:0!important;gap:0!important;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+ /* the theme button sits at the end of the page and never covers it */
+ body:not(.jwt-gate)>.atmos-fab{position:static!important;display:flex!important;width:max-content!important;margin:4px auto 22px!important;min-height:44px;font-size:14px!important}.atmos-fab svg{min-width:0!important;max-width:19px!important;margin:0!important}
+ .jwt-app footer{display:none}.jwt-app main{padding-bottom:18px}.home main{padding-bottom:96px}
+ .jwt-gate .atmos-fab{left:auto!important;width:46px!important;min-width:0!important;max-width:46px!important;flex:none!important;height:46px;padding:0!important;justify-content:center;font-size:0!important;gap:0!important;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
  .jwt-gate .atmos-fab{bottom:auto}
  .jwt-skin :is(.panel,.card,.notice-panel).jf{padding-inline:16px!important}
  .jwt-skin>main :is(.panel,.hero):not(.jf),.jwt-skin .wrap>.panel:not(.jf){padding:16px!important}
  .jwt-skin :is(.panel,.hero,.card) :is(h1,h2):first-child{margin-top:0!important}
  .jwt-skin :is(.panel,.card) select,.jwt-skin :is(.panel,.card) input:not([type=checkbox]):not([type=radio]):not([type=range]){max-width:100%}
- .jwt-skin main>.grid:has(>a.tile){display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:10px 0!important}
- .jwt-skin main>.grid>a.tile{grid-template-columns:22px 1fr;column-gap:10px;align-items:center;padding:13px 12px!important;min-height:62px!important}.jwt-skin main>.grid>a.tile small{display:none}.jwt-skin main>.grid>a.tile b{font-size:14.5px!important;margin:0!important}.jwt-skin main>.grid>a.tile .ico{grid-row:auto;width:21px;height:21px}
+ .jwt-skin main>.grid:has(>a.tile){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:10px 0!important}
+ .jwt-skin main>.grid>a.tile:not([hidden]){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 5px!important;min-height:84px!important;text-align:center}.jwt-skin main>.grid>a.tile small{display:none}.jwt-skin main>.grid>a.tile b{font-size:12.8px!important;line-height:1.25!important;margin:0!important;overflow-wrap:anywhere}.jwt-skin main>.grid>a.tile .ico{width:22px;height:22px}
  #editor>.grid{grid-template-columns:1fr 1fr!important;gap:0 12px!important}#editor>.grid>.field:nth-child(-n+2){grid-column:1/-1}#editor .field{margin:8px 0!important}
  #jwtAccountBar #jwtSignOut{white-space:nowrap}
  html body #deskBody :is(.jwt-keyboard-workstation,.jwt-section-builder,.jwt-keyboard-desk).jf.jf{padding:2px 14px!important;margin-bottom:10px!important}html body #deskBody .jf.jf.open{padding-bottom:14px!important}
  .help-group{margin-bottom:10px}
+ /* shorter heads, shorter sign in, no empty space at the end */
+ .jwt-skin header :is(em,small,.motto,.verse,.scripture),.jwt-skin header>p{display:none!important}.jwt-skin header{padding-top:8px!important;padding-bottom:8px!important;margin-bottom:6px!important;min-height:0!important}.jwt-skin header>:is(b,strong,.brand,h1,.logo){font-size:20px!important;line-height:1.2!important}
+ .jwt-skin>main,.jwt-skin .wrap{padding-bottom:18px!important}.jwt-skin main{min-height:0!important}.jwt-skin footer{padding:8px 14px 14px!important;margin:0!important;font-size:12px}
+ .jwt-skin h1{font-size:25px!important;margin:4px 0 6px!important}.jwt-skin .panel{margin-bottom:10px!important}
+ html body.jwt-gate{padding:14px 12px!important;align-items:center!important}.jwt-gate .card{padding:20px 18px!important}.gate-icon{float:left;width:58px;height:58px;margin:0 13px 0 0}.jwt-gate .brand{font-size:32px!important;padding-top:3px}.jwt-gate .sub{margin-top:2px;font-size:12px!important}.jwt-gate h1{clear:both;font-size:24px!important;margin:18px 0 4px!important;padding-top:16px}
+ .jwt-gate p{margin:4px 0;font-size:14px}.jwt-gate label{margin:9px 0 4px!important}.jwt-gate input{padding:9px 12px!important}.jwt-gate button:not(.atmos *,.atmos-fab){margin-top:9px!important;padding:9px!important}.jwt-gate .status{min-height:0!important;margin-top:9px!important;padding:8px 10px!important}.jwt-gate .links{margin-top:10px!important}
+ #jwtPianoLyrics>.row:has(#transposeUp){display:flex!important;flex-wrap:nowrap!important;gap:6px!important}#jwtPianoLyrics>.row:has(#transposeUp) button{flex:1;margin:0!important;padding:8px 6px!important;font-size:13px;line-height:1.2}
+ .jwt-live-stage{padding:12px!important}.desk-top{padding-top:4px!important}
+ html body .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}html body .stats>*{padding:9px 6px!important;min-height:0!important;text-align:center}html body .stats small{display:none}html body .stats span{font-size:11.5px!important;line-height:1.2!important}
+ .fold-text{cursor:pointer;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
  .help-roles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(14px,3vw,30px));padding-inline:clamp(14px,3vw,30px)}.help-roles button{flex:none}
 }
 @media(prefers-reduced-motion:reduce){.jf-head i{transition:none}}
+/* every other row that slides also fades where there is more */
+:is(.help-roles,#deskNav,nav.tabs).more-r{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+:is(.help-roles,#deskNav,nav.tabs).more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%);mask-image:linear-gradient(90deg,transparent,#000 12%)}
+:is(.help-roles,#deskNav,nav.tabs).more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}

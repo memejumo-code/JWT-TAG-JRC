@@ -40,7 +40,7 @@ html body.jwt-app:has(.page:not(.hidden))::after,html body.jwt-app:has(.section.
 .topbar{position:relative;z-index:11;display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:none;margin:0;padding:18px clamp(16px,3.4vw,48px) 0}
 .topbar .who{margin-right:auto;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--deep),.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ink);font:500 13.5px var(--ui);cursor:pointer;text-decoration:none;position:relative;width:auto}
-.icon-btn:hover{border-color:var(--gold)}
+@media(hover:hover){.icon-btn:hover{border-color:var(--gold)}}
 .bell-count{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:var(--gold);color:var(--on-gold);font:700 11.5px/20px var(--ui);text-align:center;font-variant-numeric:tabular-nums}
 .bell-panel{position:absolute;top:70px;right:clamp(16px,3.4vw,48px);width:min(400px,calc(100vw - 32px));max-height:min(520px,70vh);overflow:auto;padding:18px;background:rgb(var(--deep));border:1px solid var(--line);border-radius:var(--r);box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .bell-item{display:block;width:100%;margin:0;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:400 14px/1.45 var(--ui);text-align:left;cursor:pointer}
@@ -84,7 +84,7 @@ html body.jwt-app:has(.page:not(.hidden))::after,html body.jwt-app:has(.section.
 
 /* ---------- controls ---------- */
 .jwt-app main button:not(.door):not(.tool),.jwt-app .action,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:10px 17px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--control-bg);color:var(--ink);font:600 14.5px/1.2 var(--ui);text-decoration:none;cursor:pointer}
-.jwt-app main button:not(.door):not(.tool):hover,.jwt-app .action:hover,.btn:hover{border-color:var(--gold)}
+@media(hover:hover){.jwt-app main button:not(.door):not(.tool):hover,.jwt-app .action:hover,.btn:hover{border-color:var(--gold)}}
 .jwt-app main button.gold,.jwt-app main button.primary,.jwt-app main .primary.action,.jwt-app main .btn.main,.jwt-app main .md-quick-primary{background:var(--gold)!important;border-color:var(--gold)!important;color:var(--on-gold)!important}
 .jwt-app main button.red{color:var(--danger)!important;background:none}
 .jwt-app main button:disabled{opacity:.45;cursor:not-allowed}
@@ -124,7 +124,7 @@ html body.jwt-app:has(.page:not(.hidden))::after,html body.jwt-app:has(.section.
 .panel{margin:26px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
 .section .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .tool{display:block;width:100%;margin:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--control-bg);color:var(--ink);font:400 14.5px/1.45 var(--ui);text-align:left;text-decoration:none;cursor:pointer}
-.tool:hover{border-color:var(--gold);background:var(--hover)}
+@media(hover:hover){.tool:hover{border-color:var(--gold);background:var(--hover)}}
 .tool .ico{display:block;width:24px;height:24px;color:var(--gold);margin-bottom:12px}
 .tool strong{display:block;font-weight:600;font-size:15.5px}
 .tool small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
