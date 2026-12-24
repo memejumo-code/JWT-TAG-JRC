@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123C32"><title>JWT · Ministry Administration</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123C32"><title>JWT · Ministry Administration</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
 <style>
 :root{--bg:#123C32;--bg2:#205848;--gold:#D4AF62;--text:#F5F0E5;--muted:rgba(255,255,255,.72);--glass:rgba(255,255,255,.1);--line:rgba(255,255,255,.18);--primary:#18362d}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Arial,sans-serif}
@@ -27,8 +27,8 @@ import{doc,getDoc,collection,query,where,onSnapshot}from"https://www.gstatic.com
 const $=id=>document.getElementById(id);
 const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"],v=localStorage.getItem("jwt_theme")||"emerald",t=ts.includes(v)?v:"emerald";document.body.classList.remove(...ts.map(x=>"theme-"+x));document.body.classList.add("theme-"+t);$("themeBtn").textContent="Theme · "+t.replaceAll("-"," ");}
-theme();$("themeBtn").onclick=()=>{const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"],v=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(v)+1)%ts.length]);theme();};
+function theme(){const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],v=localStorage.getItem("jwt_theme")||"emerald",t=ts.includes(v)?v:"emerald";document.body.classList.remove(...ts.map(x=>"theme-"+x));document.body.classList.add("theme-"+t);$("themeBtn").textContent="Theme · "+t.replaceAll("-"," ");}
+theme();$("themeBtn").onclick=()=>{const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],v=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(v)+1)%ts.length]);theme();};
 $("signOut").onclick=()=>signOut(auth).then(()=>location.replace("../login.html"));
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("../login.html");return;}

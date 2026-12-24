@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123c32">
-<title>JWT Song Library</title>
+<title>JWT Song Library</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
 <style>
 :root{--bg:#123c32;--panel:rgba(255,255,255,.1);--ink:#f5f0e5;--muted:#c6d4cc;--gold:#d4af62;--line:rgba(255,255,255,.2)}
 *{box-sizing:border-box}
@@ -46,8 +46,8 @@ textarea{min-height:120px}
 .book{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
 .book h2{margin:0;color:var(--gold);font:bold 22px Georgia}
 .section{color:var(--gold);font-size:12px;letter-spacing:1px;font-weight:bold;margin-top:18px}
-.line{margin:10px 0 18px;white-space:pre-wrap;line-height:2;font-size:18px}
-.chordrow{white-space:pre;font-weight:bold;color:var(--gold);font-size:13px;line-height:1.2}
+.line{margin:0 0 6px;white-space:pre-wrap;line-height:1.55;font-size:inherit}
+.chordrow{white-space:pre;line-height:1.15;margin-top:12px}.chordrow .ghost{visibility:hidden}.chordrow b{display:inline-block;width:0;font-size:.78em;color:var(--gold);white-space:nowrap}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin:3px;font-size:12px}
 .empty{padding:20px;text-align:center;color:var(--muted)}
 .syllable-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
@@ -99,28 +99,37 @@ body.jwt-auth-pending header,body.jwt-auth-pending main{visibility:hidden}
 body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #import,body.jwt-readonly #file{display:none!important}
 </style>
 <link rel="stylesheet" href="../assets/css/jwt-cover-flow.css">
-<link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-theme.js"></script></head>
-<body class="jwt-auth-pending jwt-skin" data-atmosphere-button>
+<link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-theme.js"></script><style>
+body.jwt-skin{padding:0!important}#jwtAccountBar{max-width:none!important;margin:0!important;padding:14px clamp(14px,3vw,44px)!important;border:0!important;border-radius:0!important;background:none!important;gap:12px}#jwtAccountLabel{margin-right:auto}
+.jwt-skin>main{max-width:1240px!important;margin:0 auto!important;padding:4px clamp(14px,3vw,44px) 100px!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lib-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 30px;margin:0 0 20px}.lib-head h1{font-size:clamp(38px,5vw,66px)!important;margin:0!important;text-align:left}.lib-head .tabs{display:flex;gap:6px;margin:0!important;position:static!important;background:none!important;padding:0!important;border:0!important}
+.lib-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.lib-find{flex:1 1 260px}.lib-find input{width:100%;border-radius:999px!important;padding:0 20px!important}.lib-views{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--deep),.5)}.jwt-skin .lib-views button{border:0!important;background:none!important;border-radius:999px!important;min-height:38px!important;padding:0 18px;margin:0}.jwt-skin .lib-views button[aria-pressed=true]{background:var(--gold)!important}.jwt-skin #new{border-radius:999px!important;padding:0 22px;margin:0;width:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:0 28px}.jwt-skin #list .song{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;margin:0;padding:12px 2px!important;flex-wrap:nowrap;align-items:center;gap:14px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#list .song b{display:block;line-height:1.3}#list .song small{display:block}#list .song>div:last-child{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.jwt-skin #list .song button{min-height:40px;padding:0 13px;margin:0;font-size:13.5px}
+.lib-tools{margin-top:34px;border-top:1px solid var(--line)}.lib-tools summary{padding:18px 2px;cursor:pointer;font-weight:600;min-height:44px}[hidden]{display:none!important}
+.lib-head .tabs button{white-space:nowrap}.jwt-skin .book .section{background:none!important;border:0!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--muted)!important;font:600 14px var(--ui);letter-spacing:0;margin:22px 0 4px}.jwt-skin .book{padding:clamp(18px,3vw,38px)!important}@media(max-width:600px){#jwtAccountBar{flex-wrap:nowrap}#jwtAccountLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jwt-skin #list .song button{width:auto!important;padding:0 11px}#list .song{flex-wrap:wrap!important}#list .song>div:last-child{width:100%;justify-content:flex-start;padding-left:72px}.lib-head .tabs{width:100%}.lib-head .tabs button{flex:1}}
+</style></head>
+<body class="jwt-auth-pending jwt-skin">
 <div id="jwtAccountBar">
+  <a class="btn" href="../index.html">Home</a>
   <span id="jwtAccountLabel">Checking account…</span>
+  <button type="button" data-atmosphere>Theme</button>
   <button id="jwtSignOut" type="button">Sign out</button>
 </div>
-<header>
-<b>JWT</b>
-<small>JERUSALEM WORSHIP TEAM</small>
-<em>Worship in Spirit and Truth. · John 4:23</em>
-<small>TAG – Jerusalem Revival Centre</small>
-</header>
+
 
 <main>
-<h1>Song Library</h1>
-<div class="tabs">
+<div class="lib-head"><h1>Song Library</h1><div class="tabs">
 <button class="active" data-tab="library">My Songs</button>
 <button data-tab="editor">Song Editor</button>
 <button data-tab="display">Display</button>
-</div>
+</div></div>
 
 <section id="library">
+<div class="lib-top"><label class="lib-find"><span class="sr">Search songs</span><input id="search" type="search" placeholder="Search a title or artist"></label><div class="lib-views" role="group" aria-label="View"><button type="button" id="libraryCoverMode">Albums</button><button type="button" id="libraryListMode">List</button></div><button class="primary" id="new">New song</button></div>
+<div id="libraryCoverPanel" hidden><div id="libraryCoverFlow"></div><div id="libraryCoverDetails" hidden></div><button type="button" class="primary" id="libraryCoverOpen" hidden>Open selected song</button></div>
+<div id="list"></div>
+<details class="lib-tools"><summary>Library tools: backup, cloud and protection</summary>
 <div class="panel">
 <h3>Song Library Backup</h3>
 <p class="hint">Save all your songs to a JSON file, restore a backup, or synchronise your local library with the JWT cloud library.</p>
@@ -142,14 +151,7 @@ body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #
 <input id="file" type="file" accept=".json,application/json" hidden>
 </div>
 </div>
-<button class="primary" id="new">＋ New song</button>
-<div class="field">
-<label>SEARCH SONGS</label>
-<input id="search" placeholder="Search song title…">
-</div>
-<div class="actions"><button type="button" id="libraryListMode">List view</button><button type="button" id="libraryCoverMode">Cover Flow</button></div>
-<div id="libraryCoverPanel" hidden><div id="libraryCoverFlow"></div><div class="panel" id="libraryCoverDetails">Select a song cover to view details.</div><button type="button" class="primary" id="libraryCoverOpen">Open selected song</button></div>
-<div id="list"></div>
+</details>
 </section>
 
 <section id="editor" class="hide">
@@ -246,7 +248,7 @@ body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #
 </section>
 
 <section id="previewPage" class="hide">
-<div class="actions"><button id="back">← Back to editor</button></div>
+<div class="actions"><button id="back">Back</button></div>
 <div class="field">
 <label>CHORD LAYOUT FOR THIS SONG</label>
 <select id="songLayout">
@@ -390,19 +392,11 @@ localStorage.setItem('jwt_songprefs',JSON.stringify(prefs));
 }
 
 function applyGlobalTheme(theme){
-const allowed=['emerald','blue','dark','light','mono'];
-const active=allowed.includes(theme)?theme:'emerald';
-document.body.className='theme-'+active+(document.body.classList.contains('jwt-auth-pending')?' jwt-auth-pending':'');
-localStorage.setItem('jwt_theme',active);
+/* the shared theme file does the painting; this page only records a choice */
+const active=JWTThemes.some(t=>t.id===theme)?theme:(localStorage.getItem('jwt_theme')||'emerald');
+if(localStorage.getItem('jwt_theme')!==active)localStorage.setItem('jwt_theme',active);
 const themeSelect=$('theme');
-if(themeSelect)themeSelect.value=active;
-const meta=document.querySelector('meta[name="theme-color"]');
-if(meta){
-meta.content={
-emerald:'#123c32',blue:'#102d4a',dark:'#101817',
-light:'#edf1ed',mono:'#111111'
-}[active];
-}
+if(themeSelect){if(themeSelect.options.length!==JWTThemes.length)themeSelect.innerHTML=JWTThemes.map(t=>'<option value="'+t.id+'">'+t.title+'</option>').join('');themeSelect.value=active;}
 }
 
 function page(id){
@@ -535,22 +529,19 @@ output+=`<div class="section">${esc(heading[1])}</div>`;
 return;
 }
 
-const lineChords=(song.chords||[])
+const lineChords=(Array.isArray(song.chords)?song.chords:[])
 .filter(chord=>Number(chord.line)===index)
 .sort((a,b)=>Number(a.pos)-Number(b.pos));
 
 if(layout==='above'){
-let chordRow='';
-let cursor=0;
+/* invisible lyric text holds each chord exactly above its letter at any size */
+let chordRow='',cursor=0;
 lineChords.forEach(chord=>{
 const position=Math.max(cursor,Math.min(Number(chord.pos)||0,lyric.length));
-chordRow+=' '.repeat(position-cursor)+String(chord.name||'');
-cursor=position+String(chord.name||'').length;
+chordRow+='<span class="ghost">'+esc(lyric.slice(cursor,position))+'</span><b>'+esc(chord.name||'')+'</b>';
+cursor=position;
 });
-output+=`<div class="line">
-<div class="chordrow">${esc(chordRow)||' '}</div>
-${esc(lyric)||'&nbsp;'}
-</div>`;
+output+='<div class="line">'+(chordRow?'<div class="chordrow">'+chordRow+'</div>':'')+(esc(lyric)||'&nbsp;')+'</div>';
 }else{
 const byPosition=new Map();
 lineChords.forEach(chord=>{
@@ -598,7 +589,8 @@ const filtered=songs.filter(song=>
 $('list').innerHTML=filtered.length
 ?filtered.map(song=>`
 <div class="panel song">
-<div>
+${JWT.coverThumb(song.title||'Untitled song')}
+<div style="flex:1">
 <b>${esc(song.title||'Untitled song')}</b>
 <small>${esc(song.key||'')} · ${esc(song.bpm||'')} BPM · ${esc(song.category||'')}</small>
 <small class="hint">${window.jwtLibrarySongLocks?.[String(song.id)]?.locked ? '🔒 This song is locked' : (window.jwtLibraryIsGloballyLocked ? '🔒 Library locked' : '🔓 Editing available')}</small>
@@ -611,9 +603,10 @@ ${document.body.classList.contains('jwt-readonly')?'':`<button type="button" dat
 :'<div class="empty">No songs yet. Add your first song.</div>';
 }
 
-let libraryViewMode='list',libraryCoverFlow=null,librarySelectedSong=null;
+let libraryViewMode=localStorage.getItem('jwt_library_view')==='list'?'list':'coverflow',libraryCoverFlow=null,librarySelectedSong=null;
 function setLibraryView(mode){
 libraryViewMode=mode==='coverflow'?'coverflow':'list';
+try{localStorage.setItem('jwt_library_view',libraryViewMode)}catch{}
 $('list').hidden=libraryViewMode==='coverflow';
 $('libraryCoverPanel').hidden=libraryViewMode!=='coverflow';
 $('libraryListMode').setAttribute('aria-pressed',String(libraryViewMode==='list'));
@@ -631,12 +624,13 @@ renderLibraryList();
 if(libraryViewMode!=='coverflow')return;
 const query=$('search').value.trim().toLowerCase();
 const filtered=songs.filter(song=>((song.title||'')+' '+(song.artist||'')).toLowerCase().includes(query));
-if(!libraryCoverFlow)libraryCoverFlow=JWT.createCoverFlow({root:$('libraryCoverFlow'),items:filtered,getTitle:s=>s.title||'Untitled song',getMeta:s=>(s.artist||'')+' · '+(s.key||'Key not set')+' · '+(s.bpm||'')+' BPM',onSelect:showLibraryCoverSong,emptyText:'No matching songs.'});
+if(!libraryCoverFlow)libraryCoverFlow=JWT.createCoverFlow({root:$('libraryCoverFlow'),items:filtered,openLabel:'Open song',onOpen:s=>showPreview(s,s.layout||prefs.layout,'library'),sheet:s=>({by:s.artist||'',facts:[['Key',s.key],['Tempo',s.bpm&&s.bpm+' BPM'],['Language',s.language],['Category',s.category]].filter(f=>f[1])}),getTitle:s=>s.title||'Untitled song',getMeta:s=>(s.artist||'')+' · '+(s.key||'Key not set')+' · '+(s.bpm||'')+' BPM',onSelect:showLibraryCoverSong,emptyText:'No songs here yet.'});
 else libraryCoverFlow.setItems(filtered);
 showLibraryCoverSong(filtered.length?filtered[Math.min(libraryCoverFlow.getIndex(),filtered.length-1)]:null);
 }
 $('libraryListMode').addEventListener('click',()=>setLibraryView('list'));
 $('libraryCoverMode').addEventListener('click',()=>setLibraryView('coverflow'));
+queueMicrotask(()=>setLibraryView(libraryViewMode));
 window.jwtLibraryGetLocalSongs=()=>JSON.parse(JSON.stringify(songs));
 window.jwtSongTimestampMillis=value=>{if(!value)return null;if(typeof value.toMillis==='function')return value.toMillis();const seconds=Number(value.seconds??value._seconds);const nanos=Number(value.nanoseconds??value._nanoseconds??0);return Number.isFinite(seconds)?seconds*1000+nanos/1e6:null;};
 window.jwtLibraryMergeCloud=cloudSongs=>{
@@ -703,7 +697,7 @@ resetChordEdit();
 editId=song.id;
 editBaseVersion=window.jwtSongTimestampMillis?.(song.updatedAt) ?? null;
 editBaseKnown=editBaseVersion!==null;
-chords=JSON.parse(JSON.stringify(song.chords||[]));
+chords=JSON.parse(JSON.stringify(Array.isArray(song.chords)?song.chords:[]));
 practiceParts=JSON.parse(JSON.stringify(song.parts||{}));
 $('practicePartRole').value=Object.keys(practiceParts)[0]||'lead';
 melodyGuide=practiceParts[$('practicePartRole').value]|| (song.melody?JSON.parse(JSON.stringify(song.melody)):null);
@@ -977,7 +971,7 @@ $('bass').add(new Option(note,note));
 naturalRoots.forEach(note=>$('root').add(new Option(note,note)));
 
 $('root').value='C';
-$('theme').value=prefs.theme||'emerald';
+$('theme').value=localStorage.getItem('jwt_theme')||prefs.theme||'emerald';
 $('layout').value=prefs.layout||'above';
 $('size').value=prefs.size||'18';
 
@@ -1289,8 +1283,10 @@ onAuthStateChanged(auth, async user => {
     const profile = profileSnap.data();
     window.jwtMemberPracticePart = String(profile.practicePart || "");
     const role = String(profile.role || "member").toLowerCase();
-    isAdmin = role === "admin" || role === "music_director" || role === "super_admin";
-    isSongManager = isAdmin;
+    // The Super Admin edits songs only while the Music Director has granted it (Studio, song editing permission).
+    const delegated = role === "super_admin" && await getDoc(doc(db, "settings", "songEditorAccess")).then(s => s.exists() && s.data().enabled === true).catch(() => false);
+    isAdmin = role === "admin" || role === "music_director" || delegated;
+    isSongManager = role === "admin" || role === "music_director";
     window.jwtLibraryCanManageLocks=isSongManager;
     lockPanel.hidden = !isSongManager;
     if (!isAdmin) document.body.classList.add("jwt-readonly");

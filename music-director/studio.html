@@ -4,11 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123C32">
-<title>JWT | Musician's Studio</title>
+<title>JWT | Musician's Studio</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
 
 <script src="../assets/js/jwt-theme.js"></script>
 <link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><link rel="stylesheet" href="../assets/css/jwt-sanctuary.css">
 <script src="../assets/js/jwt-cover-flow.js"></script>
+<link rel="stylesheet" href="../assets/css/jwt-shell.css">
+<script src="../assets/js/jwt-shell.js" defer></script>
+<script src="../assets/js/jwt-metronome.js" defer></script>
 </head>
 
 <body class="jwt-app studio theme-emerald jwt-auth-pending" data-water>
@@ -19,7 +22,7 @@
 <div class="bell-panel" id="jwtBellPanel" hidden><h3>Notifications</h3><div class="muted" data-list>Loading notifications…</div></div></div>
 <nav class="side nav" aria-label="Studio navigation"><a class="side-brand" href="../index.html"><b>JWT</b><span>Jerusalem Worship Team<br>TAG Jerusalem Revival Centre</span></a><button type="button" class="active" data-section="home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg>Studio home</button><button type="button" data-section="tools"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#tools"/></svg>Musical tools</button><button type="button" data-section="arrangements"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrange"/></svg>Arrangements</button><button type="button" data-section="rehearsal"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#notes"/></svg>Rehearsal notes</button><button type="button" data-section="training"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#train"/></svg>Training</button><button type="button" data-section="live"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#live"/></svg>Live worship</button><button type="button" data-section="settings"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#settings"/></svg>Settings</button><div class="side-label">Other workspaces</div><a class="item" href="song-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>Song library</a><a class="item" href="computer-studio.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#screen"/></svg>Computer Studio</a><a class="item" href="../bible-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bible"/></svg>Bible library</a><a class="item" href="../index.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#back"/></svg>JWT home</a><div class="side-foot">Worship in Spirit and Truth<br>John 4:23</div></nav>
 <main>
-<section class="hero"><h1>Musician's Studio</h1><p>Shape the arrangement, prepare the team and carry it into Sunday.</p>
+<section class="hero"><p class="hello" id="hello"></p><h1>Musician's Studio</h1><p>Shape the arrangement, prepare the team and carry it into Sunday.</p><blockquote class="theme-verse" id="themeVerse"></blockquote>
 <div class="actions"><button type="button" class="action primary" onclick="openSection('arrangements')">New arrangement</button><button type="button" class="action" onclick="openSection('rehearsal')">Write a rehearsal note</button></div></section>
 
 <section class="section active" id="home">
@@ -36,6 +39,8 @@
   <section><h2>Music</h2>
   <dl class="facts" style="margin:14px 0 18px"><div><dt>Official songs</dt><dd id="mdSongCount">0</dd></div><div><dt>Arrangements</dt><dd id="mdArrangementCount">0</dd></div><div><dt>Rehearsal notes</dt><dd id="mdRehearsalCount">0</dd></div></dl>
 <a class="door" href="song-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg><span><b>Official song library</b><small>Approved songs, keys, chords and parts</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="music-studio.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#wave"/></svg><span><b>Music Studio</b><small>Listen, play along and write down the music</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
+<a class="door" href="arrangement-desks.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#piano"/></svg><span><b>Arrangement desks</b><small>Parts for keys, bass, drums and voices</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
 <a class="door" href="key-detector.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#key"/></svg><span><b>Vocal key detector</b><small>Find the key a singer is using</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
 <a class="door" href="precision-pitch.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#pitch"/></svg><span><b>Precision pitch</b><small>Check tuning note by note</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
 <a class="door" href="remote-control.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#remote"/></svg><span><b>Projector remote</b><small>Control the live screen from your phone</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
@@ -60,6 +65,24 @@
  <p>Open an existing JWT musical tool.</p>
 
  <div class="grid">
+
+  <a class="tool lead" href="music-studio.html">
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#wave"/></svg>
+   <strong>Music Studio</strong>
+   <small>Tap to listen, or open a recording. Key, tempo, chords, timed lyrics, piano and written notes.</small>
+  </a>
+
+  <a class="tool" href="arrangement-desks.html">
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#piano"/></svg>
+   <strong>Arrangement desks</strong>
+   <small>Keyboards, bass, guitar, drums, vocals, harmony, rehearsal sheets and live cues.</small>
+  </a>
+
+  <a class="tool" href="music-studio.html#practice">
+   <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#ear"/></svg>
+   <strong>Practice room</strong>
+   <small>Pitch, sol-fa scales, harmony, intervals, chords and rhythm.</small>
+  </a>
 
   <a class="tool" href="musical-transcriber.html">
    <svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>
@@ -87,14 +110,7 @@
 
  </div>
 
- <div class="panel">
-  <h3>Tool limitations</h3>
-  <p>
-   These are separate tools with different capabilities.
-   They do not yet provide complete multi-instrument transcription,
-   automatic chord recognition or production-grade music notation.
-  </p>
- </div>
+ <section class="jwt-metronome" id="jwtMetronome" aria-label="Metronome"></section>
 
 </section>
 
@@ -157,6 +173,13 @@
  <label for="arrTempo">Target tempo (BPM)</label>
  <input id="arrTempo" type="number" min="30" max="300" placeholder="e.g. 96">
 
+ <div class="jwt-workshop" id="jwtArrangementWorkshop">
+  <div class="jwt-workshop-head"><div><h3>Arrangement by song section</h3><p>Build the musical journey from the opening to the final hit. Each section can carry its own chords, dynamics, groove and instrument cues.</p></div></div>
+  <div class="jwt-section-toolbar"><label for="jwtSectionPreset">Add a song section</label><select id="jwtSectionPreset"><option>Intro</option><option>Verse 1</option><option>Pre-Chorus</option><option>Chorus</option><option>Interlude</option><option>Verse 2</option><option>Bridge</option><option>Vamp</option><option>Final Chorus</option><option>Outro</option><option>Custom section</option></select><button type="button" class="primary action" id="jwtAddSection">Add section</button></div>
+  <div id="jwtArrangementSections" class="jwt-arrangement-sections"><p class="empty">No sections added yet. Start with an Intro or Verse.</p></div>
+  <p class="muted status" id="jwtWorkshopStatus" aria-live="polite">Section details are saved with the arrangement on this device.</p>
+ </div>
+
  <label for="arrVocals">Vocal arrangement</label>
  <textarea id="arrVocals" placeholder="Lead vocal, harmonies, backing vocals, entrances and dynamics..."></textarea>
 
@@ -196,7 +219,7 @@
    <button type="button" class="primary action" id="importArrangements" disabled>Import new arrangements</button>
    <button type="button" class="action" id="cancelImport">Cancel</button>
   </div>
-  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="arrListMode">List view</button><button type="button" class="action" id="arrCoverMode">Cover Flow</button></div><div id="arrCoverPanel" hidden><div id="arrCoverFlow"></div><div class="panel" id="arrCoverDetails" aria-live="polite">Select an arrangement to view its details.</div><button type="button" class="primary action" id="arrCoverEdit" disabled>Edit selected arrangement</button></div><div id="arrList"></div>
+  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="arrListMode">List view</button><button type="button" class="action" id="arrCoverMode">Album view</button></div><div id="arrCoverPanel" hidden><div id="arrCoverFlow"></div><div class="panel" id="arrCoverDetails" aria-live="polite">Select an arrangement to view its details.</div><button type="button" class="primary action" id="arrCoverEdit" disabled>Edit selected arrangement</button></div><div id="arrList"></div>
  </div>
 
 </section>
@@ -294,7 +317,7 @@
 
  <div class="panel">
   <h3>Rehearsal record</h3>
-  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="rehListMode">List view</button><button type="button" class="action" id="rehCoverMode">Cover Flow</button></div><div id="rehCoverPanel" hidden><div id="rehCoverFlow"></div><div class="panel" id="rehCoverDetails" aria-live="polite">Select a rehearsal record.</div></div><div id="rehList"></div>
+  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="rehListMode">List view</button><button type="button" class="action" id="rehCoverMode">Album view</button></div><div id="rehCoverPanel" hidden><div id="rehCoverFlow"></div><div class="panel" id="rehCoverDetails" aria-live="polite">Select a rehearsal record.</div></div><div id="rehList"></div>
  </div>
 
 </section>
@@ -401,20 +424,10 @@
  <label for="studioTheme">Theme</label>
 
  <select id="studioTheme">
-  <option value="emerald">Emerald Glass · Forest luxury</option>
-  <option value="forest-mist">Forest Mist · Green fog & blue haze</option>
-  <option value="golden-hour">Golden Hour · Evening sunrays</option>
-  <option value="blue">Ocean Blue · Cool coastal light</option>
-  <option value="violet">Royal Violet · Creative atmosphere</option>
-  <option value="sunset">Sunset Ember · Warm horizon</option>
-  <option value="dark">Midnight Dark · Low-glare studio</option>
-  <option value="light">Classic Light · Soft ivory</option>
-  <option value="rose">Rose Quartz · Rose and warm neutral</option>
-  <option value="mono">Mono Studio · Minimal contrast</option>
  </select>
  <div class="actions" style="margin:10px 0">
   <button type="button" class="action" id="themeSelectList">Dropdown selector</button>
-  <button type="button" class="action" id="themeSelectFlow">Theme Cover Flow</button>
+  <button type="button" class="action" id="themeSelectFlow">Album view</button>
  </div>
  <div id="themeCoverPanel" hidden>
   <div id="themeCoverFlow"></div>
@@ -522,20 +535,9 @@ document.querySelectorAll(".nav button").forEach(b=>{
 
 /* GLOBAL THEMES */
 
-const themes=["emerald","blue","dark","light","mono","violet","sunset","golden-hour","forest-mist","rose"];
-
-const themeColors={
- emerald:"#123C32",
- blue:"#102C4C",
- dark:"#101820",
- light:"#F5F0E5",
- mono:"#111111",
- violet:"#38245b",
- rose:"#24141c",
- sunset:"#75402f",
- "golden-hour":"#76503b",
- "forest-mist":"#486653"
-};
+/* one list of themes for the whole app: assets/js/jwt-theme.js */
+const themes=JWTThemes.map(t=>t.id);
+$("studioTheme").innerHTML=[["Faith",true],["Nature",false]].map(([name,faith])=>'<optgroup label="'+name+'">'+JWTThemes.filter(t=>t.faith===faith).map(t=>'<option value="'+t.id+'">'+t.title+'</option>').join("")+'</optgroup>').join("");
 
 function applyTheme(value,save=true){
 
@@ -545,9 +547,6 @@ function applyTheme(value,save=true){
  document.body.classList.add("theme-"+safe);
 
  $("studioTheme").value=safe;
-
- document.querySelector('meta[name="theme-color"]').content=
-  themeColors[safe];
 
  if(save){
   localStorage.setItem("jwt_theme",safe);
@@ -591,18 +590,7 @@ function applyTextSize(value,save=true){
 }
 
 /* SHARED JWT THEME COVER FLOW */
-const jwtThemeOptions=[
- {id:"emerald",title:"JWT Emerald Glass",meta:"Signature ministry palette",description:"Deep emerald, warm gold and translucent glass."},
- {id:"blue",title:"Contemporary Blue",meta:"Calm and modern",description:"Deep blue with cool aqua highlights."},
- {id:"dark",title:"Midnight Dark",meta:"Low-glare dark palette",description:"Charcoal and slate with gold accents."},
- {id:"light",title:"Classic Light",meta:"Bright and readable",description:"Warm ivory with restrained bronze accents."},
- {id:"mono",title:"JWT Monochrome",meta:"Minimal black and white",description:"High-contrast monochrome styling."},
- {id:"violet",title:"Violet Atmosphere",meta:"Elegant purple glass",description:"A rich violet landscape with soft ambient light."},
- {id:"rose",title:"Rose Quartz",meta:"Rose and warm neutral",description:"Restrained rose light over the still water."},
- {id:"sunset",title:"Evening Sunrays",meta:"Warm sunset atmosphere",description:"Golden evening light with visible atmospheric sunrays."},
- {id:"golden-hour",title:"Golden Hour",meta:"Amber sunlight",description:"Warm amber light, sunset glow and luminous glass."},
- {id:"forest-mist",title:"Forest Mist",meta:"Quiet nature palette",description:"Layered forest greens with a soft misty atmosphere."}
-];
+const jwtThemeOptions=[...JWTThemes.filter(t=>t.faith),...JWTThemes.filter(t=>!t.faith)].map(t=>({...t,description:t.meta}));
 let selectedJWTTheme=localStorage.getItem("jwt_theme")||"emerald";
 let jwtThemeFlow=null;
 function setThemeSelectorMode(mode){
@@ -612,7 +600,7 @@ function setThemeSelectorMode(mode){
  $("themeSelectList").setAttribute("aria-pressed",String(!flow));
  $("themeSelectFlow").setAttribute("aria-pressed",String(flow));
  if(flow&&!jwtThemeFlow){
-  jwtThemeFlow=JWT.createCoverFlow({root:$("themeCoverFlow"),items:jwtThemeOptions,getTitle:t=>t.title,getMeta:t=>t.meta,onSelect:showJWTThemeDetails,emptyText:"No themes available."});
+  jwtThemeFlow=JWT.createCoverFlow({root:$("themeCoverFlow"),items:jwtThemeOptions,getTitle:t=>t.title,getArt:t=>t.id,openLabel:"Use this theme",onOpen:t=>applyTheme(t.id),sheet:t=>({by:t.meta,empty:"The whole app takes this light, on every page."}),getMeta:t=>t.meta,onSelect:showJWTThemeDetails,emptyText:"No themes available."});
   const current=jwtThemeOptions.findIndex(t=>t.id===selectedJWTTheme);
   jwtThemeFlow.select(Math.max(0,current));
  }else if(flow&&jwtThemeFlow){
@@ -805,12 +793,51 @@ function clearArrangementForm(){
  $("arrLibrarySong").value="";
  $("arrSongReference").textContent="No library song loaded.";
 
+ jwtArrangementSections=[];
+ jwtRenderSections();
  $("arrMessage").textContent="";
 
  $("saveArrangement").textContent="Save Arrangement";
 
  $("cancelArrangement").classList.add("hidden");
 }
+
+/* ARRANGEMENT COMPOSER: the song, section by section */
+const jwtSectionDefaults={
+ "Intro":{purpose:"Establish the feel and lead into the first verse.",dynamics:"Build gently",groove:"Intro groove",chords:"",mdCue:"Watch MD for the entrance."},
+ "Verse 1":{purpose:"Support the lead vocal; leave space for the lyric.",dynamics:"Soft / restrained",groove:"Main groove",chords:"",mdCue:""},
+ "Pre-Chorus":{purpose:"Create lift and anticipation.",dynamics:"Build",groove:"Build groove",chords:"",mdCue:""},
+ "Chorus":{purpose:"Full, clear congregational section.",dynamics:"Full",groove:"Main chorus groove",chords:"",mdCue:""},
+ "Interlude":{purpose:"Instrumental transition.",dynamics:"Medium",groove:"Instrumental",chords:"",mdCue:""},
+ "Verse 2":{purpose:"Return to verse texture.",dynamics:"Medium",groove:"Verse groove",chords:"",mdCue:""},
+ "Bridge":{purpose:"Develop intensity and harmonic movement.",dynamics:"Build to peak",groove:"Bridge groove",chords:"",mdCue:""},
+ "Vamp":{purpose:"Repeat and extend under MD direction.",dynamics:"Flexible",groove:"Vamp",chords:"",mdCue:"Repeat until MD cue."},
+ "Final Chorus":{purpose:"Final full statement.",dynamics:"Strong / peak",groove:"Full groove",chords:"",mdCue:""},
+ "Outro":{purpose:"Controlled ending and final hit.",dynamics:"Resolve",groove:"Ending",chords:"",mdCue:"Watch MD for cutoff."}
+};
+let jwtArrangementSections=[];
+function jwtEsc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function jwtRenderSections(){
+ const host=$("jwtArrangementSections"); if(!host)return;
+ host.innerHTML="";
+ if(!jwtArrangementSections.length){host.innerHTML='<p class="empty">No sections added yet. Start with an Intro or Verse.</p>';return;}
+ jwtArrangementSections.forEach((s,i)=>{
+  const card=document.createElement("article");card.className="jwt-section-card";
+  card.innerHTML='<div class="jwt-section-card-head"><div><span class="jwt-section-number">Section '+(i+1)+'</span><input class="jwt-section-name" aria-label="Section name" value="'+jwtEsc(s.name)+'"></div><div class="jwt-section-order"><button type="button" data-move="-1" aria-label="Move section up">↑</button><button type="button" data-move="1" aria-label="Move section down">↓</button><button type="button" data-remove="1" aria-label="Remove section">×</button></div></div>'+
+  '<div class="jwt-section-fields"><label>Chord progression <input data-field="chords" placeholder="e.g. C | G/B | Am7 | Fmaj7" value="'+jwtEsc(s.chords)+'"></label><label>Feel / groove <input data-field="groove" placeholder="e.g. 6/8 gospel, broken feel, straight 4/4" value="'+jwtEsc(s.groove)+'"></label><label>Dynamics <select data-field="dynamics">'+[...new Set([s.dynamics||"Medium","Very soft","Soft / restrained","Medium","Build","Build to peak","Full","Strong / peak","Drop / breakdown","Resolve","Flexible"])].map(v=>'<option '+(s.dynamics===v?'selected':'')+'>'+v+'</option>').join("")+'</select></label><label>Musical direction <textarea data-field="purpose" rows="2" placeholder="What should the band play or avoid?">'+jwtEsc(s.purpose)+'</textarea></label><label>MD cues / transitions <textarea data-field="mdCue" rows="2" placeholder="Stops, pickups, modulation, repeat, cutoff, hand signals...">'+jwtEsc(s.mdCue)+'</textarea></label></div>';
+  card.querySelector(".jwt-section-name").addEventListener("input",e=>s.name=e.target.value);
+  card.querySelectorAll("[data-field]").forEach(el=>el.addEventListener("input",()=>s[el.dataset.field]=el.value));
+  card.querySelector("[data-remove]").addEventListener("click",()=>{jwtArrangementSections.splice(i,1);jwtRenderSections();});
+  card.querySelectorAll("[data-move]").forEach(btn=>btn.addEventListener("click",()=>{const next=i+Number(btn.dataset.move);if(next<0||next>=jwtArrangementSections.length)return;[jwtArrangementSections[i],jwtArrangementSections[next]]=[jwtArrangementSections[next],jwtArrangementSections[i]];jwtRenderSections();}));
+  host.append(card);
+ });
+}
+$("jwtAddSection").addEventListener("click",()=>{
+ const name=$("jwtSectionPreset").value;
+ const base=jwtSectionDefaults[name]||{purpose:"",dynamics:"Medium",groove:"",chords:"",mdCue:""};
+ jwtArrangementSections.push({name:name==="Custom section"?"Custom section":name,...base});
+ jwtRenderSections();
+});
 
 function saveArrangement(){
 
@@ -836,6 +863,7 @@ function saveArrangement(){
   bass:$("arrBass").value,
   drums:$("arrDrums").value,
   other:$("arrOther").value,
+  sections:jwtArrangementSections.map(x=>({...x})),
   librarySongId:$("arrSongId").value||null,
   librarySongTitle:$("arrSongTitle").value||null,
   updatedAt:new Date().toISOString()
@@ -887,6 +915,8 @@ function editArrangement(id){
  $("arrBass").value=item.bass||"";
  $("arrDrums").value=item.drums||"";
  $("arrOther").value=item.other||"";
+ jwtArrangementSections=Array.isArray(item.sections)?item.sections.map(x=>({...x})):[];
+ jwtRenderSections();
 
  refreshLibrarySongs();
  if($("arrSongId").value){
@@ -1663,6 +1693,7 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + ", " + String(profile.role || "member").replace(/_/g, " ");
+    window.JWTMember={name:profile.displayName||user.displayName||user.email||"JWT member",role:String(profile.role||"member").replace(/_/g," "),photo:profile.photoURL||user.photoURL||"",teams:Array.isArray(profile.memberTypes)?profile.memberTypes:[],part:profile.voicePart||profile.instrument||""};dispatchEvent(new Event("jwt:member"));
     mountBell(db, user.uid);
     delegationPanel.hidden = false;
     if (role === "music_director") {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c32"><title>JWT · Audit & Activity</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c32"><title>JWT · Audit & Activity</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
 <style>
 :root{--bg:#111;--bg2:#292929;--panel:rgba(255,255,255,.08);--ink:#f5f5f5;--muted:#c8c8c8;--gold:#fff;--line:rgba(255,255,255,.2);--primary:#111}
 *{box-sizing:border-box}
@@ -25,8 +25,8 @@ a,button,select,input{font:inherit;border-radius:10px;border:1px solid var(--lin
 import {auth,db} from "../firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {collection,doc,getDoc,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const themeNames=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"];
-function applyTheme(value){const safe=themeNames.includes(value)?value:"mono";document.body.className="theme-"+safe;const colors={emerald:"#123c32",blue:"#102c4c",dark:"#101820",light:"#f5f0e5",mono:"#111111"};document.querySelector('meta[name="theme-color"]').content=colors[safe];}
+const themeNames=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"];
+function applyTheme(value){const safe=themeNames.includes(value)?value:"mono";document.body.classList.add("theme-"+safe);const colors={emerald:"#123c32",blue:"#102c4c",dark:"#101820",light:"#f5f0e5",mono:"#111111"};document.querySelector('meta[name="theme-color"]').content=colors[safe];}
 applyTheme(localStorage.getItem("jwt_theme")||"mono");
 window.addEventListener("storage",e=>{if(e.key==="jwt_theme")applyTheme(e.newValue||"mono");});
 const actions=["SONG_CREATED","SONG_UPDATED","SONG_LOCKED","SONG_UNLOCKED","GLOBAL_LIBRARY_INITIALIZED_LOCKED","GLOBAL_LIBRARY_LOCKED","GLOBAL_LIBRARY_UNLOCKED"];

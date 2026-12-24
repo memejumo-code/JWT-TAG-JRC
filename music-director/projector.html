@@ -1,497 +1,56 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123c32">
-<title>JWT Projector Control</title>
-<style>
-:root{--bg:#123c32;--ink:#fff;--gold:#d4af62;--panel:#1d5143;--muted:#c6d4cc}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
-body.theme-blue{--bg:#102d4a;--panel:#1d5277;--gold:#b9d8f4}
-body.theme-dark{--bg:#101817;--panel:#202b28;--gold:#d4af62}
-body.theme-light{--bg:#edf1ed;--panel:#fff;--ink:#17251f;--gold:#9a742c;--muted:#59665f}
-body.theme-mono{--bg:#111;--panel:#252525;--ink:#fff;--gold:#fff;--muted:#ccc}
-button,select,input{font:inherit;padding:10px 12px;border:1px solid #ffffff44;border-radius:10px;background:var(--panel);color:var(--ink);min-height:42px}
-button{font-weight:700;cursor:pointer}
-button.primary{background:var(--gold);color:var(--bg);border:0}
-#console{max-width:1000px;margin:auto;padding:16px}
-h1,h2{color:var(--gold)}
-.panel{background:var(--panel);border:1px solid #ffffff30;border-radius:16px;padding:15px;margin:12px 0}
-.controls{display:flex;gap:8px;flex-wrap:wrap}
-.controls>*{flex:1}
-label{display:block;color:var(--muted);font-size:12px;font-weight:bold;margin:10px 0 5px}
-select{width:100%}
-.status{color:var(--muted);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#mediaList{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.media-chip{font-size:12px;min-height:34px;padding:6px 9px}
-#screen{display:none;position:relative;min-height:100vh;padding:5vh 5vw;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:#07110e}
-#background,#videoBackground{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-#background{background-size:cover;background-position:center;transition:filter .2s}
-#videoBackground{display:none}
-#screen::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--shade,.35));z-index:1;pointer-events:none}
-#screenContent{position:relative;z-index:2;width:100%;max-width:1500px;text-shadow:0 2px 8px #000}
-#screenTitle{color:var(--gold);font-size:clamp(20px,3vw,42px);margin:0 0 12px}
-#screenSection{color:var(--gold);font-size:clamp(18px,2vw,30px);margin:0 0 24px;letter-spacing:2px}
-#screenLyrics{font-size:clamp(28px,4.2vw,64px);line-height:1.4;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
-#screenContent.transitioning #screenLyrics{animation:lyric-arrive .24s ease-out}
-#screenContent.transitioning #screenSection{animation:section-arrive .2s ease-out}
-@keyframes lyric-arrive{from{opacity:.35;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@keyframes section-arrive{from{opacity:.4}to{opacity:1}}
-#screenProgress{position:fixed;left:5vw;right:5vw;bottom:18px;height:4px;background:#ffffff35;border-radius:9px;overflow:hidden;z-index:3}
-#screenProgressFill{height:100%;width:0;background:var(--gold);transition:width .25s ease}
-#screenHint{bottom:30px}
-@media(prefers-reduced-motion:reduce){#screenContent.transitioning #screenLyrics,#screenContent.transitioning #screenSection{animation:none}#screenProgressFill{transition:none}.preset-emerald,.preset-blue,.preset-purple,.preset-gold{animation:none}}
-.project-line{margin:0 0 .28em}
-.project-lyric{line-height:1.28;overflow-wrap:anywhere}
-.project-chord-track{position:relative;height:.48em;line-height:1;font-size:.48em;color:var(--gold);font-weight:800}
-.project-chord{position:absolute;top:0;transform:translateX(-8%);white-space:nowrap;text-shadow:0 2px 5px #000}.project-legacy-chords{margin:18px auto 0;max-width:1100px;color:#f2d16b;font-size:.48em;line-height:1.5;white-space:pre-wrap;text-align:center}.project-legacy-chords strong{display:block;font-size:.55em;letter-spacing:1.5px;margin-bottom:5px;color:#d8d8d0}
-#screenHint{position:fixed;bottom:16px;right:20px;color:#fff;font-size:12px;opacity:.65;z-index:3}
-#blankMessage{display:none;position:relative;z-index:3;font-size:clamp(30px,5vw,70px);color:#fff}
-body.blank #screenContent,body.blank #screenHint,body.blank #screenProgress{display:none}
-body.blank #blankMessage{display:block}
-#screen.background-only #screenContent,#screen.background-only #screenHint,#screen.background-only #screenProgress{display:none}
-#screen.hidden-controls #screenHint{display:none}
-.preset-thumb{height:56px;border-radius:9px;border:2px solid transparent;cursor:pointer}
-.preset-thumb.active{border-color:var(--gold)}
-@keyframes drift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes glow{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
-.preset-emerald{background:radial-gradient(ellipse at 20% 20%,#39836a,transparent 40%),linear-gradient(130deg,#071d18,#164b3b,#071d18);background-size:200% 200%;animation:drift 18s ease infinite}
-.preset-blue{background:radial-gradient(ellipse at 75% 30%,#4779bd,transparent 42%),linear-gradient(130deg,#071426,#153e68,#080e20);background-size:200% 200%;animation:drift 20s ease infinite}
-.preset-purple{background:radial-gradient(ellipse at 50% 30%,#8455a5,transparent 40%),linear-gradient(130deg,#160d28,#48235e,#100b20);background-size:200% 200%;animation:drift 17s ease infinite}
-.preset-gold{background:radial-gradient(ellipse at 50% 20%,#b58b3e,transparent 38%),linear-gradient(130deg,#21170b,#6a4920,#120e08);background-size:200% 200%;animation:drift 22s ease infinite}
-.preset-night{background:radial-gradient(circle at 20% 30%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff7 0 1px,transparent 2px),linear-gradient(140deg,#02040b,#101a2b,#03050b);background-size:80px 80px,110px 110px,cover}
-.preset-sunrise{background:radial-gradient(ellipse at 50% 85%,#f6bd70,transparent 35%),linear-gradient(180deg,#251b42,#87506a,#d18b65);background-size:cover}
-.preset-plain{background:#050505}
-@media(max-width:600px){#console{padding:10px}.grid{grid-template-columns:1fr}.controls>*{min-width:42%}#screen{padding:4vh 4vw}}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06110c"><title>JWT Projector Desk</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
+<script>if(new URLSearchParams(location.search).get("screen")==="1")document.documentElement.className="screen-mode"</script>
+<script src="../assets/js/jwt-theme.js"></script>
+<link rel="stylesheet" href="../assets/css/jwt-projector.css">
 </head>
 <body>
 <div id="console">
-<header><h1>JWT Projector Control</h1><p class="status">Operator console · Separate projection window · Offline-ready local media</p></header>
-<div class="panel">
-<label for="programmeSelect">APPROVED SERVICE PROGRAMME</label><select id="programmeSelect"><option value="">Choose an approved programme…</option></select>
-<label for="songSelect">SONG (IN PROGRAMME ORDER)</label><select id="songSelect"><option value="">Loading song library…</option></select>
-<div class="controls" style="margin-top:10px"><button class="primary" id="openScreen">Open projection screen</button><button id="refresh">Refresh song list</button></div>
-<p class="status" id="status">Waiting for song selection.</p>
-</div>
-<div class="panel">
-<h2>Scripture projection</h2>
-<p class="status">Open the Bible Library to install the WEB text, find a passage and send it to this projection screen. Song controls remain available when you return to this console.</p>
-<div class="controls"><a class="primary" href="../bible-library.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700">Open Bible Library</a></div>
-</div>
-<div class="panel">
-<h2>Slide controls</h2>
-<div class="controls"><button id="previous">← Previous</button><button class="primary" id="next">Next →</button></div>
-<div class="controls" style="margin-top:8px"><button id="blank">Blank screen</button><button id="restore">Restore projection</button><button id="fullScreen">Full screen (F)</button></div>
-<div class="grid">
-<div><label for="fontSize">LYRIC SIZE</label><select id="fontSize"><option value="36">Small</option><option value="48" selected>Standard</option><option value="60">Large</option><option value="72">Extra large</option></select></div>
-<div><label>CHORDS</label><button id="chordToggle">Hide chords (C)</button></div>
-</div>
-<p class="status" id="slideStatus" aria-live="polite">No slide selected.</p>
-<p class="status" id="programmeProgress" aria-live="polite">No programme selected.</p>
-</div>
-<div class="panel">
-<h2>Background library</h2>
-<p class="status">Choose a built-in animated background or upload your own picture/video. Built-in presets work offline.</p>
-<div class="grid" id="presets">
-<button class="preset-thumb preset-emerald" data-preset="emerald" title="Emerald"></button>
-<button class="preset-thumb preset-blue" data-preset="blue" title="Blue"></button>
-<button class="preset-thumb preset-purple" data-preset="purple" title="Purple"></button>
-<button class="preset-thumb preset-gold" data-preset="gold" title="Golden"></button>
-<button class="preset-thumb preset-night" data-preset="night" title="Night sky"></button>
-<button class="preset-thumb preset-sunrise" data-preset="sunrise" title="Sunrise"></button>
-<button class="preset-thumb preset-plain" data-preset="plain" title="Plain dark"></button>
-</div>
-<div class="controls" style="margin-top:10px">
-<button id="chooseFiles">Upload pictures/videos</button>
-<button id="chooseFolder">Upload folder</button>
-</div>
-<input id="mediaFiles" type="file" accept="image/*,video/mp4,video/webm" multiple hidden>
-<input id="folderFiles" type="file" accept="image/*,video/mp4,video/webm" webkitdirectory directory multiple hidden>
-<div id="mediaList"></div>
-<p class="status" id="mediaStatus">No uploaded media yet. Files are stored locally in this browser on this computer.</p>
-</div>
-<div class="panel">
-<h2>Background adjustments</h2>
-<div class="grid">
-<div><label for="dim">DARK OVERLAY</label><input id="dim" type="range" min="0" max="85" value="35"></div>
-<div><label for="brightness">BRIGHTNESS</label><input id="brightness" type="range" min="30" max="150" value="100"></div>
-</div>
-<div class="controls"><button id="loopVideo">Video loop: ON</button><button id="muteVideo">Video muted: ON</button><button id="backgroundOnly">Background only</button></div>
-<p class="status">Keyboard: ←/→ navigate · Space next · B blank · R restore · F fullscreen · H hide controls · C chords · +/− lyric size.</p>
-</div>
-<div class="panel" id="remotePanel">
-<h2>Remote connection</h2>
-<p class="status" id="remoteStatus">Checking secure projector connection…</p>
-<div class="controls"><button id="pairingCodeButton" class="primary" disabled>Generate pairing code</button></div>
-<p id="pairingCodeDisplay" style="font-size:32px;letter-spacing:8px;font-weight:800;text-align:center"></p>
-<p class="status" id="pairingExpiry"></p>
-</div>
-<div class="panel">
-<h2>Phase 4.2</h2>
-<p class="status">Built-in backgrounds and local media uploads. Remote control requires an authenticated projector device account.</p>
-</div>
+<header class="bar"><a class="rnd" href="studio.html" aria-label="Back to Musician's Studio"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#back"/></svg></a><div class="now"><b>Projector desk</b><span id="status" role="status">Loading songs</span></div>
+ <button class="btn gold" id="openScreen" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#screen"/></svg>Open projection screen</button><button class="btn" id="openStage" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#leader"/></svg>Stage display</button><button class="btn" id="fullScreen" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#full"/></svg>Full screen</button><button class="rnd" type="button" data-atmosphere aria-label="Choose theme"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#palette"/></svg></button></header>
+
+<div class="desk">
+<section class="schedule" aria-label="Service order"><div class="col-head"><h2>Service order</h2><button class="btn small" id="clearSchedule" type="button">Clear</button></div>
+ <select id="programmeSelect" aria-label="Approved programme"><option value="">Load an approved programme</option></select>
+ <ol id="scheduleList"></ol></section>
+
+<section class="pane" aria-label="Preview"><div class="col-head"><h2>Preview</h2><span id="previewTitle" class="fine">Nothing selected</span></div>
+ <div class="monitor"><iframe id="previewFrame" title="Preview of the next slide" tabindex="-1"></iframe></div>
+ <div class="pane-tools"><button class="btn gold" id="goLive" type="button" disabled>Go live</button><button class="btn small" id="addToOrder" type="button" disabled><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#plus"/></svg>Add to order</button><button class="btn small" id="editSlide" type="button" disabled><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#edit"/></svg>Edit words</button></div>
+ <div class="slides" id="previewSlides"></div></section>
+
+<section class="pane live" aria-label="Live"><div class="col-head"><h2>Live</h2><span id="slideStatus" class="fine" aria-live="polite">Nothing on screen</span></div>
+ <div class="monitor"><iframe id="liveFrame" title="What the congregation sees" tabindex="-1"></iframe></div>
+ <div class="pane-tools"><button class="rnd" id="previous" type="button" aria-label="Previous slide"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#prev"/></svg></button><button class="rnd" id="next" type="button" aria-label="Next slide"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#nextt"/></svg></button><span class="sep"></span><button class="btn small" id="blank" type="button" aria-pressed="false">Black</button><button class="btn small" id="clearText" type="button" aria-pressed="false">Clear words</button><button class="btn small" id="logo" type="button" aria-pressed="false">Logo</button><button class="btn small" id="restore" type="button">Restore</button></div>
+ <div class="slides" id="liveSlides"></div><p class="fine" id="programmeProgress" aria-live="polite"></p></section>
 </div>
 
-<div id="screen">
-<div id="background" class="preset-emerald"></div><video id="videoBackground" playsinline muted loop></video>
-<div id="screenContent"><h1 id="screenTitle">JWT</h1><div id="screenSection">READY FOR WORSHIP</div><div id="screenLyrics">Waiting for the projector operator.</div></div>
-<div id="blankMessage">JWT</div><div id="screenHint">JWT · Jerusalem Worship Team</div><div id="screenProgress" aria-hidden="true"><div id="screenProgressFill"></div></div>
+<section class="resources"><nav aria-label="Resources"><button type="button" data-tab="songs" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>Songs</button><button type="button" data-tab="bible"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bible"/></svg>Scripture</button><button type="button" data-tab="text"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#alert"/></svg>Messages and timer</button><button type="button" data-tab="media"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#image"/></svg>Backgrounds</button><button type="button" data-tab="look"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#type"/></svg>Words on screen</button><button type="button" data-tab="remote"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#remote"/></svg>Remote</button></nav>
+ <div class="tab" id="tab-songs"><div class="row"><label class="find"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#search"/></svg><input id="songSearch" type="search" placeholder="Search a title or a line of the song" aria-label="Search songs"></label><button class="btn small" id="refresh" type="button">Refresh songs</button></div><div id="songList" class="rows"></div></div>
+ <div class="tab" id="tab-bible" hidden><div class="row"><input id="bibleRef" type="text" placeholder="John 3:16-18" aria-label="Bible reference"><button class="btn small gold" id="bibleGo" type="button">Show passage</button><a class="btn small" href="../bible-library.html" target="_blank" rel="noopener">Open Bible Library</a></div><p class="fine" id="bibleStatus">World English Bible, from the copy installed on this device.</p>
+  <div class="form"><label>Or paste a passage in any language<textarea id="verseText" rows="3" placeholder="Paste the verses you may use, one verse on each line"></textarea></label><label>Reference<input id="verseRef" type="text" placeholder="Yohana 3:16"></label><button class="btn small" id="verseAdd" type="button">Preview passage</button></div></div>
+ <div class="tab" id="tab-text" hidden><div class="cols3">
+  <div class="form"><h3>Announcement</h3><label>Heading<input id="annHead" type="text" placeholder="Youth meeting"></label><label>Words, leave an empty line between slides<textarea id="annText" rows="3"></textarea></label><label>Change slides every <select id="annLoop"><option value="0">By hand</option><option value="6">6 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></label><button class="btn small" id="annAdd" type="button">Preview announcement</button></div>
+  <div class="form"><h3>Countdown</h3><label>Words<input id="cdText" type="text" value="Service begins in"></label><label>Minutes<input id="cdMin" type="number" min="1" max="180" value="5"></label><label>Or count to a time<input id="cdAt" type="time"></label><button class="btn small" id="cdAdd" type="button">Preview countdown</button></div>
+  <div class="form"><h3>Notice over the live slide</h3><label>Message to the congregation<input id="alertText" type="text" maxlength="160" placeholder="Please move the car at the gate"></label><div class="row"><button class="btn small" id="alertShow" type="button">Show for 20 seconds</button><button class="btn small" id="alertHide" type="button">Hide</button></div><label>Message to the stage only<input id="stageText" type="text" maxlength="160" placeholder="Repeat the chorus once more"></label><button class="btn small" id="stageSend" type="button">Send to stage display</button></div></div></div>
+ <div class="tab" id="tab-media" hidden><div class="row"><span class="fine">Choose a background. It changes the live screen softly.</span><span class="grow"></span><label class="tick"><input type="checkbox" id="bgItem"> Only for the song in preview</label><button class="btn small" id="chooseFiles" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#upload"/></svg>Add pictures or videos</button><button class="btn small" id="chooseFolder" type="button">Add a folder</button></div><div class="bgs" id="presets"><button type="button" class="bg-tile" data-preset="scene-christmas" style="background-image:url(../assets/img/scenes/christmas-thumb.webp)"><span>Emmanuel</span></button><button type="button" class="bg-tile" data-preset="scene-redemption" style="background-image:url(../assets/img/scenes/redemption-thumb.webp)"><span>Redemption</span></button><button type="button" class="bg-tile" data-preset="scene-holiness" style="background-image:url(../assets/img/scenes/holiness-thumb.webp)"><span>White Robe</span></button><button type="button" class="bg-tile" data-preset="scene-spirit" style="background-image:url(../assets/img/scenes/spirit-thumb.webp)"><span>Holy Spirit</span></button><button type="button" class="bg-tile" data-preset="scene-fire" style="background-image:url(../assets/img/scenes/fire-thumb.webp)"><span>Holy Fire</span></button><button type="button" class="bg-tile" data-preset="scene-crown" style="background-image:url(../assets/img/scenes/crown-thumb.webp)"><span>King of Kings</span></button><button type="button" class="bg-tile" data-preset="scene-sword" style="background-image:url(../assets/img/scenes/sword-thumb.webp)"><span>Living Word</span></button><button type="button" class="bg-tile" data-preset="scene-victory" style="background-image:url(../assets/img/scenes/victory-thumb.webp)"><span>Faithful and True</span></button><button type="button" class="bg-tile" data-preset="scene-emerald" style="background-image:url(../assets/img/scenes/emerald-thumb.webp)"><span>Emerald Sanctuary</span></button><button type="button" class="bg-tile" data-preset="scene-forest-mist" style="background-image:url(../assets/img/scenes/forest-mist-thumb.webp)"><span>Forest Mist</span></button><button type="button" class="bg-tile" data-preset="scene-golden-hour" style="background-image:url(../assets/img/scenes/golden-hour-thumb.webp)"><span>Golden Hour</span></button><button type="button" class="bg-tile" data-preset="scene-sunset" style="background-image:url(../assets/img/scenes/sunset-thumb.webp)"><span>Sunset Amber</span></button><button type="button" class="bg-tile" data-preset="scene-blue" style="background-image:url(../assets/img/scenes/blue-thumb.webp)"><span>Ocean Glass</span></button><button type="button" class="bg-tile" data-preset="scene-violet" style="background-image:url(../assets/img/scenes/violet-thumb.webp)"><span>Violet Dusk</span></button><button type="button" class="bg-tile" data-preset="scene-rose" style="background-image:url(../assets/img/scenes/rose-thumb.webp)"><span>Rose Quartz</span></button><button type="button" class="bg-tile" data-preset="scene-dark" style="background-image:url(../assets/img/scenes/dark-thumb.webp)"><span>Midnight</span></button><button type="button" class="bg-tile" data-preset="scene-mono" style="background-image:url(../assets/img/scenes/mono-thumb.webp)"><span>Monochrome</span></button><button type="button" class="bg-tile" data-preset="scene-light" style="background-image:url(../assets/img/scenes/light-thumb.webp)"><span>Light Linen</span></button><button type="button" class="bg-tile preset-emerald" data-preset="emerald"><span>Moving emerald</span></button><button type="button" class="bg-tile preset-blue" data-preset="blue"><span>Moving blue</span></button><button type="button" class="bg-tile preset-purple" data-preset="purple"><span>Moving purple</span></button><button type="button" class="bg-tile preset-gold" data-preset="gold"><span>Moving gold</span></button><button type="button" class="bg-tile preset-night" data-preset="night"><span>Night sky</span></button><button type="button" class="bg-tile preset-sunrise" data-preset="sunrise"><span>Sunrise</span></button><button type="button" class="bg-tile preset-plain" data-preset="plain"><span>Plain dark</span></button></div><h3>Yours</h3><div id="mediaList" class="bgs"></div><p class="fine" id="mediaStatus"></p><input id="mediaFiles" type="file" accept="image/*,video/mp4,video/webm" multiple hidden><input id="folderFiles" type="file" accept="image/*,video/mp4,video/webm" webkitdirectory directory multiple hidden></div>
+ <div class="tab" id="tab-look" hidden><div class="cols3">
+  <div class="form"><label>Size of the words<select id="fontSize"><option value="36">Small</option><option value="48" selected>Standard</option><option value="60">Large</option><option value="72">Extra large</option></select></label><label>Typeface<select id="fontFace"><option value="clear">Clear and strong</option><option value="editorial">Elegant serif</option><option value="plain">Plain</option></select></label><label>Lines on each slide<select id="perSlide"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label></div>
+  <div class="form"><label>Position<select id="layout"><option value="center">Centre of the screen</option><option value="left">Left side</option><option value="lower">Lower third, for camera</option></select></label><label>Change of slide<select id="transition"><option value="fade">Soft fade</option><option value="rise">Gentle rise</option><option value="cut">Straight cut</option></select></label><div class="row"><button class="btn small" id="chordToggle" type="button" aria-pressed="false">Chords</button><button class="btn small" id="titleToggle" type="button" aria-pressed="false">Song title</button><button class="btn small" id="trToggle" type="button" aria-pressed="true">Translation</button></div></div>
+  <div class="form"><label>Darken the background<input id="dim" type="range" min="0" max="85" value="35"></label><label>Brightness<input id="brightness" type="range" min="30" max="150" value="100"></label><div class="row"><button class="btn small" id="loopVideo" type="button" aria-pressed="true">Repeat video</button><button class="btn small" id="muteVideo" type="button" aria-pressed="true">Mute video</button></div></div></div>
+  <p class="fine">Keys: right arrow, space or a clicker moves on. Left arrow goes back. Enter goes live. 1 to 9 jumps to a slide. N and P change the song. B black, T clear words, L logo, R restore, C chords, F full screen, plus and minus change the size.</p></div>
+ <div class="tab" id="tab-remote" hidden><h3>Music Director's phone</h3><p class="fine" id="remoteStatus" role="status">Checking the projector connection</p><button id="pairingCodeButton" class="btn small gold" type="button" disabled>Generate pairing code</button><p id="pairingCodeDisplay"></p><p class="fine" id="pairingExpiry"></p></div>
+</section>
 </div>
 
-<script type="module">
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { collection, doc, getDoc, onSnapshot, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-import { auth, db } from "../firebase-config.js";
-
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id);
-const screenMode=new URLSearchParams(location.search).get('screen')==='1';
-const channel=('BroadcastChannel' in window)?new BroadcastChannel('jwt_projector_v1'):null;
-const DB_NAME='jwt_projector_media_v1',STORE='media';
-let songs=[],slides=[],slideIndex=0,activeSong=null,screenWindow=null,activeProgrammeSongs=[],activeProgrammeTitle='',programmeSlidesMode=false;
-let selectedMediaId=null,selectedPreset='emerald',showChords=true,videoLoop=true,videoMuted=true,backgroundOnly=false,hiddenControls=false;
-let mediaUrl=null,mediaRecords=[];
-let remoteSessionUnsubscribe=null,remoteCommandsUnsubscribe=null,remoteSessionId=null,remoteExpiryTimer=null;
-let processedRemoteCommands=new Set();
-let remoteCommandQueue=Promise.resolve();
-const functions=getFunctions(undefined,"africa-south1");
-const createPairingCodeCall=httpsCallable(functions,"createProjectorPairingCode");
-const acknowledgeCommandCall=httpsCallable(functions,"acknowledgeProjectorCommand");
-const getProjectorProgrammeCall=httpsCallable(functions,"getProjectorProgramme");
-let currentServerProgrammeId=null,serverProgrammeRequest=0,desiredServerProgrammeId=null;
-
-function setRemoteStatus(message){const el=$("remoteStatus");if(el)el.textContent=message;}
-function stopRemoteListeners(){
-if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);remoteExpiryTimer=null;
-if(remoteSessionUnsubscribe)remoteSessionUnsubscribe();
-if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
-remoteSessionUnsubscribe=null;remoteCommandsUnsubscribe=null;remoteSessionId=null;
-}
-function executeRemoteCommand(command){
-switch(command){
-case "PREVIOUS_SONG": changeProgrammeSong(-1); break;
-case "NEXT_SONG": changeProgrammeSong(1); break;
-case "PREVIOUS_SECTION": move(-1); break;
-case "NEXT_SECTION": move(1); break;
-case "TOGGLE_LYRICS_CHORDS": toggleChords(); break;
-case "BLACK_SCREEN": setBlank(true); break;
-case "RESUME_DISPLAY": setBlank(false); break;
-default: throw new Error("Unsupported remote command");
-}
-}
-function saveProcessedRemoteCommands(storageKey){
-const recent=[...processedRemoteCommands].slice(-500);
-processedRemoteCommands=new Set(recent);
-try{localStorage.setItem(storageKey,JSON.stringify(recent));}
-catch(error){console.warn("Could not persist projector command history",error);}
-}
-async function processRemoteCommand(sessionId,storageKey,commandId,command){
-if(processedRemoteCommands.has(commandId)){
-await acknowledgeCommandCall({sessionId,commandId}).catch(error=>console.error("Command acknowledgement retry failed",error));
-return;
-}
-try{
-executeRemoteCommand(command);
-processedRemoteCommands.add(commandId);
-saveProcessedRemoteCommands(storageKey);
-await acknowledgeCommandCall({sessionId,commandId});
-}catch(error){
-console.error("Remote command failed",error);
-setRemoteStatus("A remote command could not be completed. Check the projector console.");
-}
-}
-function listenForRemoteCommands(sessionId){
-if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
-const storageKey="jwt_projector_processed_"+sessionId;
-try{processedRemoteCommands=new Set(JSON.parse(localStorage.getItem(storageKey)||"[]"));}
-catch{processedRemoteCommands=new Set();}
-const commandsRef=collection(db,"projectorSessions",sessionId,"commands");
-const q=query(commandsRef,where("status","==","pending"),orderBy("sequence","asc"));
-remoteCommandsUnsubscribe=onSnapshot(q,snapshot=>{
-for(const change of snapshot.docChanges()){
-if(change.type!=="added")continue;
-const commandId=change.doc.id,command=change.doc.data().command;
-remoteCommandQueue=remoteCommandQueue.then(()=>processRemoteCommand(sessionId,storageKey,commandId,command));
-}
-},error=>{console.error("Remote command listener",error);setRemoteStatus("Remote command connection interrupted.");});
-}
-async function loadServerProgramme(sessionId,programmeId){
-if(!programmeId||programmeId===currentServerProgrammeId)return;
-desiredServerProgrammeId=programmeId;
-const requestId=++serverProgrammeRequest;
-try{
-const result=await getProjectorProgrammeCall({sessionId});
-if(remoteSessionId!==sessionId||requestId!==serverProgrammeRequest||desiredServerProgrammeId!==programmeId||!result.data?.found||result.data.programmeId!==programmeId)return;
-currentServerProgrammeId=result.data.programmeId;
-activeProgrammeTitle=String(result.data.title||"JWT Service");
-slides=(Array.isArray(result.data.slides)?result.data.slides:[]).map(item=>({
-heading:String(item.title||"WORSHIP"),
-lines:String(item.lines||"").split(/\r?\n/).map((text,index)=>({text,index})).filter(line=>line.text.trim())
-})).filter(item=>item.lines.length||item.heading);
-programmeSlidesMode=true;activeProgrammeSongs=[];activeSong={title:activeProgrammeTitle};slideIndex=0;
-$("programmeSelect").value="";$("songSelect").innerHTML='<option value="">Secure server programme loaded</option>';$("songSelect").disabled=true;
-updateProgrammeProgress();send();
-setRemoteStatus("Secure programme received: "+activeProgrammeTitle);
-}catch(error){console.error("Secure programme retrieval failed",error);setRemoteStatus("Could not retrieve the published programme from the server.");}
-}
-function watchProjectorSessions(uid){
-const sessionsRef=collection(db,"projectorSessions");
-const q=query(sessionsRef,where("projectorUid","==",uid),where("status","==","active"));
-remoteSessionUnsubscribe=onSnapshot(q,snapshot=>{
-if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;serverProgrammeRequest++;desiredServerProgrammeId=null;currentServerProgrammeId=null;programmeSlidesMode=false;activeProgrammeSongs=[];activeProgrammeTitle="";slides=[];activeSong=null;slideIndex=0;send();setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
-const session=snapshot.docs[0];
-const expiresAt=session.data().expiresAt?.toMillis?.()||0;
-if(expiresAt&&expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
-if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);
-if(expiresAt)remoteExpiryTimer=setTimeout(()=>{if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");},Math.max(0,expiresAt-Date.now()));
-if(remoteSessionId!==session.id){remoteSessionId=session.id;currentServerProgrammeId=null;desiredServerProgrammeId=null;serverProgrammeRequest++;listenForRemoteCommands(remoteSessionId);}
-const programmeId=String(session.data()?.currentProgrammeId||"");
-if(programmeId)loadServerProgramme(session.id,programmeId);
-else if(currentServerProgrammeId){serverProgrammeRequest++;desiredServerProgrammeId=null;currentServerProgrammeId=null;programmeSlidesMode=false;activeProgrammeSongs=[];activeProgrammeTitle="";slides=[];activeSong=null;slideIndex=0;send();}
-setRemoteStatus("Connected to Music Director remote control.");
-},error=>{console.error("Projector session listener",error);setRemoteStatus("Unable to monitor remote session.");});
-}
-async function generatePairingCode(){
-const button=$("pairingCodeButton");button.disabled=true;
-try{const result=await createPairingCodeCall({});
-$("pairingCodeDisplay").textContent=result.data.code;
-$("pairingExpiry").textContent="Expires at "+new Date(result.data.expiresAt).toLocaleTimeString();
-setRemoteStatus("Pairing code ready. Enter it in MD Remote Control on the Music Director’s phone.");
-}catch(error){console.error(error);setRemoteStatus(error.message||"Could not generate pairing code.");}
-finally{button.disabled=false;}
-}
-function initialiseRemoteControl(){
-if(screenMode)return;
-$("pairingCodeButton").onclick=generatePairingCode;
-onAuthStateChanged(auth,async user=>{
-stopRemoteListeners();$("pairingCodeButton").disabled=true;$("pairingCodeDisplay").textContent="";$("pairingExpiry").textContent="";
-if(!user){setRemoteStatus("Not signed in. Sign in with the authorised projector device account.");return;}
-try{const profileSnap=await getDoc(doc(db,"users",user.uid));const profile=profileSnap.data();
-if(!profileSnap.exists()||profile?.status!=="active"||profile?.deviceType!=="projector"){setRemoteStatus("This account is not registered as an active projector device.");return;}
-$("pairingCodeButton").disabled=false;setRemoteStatus("Projector device authenticated. Generate a pairing code when ready.");watchProjectorSessions(user.uid);
-}catch(error){console.error(error);setRemoteStatus("Could not verify projector device account.");}
-});
-}
-
-function theme(){
-const t=localStorage.getItem('jwt_theme')||'emerald';
-document.body.classList.remove('theme-blue','theme-dark','theme-light','theme-mono');
-if(t!=='emerald')document.body.classList.add('theme-'+t);
-}
-function openDB(){
-return new Promise((resolve,reject)=>{
-const req=indexedDB.open(DB_NAME,1);
-req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});};
-req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-});
-}
-async function dbPut(record){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(record);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
-async function dbGet(id){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
-async function dbAll(){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
-
-function readLocalArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
-function mergeSongLibraries(primary,legacy){
-const merged=[],positions=new Map();
-for(const song of [...legacy,...primary]){
-if(!song||typeof song!=='object')continue;
-const id=song.id===undefined||song.id===null?'':String(song.id);
-if(id&&positions.has(id)){
-const index=positions.get(id);
-merged[index]={...merged[index],...song};
-}else{
-if(id)positions.set(id,merged.length);
-merged.push(song);
-}
-}
-return merged;
-}
-function isCurrentApprovedProgramme(programme){
-if(!programme||programme.status!=='approved'||!programme.id||!programme.publishedByUid)return false;
-const publishedAt=Number(programme.publishedAt),expiresAt=Number(programme.expiresAt);
-const maxLifetime=12*60*60*1000;
-return Number.isFinite(publishedAt)&&Number.isFinite(expiresAt)&&publishedAt>0&&publishedAt<=Date.now()+60*1000&&expiresAt>Date.now()&&expiresAt>publishedAt&&expiresAt-publishedAt<=maxLifetime;
-}
-function loadSongs(){
-const modernSongs=readLocalArray('jwt02_songs');
-const legacySongs=readLocalArray('jwt_songs_v1');
-songs=mergeSongLibraries(modernSongs,legacySongs);
-const programmes=readLocalArray('jwt02_programmes').filter(isCurrentApprovedProgramme);
-const programmeSelect=$('programmeSelect'),previousProgramme=programmeSelect.value;
-programmeSelect.innerHTML='<option value="">Choose an approved programme…</option>';
-programmes.forEach(p=>programmeSelect.add(new Option((p.date?p.date+' — ':'')+(p.title||'Untitled programme'),p.id)));
-if(programmes.some(p=>p.id===previousProgramme))programmeSelect.value=previousProgramme;
-populateProgrammeSongs();
-$('status').textContent=songs.length+' song(s) found · '+programmes.length+' approved programme(s) available in this browser.';
-}
-function populateProgrammeSongs(){
-const programmeId=$('programmeSelect').value;
-const programmes=readLocalArray('jwt02_programmes');
-const programme=programmes.find(p=>p.id===programmeId&&isCurrentApprovedProgramme(p));
-const ordered=programme?programme.songIds.map(id=>songs.find(song=>String(song.id)===String(id))).filter(Boolean):songs;
-activeProgrammeSongs=ordered;
-activeProgrammeTitle=programme?.title||'';
-programmeSlidesMode=Boolean(programme&&Array.isArray(programme.slides)&&programme.slides.length);
-const select=$('songSelect');
-select.innerHTML='<option value="">'+(programmeSlidesMode?'Programme slide sequence':'Choose a song…')+'</option>';
-ordered.forEach((song,i)=>select.add(new Option(song.title||'Untitled song',String(i))));
-select.disabled=programmeSlidesMode;
-if(programmeSlidesMode){
-slides=programme.slides.map((item,index)=>({heading:String(item.title||item.heading||'WORSHIP'),lines:String(item.lines||'').split(/\r?\n/).map((text,lineIndex)=>({text,index:lineIndex})).filter(line=>line.text.trim())})).filter(item=>item.lines.length||item.heading);
-activeSong={title:activeProgrammeTitle||'JWT Worship Programme'};slideIndex=0;updateProgrammeProgress();send();
-}else if(ordered.length){select.disabled=false;select.value='0';chooseSong();}
-else{activeSong=null;slides=[];slideIndex=0;send();}
-}
-function makeSlides(song){
-const lines=String(song.lyrics||'').split(/\r?\n/);const sections=[];let current={heading:'SONG',lines:[]};
-lines.forEach((line,index)=>{const m=line.match(/^\[(.+)\]$/);if(m){if(current.lines.length||sections.length)sections.push(current);current={heading:m[1],lines:[]};}else if(line.trim())current.lines.push({text:line,index});});
-if(current.lines.length||!sections.length)sections.push(current);return sections;
-}
-function chordRow(song,lineIndex,lyric){
-const source=song?.chords;
-if(!Array.isArray(source))return [];
-return source.filter(c=>c&&Number(c.line)===lineIndex).sort((a,b)=>Number(a.pos)-Number(b.pos))
-.map(c=>({pos:Math.max(0,Math.min(Number(c.pos)||0,lyric.length)),name:String(c.name||'')})).filter(c=>c.name);
-}
-function legacyChordNotes(song){
-return typeof song?.chords==='string'?song.chords.trim():'';
-}
-function splitLyricsForSlides(slide,maxLines=5,maxWords=38){
-const chunks=[];let current=[],words=0;
-for(const line of slide.lines){
-const count=String(line.text||'').trim().split(/\s+/).filter(Boolean).length;
-if(current.length&&(current.length>=maxLines||words+count>maxWords)){chunks.push({...slide,lines:current});current=[];words=0;}
-current.push(line);words+=count;
-}
-if(current.length)chunks.push({...slide,lines:current});
-return chunks.length?chunks:[{...slide,lines:[]}];
-}
-function payload(){
-if(!slides.length)return {ready:false};
-const slide=slides[slideIndex];
-return {ready:true,title:activeSong?.title||activeProgrammeTitle||'JWT Song',section:slide.heading,
-lines:slide.lines.map(item=>({text:item.text,chords:showChords?chordRow(activeSong,item.index,item.text):[]})),
-chordNotes:showChords?legacyChordNotes(activeSong):'',
-fontSize:Number($('fontSize')?.value||48),theme:localStorage.getItem('jwt_theme')||'emerald',
-blank:document.body.classList.contains('blank'),preset:selectedPreset,mediaId:selectedMediaId,
-dim:Number($('dim')?.value||35),brightness:Number($('brightness')?.value||100),
-loop:videoLoop,muted:videoMuted,backgroundOnly,hiddenControls,
-programmeProgress:programmeSlidesMode?(slides.length?((slideIndex+1)/slides.length)*100:0):(activeProgrammeSongs.length?((Number($('songSelect').value)+1)/activeProgrammeSongs.length)*100:0)};
-}
-function send(){const data=payload();if(channel)channel.postMessage(data);if(screenMode)draw(data);
-if(!screenMode&&$('slideStatus'))$('slideStatus').textContent=data.ready?'Slide '+(slideIndex+1)+' of '+slides.length+' · '+data.section:'No slide selected.';}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function draw(data){
-if(!data||!data.ready){$('screenTitle').textContent='JWT';$('screenSection').textContent='READY FOR WORSHIP';$('screenLyrics').textContent='Waiting for the projector operator.';return;}
-const t=data.theme||'emerald';document.body.classList.remove('theme-blue','theme-dark','theme-light','theme-mono');if(t!=='emerald')document.body.classList.add('theme-'+t);
-document.body.classList.toggle('blank',!!data.blank);$('screen').classList.toggle('background-only',!!data.backgroundOnly);$('screen').classList.toggle('hidden-controls',!!data.hiddenControls);
-$('screenTitle').textContent=data.title;$('screenSection').textContent=data.section;
-const content=$('screenContent'),lyrics=$('screenLyrics');
-content.classList.remove('transitioning');void content.offsetWidth;content.classList.add('transitioning');
-const lines=Array.isArray(data.lines)?data.lines:[];
-lyrics.style.fontSize='clamp(24px, '+(Number(data.fontSize)||48)+'px, 7vw)';
-lyrics.innerHTML=lines.map(line=>{
-const chordMarkup=Array.isArray(line.chords)&&line.chords.length?'<div class="project-chord-track">'+line.chords.map(chord=>'<span class="project-chord" style="left:'+Math.min(100,(chord.pos/Math.max(1,String(line.text||'').length))*100)+'%">'+esc(chord.name)+'</span>').join('')+'</div>':'<div class="project-chord-track"></div>';
-return '<div class="project-line">'+chordMarkup+'<div class="project-lyric">'+esc(line.text)+'</div></div>';
-}).join('')+(data.chordNotes?'<div class="project-legacy-chords"><strong>CHORDS / NOTES</strong><br>'+esc(data.chordNotes)+'</div>':'');
-const lineCount=lines.length,wordCount=lines.reduce((n,line)=>n+String(line.text||'').split(/\\s+/).filter(Boolean).length,0);
-if(lineCount>5||wordCount>38)lyrics.style.fontSize='clamp(22px, '+Math.max(26,(Number(data.fontSize)||48)*.78)+'px, 5.5vw)';
-$('screenProgressFill').style.width=(Number(data.programmeProgress)||0)+'%';
-$('screen').style.setProperty('--shade',String(Math.max(0,Math.min(85,Number(data.dim)||0))/100));
-$('background').style.filter='brightness('+(Number(data.brightness)||100)+'%)';
-$('background').className='';$('background').classList.add('preset-'+(data.preset||'emerald'));
-const video=$('videoBackground');
-if(data.mediaId){
-try{const rec=await dbGet(data.mediaId);if(rec&&rec.blob){
-if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(rec.blob);
-if(rec.type.startsWith('video/')){video.src=mediaUrl;video.loop=data.loop!==false;video.muted=data.muted!==false;video.style.display='block';$('background').style.display='none';video.play().catch(()=>{});}
-else{video.pause();video.removeAttribute('src');video.style.display='none';$('background').style.display='block';$('background').style.backgroundImage='url("'+mediaUrl+'")';}
-}else{video.style.display='none';$('background').style.display='block';$('background').style.backgroundImage='';}}catch(e){console.warn('Media could not be loaded',e);}
-}else{video.pause();video.removeAttribute('src');video.style.display='none';$('background').style.display='block';$('background').style.backgroundImage='';}
-}
-function updateProgrammeProgress(){
-if(programmeSlidesMode){$('programmeProgress').textContent='Programme slide '+(slideIndex+1)+' of '+slides.length+' · '+(activeProgrammeTitle||'Approved programme');return;}
-const index=Number($('songSelect').value),total=activeProgrammeSongs.length;
-$('programmeProgress').textContent=activeSong&&total?'Programme song '+(index+1)+' of '+total+' · '+activeSong.title:(total?total+' programme song(s) loaded':'No programme selected');
-}
-function chooseSong(){
-if(programmeSlidesMode)return;
-const index=Number($('songSelect').value);
-activeSong=activeProgrammeSongs[index]||null;
-slides=activeSong?makeSlides(activeSong).flatMap(section=>splitLyricsForSlides(section)):[]; 
-slideIndex=0;
-if(activeSong)$('status').textContent='Selected: '+activeSong.title;
-updateProgrammeProgress();send();
-}
-function changeProgrammeSong(delta){
-if(programmeSlidesMode){setRemoteStatus('This programme uses a unified slide sequence. Use Previous/Next Section to navigate.');return;}
-if(!activeSong){setRemoteStatus('Choose an approved programme and song first.');return;}
-const select=$('songSelect'),index=Number(select.value),next=index+delta;
-if(next<0){setRemoteStatus('Already at the first song in this programme.');return;}
-if(next>=activeProgrammeSongs.length){setRemoteStatus('End of the approved programme reached.');return;}
-select.value=String(next);chooseSong();
-}
-function move(delta){
-if(!slides.length)return;
-const next=slideIndex+delta;
-if(next<0){setRemoteStatus('Already at the first section of this song.');return;}
-if(next>=slides.length){setRemoteStatus(programmeSlidesMode?'End of the approved programme reached.':'Last section reached. Use Next Song to continue the programme.');return;}
-slideIndex=next;updateProgrammeProgress();send();
-}
-function setPreset(name){selectedPreset=name;selectedMediaId=null;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));send();}
-async function refreshMedia(){
-try{mediaRecords=await dbAll();$('mediaList').innerHTML='';mediaRecords.forEach(rec=>{const b=document.createElement('button');b.className='media-chip';b.textContent=(rec.type.startsWith('video/')?'▶ ':'▧ ')+rec.name;b.onclick=()=>{selectedMediaId=rec.id;selectedPreset='';document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('active'));send();};$('mediaList').appendChild(b);});$('mediaStatus').textContent=mediaRecords.length+' uploaded item(s) stored in this browser.';}catch(e){$('mediaStatus').textContent='Browser storage unavailable. Try another browser or clear storage space.';}
-}
-async function importFiles(files){
-const valid=[...files].filter(f=>f.type.startsWith('image/')||['video/mp4','video/webm'].includes(f.type));
-if(!valid.length){$('mediaStatus').textContent='No supported images or videos found.';return;}
-$('mediaStatus').textContent='Importing '+valid.length+' file(s)…';
-for(const file of valid){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await dbPut({id,name:file.webkitRelativePath||file.name,type:file.type,blob:file,added:Date.now()});}
-await refreshMedia();$('mediaStatus').textContent='Imported '+valid.length+' file(s). Select one from the media list.';
-}
-function toggleChords(){showChords=!showChords;$('chordToggle').textContent=showChords?'Hide chords (C)':'Show chords (C)';send();}
-function fullscreen(){const target=screenMode?document.documentElement:(screenWindow&&!screenWindow.closed?screenWindow.document.documentElement:null);if(!target){$('status').textContent='Open the projection screen first.';return;}if(!document.fullscreenElement&&!screenWindow?.document.fullscreenElement)target.requestFullscreen?.().catch(()=>{});else{(screenWindow&&!screenWindow.closed?screenWindow.document:document).exitFullscreen?.();}}
-function setBlank(on){document.body.classList.toggle('blank',on);send();}
-function setFont(delta){const el=$('fontSize');el.value=String(Math.max(36,Math.min(72,(Number(el.value)||48)+delta)));send();}
-if(screenMode){
-$('console').style.display='none';$('screen').style.display='flex';theme();if(channel)channel.onmessage=e=>draw(e.data);
-window.addEventListener('storage',e=>{if(e.key==='jwt_theme')theme();});
-$('screen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
-}else{
-theme();loadSongs();refreshMedia();setPreset('emerald');initialiseRemoteControl();
-$('refresh').onclick=loadSongs;$('programmeSelect').onchange=populateProgrammeSongs;$('songSelect').onchange=chooseSong;
-$('openScreen').onclick=()=>{screenWindow=window.open(location.pathname+'?screen=1','JWTProjection','popup=yes,width=1200,height=800');if(!screenWindow){$('status').textContent='Popup blocked. Allow pop-ups for this site and try again.';return;}setTimeout(send,800);};
-$('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-$('blank').onclick=()=>setBlank(true);$('restore').onclick=()=>setBlank(false);
-$('fullScreen').onclick=fullscreen;$('fontSize').onchange=send;$('chordToggle').onclick=toggleChords;
-document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));
-$('chooseFiles').onclick=()=>$('mediaFiles').click();$('chooseFolder').onclick=()=>$('folderFiles').click();
-$('mediaFiles').onchange=e=>importFiles(e.target.files);$('folderFiles').onchange=e=>importFiles(e.target.files);
-$('dim').oninput=send;$('brightness').oninput=send;
-$('loopVideo').onclick=()=>{videoLoop=!videoLoop;$('loopVideo').textContent='Video loop: '+(videoLoop?'ON':'OFF');send();};
-$('muteVideo').onclick=()=>{videoMuted=!videoMuted;$('muteVideo').textContent='Video muted: '+(videoMuted?'ON':'OFF');send();};
-$('backgroundOnly').onclick=()=>{backgroundOnly=!backgroundOnly;$('backgroundOnly').textContent=backgroundOnly?'Show lyrics':'Background only';send();};
-document.addEventListener('keydown',e=>{
-if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
-if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();move(1);}
-else if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}
-else if(e.key.toLowerCase()==='b')setBlank(true);
-else if(e.key.toLowerCase()==='r')setBlank(false);
-else if(e.key.toLowerCase()==='f')fullscreen();
-else if(e.key.toLowerCase()==='h'){hiddenControls=!hiddenControls;send();}
-else if(e.key.toLowerCase()==='c')toggleChords();
-else if(e.key==='+'||e.key==='=')setFont(4);
-else if(e.key==='-'||e.key==='_')setFont(-4);
-});
-window.addEventListener('storage',e=>{if(e.key==='jwt_theme')theme();if(e.key==='jwt_songs_v1'||e.key==='jwt02_songs'||e.key==='jwt02_programmes')loadSongs();});
-}
-})();
-</script>
+<div id="screen"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><video id="videoBackground" playsinline muted loop></video><div id="shade"></div>
+ <div id="screenContent"><div id="screenTitle"></div><div id="screenSection"></div><div id="screenLyrics"></div></div>
+ <div id="screenLogo"><b>JWT</b><span>Jerusalem Worship Team</span></div><div id="screenAlert"></div><div id="black"></div></div>
+<div id="stageView" hidden><header><b id="stTitle"></b><span id="stTimer"></span><time id="stClock"></time></header><div id="stNow"></div><div id="stNext"></div><div id="stMsg"></div></div>
+<dialog id="dlg"><form method="dialog"><h2>Edit words for this service</h2><p class="fine">This changes the slide only here. The official song stays as it is.</p><textarea id="dlgText" rows="8"></textarea><div class="row"><button class="btn gold" value="ok">Use these words</button><button class="btn" value="no">Cancel</button></div></form></dialog>
+<script type="module" src="../assets/js/jwt-projector.js"></script>
 </body>
 </html>

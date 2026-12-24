@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123C32">
-<title>JWT | Worship Workspace</title>
+<title>JWT | Worship Workspace</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
 <style>
 :root {
  --bg:#123C32;--bg2:#205848;
@@ -508,7 +508,7 @@ function setTheme(theme){
  const safe=allowed.includes(theme)?theme:'emerald';
 
  document.body.className='theme-'+safe;
- localStorage.setItem('jwt_theme',safe);
+ if(safe===theme||!localStorage.getItem('jwt_theme'))localStorage.setItem('jwt_theme',safe);
 
  const choice=document.getElementById('themeChoice');
  if(choice)choice.value=safe;
