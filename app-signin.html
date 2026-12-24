@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#041d17"><meta name="robots" content="noindex"><title>JWT · Google sign in for the app</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 20%,#0f4a3a,#041d17 70%);color:#f5f0e5;font:16px/1.55 system-ui,Roboto,Arial,sans-serif}main{width:min(420px,100%);text-align:center}img{width:132px;height:132px;border-radius:50%}h1{font:600 27px/1.2 Georgia,serif;margin:20px 0 8px}p{margin:0 0 20px;color:#d3ddd6}button,a.go{display:block;width:100%;min-height:54px;padding:14px 18px;border:0;border-radius:14px;background:#e8c37a;color:#17241e;font-family:inherit;font-size:17px;font-weight:650;line-height:1.4;text-decoration:none;cursor:pointer}button:disabled{opacity:.55}[hidden]{display:none!important}</style></head>
+<body><main><img src="assets/icons/app/icon-512.png" width="132" height="132" alt="Jerusalem Revival Center logo"><h1 id="head">Sign in to JWT Worship</h1><p id="say" role="status">Choose your Google account. You then return to the app.</p><button type="button" id="google">Continue with Google</button><a class="go" id="back" hidden>Open JWT Worship</a></main>
+<script type="module">
+/* Opened by the JWT Android app, because Google does not allow its sign in inside apps.
+   The result goes back only to the installed JWT app, together with the one time number the app made. */
+import{auth,googleProvider}from"./firebase-config.js";
+import{signInWithPopup,signOut,GoogleAuthProvider}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const $=i=>document.getElementById(i),key=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1];history.replaceState(null,"",location.pathname);
+if(!key){$("head").textContent="This page is for the JWT app";$("say").textContent="Open JWT Worship on your phone and tap Continue with Google.";$("google").hidden=true}
+$("google").onclick=async()=>{const b=$("google");b.disabled=true;$("say").textContent="Opening Google…";
+ try{await auth.authStateReady();const before=auth.currentUser;googleProvider.setCustomParameters({prompt:"select_account"});
+  const r=await signInWithPopup(auth,googleProvider),token=GoogleAuthProvider.credentialFromResult(r)?.idToken;
+  if(!before)await signOut(auth).catch(()=>{}); /* leave this browser as it was */
+  if(!token)throw Error("Google did not send the sign in. Please try again.");
+  $("back").href="intent://signin#Intent;scheme=jwtworship;package=org.tagjrc.jwtworship;S.key="+key+";S.token="+encodeURIComponent(token)+";end";
+  b.hidden=true;$("back").hidden=false;$("head").textContent="Google sign in is ready";$("say").textContent="Tap the button to go back to the app.";$("back").focus();location.href=$("back").href;
+ }catch(e){b.disabled=false;$("say").textContent=/popup-closed|cancelled-popup/.test(e.code||"")?"Google was closed before you finished. Tap the button to try again.":e.code==="auth/popup-blocked"?"Your browser blocked the Google window. Allow pop-ups for this page and try again.":e.code==="auth/network-request-failed"?"There is no internet. Try again when you are connected.":e.message||"Please try again."}};
+</script></body></html>

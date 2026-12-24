@@ -31,6 +31,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
 .get-app .get-app-btn:hover{background:rgba(128,128,128,.16)}
 .get-app p{font-size:13px;line-height:1.5;margin:10px 0 0}
 .jwt-android .get-app{display:none}
+html body #updateBtn[hidden]{display:none!important}
 </style></head>
 <body class="jwt-skin jwt-gate" data-atmosphere-button data-water>
 <main class="card">
@@ -50,6 +51,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
   <div class="links"><a href="register.html">New to JWT? Register for membership</a></div>
   <button id="googleBtn" class="google" type="button">Continue with Google</button>
   <button id="resetBtn" class="google" type="button">Send password reset email</button>
+  <button id="updateBtn" class="google" type="button" hidden>Check for updates</button>
   <div id="status" class="status" role="status" aria-live="polite">Not signed in.</div>
 
   <div id="memberLinks" class="links hidden">
@@ -60,7 +62,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
   <p class="gate-help"><a href="guide.html">New to the app? Read the user guide</a></p>
   <section class="get-app" id="getApp" aria-label="JWT Worship app for Android">
     <a class="get-app-btn" href="downloads/JWT-Worship.apk" download="JWT-Worship.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download app for more features</a>
-    <p>Android phones only, 5.3 MB. Opens without internet and shows words on a second screen. Allow the install when your phone asks.</p>
+    <p>Android phones only, 5.9 MB. Opens without internet and shows words on a second screen. Allow the install when your phone asks.</p>
   </section>
 </main>
 
@@ -69,6 +71,8 @@ import { auth, db, googleProvider } from "./firebase-config.js";
 import {
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithCredential,
+  GoogleAuthProvider,
   sendPasswordResetEmail,
   onAuthStateChanged,
   signOut
@@ -77,6 +81,15 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 const $ = id => document.getElementById(id);
+const phone = window.JWTAndroid?.googleSignIn ? window.JWTAndroid : null;
+const explain = error => ({
+  "auth/invalid-credential": "The email or password is not right. If you joined JWT with Google, you have no password yet: tap Continue with Google instead.",
+  "auth/wrong-password": "The password is not right. Try again, or tap Send password reset email.",
+  "auth/user-not-found": "There is no JWT account with this email. If you joined with Google, tap Continue with Google.",
+  "auth/too-many-requests": "Too many tries. Wait a few minutes, or tap Send password reset email.",
+  "auth/network-request-failed": "There is no internet. Try again when you are connected.",
+  "auth/user-disabled": "This account has been closed. Contact the Music Director."
+})[error.code] || "Sign in did not work: " + (error.message || error.code);
 const functions = getFunctions(undefined, "africa-south1");
 const recordMemberSignIn = httpsCallable(functions, "recordMemberSignIn");
 function message(text){ $("status").textContent = text; }
@@ -132,18 +145,34 @@ $("loginForm").addEventListener("submit", async event=>{
     const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
     // Authentication state listener performs profile verification and routing.
   }catch(error){
-    message("Sign-in failed: " + (error.message || error.code));
+    message(explain(error));
   }
 });
 $("googleBtn").addEventListener("click", async ()=>{
+  if(phone){ message("Choose your Google account in the browser, then tap Open JWT Worship."); phone.googleSignIn(); return; }
   message("Opening Google sign-in…");
   try{
     const credential = await signInWithPopup(auth, googleProvider);
     // Authentication state listener performs profile verification and routing.
   }catch(error){
-    message("Google sign-in failed: " + (error.message || error.code));
+    message(/popup-closed|cancelled-popup/.test(error.code || "") ? "Google sign in was cancelled." : explain(error));
   }
 });
+/* In the Android app Google opens in the browser and the result comes back here. */
+if(phone){
+  window.JWTGoogle = async () => {
+    const token = phone.takeGoogle();
+    if(!token) return;
+    message("Signing in with Google…");
+    try{ await signInWithCredential(auth, GoogleAuthProvider.credential(token)); }
+    catch(error){ message(error.code === "auth/invalid-credential" ? "Google sign in did not finish. Tap Continue with Google again." : explain(error)); }
+  };
+  window.JWTGoogle();
+}
+if(window.JWTAndroid){
+  $("updateBtn").hidden = false;
+  $("updateBtn").addEventListener("click", () => window.JWTCheckUpdate?.());
+}
 $("resetBtn").addEventListener("click", async ()=>{
   const email = $("email").value.trim();
   if(!email){ message("Enter your email address first."); return; }

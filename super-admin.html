@@ -54,7 +54,7 @@ const $=id=>document.getElementById(id);
 const functions=getFunctions(undefined,"africa-south1");
 const manageMusicDirector=httpsCallable(functions,"manageMusicDirector");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const allowed=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
+function theme(){const allowed=(window.JWTThemes||[{id:"emerald"}]).map(t=>t.id),t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
 theme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")theme();});
 $("signOut").onclick=async()=>{await signOut(auth);location.replace("login.html");};
 function showError(id,msg){$(id).textContent=msg;$(id).classList.add("error");}

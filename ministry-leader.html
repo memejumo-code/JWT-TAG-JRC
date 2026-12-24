@@ -28,7 +28,7 @@ import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-fi
 const $=id=>document.getElementById(id);
 const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
 function applyTheme(){const t=localStorage.getItem("jwt_theme")||"emerald";document.body.classList.remove("theme-blue","theme-dark","theme-light","theme-mono");if(t!=="emerald")document.body.classList.add("theme-"+t);}
-applyTheme();$("themeBtn").addEventListener("click",()=>{const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],now=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(now)+1)%ts.length]);applyTheme();});
+applyTheme();$("themeBtn").addEventListener("click",()=>{const ts=(window.JWTThemes||[{id:"emerald"}]).map(t=>t.id),now=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(now)+1)%ts.length]);applyTheme();});
 $("signOut").addEventListener("click",()=>signOut(auth).then(()=>location.replace("login.html")));
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("login.html");return;}

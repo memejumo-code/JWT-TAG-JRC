@@ -50,7 +50,7 @@ async function run(){
  from=$("mixed").value;if(!from.trim()){$("state").textContent="Write or paste your notes first.";$("mixed").focus();return}
  if(from.length>12000){$("state").textContent="That is too long for one song. Arrange one song at a time.";return}
  $("go").disabled=true;let note="";d=null;
- if(AI_ON&&lead){$("state").textContent="Arranging…";try{d=await aiArrange(from);if(!d){$("state").textContent="This does not look like a worship song. The assistant only helps with music and with this app.";$("result").hidden=true;$("go").disabled=false;return}note="Arranged with AI. "}catch(e){console.warn("JWT AI unavailable",e);note="AI could not be reached, so the built-in arranger was used. "}}
+ if(AI_ON&&lead){$("state").textContent="Arranging…";try{d=await aiArrange(from);if(!d){$("state").textContent="This does not look like a worship song. The assistant only helps with music and with this app.";$("result").hidden=true;$("go").disabled=false;return}note="Arranged by the assistant. "}catch(e){console.warn("JWT AI unavailable",e);note="The online assistant could not be reached, so the built-in arranger was used. "}}
  if(!d)d=A.arrange(from);
  $("go").disabled=false;paint();$("state").textContent=note+"Done. "+d.sections.length+(d.sections.length===1?" section":" sections")+" found. Check the result below.";$("result").scrollIntoView({behavior:"smooth",block:"start"})}
 $("go").onclick=run;
@@ -58,8 +58,7 @@ document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{
  d.title=$("rTitle").value.trim();if(d.key!==$("rKey").value){d.key=$("rKey").value;d.minor=false}d.bpm=$("rBpm").value;d.language=$("rLang").value;PART.forEach(p=>d.parts[p[0]]=$("p-"+p[0]).value.trim());
  if(!d.title){$("sendState").textContent="Enter the song title first.";$("rTitle").focus();return}
  const to=b.dataset.send;try{localStorage.setItem("jwt_assistant_draft",JSON.stringify({to,at:Date.now(),data:to==="library"?A.toSong(d):A.toArrangement(d)}))}catch{$("sendState").textContent="This device has no space left to pass the song on.";return}
- const url="music-director/"+(to==="library"?"song-library":"studio")+".html#assistant";if(window.JWTAndroid||!window.open(url,"_blank"))location.href=url;
- $("sendState").textContent="Opened in a new tab. Come back here to send the other part."});
+ const url="music-director/"+(to==="library"?"song-library":"studio")+".html#assistant";$("sendState").textContent="Opening. Come back here to send the other part.";location.href=url});
 /* questions about the app: the guide answers without internet */
 const skip=new Set("how do i a the to my is it in on of and can what where when for me we you this app jwt je ni ya wa na kwa gani vipi namna nataka want need".split(" "));
 function look(q){const w=(A.words(q)).filter(x=>!skip.has(x)&&x.length>1).map(x=>x.length>4?x.replace(/(ing|es|s|ed)$/,""):x);return JWTGuide.map(t=>{const a=t.title.toLowerCase(),b=t.words.toLowerCase(),c=t.steps.join(" ").toLowerCase();return[t,w.reduce((n,x)=>n+(a.includes(x)?4:0)+(b.includes(x)?3:0)+(c.includes(x)?1:0),0)]}).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
