@@ -1,0 +1,43 @@
+/* Applies the JWT scene, type and controls to pages that keep their own layout. */
+@import url(jwt-scenes.css);
+html body.jwt-skin{--panel2:rgba(var(--deep),.5);--accent:var(--gold);--ivory:var(--ink);--primary:var(--on-gold);--green:var(--gold);--green2:var(--deep);--paper:rgba(var(--deep),.8);--control:var(--fill);font-family:var(--ui)!important;color:var(--ink);line-height:1.55}
+html body.jwt-skin{--panel:.66;--veil:.62}
+.jwt-skin h1{font-family:var(--editorial)!important;font-weight:500!important;color:var(--ink)!important;letter-spacing:-.01em;line-height:1.1}
+.jwt-skin h2,.jwt-skin h3{font-family:var(--display)!important;font-weight:600!important;color:var(--ink)!important;letter-spacing:-.015em}
+.jwt-skin .brand{font-family:var(--editorial)!important;font-weight:600!important;color:var(--gold)!important;letter-spacing:.02em!important;text-shadow:none!important}
+.jwt-skin :is(.panel,.card,.hero,.notice-panel,.tile,.stat,.section,.member,.teacher,.book,.controls,.account,.task,.item,.entry,.readout,.keybox){background:rgba(var(--deep),.66)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:18px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.jwt-skin :is(.panel,.card,.hero,.section,.member,.teacher) :is(.panel,.card,.tile,.stat,.item,.entry,.task,.song,.member,.controls,.keybox){background:var(--fill)!important;border-radius:12px!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.jwt-skin :is(p,.muted,.hint,.sub,small,.empty){color:var(--muted)}
+.jwt-skin :is(.status,.notice,.note,.warning){background:var(--fill)!important;color:var(--muted)!important;border-radius:10px;border-color:var(--line)!important}
+.jwt-skin label{color:var(--ink)!important}
+.jwt-skin :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){background:var(--fill)!important;border:1px solid var(--line)!important;border-radius:10px!important;color:var(--ink)!important;font-family:var(--ui);font-size:16px;min-height:44px}
+.jwt-skin ::placeholder{color:var(--muted)!important;opacity:.8}
+.jwt-skin select option{background:rgb(var(--deep));color:var(--ink)}
+.jwt-skin input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--gold)}
+.jwt-skin :is(button,a.btn,.linkbtn):not(.atmos *,.atmos-fab){background:var(--fill)!important;border:1px solid var(--line)!important;border-radius:10px!important;color:var(--ink)!important;font-family:var(--ui);font-weight:600;min-height:44px}
+.jwt-skin :is(button,a.btn,.linkbtn):not(.atmos *,.atmos-fab):hover{border-color:var(--gold)!important}
+.jwt-skin :is(button,a.btn):is(.primary,.active,[aria-pressed=true]):not(.atmos *){background:var(--gold)!important;border-color:var(--gold)!important;color:var(--on-gold)!important}
+.jwt-skin :is(button,a.btn).danger{color:var(--danger)!important}
+.jwt-skin button:disabled{opacity:.45}
+.jwt-skin :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.jwt-skin a:not(.btn,.tile){color:var(--gold)}
+.jwt-skin a.tile{display:grid;grid-template-columns:26px 1fr;column-gap:14px;min-height:0!important;padding:18px!important;text-decoration:none}
+.jwt-skin a.tile .ico{grid-row:span 2;width:24px;height:24px;color:var(--gold)}
+.jwt-skin a.tile b{color:var(--ink)!important;font:600 16px/1.35 var(--display)!important;margin:0 0 3px!important}
+.jwt-skin a.tile:hover{border-color:var(--gold)!important}
+#themeBtn,#themePicker,label[for=themePicker]{display:none!important}
+.jwt-skin>main{padding-bottom:90px!important}
+.jwt-gate .atmos-fab{bottom:auto;top:16px}
+/* sign in and registration: the photograph is the welcome */
+html body.jwt-gate{display:flex!important;align-items:center;justify-content:flex-start;padding:28px clamp(18px,7vw,120px)!important}
+html body.jwt-gate::after{background:linear-gradient(90deg,rgba(var(--deep),.7),rgba(var(--deep),.12) 62%,rgba(var(--deep),0))!important}
+.jwt-gate .card{width:min(100%,430px)!important;padding:34px!important;background:rgba(var(--deep),.72)!important;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:24px!important}
+.jwt-gate .brand{text-align:left!important;font-size:46px!important;line-height:1!important}
+.jwt-gate .sub{text-align:left!important;font-size:13px!important;letter-spacing:0!important;margin-top:8px}
+.jwt-gate h1{font-size:31px!important;margin:26px 0 8px!important}
+.jwt-gate .links a{text-align:left!important}
+@media(max-width:700px){html body.jwt-gate{align-items:flex-end;padding:40vh 12px 14px!important}html body.jwt-gate::after{background:linear-gradient(0deg,rgba(var(--deep),.9),rgba(var(--deep),.1) 75%)!important}.jwt-gate .card{padding:26px 22px!important}}
+.jwt-skin a.btn{display:inline-flex!important;align-items:center;justify-content:center;padding:9px 15px;text-decoration:none!important;color:var(--ink)}
+.jwt-skin a.btn.primary{color:var(--on-gold)!important}
+.jwt-skin .item{padding:11px 14px!important;margin:8px 0}
+.jwt-skin .warning{padding:11px 14px!important}

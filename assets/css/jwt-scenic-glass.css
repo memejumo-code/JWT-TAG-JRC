@@ -1,3 +1,4 @@
+@import url(jwt-scenes.css);
 /* JWT WORSHIP OS — immersive scenic glass design system
    Atmospheric backgrounds, editorial hierarchy, floating surfaces and accessible motion. */
 :root{
@@ -14,36 +15,11 @@
 html{min-height:100%;background:#102b22;scroll-behavior:smooth}
 body{
  min-height:100vh!important;position:relative;isolation:isolate;overflow-x:hidden;
- color:var(--jwt-ink);background:var(--jwt-scene)!important;background-attachment:fixed!important;
+ color:var(--jwt-ink);
  font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
  transition:background .7s ease,color .35s ease;
 }
-body:before{
- content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
- background-image:linear-gradient(var(--jwt-scene-tint,rgba(40,96,72,.2)),var(--jwt-scene-tint,rgba(40,96,72,.2))),url(../img/sanctuary.jpg);
- background-size:cover;background-position:62% 50%;background-blend-mode:color,normal;
-}
-body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:rgba(var(--jwt-scene-deep,7,26,19),.66)}
-body.theme-blue{--jwt-scene-deep:7,22,38;--jwt-scene-tint:rgba(34,92,140,.6)}
-body.theme-dark{--jwt-scene-deep:12,16,19;--jwt-scene-tint:rgba(70,80,88,.7)}
-body.theme-violet{--jwt-scene-deep:24,16,38;--jwt-scene-tint:rgba(104,70,150,.58)}
-body.theme-sunset{--jwt-scene-deep:36,18,18;--jwt-scene-tint:rgba(190,84,44,.42)}
-body.theme-rose{--jwt-scene-deep:36,20,28;--jwt-scene-tint:rgba(178,92,118,.5)}
-body.theme-golden-hour{--jwt-scene-deep:34,24,14;--jwt-scene-tint:rgba(200,140,50,.42)}
-body.theme-forest-mist{--jwt-scene-deep:24,40,32;--jwt-scene-tint:rgba(130,160,130,.55)}
-body.theme-mono{--jwt-scene-deep:15,15,15;--jwt-scene-tint:#808080}
-body.theme-light{--jwt-scene-deep:250,247,239;--jwt-scene-tint:rgba(150,170,150,.3)}
-body.theme-light:after{background:rgba(250,247,239,.8)}
 /* Themes change the atmosphere, not merely the button colour. */
-body.theme-emerald{--jwt-scene:linear-gradient(130deg,#071d17 0%,#123c32 48%,#315b43 100%)}
-body.theme-blue{--jwt-scene:linear-gradient(130deg,#071a30 0%,#174362 48%,#477c91 100%)}
-body.theme-dark{--jwt-scene:linear-gradient(130deg,#090f13 0%,#1a292f 55%,#344448 100%)}
-body.theme-light{--jwt-scene:linear-gradient(130deg,#d7e1d8 0%,#f3eddf 54%,#cbd9d1 100%);--jwt-ink:#20352d;--jwt-muted:rgba(32,53,45,.7);--jwt-surface:rgba(255,255,255,.52);--jwt-surface-strong:rgba(247,249,244,.84);--jwt-line:rgba(36,61,48,.16);--jwt-gold:#98733b}
-body.theme-mono{--jwt-scene:linear-gradient(130deg,#090b0a 0%,#202522 55%,#3b403c 100%);--jwt-gold:#f2f2ed}
-body.theme-violet{--jwt-scene:linear-gradient(130deg,#17102d 0%,#38245b 52%,#795b91 100%);--jwt-gold:#e5c8ff}
-body.theme-sunset{--jwt-scene:linear-gradient(130deg,#321b24 0%,#75402f 45%,#d18a4c 100%);--jwt-gold:#ffe0a2}
-body.theme-golden-hour{--jwt-scene:linear-gradient(125deg,#2b2026 0%,#76503b 43%,#d5a45e 100%);--jwt-gold:#ffe0a2}
-body.theme-forest-mist{--jwt-scene:linear-gradient(130deg,#102820 0%,#486653 50%,#a2b9b8 100%);--jwt-gold:#e3d9a9}
 header{position:relative;z-index:1}
 header .topbar{align-items:center}
 .brand strong,.brand h1{letter-spacing:.13em}
@@ -77,3 +53,7 @@ header .back{backdrop-filter:blur(14px);background:var(--jwt-surface)!important;
 :focus-visible{outline:2px solid var(--jwt-gold)!important;outline-offset:3px}
 @media(max-width:760px){.hero{padding:clamp(18px,5vw,25px)!important}.tool:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+html body{--jwt-gold:var(--gold);--jwt-ink:var(--ink);--jwt-muted:var(--muted);--jwt-line:var(--line);--jwt-surface:rgba(var(--deep),.62);--jwt-surface-strong:rgba(var(--deep),.7);--panel:.62;--primary:var(--on-gold);font-family:var(--ui)}
+html body h1{font-family:var(--editorial)!important;font-weight:500}html body h2,html body h3{font-family:var(--display)!important}
+html[data-theme=light] body{color-scheme:light}.jwt-brand-watermark,#themeBtn{display:none!important}
