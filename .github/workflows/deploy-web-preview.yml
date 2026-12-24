@@ -35,7 +35,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public
-          find . -maxdepth 1 -type f \\( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.webmanifest' \\) -exec cp {} public/ \\;
+          for file in *.html *.js *.css *.webmanifest; do
+            if [ -f "$file" ]; then cp "$file" public/; fi
+          done
           cp -R assets public/
           cp -R music-director public/
           test -f public/index.html
