@@ -87,7 +87,7 @@ main{view-transition-name:jwt-main}
 @keyframes jwtSprig{0%,100%{rotate:-1.7deg}50%{rotate:1.9deg}}
 @media(max-width:700px){#jwtMistletoe{left:auto;right:9%;width:118px;top:58px}}
 .jwt-gate #jwtMistletoe{left:50%;translate:-50% 0;right:auto;top:0}
-.gate-icon{display:block;width:84px;height:84px;margin:0 0 14px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.34)}
+.gate-icon{display:block;width:132px;height:132px;margin:0 0 14px;border-radius:50%;box-shadow:0 10px 26px rgba(0,0,0,.34)}
 @media(prefers-reduced-motion:reduce){#jwtMistletoe{animation:none}}
 /* the white horse stands in a bright sunrise: on phones, where the words sit over the sky, shade it from the top */
 @media(max-width:700px){html[data-theme=victory] body[data-water]:not(.jwt-gate)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(var(--deep),.12) 8%,rgba(var(--deep),.62) 34%,rgba(var(--deep),.7))}}

@@ -27,5 +27,5 @@ html:is([data-theme=redemption],[data-theme=crown],[data-theme=sword]):not([data
 /* the app icon in the side heading */
 .jwt-app .side .side-brand,.jwt-app .side-brand{position:relative}
 .jwt-app .side .side-brand b{display:flex;align-items:center;gap:12px}
-.jwt-app .side .side-brand b::before{content:"";flex:none;width:44px;height:44px;border-radius:11px;background:url(../icons/app/icon.svg) center/cover;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.jwt-app .side .side-brand b::before{content:"";flex:none;width:44px;height:44px;border-radius:50%;background:url(../icons/app/icon.svg) center/cover;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .folded .side .side-brand b{font-size:0;justify-content:center;gap:0}
