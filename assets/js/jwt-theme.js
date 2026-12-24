@@ -122,7 +122,7 @@
    for(let i=0;i<P.length;i++){const p=P[i];p.l+=dt/p.d;if(p.l>=1){P[i]=born(k);continue}p.y+=p.v*dt;p.x+=Math.sin(now/1700+p.w)*9*dt;const a=Math.sin(p.l*Math.PI)*(.45+.35*Math.sin(now/260+p.w*3)*(k==="ember"?1:.35));x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle="rgba("+C[k]+","+Math.max(0,a)+")";x.shadowBlur=9;x.shadowColor="rgb("+C[k]+")";x.fill()}};requestAnimationFrame(frame);
  }
  const ready=()=>{gallery();apply.done=false;apply();startWater();motes();
-  if(!document.documentElement.classList.contains("screen-mode")){const t=document.createElement("script");t.src=base+"js/jwt-touch.js";document.head.append(t)}
+  if(!document.documentElement.classList.contains("screen-mode")){const t=document.createElement("script");t.src=base+"js/jwt-touch.js";document.head.append(t);const p=document.createElement("script");p.src=base+"js/jwt-phone.js";document.head.append(p);const l=document.createElement("link");l.rel="stylesheet";l.href=base+"css/jwt-phone.css";document.head.append(l)}
   /* older pages change jwt_theme from their own controls */
   document.addEventListener("change",()=>setTimeout(apply));document.addEventListener("click",()=>setTimeout(apply));};
  document.readyState==="loading"?addEventListener("DOMContentLoaded",ready):ready();

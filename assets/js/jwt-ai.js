@@ -2,7 +2,7 @@
    It stays off until AI_ON is true and AI Logic is set up in the JWT Firebase project.
    It is offered to the Music Director and admins only, and it may only do two things:
    arrange a worship song, or answer from the JWT guide. */
-export const AI_ON=false;
+export const AI_ON=true;
 const MODEL="gemini-3.8-flash",SDK="https://www.gstatic.com/firebasejs/13.5.1/";
 let ready=null;
 async function setup(){
