@@ -376,7 +376,7 @@ footer{
 </head>
 
 <body class="theme-emerald jwt-auth-pending">
-
+<div class="jwt-brand-watermark" aria-hidden="true">JWT</div>
 <div id="jwtAccountBar"><span id="jwtAccountLabel">Verifying JWT access…</span><button id="jwtSignOut" type="button">Sign out</button></div>
 <header>
  <div class="topbar">
@@ -851,11 +851,15 @@ footer{
  <label for="studioTheme">Theme</label>
 
  <select id="studioTheme">
-  <option value="emerald">JWT Emerald Glass</option>
-  <option value="blue">Contemporary Blue</option>
-  <option value="dark">Midnight Dark</option>
-  <option value="light">Classic Light</option>
-  <option value="mono">JWT Monochrome</option>
+  <option value="emerald">Emerald Glass · Forest luxury</option>
+  <option value="forest-mist">Forest Mist · Green fog & blue haze</option>
+  <option value="golden-hour">Golden Hour · Evening sunrays</option>
+  <option value="blue">Ocean Blue · Cool coastal light</option>
+  <option value="violet">Royal Violet · Creative atmosphere</option>
+  <option value="sunset">Sunset Ember · Warm horizon</option>
+  <option value="dark">Midnight Dark · Low-glare studio</option>
+  <option value="light">Classic Light · Soft ivory</option>
+  <option value="mono">Mono Studio · Minimal contrast</option>
  </select>
  <div class="actions" style="margin:10px 0">
   <button type="button" class="action" id="themeSelectList">Dropdown selector</button>
@@ -985,7 +989,8 @@ function applyTheme(value,save=true){
 
  const safe=themes.includes(value)?value:"emerald";
 
- document.body.className="theme-"+safe;
+ document.body.classList.remove(...themes.map(theme=>"theme-"+theme));
+ document.body.classList.add("theme-"+safe);
 
  $("studioTheme").value=safe;
 
