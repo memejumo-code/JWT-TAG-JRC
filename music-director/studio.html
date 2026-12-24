@@ -967,14 +967,18 @@ document.querySelectorAll(".nav button").forEach(b=>{
 
 /* GLOBAL THEMES */
 
-const themes=["emerald","blue","dark","light","mono"];
+const themes=["emerald","blue","dark","light","mono","violet","sunset","golden-hour","forest-mist"];
 
 const themeColors={
  emerald:"#123C32",
  blue:"#102C4C",
  dark:"#101820",
  light:"#F5F0E5",
- mono:"#111111"
+ mono:"#111111",
+ violet:"#38245b",
+ sunset:"#75402f",
+ "golden-hour":"#76503b",
+ "forest-mist":"#486653"
 };
 
 function applyTheme(value,save=true){
@@ -1034,7 +1038,11 @@ const jwtThemeOptions=[
  {id:"blue",title:"Contemporary Blue",meta:"Calm and modern",description:"Deep blue with cool aqua highlights."},
  {id:"dark",title:"Midnight Dark",meta:"Low-glare dark palette",description:"Charcoal and slate with gold accents."},
  {id:"light",title:"Classic Light",meta:"Bright and readable",description:"Warm ivory with restrained bronze accents."},
- {id:"mono",title:"JWT Monochrome",meta:"Minimal black and white",description:"High-contrast monochrome styling."}
+ {id:"mono",title:"JWT Monochrome",meta:"Minimal black and white",description:"High-contrast monochrome styling."},
+ {id:"violet",title:"Violet Atmosphere",meta:"Elegant purple glass",description:"A rich violet landscape with soft ambient light."},
+ {id:"sunset",title:"Evening Sunrays",meta:"Warm sunset atmosphere",description:"Golden evening light with visible atmospheric sunrays."},
+ {id:"golden-hour",title:"Golden Hour",meta:"Amber sunlight",description:"Warm amber light, sunset glow and luminous glass."},
+ {id:"forest-mist",title:"Forest Mist",meta:"Quiet nature palette",description:"Layered forest greens with a soft misty atmosphere."}
 ];
 let selectedJWTTheme=localStorage.getItem("jwt_theme")||"emerald";
 let jwtThemeFlow=null;
