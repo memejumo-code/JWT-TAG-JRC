@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v19';
+const CACHE = 'jwt-app-shell-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -110,7 +110,7 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: 'no-cache' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -164,7 +164,8 @@ self.addEventListener('fetch', event => {
 
   // Serve the saved copy at once, then refresh it in the background so new
   // designs reach every device on the next visit instead of being frozen.
-  const refresh = fetch(request).then(async response => {
+  // 'no-cache' asks the site whether the file changed, so an old browser copy is never saved again.
+  const refresh = (isAppAsset ? fetch(request, { cache: 'no-cache' }) : fetch(request)).then(async response => {
     if (response && response.ok) {
       const cache = await caches.open(CACHE);
       await cache.put(request, response.clone());
