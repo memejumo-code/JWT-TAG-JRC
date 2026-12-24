@@ -13,7 +13,7 @@ try{
  const saved=localStorage.getItem("jwt_theme")||localStorage.getItem("jwt_visual_theme")||"emerald";
  const aliases={ocean:"blue",rose:"violet",golden:"golden-hour",goldenhour:"golden-hour",forest:"forest-mist"};
  const theme=aliases[saved]||saved;
- const allowed=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"];
+ const allowed=(window.JWTThemes||[{id:"emerald"}]).map(t=>t.id);
  document.addEventListener("DOMContentLoaded",()=>{
   document.body.classList.remove(...allowed.map(x=>"theme-"+x));
   document.body.classList.add("theme-"+(allowed.includes(theme)?theme:"emerald"));

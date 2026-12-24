@@ -27,8 +27,8 @@ import{doc,getDoc,collection,query,where,onSnapshot}from"https://www.gstatic.com
 const $=id=>document.getElementById(id);
 const labels={vocalist:"Singer / Vocalist",keyboardist:"Keyboardist",lead_guitarist:"Lead Guitarist",rhythm_guitarist:"Rhythm Guitarist",bassist:"Bassist",drummer:"Drummer",teacher:"Music Teacher",sound_engineer:"Sound Engineer",media:"Media Team",projector_operator:"Projector Operator",worship_leader:"Worship Leader",choir_coordinator:"Choir Coordinator"};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],v=localStorage.getItem("jwt_theme")||"emerald",t=ts.includes(v)?v:"emerald";document.body.classList.remove(...ts.map(x=>"theme-"+x));document.body.classList.add("theme-"+t);$("themeBtn").textContent="Theme · "+t.replaceAll("-"," ");}
-theme();$("themeBtn").onclick=()=>{const ts=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"],v=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(v)+1)%ts.length]);theme();};
+function theme(){const ts=(window.JWTThemes||[{id:"emerald"}]).map(t=>t.id),v=localStorage.getItem("jwt_theme")||"emerald",t=ts.includes(v)?v:"emerald";document.body.classList.remove(...ts.map(x=>"theme-"+x));document.body.classList.add("theme-"+t);$("themeBtn").textContent="Theme · "+t.replaceAll("-"," ");}
+theme();$("themeBtn").onclick=()=>{const ts=(window.JWTThemes||[{id:"emerald"}]).map(t=>t.id),v=localStorage.getItem("jwt_theme")||"emerald";localStorage.setItem("jwt_theme",ts[(ts.indexOf(v)+1)%ts.length]);theme();};
 $("signOut").onclick=()=>signOut(auth).then(()=>location.replace("../login.html"));
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("../login.html");return;}

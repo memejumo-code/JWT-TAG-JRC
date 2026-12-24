@@ -546,7 +546,7 @@ document.querySelectorAll(".nav button").forEach(b=>{
 
 /* one list of themes for the whole app: assets/js/jwt-theme.js */
 const themes=JWTThemes.map(t=>t.id);
-$("studioTheme").innerHTML=[["Faith",true],["Nature",false]].map(([name,faith])=>'<optgroup label="'+name+'">'+JWTThemes.filter(t=>t.faith===faith).map(t=>'<option value="'+t.id+'">'+t.title+'</option>').join("")+'</optgroup>').join("");
+$("studioTheme").innerHTML=JWTThemeGroups.map(g=>'<optgroup label="'+g.title+'">'+JWTThemes.filter(t=>t.cat===g.id).map(t=>'<option value="'+t.id+'">'+t.title+'</option>').join("")+'</optgroup>').join("");
 
 function applyTheme(value,save=true){
 
@@ -599,7 +599,7 @@ function applyTextSize(value,save=true){
 }
 
 /* SHARED JWT THEME COVER FLOW */
-const jwtThemeOptions=[...JWTThemes.filter(t=>t.faith),...JWTThemes.filter(t=>!t.faith)].map(t=>({...t,description:t.meta}));
+const jwtThemeOptions=JWTThemeGroups.flatMap(g=>JWTThemes.filter(t=>t.cat===g.id)).map(t=>({...t,description:t.meta}));
 let selectedJWTTheme=localStorage.getItem("jwt_theme")||"emerald";
 let jwtThemeFlow=null;
 function setThemeSelectorMode(mode){

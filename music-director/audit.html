@@ -25,7 +25,7 @@ a,button,select,input{font:inherit;border-radius:10px;border:1px solid var(--lin
 import {auth,db} from "../firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {collection,doc,getDoc,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const themeNames=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light","redemption","holiness","spirit","fire","crown","sword","victory","christmas"];
+const themeNames=(window.JWTThemes||[{id:"emerald"}]).map(t=>t.id);
 function applyTheme(value){const safe=themeNames.includes(value)?value:"mono";document.body.classList.add("theme-"+safe);const colors={emerald:"#123c32",blue:"#102c4c",dark:"#101820",light:"#f5f0e5",mono:"#111111"};document.querySelector('meta[name="theme-color"]').content=colors[safe];}
 applyTheme(localStorage.getItem("jwt_theme")||"mono");
 window.addEventListener("storage",e=>{if(e.key==="jwt_theme")applyTheme(e.newValue||"mono");});
