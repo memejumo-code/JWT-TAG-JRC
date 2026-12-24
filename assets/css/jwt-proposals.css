@@ -1,0 +1,14 @@
+/* Song proposals */
+.help .tally:empty{display:none}.help .tally{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:99px;background:var(--gold);color:#17241e;font-size:13px;font-weight:700;text-align:center}
+.help .say{margin:0 0 16px;padding:14px 18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.pair>div{min-width:0}@media(max-width:680px){.pair{grid-template-columns:1fr}}
+#form label,#addForm label{margin:14px 0 6px}.pick{margin:4px 0 6px!important}.pick [aria-pressed=true]{border-color:var(--gold)!important;box-shadow:inset 0 0 0 1px var(--gold)}
+#form textarea{resize:vertical}
+.song-card h2{margin:0 0 2px}.song-card .by{margin:0 0 10px;font-size:14px}.song-card .why{margin:0 0 10px;line-height:1.55;overflow-wrap:anywhere}.song-card details{margin:0 0 10px}.song-card summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}.song-card pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:0;max-height:340px;overflow:auto;overflow-wrap:anywhere}
+.state{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:0 0 10px}.state::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}.state.added::before{background:#5fcf95}.state.approved::before{background:#7cc4ff}.state.declined::before{background:#b9b9b9}
+.song-card label{margin-top:4px}
+.people label{display:flex;gap:12px;align-items:center;min-height:46px;margin:0;font-weight:500;border-bottom:1px solid var(--line)}.help .people input{width:20px;height:20px;padding:0;flex:none;accent-color:var(--gold)}.people small{margin-left:auto;color:var(--muted)}
+.help dialog{width:min(520px,calc(100vw - 28px));border:1px solid var(--line);border-radius:18px;padding:22px;background:rgb(var(--deep));color:inherit}.help dialog::backdrop{background:#000a}.help dialog h2{margin:0 0 6px;font-size:22px}.help dialog label{display:block;font-weight:600;font-size:14px}
+html body.help .help-bar [hidden],html body.help #tabs [hidden]{display:none!important}
+.song-card summary{gap:10px;list-style:none}.song-card summary::-webkit-details-marker{display:none}.song-card summary::after{content:"";width:8px;height:8px;margin-bottom:4px;border:solid var(--gold);border-width:0 2px 2px 0;rotate:45deg}.song-card details[open] summary::after{rotate:225deg;margin-bottom:-4px}
+.help [aria-pressed=true]>.tally{background:#17241e;color:var(--gold)}
