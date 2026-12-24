@@ -30,6 +30,10 @@
     <div><strong>Membership approvals <span class="count" id="mdPendingMemberCount">0</span></strong><p class="muted" id="mdPendingMemberText">Checking for pending applications…</p></div>
     <div class="md-member-alert-actions"><button type="button" id="mdEnableBrowserNotifications">Enable browser alerts</button><a href="members.html">Review applications →</a></div>
   </section>
+  <section class="md-member-alert" id="mdSongProposals" hidden aria-live="polite">
+    <div><strong>Song proposals <span class="count" id="mdProposalCount">0</span></strong><p class="muted" id="mdProposalText">Checking for proposed songs…</p></div>
+    <div class="md-member-alert-actions"><a href="../song-proposals.html">Open song proposals →</a></div>
+  </section>
   <section class="md-member-alert" id="mdPracticeNotifications" hidden aria-live="polite">
     <div><strong>Practice activity <span class="count" id="mdPracticeUnread">0</span></strong><p class="muted" id="mdPracticeSummary">Loading practice notifications…</p></div>
     <div class="md-member-alert-actions"><a href="development-monitor.html">Open development monitor →</a></div>
@@ -1544,6 +1548,21 @@ let currentUser = null;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let currentRole = "";
 
+function startSongProposalNotice() {
+  const box = document.getElementById("mdSongProposals");
+  box.hidden = false;
+  onSnapshot(query(collection(db, "songProposals"), where("status", "in", ["pending", "approved"])), snapshot => {
+    const count = status => snapshot.docs.filter(item => item.data().status === status).length;
+    const waiting = count("pending"), ready = count("approved");
+    document.getElementById("mdProposalCount").textContent = String(waiting);
+    document.getElementById("mdProposalText").textContent = (waiting
+      ? waiting + (waiting === 1 ? " song is" : " songs are") + " waiting for your approval."
+      : "No songs are waiting for approval.") + (ready ? " " + ready + " approved and ready to add to a service." : "");
+  }, error => {
+    document.getElementById("mdProposalText").textContent = "Unable to load song proposals: " + error.message;
+  });
+}
+
 let pendingMemberIds = null;
 let memberToastTimer = null;
 function startPendingMemberNotifications() {
@@ -1738,7 +1757,7 @@ onAuthStateChanged(auth, async user => {
     }
     await refreshSongEditDelegation();
     document.body.classList.remove("jwt-auth-pending");
-    if (role === "music_director" || role === "admin") startPendingMemberNotifications();
+    if (role === "music_director" || role === "admin") { startPendingMemberNotifications(); startSongProposalNotice(); }
     if (role === "music_director" || role === "admin" || role === "super_admin") startPracticeNotifications(user.uid);
   } catch (error) {
     console.error("JWT Studio access verification failed:", error);
