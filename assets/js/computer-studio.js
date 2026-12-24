@@ -46,7 +46,31 @@ $("songSearch").addEventListener("input",renderCovers);$("refreshLibrary").addEv
 function autoSlides(song){const raw=String(song.lyrics||song.content||song.text||"").replace(/\r/g,"").split("\n");const chunks=[];let block=[];for(const line of raw){if(!line.trim()){if(block.length)chunks.push(block),block=[];continue}block.push(line.trim());if(block.length>=4){chunks.push(block);block=[]}}if(block.length)chunks.push(block);return (chunks.length?chunks:[[song.title]]).map((lines,i)=>({id:crypto.randomUUID(),title:song.title+(chunks.length>1?" · "+(i+1):""),lines:lines.join("\n"),align:"center",style:"emerald",auto:true,sourceSongId:song._id}))}
 function addSong(song){programme.push({id:crypto.randomUUID(),type:"song",title:song.title,songId:song._id,song});slides.push(...autoSlides(song));renderProgramme();write()}
 $("addSong").addEventListener("click",()=>{if(selectedSong){addSong(selectedSong);$("programmeStatus").textContent=selectedSong.title+" added with auto-generated slides."}});
-function renderProgramme(){const root=$("programmeList");root.replaceChildren();programme.forEach((item,i)=>{const row=document.createElement("div");row.className="programme-item";const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=(i+1)+". "+item.title;small.textContent=item.type==="song"?"Song · "+(item.song?.key?"Key "+item.song.key:"Key not set"):item.type;info.append(strong,small);const remove=document.createElement("button");remove.textContent="Remove";remove.addEventListener("click",()=>{programme.splice(i,1);slides=slides.filter(s=>s.sourceSongId!==item.songId);renderProgramme();renderSlideList();write()});row.append(info,remove);root.append(row)})}
+function renderProgramme(){
+ const root=$("programmeList");root.replaceChildren();
+ if(!programme.length){const empty=document.createElement("div");empty.className="programme-empty";empty.innerHTML="<strong>Your service sequence is waiting.</strong><span>Add songs from the worship library, then arrange the order here.</span>";root.append(empty);return}
+ programme.forEach((item,i)=>{
+  const row=document.createElement("article");row.className="programme-item programme-track";row.draggable=true;row.dataset.index=String(i);
+  const handle=document.createElement("span");handle.className="programme-grip";handle.textContent="⠿";handle.title="Drag to reorder";handle.setAttribute("aria-hidden","true");
+  const number=document.createElement("span");number.className="programme-number";number.textContent=String(i+1).padStart(2,"0");
+  const info=document.createElement("div");info.className="programme-track-info";
+  const strong=document.createElement("strong"),small=document.createElement("small");
+  strong.textContent=item.title||"Untitled segment";small.textContent=item.type==="song"?"Worship song · "+(item.song?.key?"Key "+item.song.key:"Key not set"):String(item.type||"Service segment");
+  info.append(strong,small);
+  const controls=document.createElement("div");controls.className="programme-track-controls";
+  const up=document.createElement("button");up.type="button";up.textContent="↑";up.title="Move earlier";up.disabled=i===0;up.addEventListener("click",()=>moveProgrammeItem(i,i-1));
+  const down=document.createElement("button");down.type="button";down.textContent="↓";down.title="Move later";down.disabled=i===programme.length-1;down.addEventListener("click",()=>moveProgrammeItem(i,i+1));
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.addEventListener("click",()=>{programme.splice(i,1);slides=slides.filter(s=>s.sourceSongId!==item.songId);if(selectedSlide>=slides.length)selectedSlide=Math.max(0,slides.length-1);renderProgramme();renderSlideList();renderPreview();write()});
+  controls.append(up,down,remove);row.append(handle,number,info,controls);
+  row.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",String(i));e.dataTransfer.effectAllowed="move";row.classList.add("dragging")});
+  row.addEventListener("dragend",()=>row.classList.remove("dragging"));
+  row.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move";row.classList.add("drop-target")});
+  row.addEventListener("dragleave",()=>row.classList.remove("drop-target"));
+  row.addEventListener("drop",e=>{e.preventDefault();row.classList.remove("drop-target");const from=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(from)&&from!==i)moveProgrammeItem(from,i)});
+  root.append(row);
+ });
+}
+function moveProgrammeItem(from,to){if(from<0||to<0||from>=programme.length||to>=programme.length||from===to)return;const [item]=programme.splice(from,1);programme.splice(to,0,item);renderProgramme();write()}
 function renderSlideList(){const root=$("slideList");root.replaceChildren();slides.forEach((s,i)=>{const b=document.createElement("button");b.className="slide-item"+(i===selectedSlide?" selected":"");b.textContent=String(i+1).padStart(2,"0")+" · "+(s.title||"Untitled slide");b.addEventListener("click",()=>selectSlide(i));root.append(b)});if(!slides.length)root.textContent="Add a song or create a blank slide to begin."}
 function selectSlide(i){selectedSlide=i;const s=slides[i];if(!s)return;$("slideHeading").value=s.title||"";$("slideText").value=s.lines||"";$("slideAlign").value=s.align||"center";$("slideStyle").value=s.style||"emerald";renderSlideList();renderPreview()}
 $("applySlide").addEventListener("click",()=>{const s=slides[selectedSlide];if(!s)return;s.title=$("slideHeading").value;s.lines=$("slideText").value;s.align=$("slideAlign").value;s.style=$("slideStyle").value;s.auto=false;renderSlideList();renderPreview();write()});
