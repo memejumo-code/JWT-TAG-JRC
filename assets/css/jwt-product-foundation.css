@@ -1,0 +1,33 @@
+/* JWT WORSHIP OS — shared product foundation v1
+   Semantic tokens and consistent component geometry. Keep module layouts functional. */
+:root{
+ --jwt-color-forest-950:#0b2119;--jwt-color-forest-900:#102b20;--jwt-color-emerald-700:#1f5942;
+ --jwt-color-sage-300:#c7d9b0;--jwt-color-ivory:#f4f1e8;--jwt-color-gold:#d8b978;--jwt-color-mist:#a9c4c8;
+ --jwt-success:#4f9a70;--jwt-warning:#d5a34d;--jwt-danger:#c45c55;--jwt-info:#6ea7c2;
+ --jwt-space-1:4px;--jwt-space-2:8px;--jwt-space-3:12px;--jwt-space-4:16px;--jwt-space-5:20px;--jwt-space-6:24px;--jwt-space-8:32px;--jwt-space-10:40px;
+ --jwt-radius-sm:10px;--jwt-radius-md:16px;--jwt-radius-lg:24px;--jwt-radius-xl:30px;
+ --jwt-ease:cubic-bezier(.2,.7,.2,1);
+ --jwt-shadow-soft:0 12px 32px rgba(4,18,12,.14),inset 0 1px rgba(255,255,255,.13);
+ --jwt-shadow-float:0 24px 64px rgba(4,18,12,.24),inset 0 1px rgba(255,255,255,.17);
+ --jwt-focus:0 0 0 3px rgba(169,196,200,.42);
+}
+body.theme-emerald{--jwt-accent:#d8b978;--jwt-accent-contrast:#172c21;--jwt-scene-a:#0b2119;--jwt-scene-b:#1f5942;--jwt-scene-c:#78917a}
+body.theme-blue{--jwt-accent:#a9cbd0;--jwt-accent-contrast:#102b3a;--jwt-scene-a:#0b1d30;--jwt-scene-b:#1c4b68;--jwt-scene-c:#7396a0}
+body.theme-violet{--jwt-accent:#d8c0ed;--jwt-accent-contrast:#2b1b39;--jwt-scene-a:#171126;--jwt-scene-b:#49345e;--jwt-scene-c:#9583a5}
+body.theme-sunset{--jwt-accent:#f0c58b;--jwt-accent-contrast:#40251d;--jwt-scene-a:#2a1920;--jwt-scene-b:#814b38;--jwt-scene-c:#c78d61}
+body.theme-rose{--jwt-accent:#e8bdc6;--jwt-accent-contrast:#3b252c;--jwt-scene-a:#2b1c27;--jwt-scene-b:#704b5b;--jwt-scene-c:#b68b91}
+body.theme-mono{--jwt-accent:#f0eee7;--jwt-accent-contrast:#171917;--jwt-scene-a:#101311;--jwt-scene-b:#343a36;--jwt-scene-c:#7b817c}
+body.theme-golden-hour{--jwt-accent:#f2d39b;--jwt-accent-contrast:#39291d;--jwt-scene-a:#2b2026;--jwt-scene-b:#76503b;--jwt-scene-c:#d5a45e}
+body.theme-forest-mist{--jwt-accent:#e3d9a9;--jwt-accent-contrast:#20382b;--jwt-scene-a:#102820;--jwt-scene-b:#486653;--jwt-scene-c:#a2b9b8}
+body.theme-light{--jwt-accent:#98733b;--jwt-accent-contrast:#fff;--jwt-scene-a:#d7e1d8;--jwt-scene-b:#f3eddf;--jwt-scene-c:#cbd9d1}
+:where(button,a,[role=button],input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(button,a,[role=button]){touch-action:manipulation}
+:where(button,input,select,textarea,a,[tabindex]):focus-visible{outline:2px solid var(--jwt-accent,var(--jwt-color-gold))!important;outline-offset:3px;box-shadow:var(--jwt-focus)}
+:where(button,input,select,textarea){min-height:42px}
+:where(.panel,.section,.card,.tile,.stat,.team,.tool){transition:border-color .24s var(--jwt-ease),box-shadow .24s var(--jwt-ease),background-color .24s var(--jwt-ease)}
+:where(.panel,.section,.card,.tile,.stat,.team,.tool){border-radius:var(--jwt-radius-md)}
+:where(button,.action,.btn){transition:transform .16s var(--jwt-ease),filter .16s var(--jwt-ease),box-shadow .16s var(--jwt-ease)}
+:where(button,.action,.btn):active{transform:translateY(1px) scale(.99)}
+:where(button:disabled,[aria-disabled=true]){cursor:not-allowed;filter:saturate(.55)}
+@media(max-width:600px){:where(button,input,select,textarea){font-size:16px}:where(.panel,.section){scroll-margin-top:16px}}
+@media(prefers-reduced-motion:reduce){:where(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
