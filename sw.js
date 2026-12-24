@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v20';
+const CACHE = 'jwt-app-shell-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -107,6 +107,9 @@ const ASSETS = [
   './assets/icons/app/apple-touch-icon.png'
 ];
 
+// Read only the newest store. A leftover older one must never answer for it.
+const saved = async (...args) => (await caches.open(CACHE)).match(...args);
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
@@ -149,7 +152,7 @@ self.addEventListener('fetch', event => {
         }
         return response;
       }).catch(async () => {
-        const exact = await caches.match(request);
+        const exact = await saved(request);
         if (exact) return exact;
         const byPath = await cachedAppPage(request.url);
         if (byPath) return byPath;
@@ -173,5 +176,5 @@ self.addEventListener('fetch', event => {
     return response;
   });
   event.waitUntil(refresh.catch(() => {}));
-  event.respondWith(caches.match(request).then(cached => cached || refresh).catch(() => Response.error()));
+  event.respondWith(saved(request).then(cached => cached || refresh).catch(() => Response.error()));
 });
