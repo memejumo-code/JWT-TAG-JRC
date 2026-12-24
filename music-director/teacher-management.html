@@ -7,8 +7,8 @@
 :root{--bg:#123C32;--bg2:#205848;--gold:#D4AF62;--text:#F5F0E5;--muted:rgba(255,255,255,.72);--glass:rgba(255,255,255,.10);--line:rgba(255,255,255,.18)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px 40px;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--text);font:15px Inter,Roboto,Arial,sans-serif}.wrap{max-width:1050px;margin:auto}.top,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{color:var(--gold);font-weight:800;letter-spacing:2px}.muted{color:var(--muted);font-size:13px}h1,h2,h3{color:var(--gold)}.panel,.teacher{padding:17px;margin:14px 0;border:1px solid var(--line);border-radius:17px;background:var(--glass)}button,a.btn{padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--glass);color:var(--text);font:inherit;text-decoration:none;cursor:pointer}.primary{background:var(--gold);color:#18362d;border:0;font-weight:700}.danger{border-color:#d88c8c;color:#ffdada}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0002;color:var(--text);font:inherit}label{display:block;margin:12px 0 6px;color:var(--muted);font-size:13px}.teacher{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.teacher h3{margin:0 0 5px}.status{padding:11px;border-radius:9px;background:#0002;color:var(--muted);white-space:pre-wrap}.history{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.hidden{display:none!important}.jwt-auth-pending{visibility:hidden}@media(max-width:600px){.teacher{grid-template-columns:1fr}}
 </style>
-</head>
-<body class="jwt-auth-pending">
+<link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-theme.js"></script></head>
+<body class="jwt-auth-pending jwt-skin" data-atmosphere-button>
 <main class="wrap">
 <div class="top"><div><div class="brand">JWT · TEACHER MANAGEMENT</div><div class="muted">MUSIC DIRECTOR APPOINTMENT DESK</div></div><div class="actions"><a class="btn" href="studio.html">← Music Director Studio</a><button id="signOut">Sign out</button></div></div>
 <h1>Teacher appointments</h1>

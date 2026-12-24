@@ -15,7 +15,7 @@ a,button,select,input{font:inherit;border-radius:10px;border:1px solid var(--lin
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}#records{display:grid;gap:10px}.record{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
 .record strong{color:var(--gold)}.meta{font-size:12px;color:var(--muted);margin-top:5px}.empty{padding:20px;text-align:center;color:var(--muted)}button{cursor:pointer}button.primary{background:var(--gold);color:var(--primary);font-weight:bold}
 @media(max-width:600px){.controls{grid-template-columns:1fr}main{padding:15px}}
-</style></head><body class="theme-mono"><main>
+</style><link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-theme.js"></script></head><body class="theme-mono jwt-skin" data-atmosphere-button><main>
 <div class="top"><div><h1>Audit & Activity</h1><div class="muted">JWT · Jerusalem Worship Team</div></div><a href="studio.html">← Back to Studio</a></div>
 <p>Immutable activity records for official song-library operations. This page is read-only.</p>
 <div class="controls"><label>Filter activity<select id="filter"><option value="all">All permitted activity</option><option value="song">Song changes</option><option value="locks">Library locks</option></select></label><label>Search records<input id="search" type="search" placeholder="Action, song ID or account UID"></label></div>
@@ -25,7 +25,7 @@ a,button,select,input{font:inherit;border-radius:10px;border:1px solid var(--lin
 import {auth,db} from "../firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {collection,doc,getDoc,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const themeNames=["emerald","blue","dark","light","mono"];
+const themeNames=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"];
 function applyTheme(value){const safe=themeNames.includes(value)?value:"mono";document.body.className="theme-"+safe;const colors={emerald:"#123c32",blue:"#102c4c",dark:"#101820",light:"#f5f0e5",mono:"#111111"};document.querySelector('meta[name="theme-color"]').content=colors[safe];}
 applyTheme(localStorage.getItem("jwt_theme")||"mono");
 window.addEventListener("storage",e=>{if(e.key==="jwt_theme")applyTheme(e.newValue||"mono");});

@@ -13,7 +13,7 @@ try{
  const saved=localStorage.getItem("jwt_theme")||localStorage.getItem("jwt_visual_theme")||"emerald";
  const aliases={ocean:"blue",rose:"violet",golden:"golden-hour",goldenhour:"golden-hour",forest:"forest-mist"};
  const theme=aliases[saved]||saved;
- const allowed=["emerald","blue","dark","light","mono","violet","sunset","golden-hour","forest-mist"];
+ const allowed=["emerald","forest-mist","golden-hour","mono","sunset","blue","violet","rose","dark","light"];
  document.addEventListener("DOMContentLoaded",()=>{
   document.body.classList.remove(...allowed.map(x=>"theme-"+x));
   document.body.classList.add("theme-"+(allowed.includes(theme)?theme:"emerald"));
@@ -22,8 +22,8 @@ try{
 }catch{}
 </script>
 <script type="module" src="../assets/js/computer-studio.js"></script>
-<link rel="stylesheet" href="../assets/css/jwt-product-foundation.css"></head>
-<body class="jwt-auth-pending theme-emerald">
+<link rel="stylesheet" href="../assets/css/jwt-product-foundation.css"><script src="../assets/js/jwt-theme.js"></script></head>
+<body data-atmosphere-button class="jwt-auth-pending theme-emerald">
 <div class="jwt-brand-watermark" aria-hidden="true">JWT</div>
 <header class="topbar"><a class="brand" href="studio.html"><span>JWT</span><small>JWT WORSHIP OS · COMPUTER STUDIO</small></a><div class="account"><span id="connectionState" class="pill" role="status">Checking connection…</span><span id="accountName">Verifying member access…</span><button id="signOut" type="button">Sign out</button></div></header>
 <main>

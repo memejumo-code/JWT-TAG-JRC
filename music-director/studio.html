@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#123C32">
 <title>JWT | Musician's Studio</title>
 
-<link rel="preload" as="image" href="../assets/img/sanctuary.jpg">
+<script src="../assets/js/jwt-theme.js"></script>
 <link rel="stylesheet" href="../assets/css/jwt-cover-flow.css"><link rel="stylesheet" href="../assets/css/jwt-sanctuary.css">
 <script src="../assets/js/jwt-cover-flow.js"></script>
 </head>
 
-<body class="jwt-app studio theme-emerald jwt-auth-pending">
+<body class="jwt-app studio theme-emerald jwt-auth-pending" data-water>
 <div class="topbar"><span class="who" id="jwtAccountLabel">Verifying JWT access…</span><a class="icon-btn" href="../index.html" aria-label="JWT home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg><span class="word">JWT home</span></a>
-<select class="theme-pick" aria-label="Theme"></select>
+<button class="icon-btn" type="button" data-atmosphere aria-label="Choose theme"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#palette"/></svg><span class="word">Theme</span></button>
 <button class="icon-btn" id="jwtBell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="jwtBellPanel" hidden><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bell"/></svg><span class="bell-count" hidden></span></button>
 <button class="icon-btn" id="jwtSignOut" type="button" aria-label="Sign out"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#signout"/></svg><span class="word">Sign out</span></button>
 <div class="bell-panel" id="jwtBellPanel" hidden><h3>Notifications</h3><div class="muted" data-list>Loading notifications…</div></div></div>
@@ -545,7 +545,6 @@ function applyTheme(value,save=true){
  document.body.classList.add("theme-"+safe);
 
  $("studioTheme").value=safe;
- document.querySelectorAll("select.theme-pick").forEach(s=>s.value=safe);
 
  document.querySelector('meta[name="theme-color"]').content=
   themeColors[safe];
@@ -1470,7 +1469,6 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 </script>
 
 
-<script src="../assets/js/jwt-theme.js"></script>
 <script type="module">
 import { mountBell } from "../assets/js/jwt-bell.js";
 import { auth, db } from "../firebase-config.js";
