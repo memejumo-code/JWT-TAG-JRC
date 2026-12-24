@@ -1,0 +1,378 @@
+package org.tagjrc.jwtworship;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.Presentation;
+import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.hardware.display.DisplayManager;
+import android.media.AudioManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.Message;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.speech.tts.TextToSpeech;
+import android.util.Base64;
+import android.view.Display;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * JWT Worship for Android. Every page of the app is packed inside the APK and served under the
+ * team's own web address, so it opens without internet and Firebase sees the same site as the browser.
+ */
+public class MainActivity extends Activity {
+  static final String HOST = "memejumo-code.github.io", ROOT = "/JWT-TAG-JRC/", HOME = "https://" + HOST + ROOT + "index.html";
+  static final String SDK_HOST = "www.gstatic.com", SDK_ROOT = "/firebasejs/10.14.1/";
+  static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3;
+
+  FrameLayout root;
+  WebView web;
+  final List<Extra> extras = new ArrayList<Extra>();
+  View custom;
+  WebChromeClient.CustomViewCallback customDone;
+  ValueCallback<Uri[]> picking;
+  PermissionRequest mic;
+  String[] waitingFile;
+  TextToSpeech tts;
+  boolean ttsReady;
+  long lastBack;
+
+  /** A projector or stage window opened by the app. */
+  static class Extra { WebView view; Presentation show; }
+
+  @Override protected void onCreate(Bundle state) {
+    super.onCreate(state);
+    setVolumeControlStream(AudioManager.STREAM_MUSIC);
+    root = new FrameLayout(this);
+    root.setBackgroundColor(Color.parseColor("#041D17"));
+    setContentView(root);
+    web = make(this);
+    root.addView(web, full());
+    if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+    tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+      @Override public void onInit(int s) { ttsReady = s == TextToSpeech.SUCCESS; }
+    });
+  }
+
+  static FrameLayout.LayoutParams full() { return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); }
+
+  WebView make(Context c) {
+    WebView v = new WebView(c);
+    v.setBackgroundColor(Color.parseColor("#041D17"));
+    v.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    WebSettings s = v.getSettings();
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setDatabaseEnabled(true);
+    s.setMediaPlaybackRequiresUserGesture(false);
+    s.setSupportMultipleWindows(true);
+    s.setJavaScriptCanOpenWindowsAutomatically(true);
+    s.setAllowFileAccess(false);
+    s.setAllowContentAccess(false);
+    s.setGeolocationEnabled(false);
+    s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+    s.setUseWideViewPort(true);
+    s.setLoadWithOverviewMode(true);
+    s.setTextZoom(100);
+    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.4");
+    CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); /* App Check runs in a Google frame */
+    v.addJavascriptInterface(new Bridge(), "JWTAndroid");
+    v.setWebViewClient(new Pages());
+    v.setWebChromeClient(new Chrome());
+    return v;
+  }
+
+  static boolean ours(Uri u) { return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith(ROOT); }
+
+  void outside(Uri u) {
+    try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); }
+    catch (ActivityNotFoundException e) { toast("No app on this phone can open that link."); }
+  }
+
+  void toast(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
+
+  /* ---------- pages packed in the APK ---------- */
+  static final Map<String, String> TYPES = new HashMap<String, String>();
+  static {
+    String[] t = {"html", "text/html", "js", "text/javascript", "mjs", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "svg", "image/svg+xml", "png", "image/png", "webp", "image/webp", "jpg", "image/jpeg", "woff2", "font/woff2", "woff", "font/woff", "txt", "text/plain", "wasm", "application/wasm"};
+    for (int i = 0; i < t.length; i += 2) TYPES.put(t[i], t[i + 1]);
+  }
+
+  WebResourceResponse packed(Uri u) {
+    if (u == null || !"https".equals(u.getScheme()) || u.getPath() == null) return null;
+    String path = u.getPath(), file;
+    if (HOST.equals(u.getHost()) && path.startsWith(ROOT)) file = "www/" + path.substring(ROOT.length());
+    else if (SDK_HOST.equals(u.getHost()) && path.startsWith(SDK_ROOT)) file = "sdk/" + path.substring(SDK_ROOT.length());
+    else return null;
+    if (file.endsWith("/")) file += "index.html";
+    String ext = file.substring(file.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT), type = TYPES.get(ext);
+    if (type == null) type = "application/octet-stream";
+    boolean text = type.startsWith("text/") || type.contains("json") || type.contains("svg");
+    Map<String, String> h = new HashMap<String, String>();
+    h.put("Access-Control-Allow-Origin", "*");
+    h.put("Cache-Control", "no-cache");
+    try {
+      return new WebResourceResponse(type, text ? "utf-8" : null, 200, "OK", h, getAssets().open(file));
+    } catch (IOException e) {
+      return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new ByteArrayInputStream(new byte[0]));
+    }
+  }
+
+  class Pages extends WebViewClient {
+    @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return "GET".equals(r.getMethod()) ? packed(r.getUrl()) : null; }
+    @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return route(v, Uri.parse(url)); }
+    /* Android 7 and newer call this one; frames inside a page are left alone */
+    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return r.isForMainFrame() && route(v, r.getUrl()); }
+    boolean route(WebView v, Uri u) {
+      if (ours(u) || "about".equals(u.getScheme()) || "blob".equals(u.getScheme())) return false;
+      outside(u);
+      if (v != web && (v.getUrl() == null || "about:blank".equals(v.getUrl()))) drop(v);
+      return true;
+    }
+    @Override public void onPageFinished(WebView v, String url) { CookieManager.getInstance().flush(); if (v == web) root.setBackgroundColor(Color.BLACK); }
+  }
+
+  /* ---------- dialogs, microphone, files, full screen, second window ---------- */
+  class Chrome extends WebChromeClient {
+    @Override public void onPermissionRequest(final PermissionRequest r) {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        boolean audio = false;
+        for (String s : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(s)) audio = true;
+        if (!audio || !HOST.equals(r.getOrigin().getHost())) { r.deny(); return; }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        else { if (mic != null) mic.deny(); mic = r; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_MIC); }
+      } });
+    }
+    @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+      if (picking != null) picking.onReceiveValue(null);
+      picking = cb;
+      List<String> types = new ArrayList<String>();
+      boolean any = false;
+      for (String group : p.getAcceptTypes()) for (String raw : group.split(",")) {
+        String a = raw.trim().toLowerCase(Locale.ROOT);
+        if (a.isEmpty()) continue;
+        String m = a.startsWith(".") ? MimeTypeMap.getSingleton().getMimeTypeFromExtension(a.substring(1)) : a.contains("/") ? a : null;
+        if (m == null) any = true; else types.add(m); /* unknown endings such as .jwt: show every file */
+      }
+      Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE);
+      i.setType(!any && types.size() == 1 ? types.get(0) : "*/*");
+      if (!any && types.size() > 1) i.putExtra(Intent.EXTRA_MIME_TYPES, types.toArray(new String[0]));
+      i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+      try { startActivityForResult(Intent.createChooser(i, "Choose a file"), PICK); return true; }
+      catch (ActivityNotFoundException e) { picking = null; toast("No file picker is available."); return false; }
+    }
+    @Override public boolean onCreateWindow(WebView from, boolean dialog, boolean gesture, Message result) {
+      if (!gesture) return false;
+      Extra x = new Extra();
+      Display d = freeDisplay();
+      if (d != null) {
+        x.show = new Presentation(MainActivity.this, d);
+        x.view = make(x.show.getContext());
+        x.show.setContentView(x.view);
+        try { x.show.show(); toast("Showing on " + d.getName()); }
+        catch (WindowManager.InvalidDisplayException e) { x.view.destroy(); return false; }
+      } else {
+        x.view = make(MainActivity.this);
+        root.addView(x.view, full());
+        toast("No second screen found. Press back to return to the desk.");
+      }
+      extras.add(x);
+      ((WebView.WebViewTransport) result.obj).setWebView(x.view);
+      result.sendToTarget();
+      return true;
+    }
+    @Override public void onCloseWindow(WebView v) { drop(v); }
+    @Override public void onShowCustomView(View v, CustomViewCallback cb) {
+      if (custom != null) { cb.onCustomViewHidden(); return; }
+      custom = v; customDone = cb;
+      v.setBackgroundColor(Color.BLACK);
+      root.addView(v, full());
+      getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+    @Override public void onHideCustomView() { leaveFull(); }
+  }
+
+  void leaveFull() {
+    if (custom == null) return;
+    root.removeView(custom); custom = null;
+    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+    WebChromeClient.CustomViewCallback c = customDone; customDone = null;
+    if (c != null) c.onCustomViewHidden();
+  }
+
+  Display freeDisplay() {
+    DisplayManager m = (DisplayManager) getSystemService(DISPLAY_SERVICE);
+    for (Display d : m.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)) {
+      boolean used = false;
+      for (Extra x : extras) if (x.show != null && x.show.isShowing() && x.show.getDisplay().getDisplayId() == d.getDisplayId()) used = true;
+      if (!used) return d;
+    }
+    return null;
+  }
+
+  void drop(WebView v) {
+    for (int i = extras.size() - 1; i >= 0; i--) {
+      final Extra x = extras.get(i);
+      if (x.view != v) continue;
+      extras.remove(i);
+      if (x.show != null) x.show.dismiss(); else root.removeView(x.view);
+      root.post(new Runnable() { @Override public void run() { x.view.destroy(); } });
+    }
+  }
+
+  @Override protected void onActivityResult(int code, int result, Intent data) {
+    if (code != PICK || picking == null) return;
+    List<Uri> out = new ArrayList<Uri>();
+    if (result == RESULT_OK && data != null) {
+      if (data.getClipData() != null) for (int i = 0; i < data.getClipData().getItemCount(); i++) out.add(data.getClipData().getItemAt(i).getUri());
+      else if (data.getData() != null) out.add(data.getData());
+    }
+    picking.onReceiveValue(out.isEmpty() ? null : out.toArray(new Uri[0]));
+    picking = null;
+  }
+
+  @Override public void onRequestPermissionsResult(int code, String[] names, int[] got) {
+    boolean ok = got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED;
+    if (code == ASK_MIC && mic != null) {
+      if (ok) mic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else { mic.deny(); toast("The microphone is off for JWT Worship. You can allow it in Android settings."); }
+      mic = null;
+    }
+    if (code == ASK_SAVE && waitingFile != null) {
+      String[] f = waitingFile; waitingFile = null;
+      if (ok) store(f[0], f[1], f[2]); else toast("The file was not saved because storage permission was refused.");
+    }
+  }
+
+  @Override public void onBackPressed() {
+    if (custom != null) { leaveFull(); return; }
+    for (int i = extras.size() - 1; i >= 0; i--) if (extras.get(i).show == null) { drop(extras.get(i).view); return; }
+    /* let the page close an open sheet, menu or drawer before leaving it */
+    web.evaluateJavascript("!!(window.JWTBack&&window.JWTBack())", new ValueCallback<String>() {
+      @Override public void onReceiveValue(String v) {
+        if ("true".equals(v)) return;
+        if (web.canGoBack()) { web.goBack(); return; }
+        long now = System.currentTimeMillis();
+        if (now - lastBack < 2200) finish(); else { lastBack = now; Toast.makeText(MainActivity.this, "Press back again to close JWT Worship", Toast.LENGTH_SHORT).show(); }
+      }
+    });
+  }
+
+  @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
+  @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
+  @Override protected void onDestroy() {
+    if (tts != null) tts.shutdown();
+    for (Extra x : new ArrayList<Extra>(extras)) drop(x.view);
+    root.removeAllViews();
+    web.destroy();
+    super.onDestroy();
+  }
+
+  /* ---------- saving to Downloads ---------- */
+  static String safe(String n) { n = n == null ? "" : n.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim(); return n.isEmpty() || n.startsWith(".") ? "JWT file" + n : n; }
+
+  void store(String name, String type, String data) {
+    try {
+      byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+      if (Build.VERSION.SDK_INT >= 29) {
+        ContentValues v = new ContentValues();
+        v.put("_display_name", name);
+        v.put("mime_type", type);
+        v.put("relative_path", "Download/JWT Worship");
+        Uri u = getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
+        if (u == null) throw new IOException("no place to save");
+        OutputStream o = getContentResolver().openOutputStream(u);
+        try { o.write(bytes); } finally { o.close(); }
+      } else {
+        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "JWT Worship");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no Downloads folder");
+        int dot = name.lastIndexOf('.');
+        String stem = dot > 0 ? name.substring(0, dot) : name, end = dot > 0 ? name.substring(dot) : "";
+        File f = new File(dir, name);
+        for (int i = 2; f.exists(); i++) f = new File(dir, stem + " " + i + end);
+        FileOutputStream o = new FileOutputStream(f);
+        try { o.write(bytes); } finally { o.close(); }
+      }
+      toast("Saved in Downloads, JWT Worship: " + name);
+    } catch (Exception e) { toast("Could not save " + name + ": " + e.getMessage()); }
+  }
+
+  /* ---------- what the pages may ask the phone to do ---------- */
+  class Bridge {
+    @JavascriptInterface public String version() { return "1.4.0"; }
+    @JavascriptInterface public void saveFile(final String name, final String type, final String data) {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        String n = safe(name), t = type == null || type.isEmpty() ? "application/octet-stream" : type.split(";")[0];
+        if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+          waitingFile = new String[]{n, t, data};
+          requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, ASK_SAVE);
+        } else store(n, t, data);
+      } });
+    }
+    @JavascriptInterface public void print(final String title) {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        String t = title == null || title.isEmpty() ? "JWT Worship" : title;
+        ((PrintManager) getSystemService(PRINT_SERVICE)).print(t, web.createPrintDocumentAdapter(t), new PrintAttributes.Builder().build());
+      } });
+    }
+    @JavascriptInterface public boolean canSpeak(String lang) { return ttsReady && tts.isLanguageAvailable(Locale.forLanguageTag(lang)) >= TextToSpeech.LANG_AVAILABLE; }
+    @JavascriptInterface public void speak(String text, String lang, float rate, float pitch, float volume) {
+      if (!ttsReady || text == null) return;
+      Locale l = Locale.forLanguageTag(lang == null || lang.isEmpty() ? "en" : lang);
+      if (tts.isLanguageAvailable(l) >= TextToSpeech.LANG_AVAILABLE) tts.setLanguage(l);
+      tts.setSpeechRate(Math.max(.3f, Math.min(4f, rate)));
+      tts.setPitch(Math.max(.3f, Math.min(2f, pitch)));
+      Bundle b = new Bundle();
+      b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Math.max(0f, Math.min(1f, volume)));
+      tts.speak(text.substring(0, Math.min(400, text.length())), TextToSpeech.QUEUE_FLUSH, b, "jwt");
+    }
+    @JavascriptInterface public void hush() { if (ttsReady) tts.stop(); }
+    @JavascriptInterface public void keepAwake(final boolean on) {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+      } });
+    }
+    @JavascriptInterface public void bars(final String colour, final boolean light) {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        try {
+          int c = Color.parseColor(colour);
+          getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
+          if (custom == null) getWindow().getDecorView().setSystemUiVisibility(light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0);
+        } catch (IllegalArgumentException e) { /* keep the present colour */ }
+      } });
+    }
+  }
+}
