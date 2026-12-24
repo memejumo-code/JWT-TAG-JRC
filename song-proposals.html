@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123C32"><title>JWT · Song proposals</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh}[hidden]{display:none!important}</style><link rel="stylesheet" href="assets/css/jwt-skin.css"><link rel="stylesheet" href="assets/css/jwt-help.css"><link rel="stylesheet" href="assets/css/jwt-proposals.css"><script src="assets/js/jwt-theme.js"></script></head>
+<body class="jwt-skin help jwt-auth-pending" data-atmosphere-button data-water>
+<div class="help-bar"><a class="btn" href="index.html">JWT home</a><a class="btn" href="index.html#planner" id="toPlanner" hidden>Service planner</a><span class="who" id="who" role="status">Checking your account…</span></div>
+<main hidden id="app">
+<header class="help-head"><h1>Song proposals</h1><p id="lead"></p></header>
+<div class="help-roles" role="group" aria-label="Song proposals" id="tabs">
+ <button type="button" data-tab="review" aria-pressed="false" hidden>Waiting <b class="tally" data-n="pending"></b></button><button type="button" data-tab="ready" aria-pressed="false" hidden>Ready to add <b class="tally" data-n="approved"></b></button><button type="button" data-tab="done" aria-pressed="false" hidden>Decided</button><button type="button" data-tab="propose" aria-pressed="false">Propose a song</button><button type="button" data-tab="mine" aria-pressed="false">My songs <b class="tally" data-n="mine"></b></button><button type="button" data-tab="who" aria-pressed="false" hidden>Who may approve</button>
+</div>
+<p class="box say" id="say" role="status" hidden></p>
+
+<section data-page="review" hidden><div id="listReview"></div></section>
+<section data-page="ready" hidden><div id="listReady"></div></section>
+<section data-page="done" hidden><div id="listDone"></div></section>
+<section data-page="mine" hidden><div id="listMine"></div></section>
+
+<section data-page="propose" hidden><form class="box" id="form" novalidate>
+ <h2>Which song?</h2><p id="goesTo"></p>
+ <div class="help-row pick" role="group" aria-label="Kind of song"><button type="button" data-kind="library" aria-pressed="true">From the JWT library</button><button type="button" data-kind="new" aria-pressed="false">A new song</button></div>
+ <div id="fromLibrary"><label for="song">Song</label><select id="song"><option value="">Loading songs…</option></select></div>
+ <div id="newSong" hidden>
+  <div class="pair"><div><label for="title">Song title</label><input id="title" maxlength="120" autocomplete="off"></div><div><label for="artist">Artist or composer, if you know</label><input id="artist" maxlength="120" autocomplete="off"></div></div>
+  <div class="pair"><div><label for="language">Language</label><select id="language"><option>Kiswahili</option><option>English</option><option>Other</option></select></div><div><label for="key">Key, if you know</label><select id="key"><option value="">Not sure</option><option>C</option><option>C#</option><option>D</option><option>Eb</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>Ab</option><option>A</option><option>Bb</option><option>B</option></select></div></div>
+  <label for="link">Link to listen, such as YouTube</label><input id="link" type="url" maxlength="300" placeholder="https://" inputmode="url">
+  <label for="lyrics">Words, if you have them</label><textarea id="lyrics" rows="6" maxlength="12000"></textarea>
+ </div>
+ <div class="pair"><div><label for="date">For which service? Leave empty for any</label><input id="date" type="date"></div><div><label for="reason">Why this song?</label><textarea id="reason" rows="2" maxlength="500"></textarea></div></div>
+ <div class="help-row"><button class="primary" type="submit" id="send">Send for approval</button></div>
+</form></section>
+
+<section data-page="who" hidden><form class="box" id="whoForm"><h2>Who may approve songs</h2><p>You can always approve. Tick the teachers who may also approve.</p><div id="people" class="people"></div><div class="help-row"><button class="primary" type="submit">Save</button></div></form></section>
+</main>
+
+<dialog id="adder"><form method="dialog" id="addForm"><h2>Add to a service</h2><p id="addWhat"></p><label for="service">Service</label><select id="service"></select><div id="newService" class="pair"><div><label for="sTitle">Service title</label><input id="sTitle" maxlength="120" value="Sunday Worship Service"></div><div><label for="sDate">Date</label><input id="sDate" type="date"></div></div><p class="muted" id="addNote"></p><div class="help-row"><button class="primary" type="submit" id="addGo">Add the song</button><button type="button" id="addNo">Cancel</button></div></form></dialog>
+<script type="module" src="assets/js/jwt-proposals.js"></script>
+</body></html>

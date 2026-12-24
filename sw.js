@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v21';
+const CACHE = 'jwt-app-shell-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,11 @@ const ASSETS = [
   './register.html',
   './member-dashboard.html',
   './guide.html',
+  './song-proposals.html',
+  './assets/css/jwt-update.css',
+  './assets/js/jwt-update.js',
+  './assets/css/jwt-proposals.css',
+  './assets/js/jwt-proposals.js',
   './assistant.html',
   './assets/css/jwt-help.css',
   './assets/css/jwt-phone.css',
@@ -142,6 +147,9 @@ self.addEventListener('fetch', event => {
   const isAppAsset = url.origin === self.location.origin;
   const isFirebaseSdk = url.origin === 'https://www.gstatic.com';
   if (!isAppAsset && !isFirebaseSdk) return;
+
+  // The update list must always come from the website.
+  if (url.pathname.endsWith('/app-update.txt')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
