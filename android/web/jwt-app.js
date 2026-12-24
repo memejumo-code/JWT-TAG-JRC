@@ -3,6 +3,8 @@
 (()=>{const A=window.JWTAndroid;if(!A)return;document.documentElement.classList.add("jwt-android");
 /* pages come from the APK, so no service worker is needed */
 try{Object.defineProperty(navigator,"serviceWorker",{value:{register:()=>new Promise(()=>{}),ready:new Promise(()=>{}),controller:null,addEventListener(){},getRegistrations:async()=>[]},configurable:true})}catch{}
+/* tell the app that its pages opened well, or it returns to the packed ones */
+addEventListener("load",()=>setTimeout(()=>{if(window.JWTVerse)A.updateOk?.()},1500));
 /* files made by the app go to Downloads, JWT Worship */
 const save=async(a)=>{const name=a.download||"JWT file",r=await fetch(a.href),b=await r.blob(),u=new Uint8Array(await b.arrayBuffer());let s="";for(let i=0;i<u.length;i+=32766)s+=btoa(String.fromCharCode.apply(null,u.subarray(i,i+32766)));A.saveFile(name,b.type||"",s)};
 const isFile=a=>a&&a.hasAttribute("download")&&/^(blob:|data:)/.test(a.href);
