@@ -5,11 +5,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"; SITE="$(cd .. && pwd)"; OUT="${1:-$PWD/out}"; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
-mkdir -p "$W"/{gen,classes,assets/www,assets/sdk} "$OUT"
+mkdir -p "$W"/{gen,classes,assets/www,assets/sdk,assets/app} "$OUT"
 cd "$SITE"
 cp -r ./*.html bible-library.js firebase-config.js manifest.webmanifest assets music-director "$W/assets/www/"
 rm -f "$W/assets/www/music-director/JWT-Song-Library-Backup-Layout-Fix.html" "$W/assets/www/JWT_Key_Detector.html"
-cat android/web/jwt-app.js assets/js/jwt-theme.js > "$W/assets/www/assets/js/jwt-theme.js"
+# the app puts jwt-app.js in front of jwt-theme.js when it opens a page, so the packed pages equal the website
+{ cat android/web/jwt-app.js; echo; } > "$W/assets/app/jwt-app.js"
+python3 scripts/make-update-list.py "$W/assets/www" "$W/assets/app/packed.txt"
 cp android/sdk/*.js "$W/assets/sdk/"
 cd android
 aapt package -f -m -J "$W/gen" -M AndroidManifest.xml -S res -I "$JAR"
