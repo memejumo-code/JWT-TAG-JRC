@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v9';
+const CACHE = 'jwt-app-shell-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,17 @@ const ASSETS = [
   './voice-development.html',
   './bible-library.html',
   './bible-library.js',
+  './assets/css/jwt-sanctuary.css',
+  './assets/css/jwt-cover-flow.css',
+  './assets/css/jwt-scenic-glass.css',
+  './assets/css/jwt-product-foundation.css',
+  './assets/img/sanctuary.jpg',
+  './assets/icons/jwt-icons.svg',
+  './assets/fonts/marcellus.woff2',
+  './assets/fonts/figtree.woff2',
+  './assets/js/jwt-theme.js',
+  './assets/js/jwt-bell.js',
+  './assets/js/jwt-cover-flow.js',
   './assets/css/jwt-design-system.css',
   './assets/css/computer-studio.css',
   './assets/css/jwt-musician-studio.css',
@@ -79,19 +90,15 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(async cached => {
-      if (cached) return cached;
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      } catch (error) {
-        return cached || Response.error();
-      }
-    })
-  );
+  // Serve the saved copy at once, then refresh it in the background so new
+  // designs reach every device on the next visit instead of being frozen.
+  const refresh = fetch(request).then(async response => {
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  });
+  event.waitUntil(refresh.catch(() => {}));
+  event.respondWith(caches.match(request).then(cached => cached || refresh).catch(() => Response.error()));
 });
