@@ -30,6 +30,13 @@ export async function aiArrange(notes){
  const A=globalThis.JWTArranger,key=String(r.key||"").replace("♯","#").replace("♭","b");
  const d={title:r.title||"",artist:r.artist||"",key:/^[A-G][#b]?$/.test(key)?key:"",minor:!!r.minor,bpm:(String(r.bpm||"").match(/\d{2,3}/)||[""])[0],time:r.time||"",language:r.language||"",category:"",parts:{vocals:"",keys:"",guitar:"",bass:"",drums:"",other:"",...r.parts},flow:r.order?.length>1?r.order:null,unplaced:r.unplaced||[],checks:[],engine:"ai",
   sections:(r.sections||[]).map(s=>({name:s.name||"Verse",lines:(s.lines||[]).map(A.splitInline),chords:s.chords||"",dynamics:s.dynamics||"",groove:s.groove||"",purpose:"",mdCue:s.mdCue||""}))};
+ /* the built-in arranger reads chord rows, order lines and numbers exactly, so its reading of those wins */
+ const own=A.arrange(notes),same=t=>A.words(t).join(" "),rows=new Map();
+ own.sections.forEach(s=>s.lines.forEach(l=>{if(l.chords.length&&!rows.has(same(l.text)))rows.set(same(l.text),l)}));
+ d.sections.forEach(s=>s.lines=s.lines.filter(l=>l.text.trim()||l.chords.length).map(l=>{const o=rows.get(same(l.text));return o&&o.chords.length>=l.chords.length?{text:o.text,chords:o.chords.map(c=>({...c}))}:l}));
+ if(own.flow)d.flow=own.flow;d.key||(d.key=own.key,d.minor=own.minor);d.bpm=d.bpm||own.bpm;d.time=d.time||own.time;d.title=d.title||own.title;
+ const orders=notes.split("\n").filter(l=>/^\s*(?:order|structure|flow|roadmap|song order|mpangilio)\s*[:=\u2013-]/i.test(l));
+ d.unplaced=d.unplaced.filter(x=>x.trim()&&!A.heading(x)&&!(own.flow&&orders.some(l=>l.includes(x.trim()))));
  return A.finish(d,notes);
 }
 export async function aiGuide(question){
