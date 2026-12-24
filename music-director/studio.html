@@ -120,6 +120,7 @@
 
  <h2>Arrangement Workspace</h2>
  <p>Document and manage the approved musical arrangement for a song.</p>
+ <div class="actions"><a class="action" href="../assistant.html" style="text-decoration:none;display:inline-flex;align-items:center">Arrange from mixed notes</a></div>
 
  <input type="hidden" id="arrEditId">
 <input type="hidden" id="arrSongId">
@@ -1494,8 +1495,35 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 
  refreshLibrarySongs();
  updateMDOverview();
+ takeAssistantDraft();
 
 })();
+
+/* JWT Assistant hands over an arrangement: fill the form, never save it */
+function takeAssistantDraft(){
+ if(location.hash!=="#assistant")return;
+ let pack=null;
+ try{pack=JSON.parse(localStorage.getItem("jwt_assistant_draft")||"null");}catch(error){}
+ history.replaceState(null,"",location.pathname);
+ if(!pack||pack.to!=="studio"||!pack.data)return;
+ localStorage.removeItem("jwt_assistant_draft");
+ const a=pack.data;
+ openSection("arrangements");
+ clearArrangementForm();
+ $("arrSong").value=a.title||"";
+ $("arrKey").value=libraryKeyToArrangementKey(a.key);
+ $("arrTempo").value=a.tempo||"";
+ $("arrVocals").value=a.vocals||"";
+ $("arrKeys").value=a.keys||"";
+ $("arrGuitar").value=a.guitar||"";
+ $("arrBass").value=a.bass||"";
+ $("arrDrums").value=a.drums||"";
+ $("arrOther").value=a.other||"";
+ jwtArrangementSections=(Array.isArray(a.sections)?a.sections:[]).map(s=>({...s}));
+ jwtRenderSections();
+ $("arrMessage").textContent="Filled in by JWT Assistant. Check everything, then press Save Arrangement.";
+ $("arrSongReference").textContent="Filled in by JWT Assistant and not saved yet. Check it, then press Save Arrangement.";
+}
 </script>
 
 

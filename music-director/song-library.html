@@ -156,6 +156,7 @@ body.jwt-skin{padding:0!important}#jwtAccountBar{max-width:none!important;margin
 
 <section id="editor" class="hide">
 <h2 id="heading">New song</h2>
+<p class="hint"><a href="../assistant.html">Have mixed notes? Let JWT Assistant arrange them</a></p>
 <div class="grid">
 <div class="field"><label>SONG TITLE</label><input id="title"></div>
 <div class="field"><label>ARTIST / SOURCE</label><input id="artist"></div>
@@ -979,6 +980,37 @@ applyGlobalTheme($('theme').value);
 refreshLines();
 placed();
 list();
+
+/* JWT Assistant hands over a song: fill the editor, never save it */
+if(location.hash==='#assistant'){
+const pack=readJSON('jwt_assistant_draft',null);
+history.replaceState(null,'',location.pathname);
+if(pack&&pack.to==='library'&&pack.data){
+let tries=0;
+const waiting=setInterval(()=>{
+if(document.body.classList.contains('jwt-auth-pending')&&++tries<150)return;
+clearInterval(waiting);
+if(document.body.classList.contains('jwt-auth-pending'))return;
+if(document.body.classList.contains('jwt-readonly')){alert('Only the Music Director can edit the official song library.');return;}
+localStorage.removeItem('jwt_assistant_draft');
+const s=pack.data;
+fresh();
+$('title').value=s.title||'';
+$('artist').value=s.artist||'';
+$('key').value=s.key||'C';
+if(s.bpm)$('bpm').value=s.bpm;
+if(s.language)$('language').value=s.language;
+if(s.category)$('category').value=s.category;
+$('lyrics').value=s.lyrics||'';
+$('notes').value=s.notes||'';
+chords=Array.isArray(s.chords)?s.chords:[];
+refreshLines();
+placed();
+$('heading').textContent='New song from JWT Assistant. Check it, then press Save song';
+window.scrollTo(0,0);
+},200);
+}
+}
 
 })();
 </script>
