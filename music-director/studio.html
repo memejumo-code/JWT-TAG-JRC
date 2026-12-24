@@ -207,7 +207,12 @@
 
  <p id="arrMessage" class="muted status" aria-live="polite"></p>
 
- <div class="panel">
+ <div class="panel" id="arrSavedPanel">
+  <h3>Saved arrangements</h3>
+  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="arrListMode">List view</button><button type="button" class="action" id="arrCoverMode">Album view</button></div><div id="arrCoverPanel" hidden><div id="arrCoverFlow"></div><div class="panel" id="arrCoverDetails" aria-live="polite">Select an arrangement to view its details.</div><button type="button" class="primary action" id="arrCoverEdit" disabled>Edit selected arrangement</button></div><div id="arrList"></div>
+ </div>
+
+ <div class="panel" id="arrBackupPanel">
   <h3>Arrangement Backup & Restore</h3>
   <p class="muted">Export a backup or safely merge arrangements from a previous JWT Studio JSON backup. Existing arrangements are never overwritten.</p>
   <div class="actions">
@@ -220,7 +225,6 @@
    <button type="button" class="primary action" id="importArrangements" disabled>Import new arrangements</button>
    <button type="button" class="action" id="cancelImport">Cancel</button>
   </div>
-  <div class="actions" style="margin:12px 0"><button type="button" class="action" id="arrListMode">List view</button><button type="button" class="action" id="arrCoverMode">Album view</button></div><div id="arrCoverPanel" hidden><div id="arrCoverFlow"></div><div class="panel" id="arrCoverDetails" aria-live="polite">Select an arrangement to view its details.</div><button type="button" class="primary action" id="arrCoverEdit" disabled>Edit selected arrangement</button></div><div id="arrList"></div>
  </div>
 
 </section>
