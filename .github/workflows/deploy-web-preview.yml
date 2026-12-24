@@ -12,6 +12,7 @@ on:
       - "*.webmanifest"
       - "assets/**"
       - "music-director/**"
+      - "downloads/**"
       - ".github/workflows/deploy-web-preview.yml"
 
 permissions:
@@ -40,6 +41,10 @@ jobs:
           done
           cp -R assets public/
           cp -R music-director public/
+          # The Android app is stored in parts. Join them and stop if the file is not exact.
+          mkdir -p public/downloads
+          cat downloads/JWT-Worship.apk.part* > public/downloads/JWT-Worship.apk
+          (cd public/downloads && sha256sum -c ../../downloads/JWT-Worship.sha256)
           test -f public/index.html
           test -f public/firebase-config.js
           test -d public/assets
