@@ -7,10 +7,23 @@
 <link rel="stylesheet" href="../assets/css/jwt-cover-flow.css">
 <link rel="stylesheet" href="../assets/css/computer-studio.css">
 <link rel="stylesheet" href="../assets/css/jwt-scenic-glass.css">
-<script src="../assets/js/jwt-cover-flow.js" defer></script><script>try{const t=localStorage.getItem("jwt_visual_theme");if(["emerald","ocean","violet","sunset","rose","mono","golden","forest"].includes(t))document.addEventListener("DOMContentLoaded",()=>{document.body.dataset.jwtTheme=t})}catch{}</script>
+<script src="../assets/js/jwt-cover-flow.js" defer></script><script>
+/* One visual theme across JWT modules; accept both legacy and current storage keys. */
+try{
+ const saved=localStorage.getItem("jwt_theme")||localStorage.getItem("jwt_visual_theme")||"emerald";
+ const aliases={ocean:"blue",rose:"violet",golden:"golden-hour",goldenhour:"golden-hour",forest:"forest-mist"};
+ const theme=aliases[saved]||saved;
+ const allowed=["emerald","blue","dark","light","mono","violet","sunset","golden-hour","forest-mist"];
+ document.addEventListener("DOMContentLoaded",()=>{
+  document.body.classList.remove(...allowed.map(x=>"theme-"+x));
+  document.body.classList.add("theme-"+(allowed.includes(theme)?theme:"emerald"));
+  document.body.dataset.jwtTheme=allowed.includes(theme)?theme:"emerald";
+ });
+}catch{}
+</script>
 <script type="module" src="../assets/js/computer-studio.js"></script>
 </head>
-<body class="jwt-auth-pending">
+<body class="jwt-auth-pending theme-emerald">\n<div class="jwt-brand-watermark" aria-hidden="true">JWT</div>
 <header class="topbar"><a class="brand" href="studio.html"><span>JWT</span><small>JWT WORSHIP OS · COMPUTER STUDIO</small></a><div class="account"><span id="connectionState" class="pill" role="status">Checking connection…</span><span id="accountName">Verifying member access…</span><button id="signOut" type="button">Sign out</button></div></header>
 <main>
 <section id="authNotice" class="panel auth-notice" role="status" aria-live="polite" hidden></section>
