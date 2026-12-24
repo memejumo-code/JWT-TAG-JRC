@@ -13,6 +13,7 @@ on:
       - "assets/**"
       - "music-director/**"
       - "downloads/**"
+      - "scripts/make-update-list.py"
       - ".github/workflows/deploy-web-preview.yml"
 
 permissions:
@@ -45,6 +46,11 @@ jobs:
           mkdir -p public/downloads
           cat downloads/JWT-Worship.apk.part* > public/downloads/JWT-Worship.apk
           (cd public/downloads && sha256sum -c ../../downloads/JWT-Worship.sha256)
+          # The list that tells the website and the app what changed. The offline store takes its name from it.
+          python3 scripts/make-update-list.py public public/app-update.txt
+          build="$(sed -n '1s/^build\t//p' public/app-update.txt)"
+          sed -i "s/jwt-app-shell-v[0-9]*/jwt-app-shell-$build/" public/sw.js
+          grep -q "jwt-app-shell-$build" public/sw.js
           test -f public/index.html
           test -f public/firebase-config.js
           test -d public/assets
