@@ -1,0 +1,62 @@
+/* Phone layout. The rows below exist on every screen but only appear on a phone. */
+.jf-head{display:none!important}
+@media(min-width:761px){.tool-group{display:contents}}
+@media(max-width:760px){
+ html body .jf.jf>.jf-head.jf-head{display:flex!important;align-items:center;gap:12px;width:100%!important;min-height:54px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:600 16px/1.3 var(--ui)!important;text-align:left;cursor:pointer;box-shadow:none!important;letter-spacing:0;text-transform:none}
+ .jf-t{flex:none;max-width:72%}.jf-n{flex:1;min-width:0;text-align:right;color:var(--muted);font-weight:400;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .jf-badge{flex:none;margin-left:auto;min-width:24px;padding:0 7px;border-radius:20px;background:var(--gold);color:var(--on-gold);font:700 13px/24px var(--ui);text-align:center}
+ .jf-head i{flex:none;width:9px;height:9px;margin:0 6px 4px 2px;border:solid var(--gold);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}.jf.open>.jf-head i{rotate:225deg;margin-bottom:-4px}
+ .jf-old{display:none!important}
+ .jf:not(.open)>:not(.jf-head){display:none!important}
+ .jf{padding-top:2px!important;padding-bottom:2px!important;margin-top:0!important;margin-bottom:10px!important}.jf.open{padding-bottom:16px!important}
+ /* rows without a card of their own */
+ .jf-wrap.jf,.section>.panel.jf,.mt-row.jf{padding-inline:0;border-top:1px solid var(--line);margin-bottom:0!important}
+ .jf-wrap.jf label:first-of-type{margin-top:4px}
+
+ /* Studio tabs */
+ .jwt-app .side{overflow-x:auto;overflow-y:hidden;padding:8px 10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ .studio .side{margin-top:10px;padding-inline:12px}
+ .studio .side button{flex:none;min-height:44px;padding:9px 13px;gap:8px}
+ .home .side{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .studio .side.more-r{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+ .studio .side.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%);mask-image:linear-gradient(90deg,transparent,#000 12%)}
+ .studio .side.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent)}
+
+ /* Studio and home */
+ .topbar{padding-top:calc(12px + env(safe-area-inset-top))}
+ .studio .hero{min-height:44svh;padding:20px 0 18px}.stage{min-height:52svh;padding:16px 0 18px}
+ .theme-verse{margin-top:14px;order:9}
+ .studio .hero .actions,.stage .actions{flex-wrap:nowrap;width:100%}.studio .hero .actions>*,.stage .actions>*{flex:1;padding-inline:8px!important;font-size:14px!important}
+ .shelf>section{padding:4px 16px}.shelf>section.jf{border-radius:16px}.shelf{gap:10px;grid-template-columns:minmax(0,1fr)}.shelf>section{min-width:0}html body .shelf .jf.jf>.jf-head.jf-head{font-size:18px!important}
+ .md-member-alert{display:block;padding:2px 16px;border-radius:16px}.md-member-alert p{margin:0 0 6px}.jwt-android #mdEnableBrowserNotifications{display:none}
+ .door{padding:10px 2px;gap:13px;min-height:52px}.door small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .section:not(#home).active{margin-top:16px;padding:16px 16px 12px;border-radius:16px}.section h2{font-size:24px;margin-bottom:4px}.section>h2+p{font-size:14.5px;margin-bottom:10px}
+ .panel{margin-top:14px;padding-top:14px}
+ .section .grid{display:block;margin-top:8px}
+ .tool{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:14px;align-items:center;padding:11px 2px!important;min-height:54px;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important}
+ .tool .ico{grid-row:span 2;margin:0}.tool small{margin-top:1px;line-height:1.35}
+ #arrangements>.actions:first-of-type{margin:4px 0 14px}.item:has(>.points){display:flow-root}
+ .jwt-workshop.jf{padding-inline:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+ .jwt-workshop-head p{font-size:14px;margin-bottom:8px}
+ .mt-fold .jwt-metronome{margin:0;padding:0;border:0;background:none}.mt-dial{max-width:250px}.mt-play{margin-top:-14px}.mt-beats{margin-bottom:12px}
+ .mt-row.jf{display:block}.mt-row.jf .mt-chips{padding-bottom:4px}
+ .jwt-app textarea{min-height:88px}.jwt-app footer{padding-top:18px}
+ /* the song form comes forward instead of opening under the list */
+ #songs:has(#songForm:not(.hidden))>:not(#songForm),#planner:has(#programmeForm:not(.hidden))>:not(#programmeForm){display:none!important}
+
+ /* pages with their own layout */
+ .atmos-fab{left:auto!important;width:46px!important;min-width:0!important;max-width:46px!important;flex:none!important;height:46px;padding:0!important;justify-content:center;font-size:0!important;gap:0!important;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+ .jwt-gate .atmos-fab{bottom:auto}
+ .jwt-skin :is(.panel,.card,.notice-panel).jf{padding-inline:16px!important}
+ .jwt-skin>main :is(.panel,.hero):not(.jf),.jwt-skin .wrap>.panel:not(.jf){padding:16px!important}
+ .jwt-skin :is(.panel,.hero,.card) :is(h1,h2):first-child{margin-top:0!important}
+ .jwt-skin :is(.panel,.card) select,.jwt-skin :is(.panel,.card) input:not([type=checkbox]):not([type=radio]):not([type=range]){max-width:100%}
+ .jwt-skin main>.grid:has(>a.tile){display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:10px 0!important}
+ .jwt-skin main>.grid>a.tile{grid-template-columns:22px 1fr;column-gap:10px;align-items:center;padding:13px 12px!important;min-height:62px!important}.jwt-skin main>.grid>a.tile small{display:none}.jwt-skin main>.grid>a.tile b{font-size:14.5px!important;margin:0!important}.jwt-skin main>.grid>a.tile .ico{grid-row:auto;width:21px;height:21px}
+ #editor>.grid{grid-template-columns:1fr 1fr!important;gap:0 12px!important}#editor>.grid>.field:nth-child(-n+2){grid-column:1/-1}#editor .field{margin:8px 0!important}
+ #jwtAccountBar #jwtSignOut{white-space:nowrap}
+ html body #deskBody :is(.jwt-keyboard-workstation,.jwt-section-builder,.jwt-keyboard-desk).jf.jf{padding:2px 14px!important;margin-bottom:10px!important}html body #deskBody .jf.jf.open{padding-bottom:14px!important}
+ .help-group{margin-bottom:10px}
+ .help-roles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(14px,3vw,30px));padding-inline:clamp(14px,3vw,30px)}.help-roles button{flex:none}
+}
+@media(prefers-reduced-motion:reduce){.jf-head i{transition:none}}
