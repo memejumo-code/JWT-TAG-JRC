@@ -2,6 +2,13 @@
   "needsApp": 3,
   "news": [
     {
+      "id": "2026-12-24c",
+      "title": "The JRC logo",
+      "items": [
+        "JWT now carries the Jerusalem Revival Center logo."
+      ]
+    },
+    {
       "id": "2026-12-24b",
       "title": "Song proposals",
       "items": [
