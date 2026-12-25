@@ -187,9 +187,44 @@ service cloud.firestore {
         && resource.data.status == 'pending';
     }
 
-    // OTHER COLLECTIONS. Accounts are left out, so the limits above always hold.
+    // PERSONAL PRACTICE. Each member keeps their own sessions, and nobody else reads them.
+    // The database sets both times, so a session cannot be longer than it was.
+    match /personalPracticeSessions/{userId}/sessions/{sessionId} {
+      allow read: if activeMember() && request.auth.uid == userId;
+
+      allow create: if activeMember()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'memberUid', 'songId', 'songTitle', 'role', 'status', 'startedAt', 'completedAt'
+        ])
+        && request.resource.data.memberUid == userId
+        && request.resource.data.songId is string
+        && request.resource.data.songId.matches('[^/]{1,128}')
+        && get(/databases/$(database)/documents/songs/$(request.resource.data.songId)).data.status == 'approved'
+        && request.resource.data.songTitle is string
+        && request.resource.data.songTitle.size() > 0
+        && request.resource.data.songTitle.size() <= 160
+        && request.resource.data.role is string
+        && (request.resource.data.role in userProfile().get('memberTypes', [])
+          || request.resource.data.role != '' && request.resource.data.role == userProfile().get('practicePart', ''))
+        && request.resource.data.status == 'in_progress'
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.completedAt == null;
+
+      // A session ends once. One left open for more than 4 hours is closed without counting.
+      allow update: if activeMember()
+        && request.auth.uid == userId
+        && resource.data.status == 'in_progress'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'completedAt'])
+        && request.resource.data.completedAt == request.time
+        && (request.resource.data.status == 'not_finished'
+          || request.resource.data.status == 'completed'
+            && request.time < resource.data.startedAt + duration.value(4, 'h'));
+    }
+
+    // OTHER COLLECTIONS. Accounts and personal practice are left out, so the limits above always hold.
     match /{collection}/{document=**} {
-      allow read, write: if collection != 'users' && isAdmin();
+      allow read, write: if !(collection in ['users', 'personalPracticeSessions']) && isAdmin();
     }
   }
 }
