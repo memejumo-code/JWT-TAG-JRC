@@ -155,3 +155,9 @@ dialog{width:min(720px,94vw);max-height:90dvh;border:1px solid var(--line);borde
  #stage .roles{padding-top:4px;padding-bottom:6px}#stage .roles select,#stage .roles .btn{min-height:36px}.piano{height:98px}.piano i{bottom:6px}
  .deck{padding-top:6px;padding-bottom:8px}.wave,.wave canvas{height:34px}.controls{margin-top:4px}.rnd.play{width:50px;height:50px}}
 @media(max-height:600px) and (min-width:861px){.piano{height:84px}.rnd.play{width:46px;height:46px}.controls .btn.small,.controls select{min-height:36px}}
+/* pressed keys: blue for the left hand, emerald for the right, gold for a melody. No names on them */
+.piano{--lh:#2f7de1;--rh:#12a873;--ml:#e0a93a}.piano .on i{display:none}
+.piano .w.on{background:linear-gradient(180deg,color-mix(in srgb,var(--k,var(--rh)) 70%,#000),var(--k,var(--rh)) 22%,color-mix(in srgb,var(--k,var(--rh)) 82%,#fff));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k,var(--rh)) 55%,#000),inset 0 10px 14px -5px rgba(0,0,0,.45)}
+.piano .b.on{background:linear-gradient(180deg,color-mix(in srgb,var(--k,var(--rh)) 60%,#000),var(--k,var(--rh)) 78%,color-mix(in srgb,var(--k,var(--rh)) 70%,#fff));border-color:color-mix(in srgb,var(--k,var(--rh)) 45%,#000)}
+.piano .lh{--k:var(--lh)}.piano .rh{--k:var(--rh)}.piano .mel{--k:var(--ml)}
+html body.music .hands .lh b{background:#2f7de1;color:#fff}html body.music .hands .rh b{background:#0d8a5e;color:#fff}.hands{gap:18px}.hands b{min-width:36px;padding:7px 8px}
