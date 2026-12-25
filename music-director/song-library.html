@@ -183,7 +183,8 @@ body.jwt-skin{padding:0!important}#jwtAccountBar{max-width:none!important;margin
 </div>
 
 <div class="field">
-<label>LYRICS — add section headings in square brackets</label>
+<label for="lyrics">LYRICS — add section headings in square brackets</label>
+<div class="actions"><button type="button" id="findLyrics">Find lyrics online</button></div>
 <textarea id="lyrics" placeholder="[Verse 1]&#10;Write lyric line here&#10;[Chorus]&#10;Write chorus here"></textarea>
 </div>
 
@@ -262,6 +263,7 @@ body.jwt-skin{padding:0!important}#jwtAccountBar{max-width:none!important;margin
 </main>
 
 <script src="../assets/js/jwt-cover-flow.js"></script>
+<script src="../assets/js/jwt-lyrics.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -790,6 +792,15 @@ $('back').onclick=()=>page(previewReturnPage);
 
 /* Lyric line and chord placement */
 $('lyrics').oninput=refreshLines;
+$('findLyrics').onclick=async()=>{
+const had=$('lyrics').value.trim();
+const found=await JWTLyrics.find({title:$('title').value,artist:$('artist').value,replaces:had?'They take the place of the words already written here, so check the chords again.':''});
+if(!found)return;
+$('lyrics').value=found.text;
+if(!$('title').value.trim())$('title').value=found.title;
+if(!$('artist').value.trim())$('artist').value=found.artist;
+refreshLines();
+};
 $('line').onchange=updatePositionLimit;
 
 $('place').onclick=()=>{
