@@ -146,3 +146,42 @@ html[data-ui=stage] :is(.gold,.primary,.btn.gold):not(.atmos *){box-shadow:0 0 1
 /* bright or busy pictures are shaded behind the words */
 html[data-theme=kitenge] body[data-water]:not(.jwt-gate)::after{background:rgba(var(--deep),.8)!important}
 @media(max-width:700px){html:is([data-theme=zanzibar],[data-theme=kilimanjaro],[data-theme=serengeti]) body[data-water]:not(.jwt-gate)::after{background:linear-gradient(180deg,rgba(var(--deep),.5),rgba(var(--deep),.68) 40%,rgba(var(--deep),.74))!important}}
+/* ---------- a computer screen shows more at once, so there is less to scroll ---------- */
+@media(min-width:1000px){
+/* home and the studio */
+.jwt-app main{padding-top:0!important}
+.jwt-app .stage,.jwt-app .hero{min-height:0!important;padding-block:6px 20px!important}
+.jwt-app #nextTitle,.jwt-app .hero h1{font-size:clamp(38px,3.7vw,56px)!important;line-height:1.06!important;margin:2px 0 8px!important;max-width:none!important}
+.jwt-app .stage>div{max-width:760px!important;width:auto!important}.jwt-app .theme-verse{margin:12px 0 0!important}
+.jwt-app .ribbon{padding-block:12px!important;margin-bottom:12px!important}
+.jwt-app .shelf{gap:14px!important;align-items:start}.jwt-app .shelf>section{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;padding:14px 18px 10px!important;align-content:start}
+.jwt-app .shelf>section>:is(h2,h3,.facts,p,dl){grid-column:1/-1}.jwt-app .shelf .door{min-height:0!important;padding-block:9px!important}.jwt-app .shelf .door .ico:last-child{display:none}.jwt-app .shelf .door small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jwt-app .shelf .door>span{min-width:0}
+.jwt-app.studio #home.active{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.jwt-app.studio #home>:not(.md-member-alert){grid-column:1/-1}.jwt-app .hero>div{max-width:760px}.jwt-app .hero p{max-width:none}.jwt-app .md-member-alert button,.jwt-app .md-member-alert .btn{min-height:36px;padding-block:6px}
+.jwt-app .md-member-alert{margin:0!important;padding:12px 16px!important;flex-wrap:wrap;gap:6px 14px!important;align-content:center}
+/* pages made of cards */
+html body.jwt-skin main{padding-top:4px}
+html body:is(.jwt-practise,.jwt-skin) main>.panel,html body main.wrap>.panel{margin:0}
+html body.jwt-practise main{max-width:1240px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+html body.jwt-practise main>:is(header,.top,h1,p,.panel:first-of-type,.panel:only-of-type){grid-column:1/-1}html body.jwt-practise main>.panel:nth-of-type(2){grid-row:span 3}
+html body :is(.panel,.card)>:is(h1,h2,h3):first-child{margin-top:0!important}html body .panel>h2{margin-bottom:8px!important}
+#partGuide .sheet{max-height:44vh;overflow:auto}
+/* my dashboard */
+html body.jwt-skin main:has(>#ministryWorkspace){max-width:1240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+main:has(>#ministryWorkspace)>:is(.hero,#ministryWorkspace,.grid,#songs){grid-column:1/-1}main:has(>#ministryWorkspace)>*{margin:0!important}
+html body main:has(>#ministryWorkspace)>.hero{padding:14px 20px!important}main:has(>#ministryWorkspace)>.hero h1{margin:0 0 4px!important}main:has(>#ministryWorkspace)>.hero p{margin:0!important}
+#workspaceList{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}#workspaceList .workspace-card{margin:0!important;padding:12px 16px!important}#workspaceList .workspace-card :is(h3,p){margin:0 0 4px!important}
+html body.jwt-skin main:has(>#ministryWorkspace)>.grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px}main:has(>#ministryWorkspace)>.grid a.tile{padding:12px!important;min-height:0!important}
+#songs #songList{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start;max-height:330px;overflow:auto}#songs #songList details[open]{grid-column:1/-1}
+/* points, ministry, tools */
+html body.jwt-skin main.wrap:has(>.panel>#total){max-width:1240px;display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:14px;align-items:stretch}main.wrap:has(>.panel>#total)>:not(.panel){grid-column:1/-1}
+#teamList{grid-template-columns:1fr 1fr}main.wrap:has(#teamList){max-width:1240px}main.wrap:has(#teamList)>*{margin-top:0!important;margin-bottom:12px!important}main.wrap:has(#teamList) .panel>.list{grid-template-columns:repeat(2,minmax(0,1fr))}html body main.wrap:has(#teamList)>.hero{padding:16px 20px!important}
+html body.jwt-skin main:has(#jwtKeySearch){max-width:1240px}main:has(#jwtKeySearch)>.glass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}main:has(#jwtKeySearch)>.glass>:not(.panel){grid-column:1/-1;margin-block:0!important}main:has(#jwtKeySearch)>.glass>.panel{margin:0!important}
+html body.jwt-skin .wrap:has(.readout){max-width:1240px;display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}.wrap:has(.readout)>:is(header,footer){grid-column:1/-1}.wrap:has(.readout)>.card{margin:0!important}.wrap:has(.readout)>.card:nth-of-type(1){grid-row:span 3}
+html body.jwt-skin main:has(>.panel.status){max-width:1240px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}main:has(>.panel.status)>:is(.status,h1,p){grid-column:1/-1;margin-block:0!important}main:has(>.panel.status)>.panel{margin:0!important}
+/* the guide */
+html body.help:has(#topics) main{max-width:1240px}#topics .help-group[open]{display:block}#topics .help-group::details-content{overflow:clip}
+html body.help #topics .help-group[open]::details-content{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;align-items:start}#topics .help-topic[open]{grid-column:1/-1}
+html body.help #topics .help-group{margin:0 0 12px}html body.help .help-head{margin-bottom:8px}#topics .help-topic summary{min-height:48px;padding:10px 16px}
+main:has(>#ministryWorkspace)>.grid a.tile :is(p,small,span:not(:first-child)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-self:start;height:auto!important;max-height:3.1em;flex:none!important}
+.wrap:has(.readout)>header{display:none!important}html body.jwt-skin main:has(>#ministryWorkspace)>#songs{padding-block:14px!important}#songs .status{padding:6px 12px!important}
+}
