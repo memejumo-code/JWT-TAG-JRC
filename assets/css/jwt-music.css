@@ -46,7 +46,7 @@ main{min-height:0;position:relative}.view{height:100%;overflow:auto;padding:0 cl
 .chordline{display:flex;align-items:flex-end;gap:clamp(18px,3vw,46px);padding:4px 0 12px}
 .chord-now{min-width:190px}.chord-now small{display:block;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}.chord-now b{display:block;font:500 clamp(56px,7.6vw,104px)/.98 var(--editorial);color:var(--gold);white-space:nowrap}.chord-now>span{color:var(--muted);font-size:14px}
 .chord-next{display:flex;gap:26px;padding-bottom:22px;overflow:hidden}.chord-next span{font:500 clamp(22px,2.5vw,34px)/1 var(--editorial);color:var(--ink);white-space:nowrap}.chord-next span:nth-child(2){opacity:.7}.chord-next span:nth-child(3){opacity:.45}.chord-next span:nth-child(n+4){opacity:.25}
-.lyrics{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:6vh 0 20vh;-webkit-mask:linear-gradient(transparent,#000 12%,#000 76%,transparent);mask:linear-gradient(transparent,#000 12%,#000 76%,transparent)}
+.lyrics{flex:1;min-height:0;overflow:auto;position:relative;scrollbar-width:none;padding:0;-webkit-mask:linear-gradient(transparent,#000 12%,#000 76%,transparent);mask:linear-gradient(transparent,#000 12%,#000 76%,transparent)}
 .lyrics button{all:unset;display:block;cursor:pointer;padding:9px 0;font:600 clamp(22px,2.7vw,36px)/1.28 var(--display);letter-spacing:-.02em;color:var(--ink);opacity:.42;transition:opacity .25s;max-width:26em;overflow-wrap:anywhere}.lyrics button.on{opacity:1}.lyrics button.done{opacity:.28}.lyrics button:hover{opacity:.8}.lyrics button:focus-visible{outline:2px solid var(--gold)}
 .lyrics .over{display:block;position:relative;height:1.35em;font:600 .5em/1.3 var(--ui);letter-spacing:0;color:var(--gold)}.lyrics .over i{position:absolute;font-style:normal;white-space:nowrap}.lyrics .tr{display:block;font:400 .56em/1.4 var(--ui);letter-spacing:0;color:var(--muted)}
 .lyrics .blank{max-width:46ch;color:var(--muted);font-size:16px}.lyrics .blank .btn{margin-top:14px;min-height:46px;align-items:center;border-radius:999px;font:600 14.5px var(--ui);opacity:1;display:inline-flex;padding:0 19px;letter-spacing:0;border:1px solid var(--line)}
@@ -143,3 +143,15 @@ dialog{width:min(720px,94vw);max-height:90dvh;border:1px solid var(--line);borde
  .drill .tapzone{flex:1;min-height:170px;max-height:320px}.drill .pads{gap:4px}.drill .pads i{height:44px}
 }
 @media(max-width:860px){.trainers nav button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}.controls{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:26px}}
+/* Play along: every row keeps its own place, also on a low screen */
+.lyrics::before{content:"";display:block;height:14%}.lyrics::after{content:"";display:block;height:60%}.lyrics:has(.blank)::before,.lyrics:has(.blank)::after{height:0}.lyrics button[data-i]{width:100%}.lyrics .over.tight{white-space:nowrap;overflow:hidden}
+#marks button{overflow:hidden}#marks button.tick:not(.on){max-width:8px;width:8px;height:18px;padding:0;color:transparent;background:none;opacity:.6;font-size:0}#marks button.on{z-index:4;max-width:none}#marks button:hover,#marks button:focus-visible{z-index:5}
+.mainstage{overflow:hidden}.stagebox{padding-bottom:6px}.roles{position:relative}
+@media(min-width:861px){#stage .roles{flex-wrap:nowrap}#stage .roles label{white-space:nowrap}#stage #keysText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}}
+@media(min-width:861px) and (max-width:1180px){.chord-next,.stepper .btn{display:none}.controls{gap:7px}.controls #click,.controls #tapSync{padding:0 12px}.controls #click span,.controls #tapSync span{display:none}#stage #keysText{display:none}.roles label{font-size:0;gap:0}.roles label select{font-size:13.5px}}
+@media(max-height:760px) and (min-width:861px){
+ .bar{padding-top:8px;padding-bottom:6px}.chord-now b{font-size:46px;line-height:1}.chord-now{display:grid;align-content:start}.chordline{align-items:center;padding:0;gap:8px 26px}.chord-next{padding-bottom:0}
+ .lyrics button{font-size:clamp(20px,2.1vw,27px);padding:5px 0}.lyrics::before{height:4%}.side-panel{padding:10px 14px;margin-bottom:6px}.prog-grid button{min-height:34px;padding-top:5px;padding-bottom:5px}.prog-sec{padding:8px 0 4px}
+ #stage .roles{padding-top:4px;padding-bottom:6px}#stage .roles select,#stage .roles .btn{min-height:36px}.piano{height:98px}.piano i{bottom:6px}
+ .deck{padding-top:6px;padding-bottom:8px}.wave,.wave canvas{height:34px}.controls{margin-top:4px}.rnd.play{width:50px;height:50px}}
+@media(max-height:600px) and (min-width:861px){.piano{height:84px}.rnd.play{width:46px;height:46px}.controls .btn.small,.controls select{min-height:36px}}
