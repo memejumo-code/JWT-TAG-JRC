@@ -1,5 +1,5 @@
 /* The JWT shell: side panel, member card, drawer and theme heading. */
-body.jwt-app{--side:262px}body.jwt-app.folded{--side:82px}
+body.jwt-app{--side:262px}body.jwt-app:is(.folded,.rail){--side:82px}@media(min-width:1000px){.jwt-app.rail:not(.folded) .side{width:262px;z-index:40;background:rgba(var(--deep),.94);box-shadow:18px 0 50px rgba(0,0,0,.38)}}@media(prefers-reduced-motion:reduce){.jwt-app .side,.jwt-app.home{transition:none}}
 @media(min-width:1000px){.jwt-app .side{overflow-y:auto;overflow-x:hidden}}.jwt-app .side{scrollbar-width:none;padding:22px 14px 14px;transition:width .34s cubic-bezier(.2,.9,.24,1)}.jwt-app.home{transition:padding .34s cubic-bezier(.2,.9,.24,1)}
 .jwt-app .side span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jwt-app .side .side-brand span{white-space:normal}
 .member{display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 17%,transparent),transparent 72%);color:var(--ink)!important;text-decoration:none}.member:hover{border-color:var(--gold)}
