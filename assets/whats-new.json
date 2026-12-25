@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-25l",
+      "title": "Less scrolling on a computer",
+      "items": [
+        "Home, Musician's Studio, My dashboard, practice pages, the guide and the tools now show more on one screen.",
+        "When the menu on the left opens, it moves the page aside smoothly and no longer covers it."
+      ]
+    },
+    {
       "id": "2026-12-25k",
       "title": "Personal practice works",
       "items": [
