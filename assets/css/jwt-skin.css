@@ -43,3 +43,16 @@ html body.jwt-gate::after{background:linear-gradient(90deg,rgba(var(--deep),.7),
 .jwt-skin .warning{padding:11px 14px!important}
 
 .jwt-skin a.tile[hidden]{display:none!important}
+
+/* sign in and registration on a computer: the welcome on the left, the form on the right, on one screen */
+@media(min-width:900px){
+ html body.jwt-gate{padding:24px clamp(24px,5vw,90px)!important;justify-content:center}
+ .jwt-gate .card{width:min(100%,980px)!important;padding:clamp(24px,4.500vh,44px)!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.050fr);grid-template-rows:repeat(5,auto) 1fr auto;column-gap:48px;align-items:start}
+ .jwt-gate .card>*{grid-column:1;min-width:0}.jwt-gate .gate-icon{float:none;width:clamp(64px,13vh,108px);height:auto;margin:0 0 14px}
+ .jwt-gate .gate-form{grid-column:2;grid-row:1/8;align-self:center}
+ .jwt-gate h1{margin:clamp(12px,3vh,26px) 0 8px!important}.jwt-gate .card>p{margin:0}.jwt-gate .gate-help{margin-top:14px!important}
+ .jwt-gate .get-app{margin-top:14px;padding-top:14px}
+ .jwt-gate .gate-form label:first-child{margin-top:0}.jwt-gate .gate-form .links{margin:12px 0 2px}.jwt-gate .gate-form .status{min-height:0;margin-top:12px}
+ #registerForm{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}#registerForm>*{grid-column:1/-1}
+ #registerForm>[for=password],#registerForm>#password{grid-column:1}#registerForm>[for=confirm],#registerForm>#confirm{grid-column:2}#registerForm>[for=password],#registerForm>[for=confirm]{grid-row:5}#registerForm>#password,#registerForm>#confirm{grid-row:6}
+}

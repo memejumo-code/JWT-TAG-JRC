@@ -1,0 +1,21 @@
+/* Back, home and the quick answer to a tap */
+.jwt-nav{display:flex!important;align-items:center;gap:10px;width:100%;max-width:1240px;margin:0 auto!important;padding:calc(10px + env(safe-area-inset-top)) clamp(12px,3vw,30px) 6px!important;background:none!important;border:0!important;position:relative;z-index:5;visibility:visible}
+.jn.jn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;flex:none;width:44px;height:44px;min-height:44px;margin:0;padding:0!important;border:1px solid var(--line,rgba(255,255,255,.2))!important;border-radius:50%!important;background:rgba(var(--deep,6 17 12),.62)!important;color:var(--ink,#f4f1e8)!important;cursor:pointer;text-decoration:none!important;font:600 14px/1 var(--ui,Inter,sans-serif)}
+html body .jn.jn.jn:not(.jn-view){border-radius:50%!important}html body .jn.jn.jn-view:not(.rnd){border-radius:22px!important}html body .jwt-nav button#signOut,html body .jwt-nav button#jwtSignOut{border-radius:50%!important}
+.jn .ico{width:21px;height:21px;flex:none;margin:0!important;color:inherit!important}
+.jn.jn-home,.jn-gold.jn-gold{background:var(--gold,#e8c37b)!important;color:var(--on-gold,#10231d)!important;border-color:transparent!important}.jn-gold .ico{color:inherit!important}
+.jn:focus-visible{outline:2px solid var(--gold,#e8c37b);outline-offset:3px}
+.jn-gap{flex:1}.jn-who{font-size:14px!important;color:var(--muted,#c5d0ca)!important;margin:0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0!important;background:none!important;padding:0!important}
+.jwt-nav #signOut,.jwt-nav #jwtSignOut{display:inline-grid!important;place-items:center;flex:none;width:44px;height:44px;min-height:44px;margin:0;padding:0!important;border:1px solid var(--line,rgba(255,255,255,.2))!important;border-radius:50%!important;background:rgba(var(--deep,6 17 12),.62)!important;color:var(--ink,#f4f1e8)!important}.jwt-nav #signOut .ico,.jwt-nav #jwtSignOut .ico{width:20px;height:20px;margin:0}
+.jwt-nav #appLock:not([hidden]){min-height:44px;margin:0;white-space:nowrap}
+.jn.jn-view{width:auto;padding:0 15px!important;border-radius:22px!important}
+.jn-empty{display:none!important}.has-nav .help-bar.help-bar{padding-top:4px;padding-bottom:6px}
+.jwt-going::before{content:"";position:fixed;z-index:2147483000;left:0;top:0;height:3px;width:100%;background:var(--gold,#e8c37b);transform-origin:0 0;animation:jwt-going 2.4s cubic-bezier(.1,.7,.2,1) forwards}@keyframes jwt-going{from{transform:scaleX(.08)}to{transform:scaleX(.92)}}
+@media(max-width:760px){.jwt-nav:has(.jn-view) .jn-who{display:none}.jn-old .brand:not(:only-child),.has-nav .jn-old>.brand,.has-nav .jn-old .brand+.muted{display:none}.has-nav .jn-old{margin-top:0!important;padding-top:0!important;padding-bottom:0!important;min-height:0!important}.jn.jn-view.rnd span{display:none}.jn.jn-view.rnd{width:44px;padding:0!important}
+ /* blurred glass makes a phone redraw the whole page on every touch; the same cards, a little more solid, do not */
+ *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* practice pages: thumb sized, one thing under the other */
+@media(max-width:760px){
+ .jwt-practise .panel .row>div:not(.actions){flex:1 1 100%}.jwt-practise .panel select,.jwt-practise .panel input:not([type=checkbox],[type=radio],[type=range]){width:100%;min-height:50px;font-size:16px}
+ .jwt-practise .panel .row>button,.jwt-practise .panel .actions>button{flex:1 1 44%;min-height:52px;font-size:15.5px}.jwt-practise .panel{padding:16px}.jwt-practise main{padding-top:4px!important}.jwt-practise h1{font-size:27px!important;margin:0 0 6px!important}
+}
