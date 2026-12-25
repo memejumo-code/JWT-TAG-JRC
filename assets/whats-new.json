@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-25i",
+      "title": "Clearer piano, and updates on the bell",
+      "items": [
+        "In Play along, pressed keys are blue for the left hand and emerald for the right, and they show the full chord of both hands.",
+        "The bell and Check for updates show how many updates are waiting."
+      ]
+    },
+    {
       "id": "2026-12-25h",
       "title": "Ask the assistant anything about JWT",
       "items": [
