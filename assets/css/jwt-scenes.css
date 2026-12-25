@@ -101,10 +101,20 @@ html body::after{z-index:-1!important;background:rgba(var(--deep),var(--veil,.52
 @media(prefers-reduced-motion:reduce){html body::before,html body::after,.atmos,.atmos.open{transition:none}#jwtWater{display:none}}
 /* touch stays quiet: a held button dims, nothing is drawn over the page */
 *{-webkit-tap-highlight-color:transparent}:where(button,a,summary,label,[role=button]){touch-action:manipulation}:where(button,summary,.door,.tile,.tool,.side){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.is-down{opacity:.72!important}
-/* with a mouse, a new page fades in; on a phone it simply appears */
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
+.is-down{filter:brightness(.68)!important}
+/* a page, a window or a list opens out of what was pressed and closes back into it, like a folder on a Mac */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.14s;transform-origin:var(--go-x,50%) var(--go-y,50%)}
+html[data-go]::view-transition-old(root),html[data-go]::view-transition-new(root){mix-blend-mode:normal;animation:none}
+html[data-go=open]::view-transition-new(root){animation:mac-open .32s cubic-bezier(.2,.85,.25,1) both}
+html[data-go=close]::view-transition-old(root){z-index:2;animation:mac-open .26s cubic-bezier(.75,0,.8,.15) reverse both}
+@keyframes mac-open{0%{transform:scale(.05);opacity:0;clip-path:inset(0 round 60px)}30%{opacity:1}100%{transform:none;opacity:1;clip-path:inset(0 round 0)}}
+dialog{transition:transform .26s cubic-bezier(.2,.85,.25,1),opacity .2s,overlay .26s allow-discrete,display .26s allow-discrete}
+dialog:not([open]){transform:translate(var(--mx,0),var(--my,0)) scale(.06);opacity:0;pointer-events:none}
+@starting-style{dialog[open]{transform:translate(var(--mx,0),var(--my,0)) scale(.06);opacity:0}}
+.bell-panel{transform-origin:calc(100% - 20px) -24px;transition:transform .24s cubic-bezier(.2,.85,.25,1),opacity .18s,display .24s allow-discrete}
+.bell-panel[hidden]{transform:scale(.06);opacity:0}@starting-style{.bell-panel:not([hidden]){transform:scale(.06);opacity:0}}
+:root{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;transition:height .24s cubic-bezier(.2,.85,.25,1),content-visibility .24s allow-discrete}details[open]::details-content{height:auto}}
 @media(prefers-reduced-motion:reduce){#jwtMotes,#jwtLive{display:none}}
 /* a finger leaves no hover colour behind */
 @media(hover:none){html,html[data-theme]{--hover:transparent}.door:hover>.ico:last-child{transform:none!important;color:var(--muted)!important}}
