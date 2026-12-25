@@ -112,7 +112,7 @@ function access(){
 
 onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
  try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().status!=="active")throw Error("Your JWT membership is not active.");
-  me=user;const p=s.data();name=String(p.displayName||user.displayName||user.email||"JWT member").slice(0,80);lead=["music_director","admin"].includes(String(p.role||"").toLowerCase());$("who").textContent=name;
+  me=user;const p=s.data();name=String(p.displayName||user.displayName||user.email||"JWT member").slice(0,80);lead=["music_director","admin","super_admin"].includes(String(p.role||"").toLowerCase());$("who").textContent=name;
   const a=await getDoc(doc(db,"settings","songProposals")).catch(()=>null);if(a?.exists())assigned={teacherUids:a.data().teacherUids||[],teacherNames:a.data().teacherNames||[]};
   access();$("app").hidden=false;document.body.classList.remove("jwt-auth-pending");
   onSnapshot(doc(db,"settings","songProposals"),d=>{if(!d.exists())return;const v=d.data();assigned={teacherUids:v.teacherUids||[],teacherNames:v.teacherNames||[]};access()},()=>{});

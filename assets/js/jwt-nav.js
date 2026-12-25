@@ -1,0 +1,50 @@
+/* The same way back on every page: a back arrow and the home icon. It also opens the main pages at once for a
+   member this device already knows, while the sign in is checked behind it, and offers the practice pages in two views. */
+(()=>{
+ const js=document.currentScript,base=new URL("../../",js.src).href,here=location.href.split(/[?#]/)[0].slice(base.length)||"index.html",md=here.startsWith("music-director/"),file=here.split("/").pop();
+ const get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+ const LEAD=["admin","music_director","super_admin"];let me=null;try{me=JSON.parse(get("jwt_me")||"null")}catch{}
+ const lead=()=>!!me&&LEAD.includes(me.key);
+
+ /* ---------- phone view or computer view ---------- */
+ const VIEWS=["music-studio.html","personal-rehearsal.html","general-rehearsal.html","voice-development.html","arrangement-desks.html"].includes(file),small=Math.min(screen.width,screen.height)<=600;
+ const wide=()=>get("jwt_view")==="computer",meta=()=>document.querySelector('meta[name="viewport"]');
+ const fit=()=>{const m=meta();if(m&&VIEWS&&small)m.content=wide()?"width=1024,initial-scale="+((matchMedia("(orientation:landscape)").matches?Math.max:Math.min)(screen.width,screen.height)/1024).toFixed(3):"width=device-width,initial-scale=1,viewport-fit=cover";document.documentElement.classList.toggle("jwt-wide",VIEWS&&small&&wide())};fit();
+
+ /* ---------- open at once for the member of this device; the rules of the database still guard every record ---------- */
+ const early=()=>{const b=document.body;if(!me||!b.classList.contains("jwt-auth-pending"))return;const ok=here==="index.html"||here==="member-dashboard.html"&&!lead()||here==="music-director/studio.html"&&lead();if(!ok)return;
+  if(!window.JWTMember)window.JWTMember=me;document.querySelectorAll("[data-for]").forEach(e=>{const r=e.dataset.for.split(" ");e.hidden=!(r.includes(me.key)||r.includes("member")&&!lead())});
+  const l=document.getElementById("jwtAccountLabel")||document.getElementById("accountLabel");if(l)l.textContent=me.name+", "+me.role;b.classList.remove("jwt-auth-pending");dispatchEvent(new Event("jwt:member"))};
+ addEventListener("jwt:member",()=>{const m=window.JWTMember;if(!m||m===me)return;me={...m,key:String(m.role||"member").toLowerCase().replace(/ /g,"_")};set("jwt_me",JSON.stringify(me))});
+ window.JWTForgetMember=()=>set("jwt_me",null);
+
+ /* ---------- back and home ---------- */
+ const NONE=["index.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html"];
+ const up=()=>["member-dashboard.html","guide.html","assistant.html","song-proposals.html","bible-library.html","super-admin.html","music-director/studio.html"].includes(here)?"index.html":md&&lead()?"music-director/studio.html":lead()?"index.html":"member-dashboard.html";
+ const back=()=>{if(window.JWTPageBack?.())return;const r=document.referrer;if(history.length>1&&r.startsWith(base)&&!/(login|register|app-signin)\.html/.test(r)&&r.split(/[?#]/)[0]!==location.href.split(/[?#]/)[0])history.back();else location.href=base+up()};
+ const ico=n=>'<svg class="ico" aria-hidden="true"><use href="'+base+"assets/icons/jwt-icons.svg#"+n+'"/></svg>';
+ const btn=(tag,n,label,cls)=>{const e=document.createElement(tag);if(tag==="button")e.type="button";e.className="jn "+(cls||"");e.setAttribute("aria-label",label);e.title=label;e.innerHTML=ico(n);return e};
+ function bar(){
+  if(NONE.includes(here)||document.documentElement.classList.contains("screen-mode")||window.opener)return;
+  const studio=here==="music-director/studio.html",b=btn("button","back","Back"),h=btn("a","home","Home","jn-home");b.onclick=back;h.href=base+"index.html";
+  let v=null;if(VIEWS&&small){v=btn("button",wide()?"phone":"screen","","jn-view");const t=wide()?"Phone view":"Computer view";v.setAttribute("aria-label",t);v.title=t;v.insertAdjacentHTML("beforeend","<span>"+t+"</span>");v.onclick=()=>{set("jwt_view",wide()?"phone":"computer");location.reload()}}
+  if(studio){const a=document.querySelector('.topbar a[href="../index.html"]');if(a){a.classList.add("jn-gold")}return}
+  if(file==="music-studio.html"){const a=document.querySelector(".bar>a.rnd");b.classList.add("rnd");h.classList.add("rnd");a.replaceWith(b,h);if(v){v.classList.add("rnd");document.querySelector(".bar [data-atmosphere]").before(v)}return}
+  /* the old text links to the same places go away */
+  const OLD=/^(←\s*)?(jwt home|home|dashboard|member dashboard|back to (studio|member dashboard)|studio|music director studio)$/i;
+  document.querySelectorAll("a,button").forEach(e=>{if(e.closest(".side,.drawer,nav.side-label")||e.matches(".tile,.door,.tool"))return;if(OLD.test(e.textContent.trim())){const p=e.parentElement;e.hidden=true;e.style.setProperty("display","none","important");if(p.tagName==="P"&&p.childElementCount===1)p.hidden=true}});
+  const row=document.createElement("nav");row.className="jwt-nav";row.setAttribute("aria-label","Back and home");row.append(b,h);const gap=document.createElement("span");gap.className="jn-gap";row.append(gap);if(v)row.append(v);
+  /* who is signed in and Sign out move up beside them */
+  const top=document.querySelector("#jwtAccountBar,#account:not(span),.help-bar,header.topbar,header.top,.top,header");
+  if(top){const out=top.querySelector("#signOut,#jwtSignOut");["#jwtAccountLabel","#accountLabel","#accountName","#who","#account"].some(q=>{const w=top.matches(q)&&top.tagName!=="SPAN"?null:top.querySelector(q);if(w){w.classList.add("jn-who");gap.after(w);return true}});
+   const lock=top.querySelector("#appLock");if(lock)row.append(lock);if(out){out.classList.add("jn-out");out.innerHTML=ico("signout");out.setAttribute("aria-label","Sign out");out.title="Sign out";row.append(out);out.addEventListener("click",e=>{if(!confirm("Sign out of JWT on this device?")){e.stopImmediatePropagation();e.preventDefault()}},true)}
+   top.classList.add("jn-old");if(![...top.querySelectorAll("a,button,span,select,h1,strong,.brand")].some(e=>e.style.display!=="none"&&!e.hidden))top.classList.add("jn-empty")}
+  document.body.prepend(row);document.body.classList.add("has-nav");
+ }
+
+ /* ---------- a tap on a link answers at once ---------- */
+ addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a||e.defaultPrevented||a.target||a.hasAttribute("download")||!a.href.startsWith(base)||a.href.split("#")[0]===location.href.split("#")[0])return;document.documentElement.classList.add("jwt-going")});
+ addEventListener("pageshow",()=>document.documentElement.classList.remove("jwt-going"));
+
+ const go=()=>{early();bar()};document.readyState==="loading"?addEventListener("DOMContentLoaded",go,{once:true}):go();
+})();

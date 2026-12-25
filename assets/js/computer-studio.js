@@ -1,4 +1,4 @@
-import {auth,db} from "../../firebase-config.js";
+import {auth,db} from "../../firebase-config.js";import {accessFailed} from "./jwt-access.js";
 import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
@@ -114,9 +114,7 @@ onAuthStateChanged(auth,async current=>{const generation=++authGeneration;if(!cu
   $("authNotice").hidden=false;
   $("authNotice").textContent="JWT could not verify your membership with the server. Your signed-in session has been preserved, but Computer Studio remains locked until membership can be verified. Reconnect to the internet and reload this page. Local programme data has not been deleted.";
  }else{
-  alert(error.message);
-  await signOut(auth);
-  location.replace("../login.html");
+  accessFailed(error,"../");
  }
 }});
 

@@ -56,6 +56,11 @@
  const root=document.documentElement,base=new URL("..",document.currentScript.src).href;
  const read=()=>{let t=null;try{t=localStorage.getItem("jwt_theme")}catch{}return THEMES.find(x=>x[0]===t)||THEMES[0]};
  let water=null;
+ /* the moving background waits while a finger is on the screen, so that the tap or scroll comes first */
+ const phone=()=>Math.min(innerWidth,innerHeight)<600;let calm=0;const rest=ms=>()=>{calm=performance.now()+ms};
+ [["touchstart",700],["touchmove",500],["scroll",350],["click",600]].forEach(([n,ms])=>addEventListener(n,rest(ms),{passive:true,capture:true}));window.JWTRest=()=>performance.now()<calm;
+ /* sleep between pictures; asking the screen 60 times a second only to wait keeps a phone busy */
+ const later=(f,ms)=>ms<25?requestAnimationFrame(f):setTimeout(()=>requestAnimationFrame(f),ms-12);
  /* the interface follows the category unless the member chose one */
  function style(){const own=store("jwt_ui","auto"),t=read();root.dataset.ui=UIS.some(u=>u[0]===own&&own!=="auto")?own:CATS.find(c=>c[0]===t[6])[2];document.querySelectorAll("[data-ui-pick]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.uiPick===own)));document.querySelectorAll("[data-motion]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.motion==="on")===window.JWTMotion())))}
  function apply(){
@@ -122,7 +127,7 @@
   let img=null,forest=1,focus=.78,last=0,token=0;
   const size=()=>{const r=Math.min(devicePixelRatio||1,1.5);c.width=innerWidth*r;c.height=innerHeight*r;gl.viewport(0,0,c.width,c.height)};
   size();addEventListener("resize",size);document.body.prepend(c);
-  const frame=now=>{requestAnimationFrame(frame);if(!img||document.hidden||now-last<33)return;last=now;if(!window.JWTMotion()){c.hidden=true;return}c.hidden=false;
+  const frame=now=>{later(frame,!img||document.hidden||!window.JWTMotion()?500:phone()?62:33);if(!img||document.hidden||window.JWTRest())return;last=now;if(!window.JWTMotion()){c.hidden=true;return}c.hidden=false;
    const box=innerWidth/innerHeight,ph=img.width/img.height,fx=forest?.84:focus;let sx=1,sy=1;if(box<ph)sx=box/ph;else sy=ph/box;
    const wl=forest?.61:.585,now_=now/1000;map=[sx,sy,(1-sx)*fx,(1-sy)*.5,wl];gl.uniform4f(uM,sx,sy,map[2],map[3]);gl.uniform1f(uA,img.width/img.height);gl.uniform3fv(uR,rings.map((v,i)=>i%3===2?(v<0?-1:now_-v):v));gl.uniform1f(uT,now/1000);gl.uniform1f(uW,forest?.61:.585);gl.drawArrays(gl.TRIANGLES,0,3)};
   water=t=>{rings.fill(-1);const id=++token,i=new Image();img=null;gl.clear(gl.COLOR_BUFFER_BIT);if(t[6]!=="nature"&&t[6]!=="faith")return;i.onload=()=>{if(id!==token)return;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);img=i;forest=t[4];focus=t[6]==="faith"?.88:.78};i.src=base+"img/scenes/"+t[0]+".webp"};
@@ -149,10 +154,11 @@
   const snow=any=>{const z=Math.random()**1.7,b=sprig&&!sprig.hidden?sprig.getBoundingClientRect():null,under=b&&b.width&&b.bottom>0&&Math.random()<.34;
    return{z,x:under?b.left+b.width*(.08+Math.random()*.84):Math.random()*innerWidth*1.1-innerWidth*.05,y:under?b.top+b.height*(.45+Math.random()*.4)+(any?Math.random()**1.5*innerHeight*.8:0):any?Math.random()*innerHeight:-12,r:1.5+z*4.6,v:20+z*48,s:7+z*16,w:Math.random()*6.3,a:.5+z*.45,in:any||!under?1:0}};
   const born=(k,any)=>k==="snow"?snow(any):({x:innerWidth*(k==="light"?.35+Math.random()*.65:.62+Math.random()*.34),y:k==="light"?(any?Math.random()*.6:-.02)*innerHeight:innerHeight*(any?Math.random()*.6:.55),r:.6+Math.random()*(k==="light"?2.2:1.5),v:(k==="light"?7:-16)*(.5+Math.random()),w:Math.random()*6.3,l:any?Math.random():0,d:7+Math.random()*7});
-  const frame=now=>{requestAnimationFrame(frame);const k=window.JWTMotion()&&read()[5]||"";if(document.hidden||now-last<(k==="snow"?15:33))return;const dt=Math.min(.1,(now-last)/1000);last=now;if(k!==kind){kind=k;P=k?Array.from({length:k==="snow"?Math.round(Math.min(150,60+innerWidth/14)):k==="ember"?26:18},()=>born(k,1)):[]}x.clearRect(0,0,c.width,c.height);if(!k)return;
+  const frame=now=>{const k=window.JWTMotion()&&read()[5]||"";later(frame,!k||document.hidden?500:phone()?(k==="snow"?32:62):k==="snow"?15:33);if(document.hidden||window.JWTRest())return;const dt=Math.min(.1,(now-last)/1000);last=now;if(k!==kind){kind=k;P=k?Array.from({length:k==="snow"?Math.round(Math.min(150,60+innerWidth/14)):k==="ember"?26:18},()=>born(k,1)):[]}x.clearRect(0,0,c.width,c.height);if(!k)return;
    if(k==="snow"){const wind=Math.sin(now/9000)*9;for(let i=0;i<P.length;i++){const p=P[i];p.y+=p.v*dt;p.x+=(Math.sin(now/1500+p.w)*p.s+wind*(.4+p.z))*dt;p.in=Math.min(1,p.in+dt*1.6);if(p.y>innerHeight+12){P[i]=snow();continue}x.globalAlpha=p.a*p.in*Math.min(1,(innerHeight+12-p.y)/90);const d=p.r*2.6;x.drawImage(flake,p.x-d/2,p.y-d/2,d,d)}x.globalAlpha=1;return}
-   for(let i=0;i<P.length;i++){const p=P[i];p.l+=dt/p.d;if(p.l>=1){P[i]=born(k);continue}p.y+=p.v*dt;p.x+=Math.sin(now/1700+p.w)*9*dt;const a=Math.sin(p.l*Math.PI)*(.45+.35*Math.sin(now/260+p.w*3)*(k==="ember"?1:.35));x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle="rgba("+C[k]+","+Math.max(0,a)+")";x.shadowBlur=9;x.shadowColor="rgb("+C[k]+")";x.fill()}};requestAnimationFrame(frame);
+   for(let i=0;i<P.length;i++){const p=P[i];p.l+=dt/p.d;if(p.l>=1){P[i]=born(k);continue}p.y+=p.v*dt;p.x+=Math.sin(now/1700+p.w)*9*dt;const a=Math.sin(p.l*Math.PI)*(.45+.35*Math.sin(now/260+p.w*3)*(k==="ember"?1:.35));x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle="rgba("+C[k]+","+Math.max(0,a)+")";x.shadowBlur=phone()?0:9;x.shadowColor="rgb("+C[k]+")";x.fill()}};requestAnimationFrame(frame);
  }
+ {const n=document.createElement("link");n.rel="stylesheet";n.href=base+"css/jwt-nav.css";document.head.append(n);const j=document.createElement("script");j.src=base+"js/jwt-nav.js";j.async=false;document.head.append(j)}
  const ready=()=>{gallery();apply.done=false;apply();startWater();motes();
   if(!document.documentElement.classList.contains("screen-mode")){const v=document.createElement("script");v.src=base+"js/jwt-live.js";document.head.append(v);const t=document.createElement("script");t.src=base+"js/jwt-touch.js";document.head.append(t);const p=document.createElement("script");p.src=base+"js/jwt-phone.js";document.head.append(p);const l=document.createElement("link");l.rel="stylesheet";l.href=base+"css/jwt-phone.css";document.head.append(l);const u=document.createElement("script");u.src=base+"js/jwt-update.js";document.head.append(u);const k=document.createElement("link");k.rel="stylesheet";k.href=base+"css/jwt-update.css";document.head.append(k)}
   /* older pages change jwt_theme from their own controls */

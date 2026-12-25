@@ -53,9 +53,10 @@
  const still=matchMedia("(prefers-reduced-motion:reduce)");let c=null,E=null,kind="",raf=0,last=0,scale=1,slow=0,seen=0;
  const small=()=>Math.min(innerWidth,innerHeight)<620,allowed=()=>!still.matches&&!navigator.connection?.saveData&&window.JWTMotion?.()!==false;
  const size=()=>{if(!c)return;const long=Math.max(innerWidth,innerHeight),k=Math.min(1,(small()?460:880)/long)*scale;c.width=Math.max(2,Math.round(innerWidth*k));c.height=Math.max(2,Math.round(innerHeight*k))};
- const stop=()=>{cancelAnimationFrame(raf);raf=0;if(c)c.classList.remove("on")};
+ const stop=()=>{cancelAnimationFrame(raf);clearTimeout(raf);raf=0;if(c)c.classList.remove("on")};
  /* a phone that cannot keep up first gets a smaller picture, then the still one */
- function frame(now){raf=requestAnimationFrame(frame);if(document.hidden||now-last<(small()?41:33))return;const gap=now-last;last=now;const a=performance.now();E.draw(40+now/1000%3000);const cost=Math.max(performance.now()-a,gap>140&&gap<1000?60:0);seen++;slow=slow*.9+(cost>26?1:0)*.1;if(seen>25&&slow>.6){slow=0;seen=0;if(scale>.6){scale*=.6;size()}else{kind="";stop()}}}
+ const wait=ms=>setTimeout(()=>{raf=requestAnimationFrame(frame)},ms-12);
+ function frame(now){raf=wait(document.hidden?500:small()?62:33);if(document.hidden||window.JWTRest?.()){last=now;return}const gap=now-last;last=now;const a=performance.now();E.draw(40+now/1000%3000);const cost=Math.max(performance.now()-a,gap>140&&gap<1000?60:0);seen++;slow=slow*.9+(cost>26?1:0)*.1;if(seen>25&&slow>.6){slow=0;seen=0;if(scale>.6){scale*=.6;size()}else{kind="";stop()}}}
  function set(){const k=document.documentElement.dataset.live||"";if(!k||!S[k]||!allowed()){kind="";stop();return}if(k===kind)return;kind=k;
   try{if(!c){c=document.createElement("canvas");c.id="jwtLive";c.setAttribute("aria-hidden","true");document.body.prepend(c);size();addEventListener("resize",size);E=make(c,S[k]);if(!E)throw 0;c.addEventListener("webglcontextlost",()=>{stop();kind="";c.remove();c=null})}else E.use(S[k]);seen=0;slow=0;scale=1;size();E.draw(40);c.classList.add("on");if(!raf)raf=requestAnimationFrame(frame)}catch(e){kind="";stop()}}
  addEventListener("jwt:theme",()=>setTimeout(set));addEventListener("jwt:motion",set);still.addEventListener?.("change",set);set();
