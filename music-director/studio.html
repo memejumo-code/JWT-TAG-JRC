@@ -15,12 +15,12 @@
 </head>
 
 <body class="jwt-app studio theme-emerald jwt-auth-pending" data-water>
-<div class="topbar"><span class="who" id="jwtAccountLabel">Verifying JWT access…</span><a class="icon-btn" href="../index.html" aria-label="JWT home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg><span class="word">JWT home</span></a>
+<div class="topbar"><span class="who" id="jwtAccountLabel">Verifying JWT access…</span><a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg></a>
 <button class="icon-btn" type="button" data-atmosphere aria-label="Choose theme"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#palette"/></svg><span class="word">Theme</span></button>
 <button class="icon-btn" id="jwtBell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="jwtBellPanel" hidden><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bell"/></svg><span class="bell-count" hidden></span></button>
 <button class="icon-btn" id="jwtSignOut" type="button" aria-label="Sign out"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#signout"/></svg><span class="word">Sign out</span></button>
 <div class="bell-panel" id="jwtBellPanel" hidden><h3>Notifications</h3><div class="muted" data-list>Loading notifications…</div></div></div>
-<nav class="side nav" aria-label="Studio navigation"><a class="side-brand" href="../index.html"><b>JWT</b><span>Jerusalem Worship Team<br>TAG Jerusalem Revival Centre</span></a><button type="button" class="active" data-section="home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg>Studio home</button><button type="button" data-section="tools"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#tools"/></svg>Musical tools</button><button type="button" data-section="arrangements"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrange"/></svg>Arrangements</button><button type="button" data-section="rehearsal"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#notes"/></svg>Rehearsal notes</button><button type="button" data-section="training"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#train"/></svg>Training</button><button type="button" data-section="live"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#live"/></svg>Live worship</button><button type="button" data-section="settings"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#settings"/></svg>Settings</button><div class="side-label">Other workspaces</div><a class="item" href="song-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>Song library</a><a class="item" href="computer-studio.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#screen"/></svg>Computer Studio</a><a class="item" href="../bible-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bible"/></svg>Bible library</a><a class="item" href="../index.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#back"/></svg>JWT home</a><div class="side-foot">Worship in Spirit and Truth<br>John 4:23</div></nav>
+<nav class="side nav" aria-label="Studio navigation"><a class="side-brand" href="../index.html"><b>JWT</b><span>Jerusalem Worship Team<br>TAG Jerusalem Revival Centre</span></a><button type="button" class="active" data-section="home"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#home"/></svg>Studio home</button><button type="button" data-section="tools"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#tools"/></svg>Musical tools</button><button type="button" data-section="arrangements"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrange"/></svg>Arrangements</button><button type="button" data-section="rehearsal"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#notes"/></svg>Rehearsal notes</button><button type="button" data-section="training"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#train"/></svg>Training</button><button type="button" data-section="live"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#live"/></svg>Live worship</button><button type="button" data-section="settings"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#settings"/></svg>Settings</button><div class="side-label">Other workspaces</div><a class="item" href="song-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#music"/></svg>Song library</a><a class="item" href="computer-studio.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#screen"/></svg>Computer Studio</a><a class="item" href="../bible-library.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bible"/></svg>Bible library</a><div class="side-foot">Worship in Spirit and Truth<br>John 4:23</div></nav>
 <main>
 <section class="hero"><p class="hello" id="hello"></p><h1>Musician's Studio</h1><p>Shape the arrangement, prepare the team and carry it into Sunday.</p><blockquote class="theme-verse" id="themeVerse"></blockquote>
 <div class="actions"><button type="button" class="action primary" onclick="openSection('arrangements')">New arrangement</button><button type="button" class="action" onclick="openSection('rehearsal')">Write a rehearsal note</button></div></section>
@@ -58,7 +58,7 @@
 <a class="door" href="ministry.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#leader"/></svg><span><b>Ministry administration</b><small>Teams and leadership overview</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
 <a class="door" href="audit.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#audit"/></svg><span><b>Audit and activity</b><small>Recorded library and admin changes</small></span><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#arrow"/></svg></a>
   </section></div>
-  <p class="muted" style="margin:18px 4px 0">Only the Music Director can let a Super Admin edit official songs. <button type="button" class="action" style="min-height:40px" onclick="openSection('settings')">Review this permission</button></p>
+  
 </section>
 
 <!-- MUSICAL TOOLS -->
@@ -417,18 +417,6 @@
   These preferences use the same storage keys as the main
   JWT dashboard.
  </p>
-
- <div class="panel" id="songEditDelegationPanel" hidden>
-  <h3>Super Admin Song-Editing Permission</h3>
-  <p class="muted">Only the Music Director can grant or revoke this permission. Super Admin cannot authorise themselves. Library lock controls remain with the Music Director.</p>
-  <p id="songEditDelegationStatus" class="muted" role="status">Checking permission status…</p>
-  <label for="songEditDelegationReason">Reason / authorisation note</label>
-  <input id="songEditDelegationReason" maxlength="200" placeholder="Enter the reason for granting or revoking access">
-  <div class="actions">
-   <button type="button" class="primary action" id="grantSongEditAccess">Grant Super Admin editing</button>
-   <button type="button" class="action" id="revokeSongEditAccess">Revoke Super Admin editing</button>
-  </div>
- </div>
 
  <label for="studioTheme">Theme</label>
 
@@ -1537,13 +1525,11 @@ function takeAssistantDraft(){
 
 <script type="module">
 import { mountBell } from "../assets/js/jwt-bell.js";
-import { auth, db } from "../firebase-config.js";
+import { auth, db } from "../firebase-config.js";import {accessFailed} from "../assets/js/jwt-access.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { doc, getDoc, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const accountLabel = document.getElementById("jwtAccountLabel");
-const delegationPanel = document.getElementById("songEditDelegationPanel");
-const delegationStatus = document.getElementById("songEditDelegationStatus");
 let currentUser = null;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let currentRole = "";
@@ -1661,66 +1647,6 @@ function startPracticeNotifications(uid) {
   });
 }
 
-async function refreshSongEditDelegation() {
-  try {
-    const snap = await getDoc(doc(db, "settings", "songEditorAccess"));
-    const enabled = snap.exists() && snap.data().enabled === true;
-    delegationStatus.textContent = enabled
-      ? "STATUS: GRANTED — Super Admin may edit songs while the library is unlocked."
-      : "STATUS: NOT GRANTED — Super Admin cannot edit official songs.";
-    document.getElementById("grantSongEditAccess").disabled = enabled;
-    document.getElementById("revokeSongEditAccess").disabled = !enabled;
-  } catch (error) {
-    delegationStatus.textContent = "Unable to verify delegation: " + error.message;
-  }
-}
-
-async function setSongEditDelegation(enabled) {
-  const reason = document.getElementById("songEditDelegationReason").value.trim();
-  if (reason.length < 3 || reason.length > 200) {
-    alert("Enter a reason of 3–200 characters.");
-    return;
-  }
-  if (currentRole !== "music_director") {
-    alert("Only the Music Director can grant or revoke this permission.");
-    return;
-  }
-  const action = enabled
-    ? "SUPER_ADMIN_SONG_EDIT_ACCESS_GRANTED"
-    : "SUPER_ADMIN_SONG_EDIT_ACCESS_REVOKED";
-  const auditRef = doc(collection(db, "auditLogs"));
-  const batch = writeBatch(db);
-  batch.set(doc(db, "settings", "songEditorAccess"), {
-    enabled,
-    reason,
-    updatedAt: serverTimestamp(),
-    updatedBy: currentUser.uid,
-    auditId: auditRef.id
-  });
-  batch.set(auditRef, {
-    actorUid: currentUser.uid,
-    action,
-    target: "settings/songEditorAccess",
-    details: reason,
-    createdAt: serverTimestamp()
-  });
-  try {
-    document.getElementById("grantSongEditAccess").disabled = true;
-    document.getElementById("revokeSongEditAccess").disabled = true;
-    await batch.commit();
-    document.getElementById("songEditDelegationReason").value = "";
-    await refreshSongEditDelegation();
-    alert(enabled
-      ? "Super Admin song-edit permission granted."
-      : "Super Admin song-edit permission revoked.");
-  } catch (error) {
-    alert("Permission change failed: " + error.message);
-    await refreshSongEditDelegation();
-  }
-}
-
-document.getElementById("grantSongEditAccess").addEventListener("click", () => setSongEditDelegation(true));
-document.getElementById("revokeSongEditAccess").addEventListener("click", () => setSongEditDelegation(false));
 document.getElementById("jwtSignOut").addEventListener("click", async () => {
   await signOut(auth);
   location.replace("../login.html");
@@ -1746,24 +1672,12 @@ onAuthStateChanged(auth, async user => {
     accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + ", " + String(profile.role || "member").replace(/_/g, " ");
     window.JWTMember={name:profile.displayName||user.displayName||user.email||"JWT member",role:String(profile.role||"member").replace(/_/g," "),photo:profile.photoURL||user.photoURL||"",teams:Array.isArray(profile.memberTypes)?profile.memberTypes:[],part:profile.voicePart||profile.instrument||""};dispatchEvent(new Event("jwt:member"));
     mountBell(db, user.uid);
-    delegationPanel.hidden = false;
-    if (role === "music_director") {
-      document.getElementById("grantSongEditAccess").hidden = false;
-      document.getElementById("revokeSongEditAccess").hidden = false;
-    } else {
-      document.getElementById("grantSongEditAccess").hidden = true;
-      document.getElementById("revokeSongEditAccess").hidden = true;
-      document.getElementById("songEditDelegationReason").hidden = true;
-    }
-    await refreshSongEditDelegation();
     document.body.classList.remove("jwt-auth-pending");
-    if (role === "music_director" || role === "admin") { startPendingMemberNotifications(); startSongProposalNotice(); }
+    { startPendingMemberNotifications(); startSongProposalNotice(); }
     if (role === "music_director" || role === "admin" || role === "super_admin") startPracticeNotifications(user.uid);
   } catch (error) {
     console.error("JWT Studio access verification failed:", error);
-    alert("JWT access could not be verified. Please sign in again or contact the Music Director.");
-    await signOut(auth);
-    location.replace("../login.html");
+    accessFailed(error, "../");
   }
 });
 </script>

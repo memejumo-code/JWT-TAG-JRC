@@ -1016,7 +1016,7 @@ window.scrollTo(0,0);
 </script>
 
 <script type="module">
-import { auth, db } from "../firebase-config.js";
+import { auth, db } from "../firebase-config.js";import {accessFailed} from "../assets/js/jwt-access.js";
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("../sw.js").catch(error => {
@@ -1315,10 +1315,7 @@ onAuthStateChanged(auth, async user => {
     const profile = profileSnap.data();
     window.jwtMemberPracticePart = String(profile.practicePart || "");
     const role = String(profile.role || "member").toLowerCase();
-    // The Super Admin edits songs only while the Music Director has granted it (Studio, song editing permission).
-    const delegated = role === "super_admin" && await getDoc(doc(db, "settings", "songEditorAccess")).then(s => s.exists() && s.data().enabled === true).catch(() => false);
-    isAdmin = role === "admin" || role === "music_director" || delegated;
-    isSongManager = role === "admin" || role === "music_director";
+    isAdmin = isSongManager = ["admin", "music_director", "super_admin"].includes(role);
     window.jwtLibraryCanManageLocks=isSongManager;
     lockPanel.hidden = !isSongManager;
     if (!isAdmin) document.body.classList.add("jwt-readonly");
@@ -1362,9 +1359,7 @@ if (unsubscribeSongs) unsubscribeSongs();
     });
   } catch (error) {
     console.error("JWT Song Library access verification failed:", error);
-    alert("JWT access could not be verified. Please sign in again or contact the Music Director.");
-    await signOut(auth);
-    window.location.replace("../login.html");
+    accessFailed(error, "../");
   }
 });
 </script>

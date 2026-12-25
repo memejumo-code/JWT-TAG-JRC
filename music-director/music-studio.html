@@ -12,7 +12,7 @@
 <header class="bar">
  <a class="rnd" href="studio.html" aria-label="Back to Musician's Studio"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#back"/></svg></a>
  <div class="now"><b id="title">Music Studio</b><span id="facts">Listen, learn and write down the music</span></div>
- <nav class="tabs" aria-label="Music Studio views"><button data-go="library" aria-pressed="true">Library</button><button data-go="stage" disabled>Play along</button><button data-go="score" disabled>Notation</button><button data-go="report" disabled>Report</button><button data-go="practice">Practice</button></nav>
+ <nav class="tabs" aria-label="Music Studio views"><button data-go="library" aria-pressed="true">Library</button><button data-go="stage" class="needs">Play along</button><button data-go="score" class="needs">Notation</button><button data-go="report" class="needs">Report</button><button data-go="practice">Practice</button></nav>
  <button class="rnd" type="button" data-atmosphere aria-label="Choose theme"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#palette"/></svg></button>
 </header>
 
@@ -21,7 +21,7 @@
  <div class="welcome">
   <button class="orb" id="listen" type="button"><canvas id="orbWave" width="360" height="360" aria-hidden="true"></canvas><span class="orb-core"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#wave"/></svg><b>Tap to listen</b></span></button>
   <div class="welcome-copy"><h1 id="listenHead">What is the band playing?</h1><p id="listenText" aria-live="polite">Tap the circle and let JWT hear a song, a singer or an instrument. It finds the key, tempo and chords, then writes down the melody.</p>
-   <div class="acts"><button class="btn gold" id="openFile" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#upload"/></svg>Open a recording</button><button class="btn" id="writeOwn" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#piano"/></svg>Write or play it in</button><button class="btn" id="openJson" type="button">Restore a backup</button></div>
+   <div class="acts"><button class="btn gold" id="openFile" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#upload"/></svg>Upload songs</button><button class="btn" type="button" data-song="bluetooth"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bluetooth"/></svg>From Bluetooth</button><button class="btn" id="writeOwn" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#piano"/></svg>Write or play it in</button><button class="btn" id="openJson" type="button">Restore a backup</button></div>
    <fieldset class="seg" id="kind"><legend>What will it hear?</legend><label><input type="radio" name="kind" value="mix" checked><span>Full song or band</span></label><label><input type="radio" name="kind" value="solo"><span>One voice or instrument</span></label></fieldset>
   </div>
  </div>
@@ -52,7 +52,8 @@
 </section>
 
 <section class="view" id="report" hidden><div id="reportBody"></div></section>
-<section class="view" id="practice" hidden></section>
+<section class="view" id="practice" hidden><div class="psongs"><h2>Practise with a song</h2><div class="acts"><button class="btn small" type="button" data-song="upload"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#upload"/></svg>Upload songs</button><button class="btn small" type="button" data-song="bluetooth"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bluetooth"/></svg>From Bluetooth</button><button class="btn small" type="button" data-song="listen"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#mic"/></svg>Record</button></div><div id="practiceSongs" class="plist"></div></div><div id="practiceRoom"></div></section>
+<section class="view" id="need" hidden aria-live="polite"><div class="needbox"><h1 id="needHead"></h1><p id="needText"></p><div class="needways"><button type="button" data-need="listen"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#wave"/></svg><span><b>Let JWT listen</b><small>Play or sing for at least 10 seconds. A full verse is best.</small></span></button><button type="button" data-song="upload"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#upload"/></svg><span><b>Upload songs</b><small>MP3, M4A, WAV, video or WhatsApp audio, up to 15 minutes each. They stay on this device.</small></span></button><button type="button" data-song="bluetooth"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#bluetooth"/></svg><span><b>From Bluetooth</b><small>A song another phone sends you.</small></span></button><button type="button" data-need="write" id="needWrite"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#piano"/></svg><span><b>Write or play it in</b><small>No recording? Tap the melody on the piano.</small></span></button></div><div id="needList"></div><p class="fine">Songs in the Song Library hold words and chords but no sound, so they are not listed here.</p></div></section>
 </main>
 
 <footer class="deck" id="deck" hidden>
@@ -64,8 +65,9 @@
 </footer>
 <div class="cover" id="busy" hidden><div><canvas id="busyWave" width="520" height="120" aria-hidden="true"></canvas><h2 id="busyText">Opening the recording</h2><progress id="busyBar" max="1" value="0"></progress><p id="busyNote" class="fine"></p></div></div>
 <dialog id="dlg"><form method="dialog"><h2 id="dlgHead"></h2><p id="dlgHelp" class="fine"></p><div id="dlgBody"></div><div class="acts"><button class="btn gold" value="ok">Save</button><button class="btn" value="no">Cancel</button><span id="dlgExtra"></span></div></form></dialog>
+<dialog id="bt"><form method="dialog"><h2>Get a song by Bluetooth</h2><p class="fine">Your phone receives the song first, then JWT opens it.</p><ol class="steps"><li><b>On this phone,</b> turn on Bluetooth and keep its Bluetooth settings open.</li><li><b>On the other phone,</b> open the song, tap Share, then Bluetooth, and choose this phone.</li><li><b>On this phone,</b> tap Accept and wait until the song has arrived.</li><li>Tap the button below. Look in <b>Downloads</b> or the <b>Bluetooth</b> folder, newest first.</li></ol><div class="acts"><button class="btn gold" type="button" id="btPick">Choose the received song</button><button class="btn" value="no">Close</button></div><p class="fine">An iPhone cannot send songs to Android by Bluetooth. Send the song on WhatsApp as a document, save it, then use Upload songs. If the song only plays on a Bluetooth speaker, put this phone near it and tap Record.</p></form></dialog>
 <div class="toast" id="toast" role="status"></div>
-<input id="file" type="file" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mid,.midi" hidden><input id="json" type="file" accept=".json,application/json" hidden><input id="lrc" type="file" accept=".lrc,.txt" hidden>
+<input id="file" type="file" multiple accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mid,.midi" hidden><input id="anyfile" type="file" multiple hidden><input id="json" type="file" accept=".json,application/json" hidden><input id="lrc" type="file" accept=".lrc,.txt" hidden>
 <audio id="audio" preload="auto"></audio>
 <script src="../assets/js/jwt-score.js"></script>
 <script src="../assets/js/jwt-music.js"></script>
