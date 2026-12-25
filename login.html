@@ -40,6 +40,7 @@ html body #updateBtn[hidden]{display:none!important}
   <h1>Secure sign in</h1>
   <p>Sign in with your registered JWT account. New members must register and wait for Music Director approval.</p>
 
+  <div class="gate-form">
   <form id="loginForm">
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="username" required>
@@ -58,6 +59,7 @@ html body #updateBtn[hidden]{display:none!important}
     <a href="music-director/studio.html">Musician's Studio</a>
     <a href="music-director/song-library.html">Song Library</a>
     <a href="index.html">Main dashboard</a>
+  </div>
   </div>
   <p class="gate-help"><a href="guide.html">New to the app? Read the user guide</a></p>
   <section class="get-app" id="getApp" aria-label="JWT Worship app for Android">
@@ -92,6 +94,7 @@ const explain = error => ({
 const functions = getFunctions(undefined, "africa-south1");
 const recordMemberSignIn = httpsCallable(functions, "recordMemberSignIn");
 function message(text){ $("status").textContent = text; }
+try{ if(sessionStorage.getItem("jwt_gone")){ sessionStorage.removeItem("jwt_gone"); message("Your JWT membership is not active. Your registration may still be waiting. Contact the Music Director."); } }catch{}
 async function verifyJwtProfile(user){
   const profileRef = doc(db, "users", user.uid);
   const profileSnap = await getDoc(profileRef);
@@ -179,7 +182,12 @@ $("resetBtn").addEventListener("click", async ()=>{
   }
 });
 onAuthStateChanged(auth, user=>{
-  if(user) completeSignIn(user);
+  /* Forgot PIN in the Android app: sign out here, then the lock is removed. */
+  if(user && window.JWTAndroid?.lockForgot?.()){ signOut(auth); return; }
+  if(user){ completeSignIn(user); return; }
+  if(window.JWTAndroid?.lockOn?.()) try{ localStorage.removeItem("jwt_lock_asked"); }catch{}
+  window.JWTAndroid?.lockClear?.();
+  try{ localStorage.removeItem("jwt_me"); }catch{}
 });
 </script>
 </body>

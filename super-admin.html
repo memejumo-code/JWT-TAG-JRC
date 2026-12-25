@@ -15,92 +15,49 @@ button.primary{background:var(--gold);color:#111;font-weight:800}.panel,.stat{ba
 .columns{display:grid;grid-template-columns:1.2fr .8fr;gap:13px}.list{display:grid;gap:8px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#0002}.pill{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:5px 8px;color:var(--muted)}.status{padding:12px;border-radius:10px;background:#0002;color:var(--muted);white-space:pre-wrap}.error{color:var(--danger)}.empty{color:var(--muted);font-style:italic}.jwt-auth-pending{visibility:hidden}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
 @media(max-width:360px){.grid{gap:7px}.stat{padding:12px}.stat strong{font-size:25px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.stats .stat{padding:13px;text-align:center}.stats strong{margin:0 0 2px;font-size:26px}
+.sa-tiles{margin:0 0 16px}.sa-tiles .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;padding:12px;text-align:center;text-decoration:none;color:inherit}.sa-tiles .ico{width:24px;height:24px}
+#find{width:100%;min-height:46px;margin-bottom:6px}.sa-person{border-top:1px solid var(--line)}.sa-person summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:9px 2px;cursor:pointer;list-style:none}.sa-person summary::-webkit-details-marker{display:none}.sa-person summary b,.sa-person summary small{display:block;overflow-wrap:anywhere}.sa-person small{color:var(--muted);font-size:13px}.sa-person .pill{flex:none}
+.sa-person form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:11px;padding:4px 2px 16px}.sa-person label{display:grid;gap:5px;font-size:13px;color:var(--muted)}.sa-person :is(input,select),#find{padding:0 12px!important}.sa-person :is(input,select){width:100%;min-height:46px;margin:0}.sa-person form p{grid-column:1/-1;margin:0}@media(max-width:760px){.sa-person form{grid-template-columns:1fr 1fr}.sa-person form label:first-child,.sa-person form button{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="assets/css/jwt-skin.css"><script src="assets/js/jwt-theme.js"></script></head>
 <body class="jwt-auth-pending jwt-skin" data-atmosphere-button>
 <main class="wrap">
-<header class="top"><div><div class="brand">JWT · PLATFORM CONTROL</div><div class="sub">SUPER ADMINISTRATION CONSOLE</div></div><div><a class="btn" href="index.html">Main dashboard</a> <button id="signOut">Sign out</button></div></header>
-<h1>Platform overview</h1><p class="muted">Governance and account oversight for Jerusalem Worship Team. Music-library authority remains with the Music Director unless explicitly delegated.</p>
-<section class="grid" aria-label="Membership overview">
- <article class="stat"><span>Total accounts</span><strong id="totalCount">—</strong><small>All registered JWT profiles</small></article>
- <article class="stat"><span>Active members</span><strong id="activeCount">—</strong><small>Approved accounts</small></article>
- <article class="stat"><span>Pending applications</span><strong id="pendingCount">—</strong><small>Awaiting MD review</small></article>
- <article class="stat"><span>Leadership accounts</span><strong id="leaderCount">—</strong><small>Super Admin and MD roles</small></article>
-</section>
-<div class="columns">
- <section class="panel"><h2>Leadership directory</h2><div id="leadersStatus" class="status">Loading leadership accounts…</div><div id="leaders" class="list"></div></section>
- <section class="panel"><h2>Platform governance</h2><div class="row"><span>Official song library</span><span class="pill">MD controlled</span></div><div class="row"><span>Super Admin song editing</span><span class="pill">MD delegation required</span></div><div class="row"><span>Membership approvals</span><span class="pill">MD workflow</span></div><div class="row"><span>Platform account governance</span><span class="pill">Super Admin</span></div><p class="muted">This first release is an oversight console. Appointment and account-change actions will be enabled only after their server-side authorization and audit controls are completed.</p></section>
-</div>
-<section class="panel" style="margin-top:14px">
- <h2>Music Director appointment</h2>
- <p class="muted">Appoint an active JWT member as Music Director. Any existing Music Director will be replaced and returned to ordinary member access. This action is recorded in the platform audit log.</p>
- <form id="appointmentForm">
-  <label for="directorSelect" class="muted">Select active member</label>
-  <select id="directorSelect" required style="display:block;width:100%;max-width:560px;margin:8px 0 12px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#222;color:var(--text)">
-   <option value="">Loading active members…</option>
-  </select>
-  <button class="primary" type="submit">Review appointment</button>
- </form>
- <div id="appointmentStatus" class="status" style="margin-top:12px">Only Super Admin can submit this action. Final confirmation is required.</div>
-</section>
-<section class="panel" style="margin-top:14px"><h2>Recent platform activity</h2><div id="auditStatus" class="status">Loading recent audit events…</div><div id="auditList" class="list"></div></section>
+<header class="top"><div class="brand">JWT Super Admin</div><button id="signOut">Sign out</button></header>
+<h1>People and roles</h1><p class="muted">You control everything in JWT. Only a Super Admin can give or take away a role.</p>
+<div class="stats"><article class="stat"><strong id="totalCount">0</strong><span>Accounts</span></article><article class="stat"><strong id="activeCount">0</strong><span>Active</span></article><article class="stat"><strong id="pendingCount">0</strong><span>Waiting</span></article><article class="stat"><strong id="leaderCount">0</strong><span>Leaders</span></article></div>
+<div class="grid sa-tiles"><a class="tile" href="music-director/studio.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#studio"/></svg><b>Musician's Studio</b></a><a class="tile" href="music-director/members.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#members"/></svg><b>Approve members</b></a><a class="tile" href="music-director/teacher-management.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#teacher"/></svg><b>Teachers</b></a><a class="tile" href="music-director/song-library.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#music"/></svg><b>Song library</b></a><a class="tile" href="song-proposals.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#voice"/></svg><b>Song proposals</b></a><a class="tile" href="music-director/ministry.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#leader"/></svg><b>Ministry</b></a><a class="tile" href="music-director/audit.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#audit"/></svg><b>Activity record</b></a><a class="tile" href="index.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#home"/></svg><b>Home</b></a></div>
+<section class="panel"><h2>Everyone</h2><input id="find" type="search" placeholder="Find a name or email" aria-label="Find a name or email"><p id="peopleStatus" class="muted" role="status">Loading accounts…</p><div id="people"></div></section>
+<section class="panel" style="margin-top:14px"><h2>Recent activity</h2><p id="auditStatus" class="muted">Loading…</p><div id="auditList" class="list"></div></section>
 </main>
 <script type="module">
 import{auth,db}from"./firebase-config.js";
 import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-import{doc,getDoc,collection,query,orderBy,limit,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const $=id=>document.getElementById(id);
-const functions=getFunctions(undefined,"africa-south1");
-const manageMusicDirector=httpsCallable(functions,"manageMusicDirector");
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function theme(){const allowed=(window.JWTThemes||[{id:"emerald"}]).map(t=>t.id),t=localStorage.getItem("jwt_theme")||"mono",x=allowed.includes(t)?t:"mono";document.body.classList.remove("theme-emerald","theme-blue","theme-dark","theme-light","theme-mono");document.body.classList.add("theme-"+x);}
-theme();window.addEventListener("storage",e=>{if(e.key==="jwt_theme")theme();});
-$("signOut").onclick=async()=>{await signOut(auth);location.replace("login.html");};
-function showError(id,msg){$(id).textContent=msg;$(id).classList.add("error");}
-onAuthStateChanged(auth,async user=>{
- if(!user){location.replace("login.html");return;}
- try{
-  const snap=await getDoc(doc(db,"users",user.uid)),profile=snap.data();
-  if(!snap.exists()||profile.status!=="active"||profile.role!=="super_admin")throw Error("Super Admin access is required.");
+import{doc,getDoc,collection,query,orderBy,limit,onSnapshot,writeBatch,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ROLES={member:"Member",music_director:"Music Director",super_admin:"Super Admin"},STATUS={active:"Active",pending:"Waiting for approval",inactive:"Switched off"};
+let me=null,users=[];
+/* "admin" is the older name of the Music Director role */
+const roleOf=u=>u.role==="admin"?"music_director":ROLES[u.role]?u.role:"member",statusOf=u=>STATUS[u.status]?u.status:"inactive",rank=u=>["super_admin","music_director","member"].indexOf(roleOf(u)),options=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("");
+$("signOut").onclick=async()=>{await signOut(auth);location.replace("login.html")};$("find").oninput=draw;
+function draw(){const q=$("find").value.trim().toLowerCase();
+ if(document.activeElement?.closest?.("#people form"))return; /* do not redraw under someone who is typing */
+ const open=new Set([...document.querySelectorAll("#people details[open]")].map(d=>d.dataset.id));
+ const L=users.filter(u=>!q||((u.displayName||"")+" "+(u.email||"")).toLowerCase().includes(q)).sort((a,b)=>rank(a)-rank(b)||String(a.displayName||a.email||"").localeCompare(String(b.displayName||b.email||"")));
+ $("people").innerHTML=L.map(u=>{const self=u.id===me.uid;return`<details class="sa-person" data-id="${esc(u.id)}"${open.has(u.id)?" open":""}><summary><span><b>${esc(u.displayName||"No name")}</b><small>${esc(u.email||"No email")}</small></span><span class="pill">${statusOf(u)==="active"?ROLES[roleOf(u)]:STATUS[statusOf(u)]}</span></summary><form><label>Name<input name="name" maxlength="80" required value="${esc(u.displayName||"")}"></label><label>Role<select name="role"${self?" disabled":""}>${options(ROLES,roleOf(u))}</select></label><label>Account<select name="status"${self?" disabled":""}>${options(STATUS,statusOf(u))}</select></label><button class="primary">Save</button><p class="muted" role="status">${self?"This is you. Another Super Admin must change your role, so JWT is never left without one.":""}</p></form></details>`}).join("")||'<p class="muted">Nobody matches.</p>'}
+$("people").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,id=f.closest("details").dataset.id,u=users.find(x=>x.id===id),say=f.querySelector("[role=status]"),b=f.querySelector("button"),self=id===me.uid,name=f.elements.name.value.trim(),role=f.elements.role.value,status=f.elements.status.value,change={};
+ if(!name){say.textContent="Write a name.";return}
+ if(name!==u.displayName)change.displayName=name;if(!self&&role!==roleOf(u))change.role=role;if(!self&&status!==statusOf(u))change.status=status;
+ if(!Object.keys(change).length){say.textContent="Nothing has changed.";return}
+ if(change.role&&!confirm("Change "+name+" to "+ROLES[role]+"?"+(role==="super_admin"?" They will control everything, like you.":"")))return;
+ b.disabled=true;say.textContent="Saving…";
+ try{const w=writeBatch(db);w.update(doc(db,"users",id),{...change,...(change.role?{roleUpdatedAt:serverTimestamp(),roleUpdatedBy:me.uid}:{})});w.set(doc(collection(db,"auditLogs")),{actorUid:me.uid,action:change.role?"ROLE_CHANGED_TO_"+role.toUpperCase():"ACCOUNT_UPDATED",target:"users/"+id,details:{name,changed:Object.keys(change).join(", "),previousRole:u.role||"member"},createdAt:serverTimestamp()});await w.commit();document.activeElement?.blur();$("peopleStatus").textContent=name+" is saved.";draw()}
+ catch(x){say.textContent="Not saved: "+x.message}finally{b.disabled=false}});
+onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}me=user;
+ try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().status!=="active"||s.data().role!=="super_admin"){location.replace("index.html");return}
   document.body.classList.remove("jwt-auth-pending");
-  onSnapshot(query(collection(db,"users")),result=>{
-   const users=result.docs.map(d=>({id:d.id,...d.data()}));
-   const active=users.filter(u=>u.status==="active"),pending=users.filter(u=>u.status==="pending");
-   const leaders=active.filter(u=>["super_admin","music_director"].includes(String(u.role||"")));
-   const eligible=active.filter(u=>u.role==="member"&&u.deviceType!=="projector").sort((a,b)=>String(a.displayName||a.email||"").localeCompare(String(b.displayName||b.email||"")));
-   const select=$("directorSelect"),selected=select.value;
-   select.innerHTML='<option value="">Choose an active member…</option>'+eligible.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.displayName||"JWT member")+' · '+esc(u.email||"")+'</option>').join("");
-   if(eligible.some(u=>u.id===selected))select.value=selected;
-   if(!eligible.length)select.innerHTML='<option value="">No eligible active members</option>';
-
-   $("totalCount").textContent=users.length;$("activeCount").textContent=active.length;
-   $("pendingCount").textContent=pending.length;$("leaderCount").textContent=leaders.length;
-   $("leadersStatus").textContent=leaders.length+" active leadership account(s).";
-   $("leaders").innerHTML=leaders.length?leaders.map(u=>'<div class="row"><div><strong>'+esc(u.displayName||"JWT leader")+'</strong><div class="muted">'+esc(u.email||"")+'</div></div><span class="pill">'+(u.role==="super_admin"?"SUPER ADMIN":"MUSIC DIRECTOR")+'</span></div>').join(""):'<p class="empty">No active leadership accounts found.</p>';
-  },e=>showError("leadersStatus","Unable to read member directory: "+e.message));
-  onSnapshot(query(collection(db,"auditLogs"),orderBy("createdAt","desc"),limit(8)),result=>{
-   const logs=result.docs.map(d=>({id:d.id,...d.data()}));
-   $("auditStatus").textContent=logs.length?logs.length+" recent event(s).":"No audit events recorded yet.";
-   $("auditList").innerHTML=logs.length?logs.map(x=>'<div class="row"><div><strong>'+esc(x.action||"Activity")+'</strong><div class="muted">'+esc(x.target||"")+'</div></div><span class="pill">'+esc(x.actorUid||"System")+'</span></div>').join(""):'<p class="empty">No platform activity yet.</p>';
-  },e=>showError("auditStatus","Unable to load audit history: "+e.message));
- }catch(e){alert(e.message||"Access denied.");await signOut(auth);location.replace("login.html");}
-});
-$("appointmentForm").addEventListener("submit",async event=>{
- event.preventDefault();
- const targetUid=$("directorSelect").value;
- if(!targetUid){$("appointmentStatus").textContent="Select an active member first.";return;}
- const option=$("directorSelect").selectedOptions[0];
- const targetName=option?.textContent||"selected member";
- const confirmed=confirm("Appoint "+targetName+" as Music Director? Any current Music Director will be replaced and returned to ordinary member access. This action will be permanently audited.");
- if(!confirmed)return;
- $("appointmentStatus").textContent="Submitting secure appointment…";
- try{
-  const result=await manageMusicDirector({targetUid});
-  $("appointmentStatus").textContent="Appointment successful. New Music Director UID: "+result.data.appointedUid+". Replaced accounts: "+(result.data.replacedUids?.length||0)+". Audit event recorded.";
- }catch(error){
-  $("appointmentStatus").textContent="Appointment failed: "+(error.message||"Please try again.");
- }
-});
+  onSnapshot(collection(db,"users"),r=>{users=r.docs.map(d=>({id:d.id,...d.data()}));const on=users.filter(u=>u.status==="active");$("totalCount").textContent=users.length;$("activeCount").textContent=on.length;$("pendingCount").textContent=users.filter(u=>u.status==="pending").length;$("leaderCount").textContent=on.filter(u=>roleOf(u)!=="member").length;if(/Loading/.test($("peopleStatus").textContent))$("peopleStatus").textContent="Tap a person to change the name, role or account.";draw()},e=>{$("peopleStatus").textContent="The accounts could not be read: "+e.message});
+  onSnapshot(query(collection(db,"auditLogs"),orderBy("createdAt","desc"),limit(8)),r=>{const who=id=>{const u=users.find(x=>x.id===id);return u?.displayName||u?.email||"JWT"};$("auditStatus").textContent=r.docs.length?"":"Nothing has been recorded yet.";$("auditList").innerHTML=r.docs.map(d=>{const x=d.data();return`<div class="row"><div><b>${esc(String(x.action||"Activity").replace(/_/g," ").toLowerCase().replace(/^./,c=>c.toUpperCase()))}</b><div class="muted">${esc(x.details?.name||"")}</div></div><span class="muted">${esc(who(x.actorUid))}</span></div>`}).join("")},e=>{$("auditStatus").textContent="The activity could not be read: "+e.message});
+ }catch(e){$("peopleStatus").textContent="JWT could not check your account: "+e.message;document.body.classList.remove("jwt-auth-pending")}});
 </script>
 </body></html>

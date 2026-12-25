@@ -1,0 +1,195 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userProfile() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function activeMember() {
+      return signedIn()
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        )
+        && userProfile().status == 'active';
+    }
+
+    // The Super Admin controls everything, people and roles included.
+    function isSuperAdmin() {
+      return activeMember()
+        && userProfile().role == 'super_admin';
+    }
+
+    // The Music Director runs the ministry. 'admin' is the older name of the same role.
+    function isAdmin() {
+      return activeMember()
+        && userProfile().role in ['admin', 'music_director', 'super_admin'];
+    }
+
+    function canReadSongs() {
+      return activeMember();
+    }
+
+    // USER ACCOUNTS
+    match /users/{userId} {
+
+      allow read: if signedIn()
+        && (request.auth.uid == userId || isAdmin());
+
+      // Allow registration of pending member accounts only.
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'displayName',
+          'email',
+          'role',
+          'status',
+          'memberTypes',
+          'createdAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'member'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.memberTypes == []
+        && request.resource.data.createdAt == request.time;
+
+      // The Music Director approves, edits and removes members, but cannot change
+      // anyone's role or touch a Super Admin. Only a Super Admin gives roles, and
+      // nobody can change their own role or remove their own account.
+      allow update: if (isSuperAdmin()
+          && (userId != request.auth.uid
+            || request.resource.data.get('role', 'member') == resource.data.get('role', 'member')
+              && request.resource.data.status == resource.data.status))
+        || (isAdmin()
+          && resource.data.get('role', 'member') != 'super_admin'
+          && request.resource.data.get('role', 'member') == resource.data.get('role', 'member'));
+      allow delete: if userId != request.auth.uid
+        && (isSuperAdmin()
+          || (isAdmin() && resource.data.get('role', 'member') != 'super_admin'));
+    }
+
+    // SONG LIBRARY
+    match /songs/{songId} {
+
+      allow read: if canReadSongs()
+        && (
+          resource.data.status == 'approved'
+          || isAdmin()
+        );
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    // SONG PROPOSALS
+    // Members propose. The Music Director, or a teacher the Music Director has
+    // assigned, approves. Only an approved song can be marked as added to a service.
+    function leadsSongs() {
+      return activeMember()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['music_director', 'admin', 'super_admin'];
+    }
+
+    function reviewsSongs() {
+      return leadsSongs()
+        || (activeMember()
+          && exists(/databases/$(database)/documents/settings/songProposals)
+          && request.auth.uid in get(/databases/$(database)/documents/settings/songProposals).data.teacherUids);
+    }
+
+    match /settings/songProposals {
+      allow read: if activeMember();
+      allow create, update: if leadsSongs()
+        && request.resource.data.keys().hasOnly(['teacherUids', 'teacherNames', 'updatedAt', 'updatedBy'])
+        && request.resource.data.teacherUids is list
+        && request.resource.data.teacherUids.size() <= 20
+        && request.resource.data.teacherNames is list
+        && request.resource.data.teacherNames.size() == request.resource.data.teacherUids.size()
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+
+    match /songProposals/{proposalId} {
+      allow read: if activeMember()
+        && (resource.data.memberUid == request.auth.uid || reviewsSongs());
+
+      // A member can only create a waiting proposal in their own name.
+      allow create: if activeMember()
+        && request.resource.data.keys().hasOnly([
+          'memberUid', 'memberName', 'songId', 'title', 'artist', 'language', 'key',
+          'link', 'lyrics', 'reason', 'serviceDate', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'memberUid', 'memberName', 'songId', 'title', 'link', 'lyrics', 'reason',
+          'serviceDate', 'status', 'createdAt'
+        ])
+        && request.resource.data.memberUid == request.auth.uid
+        && request.resource.data.memberName is string
+        && request.resource.data.memberName.size() > 0
+        && request.resource.data.memberName.size() <= 80
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.songId is string
+        && request.resource.data.songId.size() <= 128
+        && request.resource.data.get('artist', '') is string
+        && request.resource.data.get('artist', '').size() <= 120
+        && request.resource.data.get('language', '') is string
+        && request.resource.data.get('language', '').size() <= 30
+        && request.resource.data.get('key', '') is string
+        && request.resource.data.get('key', '').size() <= 12
+        && request.resource.data.link is string
+        && request.resource.data.link.size() <= 320
+        && (request.resource.data.link == '' || request.resource.data.link.matches('https://.*'))
+        && request.resource.data.lyrics is string
+        && request.resource.data.lyrics.size() <= 12000
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.serviceDate is string
+        && request.resource.data.serviceDate.matches('([0-9]{4}-[0-9]{2}-[0-9]{2})?')
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+
+      // A decision never changes the song or who proposed it. Teachers cannot
+      // decide on their own song. A song must be approved before it is added.
+      allow update: if reviewsSongs()
+        && (leadsSongs() || resource.data.memberUid != request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewNote', 'reviewedBy', 'reviewedByName', 'reviewedAt',
+          'serviceTitle', 'serviceOn'
+        ])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedByName is string
+        && request.resource.data.reviewedByName.size() <= 80
+        && request.resource.data.reviewedAt == request.time
+        && request.resource.data.get('reviewNote', '') is string
+        && request.resource.data.get('reviewNote', '').size() <= 500
+        && request.resource.data.get('serviceTitle', '') is string
+        && request.resource.data.get('serviceTitle', '').size() <= 120
+        && request.resource.data.get('serviceOn', '') is string
+        && request.resource.data.get('serviceOn', '').size() <= 10
+        && (
+          (resource.data.status == 'pending' && request.resource.data.status in ['approved', 'declined'])
+          || (resource.data.status == 'approved' && request.resource.data.status in ['added', 'declined'])
+          || (resource.data.status in ['added', 'declined'] && request.resource.data.status == 'approved')
+        );
+
+      // A member may withdraw a proposal while it is still waiting.
+      allow delete: if activeMember()
+        && resource.data.memberUid == request.auth.uid
+        && resource.data.status == 'pending';
+    }
+
+    // OTHER COLLECTIONS. Accounts are left out, so the limits above always hold.
+    match /{collection}/{document=**} {
+      allow read, write: if collection != 'users' && isAdmin();
+    }
+  }
+}
