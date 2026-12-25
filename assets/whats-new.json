@@ -2,6 +2,40 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-25c",
+      "title": "Faster, with a way back on every page",
+      "items": [
+        "Every page has a back arrow and the home icon at the top.",
+        "JWT opens sooner on phones, and the moving background waits while you tap or scroll.",
+        "Practice has a new phone layout. Tap the screen icon for the computer view, and again for the phone view.",
+        "On a computer, sign in and registration fit one screen."
+      ]
+    },
+    {
+      "id": "2026-12-25b",
+      "title": "You stay signed in",
+      "items": [
+        "Weak internet, or a page meant for another role, no longer signs you out."
+      ]
+    },
+    {
+      "id": "2026-12-25a",
+      "title": "Super Admin and Music Director",
+      "items": [
+        "The Super Admin controls everything, and gives each person a role on one page.",
+        "The Music Director no longer needs the Super Admin's permission to open Teachers or edit songs."
+      ]
+    },
+    {
+      "id": "2026-12-24f",
+      "title": "Add songs your way, and a better metronome",
+      "items": [
+        "Music Studio and Practice: tap Upload songs to add one or several songs, or From Bluetooth for a song another phone sends you.",
+        "The counting voice now lands on the beat, in English and Kiswahili. Choose Soft click, Voice only or Full click.",
+        "Play along, Notation and Report now show what they need and how to add a song."
+      ]
+    },
+    {
       "id": "2026-12-24e",
       "title": "New themes and a calmer app",
       "items": [
