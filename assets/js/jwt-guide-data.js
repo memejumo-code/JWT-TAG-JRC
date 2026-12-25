@@ -60,3 +60,5 @@ globalThis.JWTGuide=[
 {id:"trouble",group:"Good to know",who:"all",icon:"tools",title:"When something goes wrong",words:"help problem error old page refresh internet msaada shida",
  steps:["Check your internet, then close the page and open it again. The second visit shows the newest version.","If it says your membership is not active, ask the Music Director.","If it still fails, send the Music Director a picture of the message you see."]}
 ];
+/* one place for each group, in the order in which the groups first appear */
+(()=>{const o=[...new Set(JWTGuide.map(t=>t.group))],n=new Map(JWTGuide.map((t,i)=>[t,i]));JWTGuide.sort((a,b)=>o.indexOf(a.group)-o.indexOf(b.group)||n.get(a)-n.get(b))})();
