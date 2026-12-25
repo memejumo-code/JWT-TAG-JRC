@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-25m",
+      "title": "Full screen without scrolling",
+      "items": [
+        "Full screen stays on when you open other pages. Long pages are divided into parts that you turn like a book.",
+        "The menu opens and shuts like a curtain, and a page you close slips back into the place it came from."
+      ]
+    },
+    {
       "id": "2026-12-25l",
       "title": "Less scrolling on a computer",
       "items": [
