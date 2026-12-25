@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-25k",
+      "title": "Personal practice works",
+      "items": [
+        "Personal rehearsal now records your sessions, shows the words and chords, and keeps your total time. Only you can see it.",
+        "Pages and windows open out of what you press and close back into it."
+      ]
+    },
+    {
       "id": "2026-12-25j",
       "title": "Clearer piano, and updates on the bell",
       "items": [
