@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-25d",
+      "title": "Find lyrics on the internet",
+      "items": [
+        "Play along, the Song Library editor and Propose a song have a Find lyrics online button. Search, choose a version and correct it.",
+        "Many songs come with timing, so the lines follow your recording by themselves."
+      ]
+    },
+    {
       "id": "2026-12-25c",
       "title": "Faster, with a way back on every page",
       "items": [
