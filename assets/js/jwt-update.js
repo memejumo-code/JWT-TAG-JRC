@@ -2,7 +2,7 @@
    In the Android app "Update now" fetches only the changed files. In a browser it opens the newest pages.
    It never shows on the projector screen. */
 (()=>{
- const page=location.pathname.split("/").pop()||"index.html";if(/^projector/.test(page)||window.opener||window.top!==window||!location.protocol.startsWith("http"))return;
+ const page=location.pathname.split("/").pop()||"index.html";if(/^projector/.test(page)||window.opener||window.top!==window&&!(()=>{try{return parent.JWTShell}catch{return 0}})()||!location.protocol.startsWith("http"))return;
  const A=window.JWTAndroid?.checkUpdate?window.JWTAndroid:null;if(window.JWTAndroid&&!A)return;
  const base=new URL("../../",document.currentScript?.src||location.href).href,get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
  const known=["jwt_side","jwt_theme","jwt02_songs","jwt_songs_v1"].some(get),EVERY=6e5,LATER=432e5;let card=null,byHand=false,latest=null;
