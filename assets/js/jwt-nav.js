@@ -46,5 +46,16 @@
  addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a||e.defaultPrevented||a.target||a.hasAttribute("download")||!a.href.startsWith(base)||a.href.split("#")[0]===location.href.split("#")[0])return;document.documentElement.classList.add("jwt-going")});
  addEventListener("pageshow",()=>document.documentElement.classList.remove("jwt-going"));
 
- const go=()=>{early();bar()};document.readyState==="loading"?addEventListener("DOMContentLoaded",go,{once:true}):go();
+ /* ---------- full screen, on a computer or tablet. A browser leaves it when a page opens, so the first tap or key on the next page brings it back ---------- */
+ const FULL="jwt_full",wants=v=>{try{if(v===undefined)return sessionStorage.getItem(FULL)==="1";v?sessionStorage.setItem(FULL,"1"):sessionStorage.removeItem(FULL)}catch{return false}};
+ function full(){if(!document.fullscreenEnabled||window.JWTAndroid||window.opener||Math.min(screen.width,screen.height)<=600||["login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html"].includes(here)||document.documentElement.classList.contains("screen-mode"))return;
+  const root=document.documentElement,on=()=>document.fullscreenElement===root,b=btn("button","full","Full screen","jn-full"),theme=document.querySelector(".topbar [data-atmosphere],.bar [data-atmosphere]"),paint=()=>{const t=on()?"Leave full screen":"Full screen";b.innerHTML=ico(on()?"collapse":"full");b.title=t;b.setAttribute("aria-label",t)};
+  if(theme){b.className=theme.matches(".rnd")?"jn rnd jn-full":"icon-btn jn-full";theme.before(b)}else{const n=document.querySelector(".jwt-nav");if(!n)return;(n.querySelector("#appLock,.jn-out")?.before(b),b.isConnected)||n.append(b)}
+  const enter=()=>root.requestFullscreen({navigationUI:"hide"}).catch(()=>{});let shown=on();
+  b.onclick=()=>{if(on()){wants(false);document.exitFullscreen()}else{wants(true);enter()}};
+  /* Escape means the person wants it off; leaving because another page opens does not */
+  document.addEventListener("fullscreenchange",()=>{if(shown&&!document.fullscreenElement)setTimeout(()=>{if(!document.fullscreenElement)wants(false)},400);shown=on();paint()});
+  if(wants()&&!document.fullscreenElement){const again=e=>{if(e.key==="Escape"||e.target.closest?.(".jn-full"))return;off();if(wants()&&!document.fullscreenElement)enter()},off=()=>{removeEventListener("pointerup",again,true);removeEventListener("keydown",again,true)};addEventListener("pointerup",again,true);addEventListener("keydown",again,true)}}
+
+ const go=()=>{early();bar();full()};document.readyState==="loading"?addEventListener("DOMContentLoaded",go,{once:true}):go();
 })();
