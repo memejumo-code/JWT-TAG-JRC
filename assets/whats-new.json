@@ -2,11 +2,21 @@
   "needsApp": 5,
   "news": [
     {
-      "id": "2026-12-25e",
+      "id": "2026-12-25h",
+      "title": "Ask the assistant anything about JWT",
+      "items": [
+        "Every member can now ask about the app, in English or Kiswahili, and ask follow up questions.",
+        "The Music Director can also ask about music in general, rehearsals, and how to grow in the role."
+      ]
+    },
+    {
+      "id": "2026-12-25g",
       "title": "Hear one part of a song alone",
       "items": [
-        "On a computer, open a song in Play along and tap Parts. JWT separates voices, drums, bass and the rest.",
-        "Turn a part off to play it yourself, or hear it alone to learn it. Your song is not uploaded."
+        "On a computer, open a song in Play along and tap Parts. JWT separates voices, drums, bass and the rest. Separate quickly is much faster than before.",
+        "Turn a part off to play it yourself, or hear it alone to learn it. Your song is not uploaded.",
+        "On a computer or tablet, tap the full screen icon at the top to use the whole screen.",
+        "Play along is easier to read: words, chords and buttons no longer lie on each other."
       ]
     },
     {
