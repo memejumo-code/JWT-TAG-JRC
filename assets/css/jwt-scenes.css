@@ -107,7 +107,7 @@ html body::after{z-index:-1!important;background:rgba(var(--deep),var(--veil,.52
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.14s;transform-origin:var(--go-x,50%) var(--go-y,50%)}
 html[data-go]::view-transition-old(root),html[data-go]::view-transition-new(root){mix-blend-mode:normal;animation:none}
 html[data-go=open]::view-transition-new(root){animation:mac-open .32s cubic-bezier(.2,.85,.25,1) both}
-html[data-go=close]::view-transition-old(root){z-index:2;animation:mac-open .26s cubic-bezier(.75,0,.8,.15) reverse both}
+html[data-go=close]::view-transition-old(root){z-index:2}html[data-go=close]::view-transition-group(root){animation-duration:.46s}
 @keyframes mac-open{0%{transform:scale(.05);opacity:0;clip-path:inset(0 round 60px)}30%{opacity:1}100%{transform:none;opacity:1;clip-path:inset(0 round 0)}}
 dialog{transition:transform .26s cubic-bezier(.2,.85,.25,1),opacity .2s,overlay .26s allow-discrete,display .26s allow-discrete}
 dialog:not([open]){transform:translate(var(--mx,0),var(--my,0)) scale(.06);opacity:0;pointer-events:none}
@@ -185,3 +185,13 @@ html body.help #topics .help-group{margin:0 0 12px}html body.help .help-head{mar
 main:has(>#ministryWorkspace)>.grid a.tile :is(p,small,span:not(:first-child)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-self:start;height:auto!important;max-height:3.1em;flex:none!important}
 .wrap:has(.readout)>header{display:none!important}html body.jwt-skin main:has(>#ministryWorkspace)>#songs{padding-block:14px!important}#songs .status{padding:6px 12px!important}
 }
+/* ---------- full screen: nothing scrolls ---------- */
+.jwt-shelled>body>:not(.jwt-layer){display:none!important}
+.jwt-fit,.jwt-fit body{overflow:hidden!important}.jwt-fit .fit-off{display:none!important}.jwt-fit .fit-in{overflow:auto!important}.jwt-fit footer{display:none!important}
+.jwt-fit main{margin-bottom:0!important;padding-bottom:8px!important}.jwt-fit .side{overflow:hidden!important}.jwt-fit.fit-paged body{padding-bottom:62px!important;box-sizing:border-box}
+.jwt-fit .atmos-fab{bottom:10px;right:12px}
+.fit-bar{position:fixed;z-index:39;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:calc(100vw - 420px);padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--deep),.92);box-shadow:0 10px 34px rgba(0,0,0,.4)}
+html body .fit-bar.fit-bar button{flex:0 1 auto;width:auto;min-width:0;min-height:36px;margin:0;padding:0 14px;border:0!important;border-radius:999px!important;background:none!important;color:var(--ink)!important;font:600 13.5px var(--ui,Inter,sans-serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+html body .fit-bar.fit-bar button[aria-current=true]{flex:none;background:var(--gold)!important;color:var(--on-gold)!important}html body .fit-bar.fit-bar .fit-arrow{flex:none;width:38px;padding:0;font-size:22px;line-height:1}html body .fit-bar button:disabled{opacity:.3}
+html body .fit-bar.fit-bar.dots button:not(.fit-arrow,[aria-current=true]){flex:none;width:14px;height:14px;min-height:14px;padding:0;margin:0 3px;font-size:0;background:var(--line)!important}
+.jwt-fit .fit-low,.fit-paged body,.fit-paged main{min-height:0!important}.fit-paged main textarea{max-height:30vh}
