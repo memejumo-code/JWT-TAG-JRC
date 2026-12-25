@@ -42,7 +42,12 @@ export function mountBell(db, uid) {
   volume.onchange = () => { keep("jwt_bell_volume", volume.value); hear(); };
   test.onclick = hear;
   panel.querySelector("h3").after(tools);
-  let known = null;
+  let known = null, unread = 0;
+  /* app updates are counted with the notifications and stand at the top of the list */
+  const update = document.createElement("div"); tools.after(update);
+  const total = () => { const w = window.JWTWaiting, n = unread + (w?.count || 0); badge.hidden = !n; badge.textContent = n; button.setAttribute("aria-label", n ? "Notifications: " + unread + " unread, app updates waiting: " + (w?.count || 0) : "Notifications");
+    update.replaceChildren(); if (!w) return; const row = document.createElement("button"), t = document.createElement("strong"), s = document.createElement("span"); row.type = "button"; row.className = "bell-item unread"; t.textContent = w.count === 1 ? "1 app update is ready" : w.count + " app updates are ready"; s.textContent = w.titles.join(". ") + ". Tap to update."; row.append(t, s); row.onclick = () => { close(); w.open(); }; update.append(row); };
+  addEventListener("jwt:waiting", total); total();
   button.addEventListener("click", () => {
     panel.hidden = !panel.hidden;
     button.setAttribute("aria-expanded", String(!panel.hidden));
@@ -55,10 +60,8 @@ export function mountBell(db, uid) {
     const ids = snapshot.docs.map(d => d.id), fresh = known && snapshot.docs.some(d => !known.has(d.id) && d.data().read !== true);
     known = new Set([...(known || []), ...ids]);
     if (fresh) ring(button);
-    const unread = snapshot.docs.filter(d => d.data().read !== true).length;
-    badge.hidden = !unread;
-    badge.textContent = unread;
-    button.setAttribute("aria-label", unread ? unread + " unread notifications" : "Notifications");
+    unread = snapshot.docs.filter(d => d.data().read !== true).length;
+    total();
     list.replaceChildren();
     if (!snapshot.size) { list.textContent = "Nothing new. Practice and rehearsal updates will appear here."; return; }
     snapshot.docs.forEach(item => {

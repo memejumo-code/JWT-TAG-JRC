@@ -5,13 +5,16 @@
  const page=location.pathname.split("/").pop()||"index.html";if(/^projector/.test(page)||window.opener||window.top!==window||!location.protocol.startsWith("http"))return;
  const A=window.JWTAndroid?.checkUpdate?window.JWTAndroid:null;if(window.JWTAndroid&&!A)return;
  const base=new URL("../../",document.currentScript?.src||location.href).href,get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
- const known=["jwt_side","jwt_theme","jwt02_songs","jwt_songs_v1"].some(get),EVERY=18e5,LATER=432e5;let card=null,byHand=false,latest=null;
+ const known=["jwt_side","jwt_theme","jwt02_songs","jwt_songs_v1"].some(get),EVERY=6e5,LATER=432e5;let card=null,byHand=false,latest=null;
  const read=t=>{const o={build:"",needs:0,size:0,news:[]};t.split("\n").forEach(r=>{const c=r.split("\t");if(c[0]==="build")o.build=c[1];else if(c[0]==="needs")o.needs=Number(c[1])||0;else if(c[0]==="size")o.size=Number(c[1])||0;else if(c[0]==="news")o.news.push({id:c[1],title:c[2],items:c.slice(3)})});if(!/^[0-9a-f]{12}$/.test(o.build))throw Error("The update list could not be read.");return o};
  const running=()=>A?A.build():get("jwt_build");
  const fresh=l=>{const seen=get("jwt_news");return seen===null&&!known?[]:l.news.filter(n=>n.id>(seen||"")).slice(-3).reverse()};
  const seen=l=>set("jwt_news",l.news.reduce((m,n)=>n.id>m?n.id:m,get("jwt_news")||""));
  const size=n=>n<1e6?Math.max(1,Math.round(n/1e3))+" KB":(n/1e6).toFixed(1)+" MB";
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+ /* how many updates wait, for the bell and the menu. It is kept, so every page can show it at once */
+ const tell=()=>{let w=null;try{w=JSON.parse(get("jwt_waiting")||"null")}catch{}if(w&&w.build===running())w=null;window.JWTWaiting=w&&{count:w.count,titles:w.titles,open:()=>check(true)};dispatchEvent(new Event("jwt:waiting"));document.querySelectorAll("[data-do=update],#updateBtn").forEach(b=>{let c=b.querySelector(".upd-count");if(!w){c?.remove();return}if(!c){c=el("span","upd-count");c.style.cssText="display:inline-block;min-width:20px;height:20px;margin-left:9px;padding:0 6px;border-radius:20px;background:var(--gold,#e8c37b);color:var(--on-gold,#10231d);font:700 11.5px/20px sans-serif;text-align:center";b.append(c)}c.textContent=w.count;c.setAttribute("aria-label",w.count+(w.count===1?" update waiting":" updates waiting"))})};
+ const waiting=l=>{const now=running(),n=l.news.filter(x=>x.id>(get("jwt_news")||"")),app=A&&l.needs>A.code(),on=now&&(now!==l.build||app);if(on)set("jwt_waiting",JSON.stringify({build:l.build,count:Math.max(1,n.length),titles:(n.length?n:[{title:app?"A new JWT app is ready":"Small improvements and fixes"}]).map(x=>x.title).reverse().slice(0,6)}));else try{localStorage.removeItem("jwt_waiting")}catch{}tell()};
  function shut(){card?.remove();card=null}
  function show(title,news,note,buttons){
   shut();card=el("section","jwt-update");card.setAttribute("role","status");card.append(el("h2","",title));
@@ -23,7 +26,7 @@
  /* not while words are on a screen or a full screen view is open */
  const quiet=()=>document.fullscreenElement||document.getElementById("present")?.classList.contains("hidden")===false;
  function offer(l){
-  latest=l;set("jwt_checked",String(Date.now()));const now=running(),news=fresh(l);
+  latest=l;set("jwt_checked",String(Date.now()));waiting(l);const now=running(),news=fresh(l);
   if(A&&l.needs>A.code()){const late=get("jwt_later")?.split("|");if(!byHand&&late?.[0]===l.build&&Date.now()-late[1]<LATER)return;show("A new JWT app is ready",news,"This change needs a new version of the app itself. Download it once and install it over this one. Your work stays.",[["Download",()=>{A.getApp();shut()},1],["Later",()=>later(l)]]);return}
   if(!now){set("jwt_build",l.build);if(news.length)show("New in JWT",news,"",[["OK",()=>{seen(l);shut()},1]]);else{seen(l);if(byHand)good()}return}
   if(now===l.build){if(news.length)show("New in JWT",news,"",[["OK",()=>{seen(l);shut()},1]]);else{seen(l);if(byHand)good()}return}
@@ -48,6 +51,7 @@
   if(A){A.checkUpdate();return}
   try{const r=await fetch(base+"app-update.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("The website answered "+r.status+".");offer(read(await r.text()))}catch(e){if(hand)fail(navigator.onLine?e.message:"There is no internet. Try again when you are connected.")}byHand=false}
  window.JWTCheckUpdate=()=>check(true);
+ document.readyState==="loading"?addEventListener("DOMContentLoaded",tell):tell();window.JWTShowWaiting=tell;setTimeout(tell,1500);setTimeout(tell,6000);
  const due=()=>{if(document.hidden||quiet()||card)return;if(Date.now()-Number(get("jwt_checked")||0)>EVERY||sessionStorage.jwt_open!=="1"){try{sessionStorage.jwt_open="1"}catch{}check()}};
  setTimeout(due,3500);addEventListener("visibilitychange",()=>setTimeout(due,1500));setInterval(due,3e5);
 })();
