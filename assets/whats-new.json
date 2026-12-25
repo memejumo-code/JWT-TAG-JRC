@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-25e",
+      "title": "Hear one part of a song alone",
+      "items": [
+        "On a computer, open a song in Play along and tap Parts. JWT separates voices, drums, bass and the rest.",
+        "Turn a part off to play it yourself, or hear it alone to learn it. Your song is not uploaded."
+      ]
+    },
+    {
       "id": "2026-12-25d",
       "title": "Find lyrics on the internet",
       "items": [
