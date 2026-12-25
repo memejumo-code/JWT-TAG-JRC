@@ -1,4 +1,4 @@
-/* Quiet touch for every JWT page. A button only dims while it is held; nothing is drawn over the page,
+/* Quiet touch for every JWT page. A button only dims while it is held; it darkens as an icon does on a Mac,
    nothing shakes, and a finger that is scrolling presses nothing. */
 (()=>{
  const PRESS="button,a.door,a.tool,a.tile,a.btn,.btn,.icon-btn,.rnd,summary,.track .art,.side a.item",SKIP=".piano,.jwt-coverflow__stage,.jwt-drum-grid,.slides,#screen,.wave,.jwt-album__grip,[disabled]";
@@ -6,5 +6,12 @@
  const up=()=>{clearTimeout(wait);if(el)el.classList.remove("is-down");el=null};
  addEventListener("pointerdown",e=>{up();if(e.button||!(e.target instanceof Element))return;const b=e.target.closest(PRESS);if(!b||b.closest(SKIP))return;x=e.clientX;y=e.clientY;wait=setTimeout(()=>{el=b;b.classList.add("is-down")},e.pointerType==="touch"?70:0)},{passive:true});
  addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>8)up()},{passive:true});
+ /* a quick tap is seen too */
+ addEventListener("click",e=>{const b=e.target instanceof Element&&e.target.closest(PRESS);if(!b||b.closest(SKIP))return;b.classList.add("is-down");setTimeout(()=>b.classList.remove("is-down"),110)},{passive:true,capture:true});
  ["pointerup","pointercancel","blur","pagehide"].forEach(n=>addEventListener(n,up,{passive:true}));addEventListener("scroll",up,{passive:true,capture:true});
 })();
+/* Windows and pages inside a page open out of the pressed button and go back into it */
+(()=>{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const D=HTMLDialogElement.prototype,show=D.showModal;
+ D.showModal=function(){const p=window.JWTPressed;if(p&&!this.open){this.style.setProperty("--mx",Math.round(p.x-innerWidth/2)+"px");this.style.setProperty("--my",Math.round(p.y-innerHeight/2)+"px")}return show.apply(this,arguments)};
+ const seen=()=>[...document.querySelectorAll("main>section,.view")].filter(x=>x.offsetWidth&&x.offsetHeight);
+ addEventListener("click",e=>{if(!e.isTrusted||!(e.target instanceof Element)||!e.target.closest("button,a,.tile,.door"))return;const was=new Set(seen());requestAnimationFrame(()=>{const now=seen(),add=now.filter(x=>!was.has(x)),gone=[...was].some(x=>!x.offsetWidth),p=window.JWTPressed;if(add.length!==1||!gone||!p)return;const r=add[0].getBoundingClientRect();add[0].animate([{transform:"scale(.08)",opacity:0,transformOrigin:(p.x-r.left)+"px "+(p.y-r.top)+"px"},{opacity:1,offset:.4},{transform:"none",opacity:1,transformOrigin:(p.x-r.left)+"px "+(p.y-r.top)+"px"}],{duration:300,easing:"cubic-bezier(.2,.85,.25,1)"})})},true)})();

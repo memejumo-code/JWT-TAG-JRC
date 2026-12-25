@@ -1,3 +1,9 @@
+/* Pages open out of the thing that was pressed and close back into it, like a folder on a Mac. This part must run before the page is first drawn. */
+(()=>{const K="jwt_go",read=()=>{try{return JSON.parse(sessionStorage.getItem(K)||"{}")}catch{return{}}},path=u=>{try{return new URL(u,location.href).pathname}catch{return""}};
+ addEventListener("click",e=>{if(!(e.target instanceof Element)||!e.isTrusted)return;const b=e.target.closest("a,button,summary,[role=button]")||e.target,i=b.querySelector?.(".ico,img")||b,r=i.getBoundingClientRect(),m=read(),p={x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};window.JWTPressed=p;m.last={...p,t:Date.now(),close:!!b.closest(".jn-home,.jn[aria-label=Back],a[aria-label=Home]")};const a=b.closest("a[href]");m.at=m.at||{};if(a&&!m.last.close)m.at[path(a.href)]=p;try{sessionStorage.setItem(K,JSON.stringify(m))}catch{}},true);
+ addEventListener("pagereveal",e=>{const v=e.viewTransition;if(!v)return;const m=read(),n=window.navigation?.activation,l=m.last&&Date.now()-m.last.t<9e3?m.last:null,back=n?.navigationType==="traverse"&&n.from&&n.entry.index<n.from.index,R=document.documentElement;let go="",p=null;
+  if(back||l?.close){go="close";p=m.at?.[path(n?.from?.url||"")]}else if(l&&n?.navigationType!=="reload"&&n?.navigationType!=="traverse"){go="open";p=l}if(!go)return;
+  p=p||{x:innerWidth/2,y:innerHeight/2};R.dataset.go=go;R.style.setProperty("--go-x",p.x+"px");R.style.setProperty("--go-y",p.y+"px");v.finished.finally(()=>{delete R.dataset.go})})})();
 /* Shared theme registry, atmosphere gallery and still-water motion.
    Load in <head>: the theme is applied before the first paint. */
 (()=>{
