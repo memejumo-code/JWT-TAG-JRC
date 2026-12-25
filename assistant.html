@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123C32"><title>JWT · Assistant</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh}[hidden]{display:none!important}</style><link rel="stylesheet" href="assets/css/jwt-skin.css"><link rel="stylesheet" href="assets/css/jwt-help.css"><script src="assets/js/jwt-theme.js"></script></head>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh}[hidden]{display:none!important}.asked{margin:18px 0 8px;font-weight:600}.chips{margin:4px 0 14px}.chips button{font-weight:500;font-size:14px;min-height:42px;text-align:left}</style><link rel="stylesheet" href="assets/css/jwt-skin.css"><link rel="stylesheet" href="assets/css/jwt-help.css"><script src="assets/js/jwt-theme.js"></script></head>
 <body class="jwt-skin help jwt-auth-pending" data-atmosphere-button data-water>
 <div class="help-bar"><a class="btn" href="index.html">JWT home</a><a class="btn" href="guide.html">User guide</a><span class="who" id="who" role="status">Checking your account…</span></div>
 <main hidden id="app">
-<header class="help-head"><h1>JWT Assistant</h1><p>It helps with worship music and with using this app. Nothing else.</p></header>
-<div class="help-roles" role="group" aria-label="What do you need?" id="modes" hidden><button type="button" data-mode="song" aria-pressed="true">Arrange a song</button><button type="button" data-mode="ask" aria-pressed="false">Ask about the app</button></div>
+<header class="help-head"><h1>JWT Assistant</h1><p id="about">Ask anything about this app.</p></header>
+<div class="help-roles" role="group" aria-label="What do you need?" id="modes" hidden><button type="button" data-mode="song" aria-pressed="true">Arrange a song</button><button type="button" data-mode="ask" aria-pressed="false">Ask about music or the app</button></div>
 
 <section id="song" hidden>
  <div class="box"><h2>Put everything here, in any order</h2><p>Words, chords, key, tempo, who plays what and your cues. English or Kiswahili headings both work.</p>
@@ -20,12 +20,12 @@
  </div>
 </section>
 
-<section id="ask" hidden><form class="box" id="askForm"><h2>What do you want to do?</h2><p>For example: how do I add a song, or I forgot my password.</p><label for="q">Your question</label><input id="q" maxlength="300" autocomplete="off"><div class="help-row"><button class="primary" type="submit">Find the answer</button></div></form><div class="answers" id="answers" role="status"></div></section>
+<section id="ask" hidden><form class="box" id="askForm"><h2 id="askHead">What do you want to know?</h2><div class="help-row chips" id="chips"></div><label for="q">Your question</label><textarea id="q" rows="2" maxlength="600" style="min-height:74px"></textarea><div class="help-row"><button class="primary" type="submit" id="send">Ask</button><button type="button" id="fresh" hidden>Start again</button></div><p class="muted" style="margin:12px 0 0">Answers can be wrong, so check what matters. Questions are answered by Google Gemini, so leave out private details.</p></form><div class="answers" id="answers" role="log" aria-live="polite"></div></section>
 </main>
 <script src="assets/js/jwt-guide-data.js"></script><script src="assets/js/jwt-arranger.js"></script>
 <script type="module">
-import{auth,db}from"./firebase-config.js";import{AI_ON,aiArrange,aiGuide}from"./assets/js/jwt-ai.js";
-import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";import{doc,getDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{auth,db}from"./firebase-config.js";import{AI_ON,aiArrange,aiAsk}from"./assets/js/jwt-ai.js";
+import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";import{doc,getDoc,getDocs,collection,query,where,limit}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=i=>document.getElementById(i),A=globalThis.JWTArranger,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const PART=[["vocals","Vocals"],["keys","Keyboard"],["guitar","Guitar"],["bass","Bass"],["drums","Drums"],["other","MD cues and other notes"]];
 let lead=false,d=null,from="";const KEEP="jwt_assistant_notes";
@@ -63,13 +63,22 @@ document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{
 const skip=new Set("how do i a the to my is it in on of and can what where when for me we you this app jwt je ni ya wa na kwa gani vipi namna nataka want need".split(" "));
 function look(q){const w=(A.words(q)).filter(x=>!skip.has(x)&&x.length>1).map(x=>x.length>4?x.replace(/(ing|es|s|ed)$/,""):x);return JWTGuide.map(t=>{const a=t.title.toLowerCase(),b=t.words.toLowerCase(),c=t.steps.join(" ").toLowerCase();return[t,w.reduce((n,x)=>n+(a.includes(x)?4:0)+(b.includes(x)?3:0)+(c.includes(x)?1:0),0)]}).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
 const card=(t,open)=>'<details class="help-topic"'+(open?" open":"")+'><summary><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#'+t.icon+'"/></svg><span>'+esc(t.title)+'</span></summary><ol>'+t.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ol>"+(t.note?'<p class="muted">'+esc(t.note)+"</p>":"")+(t.link?'<a class="btn" href="'+t.link[0]+'">'+esc(t.link[1])+"</a>":"")+"</details>";
-const NO="I only help with worship music and with using the JWT app. Try a word such as song, chords, password or projector.";
-$("askForm").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q){$("q").focus();return}
- if(AI_ON&&lead){$("answers").innerHTML='<p class="muted">Looking…</p>';try{const r=await aiGuide(q);$("answers").innerHTML='<div class="box saybox">'+esc(r.inScope?r.answer:NO)+"</div>"+(r.inScope?JWTGuide.filter(t=>r.topics.includes(t.id)).slice(0,3).map(t=>card(t)).join(""):"");return}catch(x){console.warn("JWT AI unavailable",x)}}
- const f=look(q);$("answers").innerHTML=f.length?f.map((t,i)=>card(t,!i)).join(""):'<div class="box saybox">'+esc(NO)+'</div>'};
+const NO=()=>lead?"I only help with music and with the JWT app.":"I only help with the JWT app and your own practice. Try a word such as song, chords, password or projector.";
+const CHIPS={lead:["How can I grow as a Music Director?","Plan a 2 hour rehearsal for Sunday","How do I teach soprano, alto and tenor faster?","Ideas to make a slow song build up","How do I plan a service in the app?"],member:["How do I propose a song?","Where do I see the chords?","How do I practise my part?","How do I hear one part of a song alone?"]};
+let past=[],songs=null,role="member",busy=false;
+const CAP=()=>lead?80:25,used=()=>{try{const x=JSON.parse(localStorage.jwt_asked||"{}");return x.day===new Date().toDateString()?x.n:0}catch{return 0}},count=()=>{try{localStorage.jwt_asked=JSON.stringify({day:new Date().toDateString(),n:used()+1})}catch{}};
+const library=async()=>{if(songs)return songs;try{const s=await getDocs(query(collection(db,"songs"),where("status","==","approved"),limit(150)));songs=s.docs.map(x=>x.data()).map(x=>[x.title,x.artist,x.key&&"key "+x.key,x.bpm&&x.bpm+" BPM"].filter(Boolean).join(", "))}catch{songs=[]}return songs};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){$("q").value=b.textContent;$("askForm").requestSubmit()}};$("fresh").onclick=()=>{past=[];$("answers").innerHTML="";$("fresh").hidden=true;$("q").value="";$("q").focus()};
+$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("askForm").requestSubmit()}};
+$("askForm").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q){$("q").focus();return}if(busy)return;
+ const turn=document.createElement("div"),put=h=>{turn.innerHTML='<p class="asked">'+esc(q)+"</p>"+h;turn.scrollIntoView({behavior:"smooth",block:"nearest"})};$("answers").prepend(turn);let note="";
+ if(AI_ON&&navigator.onLine&&used()<CAP()){busy=true;$("send").disabled=true;put('<p class="muted">Thinking…</p>');try{const r=await aiAsk(q,{lead,role,past:past.slice(-3),songs:await library()});count();const text=String(r.answer||"").replace(/\*\*|^#+ /gm,"").trim(),ok=r.inScope&&text;put('<div class="box saybox" style="white-space:pre-wrap">'+esc(ok?text:NO())+"</div>"+(ok?JWTGuide.filter(t=>(r.topics||[]).includes(t.id)).slice(0,2).map(t=>card(t)).join(""):""));if(ok)past.push({q,a:text.slice(0,900)});$("q").value="";$("fresh").hidden=false;return}catch(x){console.warn("JWT AI unavailable",x);note="The online assistant could not be reached, so this comes from the guide."}finally{busy=false;$("send").disabled=false}}
+ else note=navigator.onLine?"That is all the online answers for today on this device. This comes from the guide.":"No internet, so this comes from the guide.";
+ const f=look(q);put((f.length?"":'<div class="box saybox">I found nothing in the guide for that.</div>')+f.map((t,i)=>card(t,!i)).join("")+(note?'<p class="muted">'+esc(note)+"</p>":""));$("fresh").hidden=false};
 onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
  try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().status!=="active")throw Error("Your JWT membership is not active.");
- const p=s.data(),role=String(p.role||"member").toLowerCase();lead=["music_director","admin","super_admin"].includes(role);
- $("who").textContent=p.displayName||user.displayName||user.email||"JWT member";$("modes").hidden=!lead;mode(lead&&location.hash!=="#ask"?"song":"ask");$("app").hidden=false;document.body.classList.remove("jwt-auth-pending")}
+ const p=s.data(),role0=String(p.role||"member").toLowerCase();lead=["music_director","admin","super_admin"].includes(role0);
+ $("who").textContent=p.displayName||user.displayName||user.email||"JWT member";$("modes").hidden=!lead;$("about").textContent=lead?"Ask anything about music, your role as Music Director, or this app. It can also arrange a song from your notes.":"Ask anything about this app.";$("chips").innerHTML=CHIPS[lead?"lead":"member"].map(x=>'<button type="button">'+esc(x)+"</button>").join("");
+role={super_admin:"Super Admin",music_director:"Music Director",admin:"admin"}[role0]||[role0,...(p.memberTypes||[])].join(", ");mode(lead&&location.hash!=="#ask"?"song":"ask");$("app").hidden=false;document.body.classList.remove("jwt-auth-pending")}
  catch(x){$("who").textContent="Could not open the assistant: "+x.message}});
 </script></body></html>
