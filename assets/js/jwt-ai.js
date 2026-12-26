@@ -56,7 +56,7 @@ Updates arrive inside the app: tap Update now when the notice shows.
 In Music Studio, Parts works on computers only and separates voices, drums, bass and the rest; it cannot separate single singers. Find lyrics online searches a free public library. Practice has pitch, harmony, chord and rhythm exercises.
 The Projector desk (music-director/projector.html) shows songs, Bible verses, pictures, videos, announcements and countdowns on a second screen. Connect the screen finds the second display and fills it. It has Write a song, Order of parts, a stage display for singers, a test picture, and Hymns and Bibles with a Kiswahili Bible (Neno), an English Bible (WEB) and 100 old English hymns to download. Tenzi za Rohoni is not included, but the team can open their own file of it. Computer Studio is now part of the Projector desk. The desk opens in a simple view, More tools shows the rest, and Show me how or How? points at each button step by step.
 Themes, live themes and interface styles are under Theme.
-App lock, fingerprint or PIN, comes with Android app 1.8.0, which is not out yet.`;
+App lock, fingerprint or PIN, is in the Android app 1.8.0.`;
 const map=()=>globalThis.JWTAppMap?Object.entries(globalThis.JWTAppMap).map(([f,t])=>"["+f+"] "+t).join("\n"):"";
 /* o.lead: Music Director or admin. o.role, o.songs: who asks and the approved songs. o.past: the last questions and answers. */
 export async function aiAsk(question,o={}){

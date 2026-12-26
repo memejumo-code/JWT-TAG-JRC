@@ -26,7 +26,7 @@
   $$(".md-member-alert").forEach(a=>{const s=a.querySelector("strong"),c=a.querySelector(".count"),f=fold(a,s.firstChild.textContent.trim(),{old:s,badge:()=>c&&c.textContent.trim()!=="0"?c.textContent.trim():""});if(c)new MutationObserver(()=>{f.tell();if(c.textContent.trim()!=="0")f.set(true)}).observe(c,{childList:true,characterData:true,subtree:true})});
   all("#home .shelf>section",[0]);
   const grid=document.querySelector("#tools .grid"),tool=h=>grid?.querySelector('[href="'+h+'"]');
-  [["Listen and write",["music-studio.html","musical-transcriber.html","musical-transcriber-v2.html"]],["Arrange and practise",["arrangement-desks.html","music-studio.html#practice"]],["Tune and find the key",["key-detector.html","precision-pitch.html"]]].forEach(([t,h],i)=>{const n=h.map(tool).filter(Boolean),w=wrap(n,"tool-group");if(w){grid.append(w);fold(w,t,{open:!i,note:()=>n.length+(n.length===1?" tool":" tools")})}});
+  [["Listen and write",["music-studio.html"]],["Arrange and practise",["arrangement-desks.html","music-studio.html#practice"]],["Tune and find the key",["../tuner.html"]]].forEach(([t,h],i)=>{const n=h.map(tool).filter(Boolean),w=wrap(n,"tool-group");if(w){grid.append(w);fold(w,t,{open:!i,note:()=>n.length+(n.length===1?" tool":" tools")})}});
   const mt=document.getElementById("jwtMetronome");if(mt){fold(wrap([mt],"mt-fold"),"Metronome",{note:()=>{const b=mt.querySelector(".mt-mid b");return b?b.textContent.trim()+" BPM":""}});
    $$(".mt-row",mt).forEach(r=>{const s=r.querySelector("span"),c=r.querySelector(".mt-chips");if(s&&c&&!c.classList.contains("mt-saved"))fold(r,s.textContent,{old:s,note:()=>$$("[aria-pressed=true]",c).map(b=>b.textContent.trim()).join(", ")})})}
   /* arrangement form */
@@ -43,7 +43,7 @@
  "song-library.html"(){all("#editor>.panel",[]);fold(wrap(from("notes").filter(Boolean).length?[document.getElementById("notes").closest(".field")]:[]),"Arrangement and MD notes",{note:short(document.getElementById("notes"))})},
  "general-rehearsal.html"(){all("#leaderView .panel,#teacherView .panel,#memberView .panel",$$("#leaderView .panel,#teacherView .panel,#memberView .panel").map((_,i)=>i).filter(i=>i))},
  "personal-rehearsal.html"(){all("main>.panel:not(:has(h1))",[0])},
- "voice-development.html"(){all("main>.panel:not(:has(h1))",[0])},
+ "training.html#room-voice/rec"(){all("main>.panel:not(:has(h1))",[0])},
  "points.html"(){all("main>.panel:not(:has(h1))",[1])},
  "bible-library.html"(){all("main>.grid>.panel",[1])},
  "ministry.html"(){all(".columns>.panel,main>.panel:not(.hero)",[])},

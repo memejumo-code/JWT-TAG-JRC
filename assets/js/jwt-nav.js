@@ -10,7 +10,7 @@
  const member=()=>!!me&&!lead();if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html");
  addEventListener("jwt:member",()=>setTimeout(()=>{if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html")}));
  /* ---------- phone view or computer view ---------- */
- const VIEWS=["music-studio.html","personal-rehearsal.html","general-rehearsal.html","voice-development.html","arrangement-desks.html"].includes(file),small=Math.min(screen.width,screen.height)<=600;
+ const VIEWS=["music-studio.html","personal-rehearsal.html","general-rehearsal.html","arrangement-desks.html"].includes(file),small=Math.min(screen.width,screen.height)<=600;
  const wide=()=>get("jwt_view")==="computer",meta=()=>document.querySelector('meta[name="viewport"]');
  const fit=()=>{const m=meta();if(m&&VIEWS&&small)m.content=wide()?"width=1024,initial-scale="+((matchMedia("(orientation:landscape)").matches?Math.max:Math.min)(screen.width,screen.height)/1024).toFixed(3):"width=device-width,initial-scale=1,viewport-fit=cover";document.documentElement.classList.toggle("jwt-wide",VIEWS&&small&&wide())};fit();
 
@@ -47,7 +47,7 @@
  }
 
  /* the members' bar at the bottom of a phone */
- const BAR=[["member-dashboard.html","home","Home"],["song-proposals.html","queue","Propose"],["music-director/music-studio.html","wave","Studio"],["training.html","train","Training"],["personal-rehearsal.html","rehearse","Practise"]],bottom=()=>{if(lead()||!me||document.querySelector(".me-bar")||window.opener||!["member-dashboard.html","song-proposals.html","training.html","personal-rehearsal.html","points.html","voice-development.html","general-rehearsal.html","guide.html","bible-library.html","offline.html"].includes(here))return;const n=document.createElement("nav");n.className="me-bar";n.setAttribute("aria-label","Main pages");n.innerHTML=BAR.map(([h,i,t])=>`<a href="${base+h}"${h===here?' aria-current="page"':""}>${ico(i)}${t}</a>`).join("");document.body.append(n);document.body.classList.add("has-bar")};
+ const BAR=[["member-dashboard.html","home","Home"],["song-proposals.html","queue","Propose"],["music-director/music-studio.html","wave","Studio"],["training.html","train","Training"],["personal-rehearsal.html","rehearse","Practise"]],bottom=()=>{if(lead()||!me||document.querySelector(".me-bar")||window.opener||!["member-dashboard.html","song-proposals.html","training.html","personal-rehearsal.html","points.html","tuner.html","general-rehearsal.html","guide.html","bible-library.html","offline.html"].includes(here))return;const n=document.createElement("nav");n.className="me-bar";n.setAttribute("aria-label","Main pages");n.innerHTML=BAR.map(([h,i,t])=>`<a href="${base+h}"${h===here?' aria-current="page"':""}>${ico(i)}${t}</a>`).join("");document.body.append(n);document.body.classList.add("has-bar")};
  document.body?bottom():0;addEventListener("DOMContentLoaded",bottom);addEventListener("load",bottom);addEventListener("jwt:member",bottom);
  /* say it when there is no internet, once and quietly */
  const line=()=>{let e=document.querySelector(".off-line");if(navigator.onLine){e?.remove();return}if(!e&&document.body&&!window.opener){e=document.createElement("p");e.className="off-line";e.setAttribute("role","status");e.textContent="No internet. JWT still works.";document.body.append(e);setTimeout(()=>e.remove(),4500)}};addEventListener("offline",line);addEventListener("online",line);addEventListener("load",line);
