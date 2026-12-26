@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
-# Builds the whole JWT Worship app into one signed APK. No Gradle needed.
+# Builds the whole JWT Hub app into one signed APK. No Gradle needed.
 # Ubuntu: apt-get install -y openjdk-17-jdk-headless aapt apksigner zipalign dalvik-exchange libandroid-23-java
 # Signing: set JWT_KEYSTORE and JWT_KEYSTORE_PASS (alias "jwt"). Without them a throwaway test key is made.
 set -euo pipefail
 cd "$(dirname "$0")"; SITE="$(cd .. && pwd)"; OUT="${1:-$PWD/out}"; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
-mkdir -p "$W"/{gen,classes,assets/www,assets/sdk,assets/app} "$OUT"
+mkdir -p "$W"/{gen,classes,stubs,assets/www,assets/sdk,assets/app} "$OUT"
 cd "$SITE"
 cp -r ./*.html bible-library.js firebase-config.js manifest.webmanifest assets music-director "$W/assets/www/"
 rm -f "$W/assets/www/music-director/JWT-Song-Library-Backup-Layout-Fix.html" "$W/assets/www/JWT_Key_Detector.html"
 # the app puts jwt-app.js in front of jwt-theme.js when it opens a page, so the packed pages equal the website
-{ cat android/web/jwt-app.js; echo; } > "$W/assets/app/jwt-app.js"
 python3 scripts/make-update-list.py "$W/assets/www" "$W/assets/app/packed.txt"
+cp android/web/jwt-lock.html "$W/assets/app/"
 cp android/sdk/*.js "$W/assets/sdk/"
 cd android
 aapt package -f -m -J "$W/gen" -M AndroidManifest.xml -S res -I "$JAR"
-javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d "$W/classes" $(find src "$W/gen" -name '*.java')
+# newer Android classes the old android.jar lacks: compiled against, never packed
+javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d "$W/stubs" $(find stubs -name '*.java')
+javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -cp "$W/stubs" -d "$W/classes" $(find src "$W/gen" -name '*.java')
 dalvik-exchange --dex --min-sdk-version=23 --output="$W/classes.dex" "$W/classes"
 # resources.arsc must stay uncompressed for Android 11 and newer
 aapt package -f -0 arsc -M AndroidManifest.xml -S res -A "$W/assets" -I "$JAR" -F "$W/raw.apk"
