@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26i",
+      "title": "JWT on your computer",
+      "items": [
+        "Install JWT gives JWT its own icon and window on a computer. Find it in the left menu, on the sign in page, or by searching for Install.",
+        "There is no setup file. It opens without internet and updates by itself."
+      ]
+    },
+    {
       "id": "2026-12-26h",
       "title": "Easier on the phone, and more to play",
       "items": [
