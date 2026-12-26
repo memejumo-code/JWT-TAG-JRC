@@ -18,7 +18,7 @@
  <h2>Which song?</h2><p id="goesTo"></p>
  <div class="help-row pick" role="group" aria-label="Kind of song"><button type="button" data-kind="library" aria-pressed="true">From the JWT library</button><button type="button" data-kind="new" aria-pressed="false">A new song</button></div>
  <div id="fromLibrary"><label for="song">Song</label><select id="song"><option value="">Loading songs…</option></select></div>
- <div id="newSong" hidden>
+ <div class="pick"><button type="button" id="pickFile">Take a song file from this device</button><input type="file" id="songFile" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.opus,.aac,.flac,.amr" hidden><p class="muted" id="picked" role="status">Also a song that came by Bluetooth. Look in Downloads or the Bluetooth folder.</p></div><div id="newSong" hidden>
   <div class="pair"><div><label for="title">Song title</label><input id="title" maxlength="120" autocomplete="off"></div><div><label for="artist">Artist or composer, if you know</label><input id="artist" maxlength="120" autocomplete="off"></div></div>
   <div class="pair"><div><label for="language">Language</label><select id="language"><option>Kiswahili</option><option>English</option><option>Other</option></select></div><div><label for="key">Key, if you know</label><select id="key"><option value="">Not sure</option><option>C</option><option>C#</option><option>D</option><option>Eb</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>Ab</option><option>A</option><option>Bb</option><option>B</option></select></div></div>
   <label for="link">Link to listen, such as YouTube</label><input id="link" type="url" maxlength="300" placeholder="https://" inputmode="url">
@@ -34,5 +34,5 @@
 <dialog id="adder"><form method="dialog" id="addForm"><h2>Add to a service</h2><p id="addWhat"></p><label for="service">Service</label><select id="service"></select><div id="newService" class="pair"><div><label for="sTitle">Service title</label><input id="sTitle" maxlength="120" value="Sunday Worship Service"></div><div><label for="sDate">Date</label><input id="sDate" type="date"></div></div><p class="muted" id="addNote"></p><div class="help-row"><button class="primary" type="submit" id="addGo">Add the song</button><button type="button" id="addNo">Cancel</button></div></form></dialog>
 <script src="assets/js/jwt-lyrics.js"></script>
 <script>document.getElementById("findLyrics").onclick=async()=>{const g=i=>document.getElementById(i),r=await JWTLyrics.find({title:g("title").value,artist:g("artist").value,replaces:g("lyrics").value.trim()?"They take the place of the words already written here.":""});if(!r)return;g("lyrics").value=r.text.slice(0,12000);if(!g("title").value.trim())g("title").value=r.title.slice(0,120);if(!g("artist").value.trim())g("artist").value=r.artist.slice(0,120)};</script>
-<script type="module" src="assets/js/jwt-proposals.js"></script>
+<script src="assets/js/jwt-offline.js"></script><script type="module" src="assets/js/jwt-proposals.js"></script>
 </body></html>

@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v44';
+const CACHE = 'jwt-app-shell-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -46,6 +46,16 @@ const ASSETS = [
   './assets/js/jwt-touch.js',
   './assets/js/jwt-full.js',
   './assets/js/jwt-place.js',
+  './training.html',
+  './offline.html',
+  './assets/css/jwt-home.css',
+  './assets/js/jwt-home.js',
+  './assets/js/jwt-roles.js',
+  './assets/js/jwt-lead.js',
+  './assets/css/jwt-lead.css',
+  './assets/js/jwt-training-data.js',
+  './assets/js/jwt-offline.js',
+  './assets/img/scenes/emerald-m.webp',
   './assets/js/jwt-live.js',
   './assets/audio/count-en.mp3',
   './assets/audio/count-sw.mp3',
@@ -127,12 +137,21 @@ const ASSETS = [
 ];
 
 // Read only the newest store. A leftover older one must never answer for it.
+const EXTRA = 'jwt-extra-v1';
+const extra = async request => (await caches.open(EXTRA)).match(request);
+// The database library, kept across versions so JWT opens without internet right after an update.
+const SDK = ['app', 'app-check', 'auth', 'firestore', 'functions'].map(name => `https://www.gstatic.com/firebasejs/10.14.1/firebase-${name}.js`);
+const keepSdk = async () => {
+  const cache = await caches.open(EXTRA);
+  await Promise.allSettled(SDK.map(async url => await cache.match(url) || cache.add(url)));
+};
 const saved = async (...args) => (await caches.open(CACHE)).match(...args);
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: 'no-cache' }))))
+      .then(keepSdk)
       .then(() => self.skipWaiting())
   );
 });
@@ -140,7 +159,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== EXTRA).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -160,43 +179,31 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const isAppAsset = url.origin === self.location.origin;
   const isFirebaseSdk = url.origin === 'https://www.gstatic.com';
-  if (!isAppAsset && !isFirebaseSdk) return;
+  // The runner for song separation, only its small script files.
+  const isRunner = url.origin === 'https://cdn.jsdelivr.net' && url.pathname.includes('/onnxruntime-web@') && url.pathname.endsWith('.mjs');
+  if (!isAppAsset && !isFirebaseSdk && !isRunner) return;
 
   // The update list must always come from the website.
   if (url.pathname.endsWith('/app-update.txt')) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).then(async response => {
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      }).catch(async () => {
-        const exact = await saved(request);
-        if (exact) return exact;
-        const byPath = await cachedAppPage(request.url);
-        if (byPath) return byPath;
-        return new Response('JWT page is not available offline yet. Connect to the internet and open this page once.', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      })
-    );
-    return;
-  }
-
-  // Serve the saved copy at once, then refresh it in the background so new
-  // designs reach every device on the next visit instead of being frozen.
-  // 'no-cache' asks the site whether the file changed, so an old browser copy is never saved again.
-  const refresh = (isAppAsset ? fetch(request, { cache: 'no-cache' }) : fetch(request)).then(async response => {
-    if (response && response.ok) {
-      const cache = await caches.open(CACHE);
-      await cache.put(request, response.clone());
+  // Files of one build belong together. What is saved is shown at once and is not asked for again;
+  // a new build brings its own complete set when it is installed.
+  event.respondWith((async () => {
+    const exact = await saved(request) || await extra(request) || (request.mode === 'navigate' || url.search ? await cachedAppPage(request.url) : undefined);
+    if (exact) return exact;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok && response.status === 200) {
+        const cache = await caches.open(isRunner || isFirebaseSdk ? EXTRA : CACHE);
+        event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+      }
+      return response;
+    } catch (error) {
+      if (request.mode !== 'navigate') return Response.error();
+      return await saved('./offline.html') || new Response('JWT is not saved on this device yet. Connect to the internet and open it once.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
     }
-    return response;
-  });
-  event.waitUntil(refresh.catch(() => {}));
-  event.respondWith(saved(request).then(cached => cached || refresh).catch(() => Response.error()));
+  })());
 });
