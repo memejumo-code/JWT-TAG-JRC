@@ -2,6 +2,18 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26h",
+      "title": "Easier on the phone, and more to play",
+      "items": [
+        "On the phone, my home, the projector desk, the Song Room and the Workshop are now short pages. Choose a page at the top in place of a long scroll.",
+        "There is always a way back: from the full screen of the projector, and from Computer view on a phone.",
+        "A tap made while a page is still opening is kept and done when it is ready.",
+        "Keyboard room: the name of the chord, its written notes and the keys to press. Tap a chord to hear it.",
+        "New to practise: gospel and jazz progressions, riffs, runs, drop chords and styles for keyboard, drums, guitar and bass.",
+        "Singers room: real singers now sing the exercises, beside the piano keys. Choose Singer, Piano or both."
+      ]
+    },
+    {
       "id": "2026-12-26g",
       "title": "The Workshop and the Song Room",
       "items": [
