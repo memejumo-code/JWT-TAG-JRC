@@ -183,3 +183,4 @@ html body.jwt-app:has(.page:not(.hidden))::after,html body.jwt-app:has(.section.
 @media(max-width:860px){.mt{grid-template-columns:minmax(0,1fr)}.mt-left{position:static}.mt-row{grid-template-columns:minmax(0,1fr);gap:7px}.mt-row>span{padding:0}.mt-beats{justify-content:center}.jwt-app .mt-beats button{width:46px;height:76px}}
 @media(max-width:999px){html body.jwt-app::after{background:linear-gradient(0deg,rgba(var(--deep),.95) 12%,rgba(var(--deep),.66) 48%,rgba(var(--deep),.12) 78%)!important}}
 .mt-row[hidden]{display:none!important}
+a.bell-item{text-decoration:none}.bell-item span{display:block}.bell-head{margin:14px 0 4px;font:600 15px var(--display);color:var(--gold)}
