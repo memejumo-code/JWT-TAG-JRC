@@ -10,8 +10,8 @@
 </main>
 <script src="assets/js/jwt-guide-data.js"></script>
 <script>
-(()=>{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let who="";
-const fits=t=>!who||(who==="new"?t.group==="Start here":who==="teacher"?["teacher","leader"].includes(t.who):t.who===who||(who!=="member"&&false));
+(()=>{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let who="",me=null;try{me=JSON.parse(localStorage.getItem("jwt_me")||"null")}catch{}const projects=m=>!m||["admin","music_director","super_admin"].includes(m.key)||(m.teams||[]).some(t=>["projector_operator","media"].includes(t));const noScreen=!projects(me);if(noScreen)document.querySelector('[data-who="projector"]')?.remove();
+const fits=t=>!(noScreen&&t.who==="projector")&&(!who||(who==="new"?t.group==="Start here":who==="teacher"?["teacher","leader"].includes(t.who):t.who===who||(who!=="member"&&false)));
 const draw=()=>{const q=$("find").value.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];const list=JWTGuide.filter(t=>q.length?q.every(w=>(t.title+" "+t.words+" "+t.steps.join(" ")+" "+t.group).toLowerCase().includes(w)):fits(t));
 let group="",html="";list.forEach(t=>{if(t.group!==group){if(group)html+="</details>";group=t.group;html+='<details class="help-group"'+(innerWidth>760||!html||who||q.length?" open":"")+"><summary><h2>"+esc(group)+"</h2></summary>"}
 html+='<details class="help-topic" id="'+t.id+'"'+(q.length&&list.length<4?" open":"")+'><summary><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#'+t.icon+'"/></svg><span>'+esc(t.title)+'</span></summary><ol>'+t.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ol>"+(t.note?'<p class="muted">'+esc(t.note)+"</p>":"")+(t.link?'<a class="btn" href="'+t.link[0]+'">'+esc(t.link[1])+"</a>":"")+"</details>"});
