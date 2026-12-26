@@ -57,7 +57,10 @@
  const CATS=[["live","Live","flow"],["faith","Faith","sanctuary"],["africa","Africa","carved"],["stage","Stage","stage"],["nature","Nature","glass"],["simple","Simple","paper"]];
  const UIS=[["auto","With the theme","Changes with the category"],["sanctuary","Sanctuary","Gold line, soft corners"],["glass","Glass","Clear cards"],["flow","Flow","Round and light"],["carved","Carved","Square, with a woven edge"],["stage","Stage","Lit outlines"],["paper","Paper","Solid and plain"]];
  const store=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
- window.JWTThemeGroups=CATS.map(c=>({id:c[0],title:c[1]}));window.JWTMotion=()=>store("jwt_motion","on")!=="off";
+ window.JWTThemeGroups=CATS.map(c=>({id:c[0],title:c[1]}));/* jwt-lite: a phone with little memory or few cores, or one that saves data, gets the same pages without moving pictures, blur and heavy shadows */
+ const LITE=(()=>{const n=navigator,small=Math.min(screen.width,screen.height)<=600;return small&&((n.deviceMemory||8)<=3||(n.hardwareConcurrency||8)<=4&&/Android/.test(n.userAgent)||n.connection?.saveData===true||/(^|-)(2g|3g)$/.test(n.connection?.effectiveType||""))})(),SMALL=Math.min(screen.width,screen.height)<=600;document.documentElement.classList.toggle("lite",LITE);
+ const scene=()=>{if(SMALL&&root.dataset.theme)root.style.setProperty("--scene",`url(${base}img/scenes/${root.dataset.theme}-m.webp)`)};addEventListener("jwt:theme",scene);
+ window.JWTMotion=()=>store("jwt_motion",LITE?"off":"on")!=="off";
  window.JWTThemes=THEMES.map(t=>({id:t[0],title:t[1],meta:t[2],cat:t[6],live:!!t[7],faith:t[6]==="faith",verse:VERSE[t[0]]}));
  window.JWTVerse=()=>VERSE[read()[0]];
  const LETTERS=[["auto","With the theme",""],["playfair","Playfair","JWT Editorial"],["cinzel","Cinzel","JWT Cinzel"],["cormorant","Cormorant","JWT Cormorant"],["fraunces","Fraunces","JWT Fraunces"],["marcellus","Marcellus","JWT Marcellus"],["lora","Lora","JWT Lora"],["bodoni","Bodoni","JWT Bodoni"],["josefin","Josefin","JWT Josefin"],["vibes","Great Vibes","JWT Vibes"]];

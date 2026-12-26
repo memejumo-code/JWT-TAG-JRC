@@ -19,7 +19,7 @@ function card(p,view){
  const facts=[p.artist,p.language,p.key&&"Key "+p.key,p.songId?"In the JWT library":"New song"].filter(Boolean).join(" · ");
  let h='<article class="box song-card" data-id="'+esc(p.id)+'"><h2>'+esc(p.title)+'</h2><p class="by muted">'+esc(facts)+"</p>";
  h+='<p class="state '+esc(p.status)+'">'+esc(STATE[p.status]||p.status)+(p.status==="added"&&p.serviceTitle?": "+esc(p.serviceTitle)+(p.serviceOn?", "+esc(day(p.serviceOn)):""):"")+"</p>";
- h+='<p class="by muted">'+(view==="mine"?"Sent ":"Proposed by "+esc(p.memberName)+", ")+esc(when(p.createdAt))+(p.serviceDate?", for "+esc(day(p.serviceDate)):"")+"</p>";
+ h+='<p class="by muted">'+(p.waits?"Saved on this device, it is sent when there is internet. Written ":view==="mine"?"Sent ":"Proposed by "+esc(p.memberName)+", ")+esc(when(p.createdAt))+(p.serviceDate?", for "+esc(day(p.serviceDate)):"")+"</p>";
  if(p.reason)h+='<p class="why">'+esc(p.reason)+"</p>";
  if(p.reviewNote)h+='<p class="why"><b>'+esc(p.reviewedByName||"Reviewer")+":</b> "+esc(p.reviewNote)+"</p>";
  else if(view!=="mine"&&p.reviewedByName)h+='<p class="by muted">Decided by '+esc(p.reviewedByName)+"</p>";
@@ -87,8 +87,10 @@ $("form").onsubmit=async e=>{e.preventDefault();const lib=kind==="library",s=lib
  try{if(link)new URL(link)}catch{say("That link does not look right. Correct it or leave it empty.",true);$("link").focus();return}
  if(mine.some(p=>["pending","approved"].includes(p.status)&&p.title.toLowerCase()===title.toLowerCase())){say("You have already proposed "+title+". See My songs.",true);return}
  $("send").disabled=true;
- try{await addDoc(collection(db,"songProposals"),{memberUid:me.uid,memberName:name,songId:lib?s.id:"",title:title.slice(0,120),artist:(lib?String(s.artist||""):$("artist").value.trim()).slice(0,120),language:(lib?String(s.language||""):$("language").value).slice(0,30),key:(lib?String(s.key||""):$("key").value).slice(0,12),link,lyrics:lib?"":$("lyrics").value.trim(),reason:$("reason").value.trim(),serviceDate:$("date").value,status:"pending",createdAt:serverTimestamp()});
-  $("form").reset();open("mine");say(title+" was sent. It is waiting for approval.")}
+ try{const job=addDoc(collection(db,"songProposals"),{memberUid:me.uid,memberName:name,songId:lib?s.id:"",title:title.slice(0,120),artist:(lib?String(s.artist||""):$("artist").value.trim()).slice(0,120),language:(lib?String(s.language||""):$("language").value).slice(0,30),key:(lib?String(s.key||""):$("key").value).slice(0,12),link,lyrics:lib?"":$("lyrics").value.trim(),reason:$("reason").value.trim(),serviceDate:$("date").value,status:"pending",createdAt:serverTimestamp()});
+  /* without internet the database keeps the proposal here and sends it itself later, so nobody waits for an answer */
+  const sent=await Promise.race([job.then(()=>true),new Promise(f=>setTimeout(()=>f(false),navigator.onLine?6000:60))]);if(!sent)job.catch(x=>say(title+": "+why(x),true));
+  $("form").reset();$("picked").textContent="";open("mine");say(sent?title+" was sent. It is waiting for approval.":title+" is saved on this device. It is sent by itself when you open JWT with internet.",!sent)}
  catch(x){say(why(x),true)}finally{$("send").disabled=false}};
 
 /* the Music Director chooses the teachers who may approve */
@@ -116,6 +118,9 @@ onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");re
   const a=await getDoc(doc(db,"settings","songProposals")).catch(()=>null);if(a?.exists())assigned={teacherUids:a.data().teacherUids||[],teacherNames:a.data().teacherNames||[]};
   access();$("app").hidden=false;document.body.classList.remove("jwt-auth-pending");
   onSnapshot(doc(db,"settings","songProposals"),d=>{if(!d.exists())return;const v=d.data();assigned={teacherUids:v.teacherUids||[],teacherNames:v.teacherNames||[]};access()},()=>{});
-  onSnapshot(query(collection(db,"songProposals"),where("memberUid","==",user.uid)),q=>{mine=q.docs.map(d=>({id:d.id,...d.data()}));paint()},x=>say(why(x),true));
+  onSnapshot(query(collection(db,"songProposals"),where("memberUid","==",user.uid)),{includeMetadataChanges:true},q=>{mine=q.docs.map(d=>({id:d.id,waits:d.metadata.hasPendingWrites,...d.data()}));paint()},x=>say(why(x),true));
   onSnapshot(query(collection(db,"songs"),where("status","==","approved")),q=>{library=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(x.title||"").localeCompare(String(y.title||"")));const v=$("song").value;$("song").innerHTML='<option value="">'+(library.length?"Choose a song":"No songs in the library yet")+"</option>"+library.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title||"Untitled song")+(x.key?", "+esc(x.key):"")+"</option>").join("");$("song").value=library.some(x=>x.id===v)?v:"";paint()},x=>{$("song").innerHTML='<option value="">Songs could not be loaded</option>'});
  }catch(x){$("who").textContent="Could not open this page: "+x.message;document.body.classList.remove("jwt-auth-pending")}});
+/* a song file from this device, or one that came by Bluetooth. It fills in the title and waits for Music Studio; the file itself is not sent */
+$("pickFile").onclick=()=>$("songFile").click();$("songFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;document.querySelector('[data-kind="new"]')?.click();const m=/^(.*?)\s+-\s+(.+)$/.exec(f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/^\d+[ .-]+/,"").trim()),t=m?m[2]:f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/^\d+[ .-]+/,"").trim();if(!$("title").value)$("title").value=t.slice(0,120);if(m&&!$("artist").value)$("artist").value=m[1].slice(0,120);
+ try{await window.JWTOffline.drop.add(f);$("picked").innerHTML='The song is on this device. <a href="music-director/music-studio.html#drop">Open it in Music Studio</a> to find its key and chords. The file is not sent with the proposal, so add a link if others should hear it.'}catch{$("picked").textContent="The title is filled in, but this device has no room to keep the file."}};

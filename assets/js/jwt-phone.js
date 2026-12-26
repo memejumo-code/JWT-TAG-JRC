@@ -40,7 +40,6 @@
   all("#rehearsal .panel",[0]);all("#training .panel",[0]);all("#live .panel",[]);all("#settings .panel",[]);
  },
  "index.html"(){all("#home .shelf>section",[0]);all("#backup>.card",[0]);all("#songs>.card:not(#songForm)",[])},
- "member-dashboard.html"(){const tiles=document.querySelector("main>.grid"),n=document.getElementById("notifications"),c=document.getElementById("unreadCount");fold(n,"Notifications",{old:n?.querySelector(".notice-head"),open:true,badge:()=>{const v=parseInt(c?.textContent)||0;return v?String(v):""}});if(c)new MutationObserver(soon).observe(c,{childList:true,characterData:true,subtree:true});if(innerWidth<=760&&tiles&&n)n.before(tiles);all("#myProfile,#myResponsibilities,#ministryWorkspace,#songs",[])},
  "song-library.html"(){all("#editor>.panel",[]);fold(wrap(from("notes").filter(Boolean).length?[document.getElementById("notes").closest(".field")]:[]),"Arrangement and MD notes",{note:short(document.getElementById("notes"))})},
  "general-rehearsal.html"(){all("#leaderView .panel,#teacherView .panel,#memberView .panel",$$("#leaderView .panel,#teacherView .panel,#memberView .panel").map((_,i)=>i).filter(i=>i))},
  "personal-rehearsal.html"(){all("main>.panel:not(:has(h1))",[0])},
@@ -64,7 +63,7 @@
  };
  try{P[page]?.()}catch(e){console.warn("JWT phone layout",e)}
  /* long introductions show two lines; a tap shows the rest */
- if(innerWidth<=760)$$(".jwt-skin main p,.jwt-skin .card>p").forEach(p=>{if(p.id||p.children.length||p.closest("form,details,dialog,.song,.help-topic,.jf:not(.open)")||p.textContent.trim().length<120)return;p.classList.add("fold-text");p.addEventListener("click",()=>p.classList.toggle("fold-text"))});
+ if(innerWidth<=760)$$(".jwt-skin main p,.jwt-skin .card>p").forEach(p=>{if(p.id||p.dataset.whole!==undefined||p.children.length||p.closest("form,details,dialog,.song,.help-topic,.jf:not(.open)")||p.textContent.trim().length<120)return;p.classList.add("fold-text");p.addEventListener("click",()=>p.classList.toggle("fold-text"))});
  document.documentElement.classList.add("jf-ready");
 
  /* tabs that slide: bring the chosen one into view and show when there is more */

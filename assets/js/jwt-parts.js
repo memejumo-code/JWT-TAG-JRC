@@ -108,5 +108,10 @@ window.JWTParts=(()=>{
  return{can,
   setup(x){X=x;x.button.onclick=async()=>{if(!d)make();await load();problem="";draw();d.showModal()};addEventListener("beforeunload",e=>{if(job)e.preventDefault()});label()},
   reset(){mixing++;clearTimeout(timer);have=null;isMixed=false;vol=fresh();problem="";if(d?.open)d.close();label()},
+  /* everything the quick way needs, so it can work later without internet */
+  files:async()=>{let gpu=false;try{if(localStorage.jwt_parts_chip!=="no"){const a=await navigator.gpu?.requestAdapter();gpu=!!a&&!(a.info?.isFallbackAdapter??a.isFallbackAdapter)}}catch{}return[WAYS.quick.file,RUNNER,...(gpu?[CHIP]:[])]},
+  async size(){return Math.round((await this.files()).reduce((n,f)=>n+f.size,0)/1e6)},
+  async ready(){if(!can())return null;for(const f of await this.files())if((await get("files",f.id))?.sha!==f.sha)return false;const c=await caches.open("jwt-extra-v1");return!!await c.match(ORT+"ort.wasm.min.mjs")},
+  async prepare(say){await needs({abort:new AbortController(),say:(t,p)=>say(t,Math.min(.95,(p||0)/.3))},await this.files());const c=await caches.open("jwt-extra-v1");for(const m of["ort.wasm.min.mjs","ort.webgpu.min.mjs","ort-wasm-simd-threaded.mjs","ort-wasm-simd-threaded.asyncify.mjs"])if(!await c.match(ORT+m))await c.add(ORT+m);say("Song separation is saved.",1)},
   forget(id){if(job?.id===id)job.abort.abort();if(can()){del("parts",id);sweep(id)}}};
 })();
