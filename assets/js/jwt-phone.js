@@ -48,7 +48,7 @@
  "points.html"(){all("main>.panel:not(:has(h1))",[1])},
  "bible-library.html"(){all("main>.grid>.panel",[1])},
  "ministry.html"(){all(".columns>.panel,main>.panel:not(.hero)",[])},
- "teacher-management.html"(){all("main>.panel",[0])},
+ "teacher-management.html"(){all("main>.panel",[0,1])},
  "musical-transcriber.html"(){all("main>.panel",[0,2])},
  "musical-transcriber-v2.html"(){all("main>.panel",[0,1,3])},
  "key-detector.html"(){all(".glass>.panel",[1])},
@@ -58,9 +58,7 @@
   [["vocal-assessment",1],["pitch-trainer"],["md-rehearsal-desk",1],["live-rehearsal"],["part-viewer"],["part-sharing"],["group-rehearsal",1],["harmony-composer"]].forEach(([c,o])=>$$("#deskBody .jwt-keyboard-workstation.jwt-"+c).forEach(w=>{const h=w.querySelector(".jwt-cue-head strong,h3,strong");if(h&&!w.classList.contains("jf"))fold(w,h.textContent.trim(),{open:!!o,old:h})}));
   const J=document.getElementById("jwtPianoLyrics"),L=J?.querySelector(".jwt-live-stage"),T=J?.querySelector(".jwt-piano-toolbar");
   if(L){fold(wrap([L]),"Live music display",{open:true})}if(T){const n=[];for(let e=T;e;e=e.nextElementSibling)n.push(e);fold(wrap(n),"Piano performance view",{old:T.querySelector("h3")})}
-  all("#deskBody>.panel:not(#jwtPianoLyrics)",[0,5,7]);
-  /* one row for each player; the list is redrawn when a player is added or removed */
-  ["jwtKeyboardDesks","jwtOtherDesks","jwtVocalDesks"].forEach(i=>{const h=document.getElementById(i);if(!h)return;const run=()=>$$(":scope>.jwt-keyboard-desk",h).forEach((c,n)=>{const role=c.querySelector("select,input");fold(c,(c.querySelector("h4")?.firstChild?.textContent||"Player "+(n+1)).trim().toLowerCase().replace(/^./,x=>x.toUpperCase()),{open:!n,note:()=>role?.value||""})});run();new MutationObserver(run).observe(h,{childList:true})});
+  all("#deskBody>.panel:not(#jwtPianoLyrics,#captureHow)",[0,5,7]);
  },
  "remote-control.html"(){all("main>.panel",[0,1,2])}
  };

@@ -22,7 +22,7 @@
  const NONE=["index.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html"];
  const up=()=>["member-dashboard.html","guide.html","assistant.html","song-proposals.html","bible-library.html","super-admin.html","music-director/studio.html"].includes(here)?"index.html":md&&lead()?"music-director/studio.html":lead()?"index.html":"member-dashboard.html";
  const shell=()=>{try{return parent!==self&&parent.JWTShell||window.JWTShell}catch{return window.JWTShell}};
- const back=()=>{if(window.JWTPageBack?.())return;const s=shell();if(s&&(s.full()||s!==window.JWTShell)){if(s.full())s.back(base+up());else{parent.JWTLeaving=true;top.location.href=base+up()}return}const r=document.referrer;if(history.length>1&&r.startsWith(base)&&!/(login|register|app-signin)\.html/.test(r)&&r.split(/[?#]/)[0]!==location.href.split(/[?#]/)[0])history.back();else location.href=base+up()};
+ const back=()=>{if(window.JWTPageBack?.())return;const s=shell();if(s&&(s.full()||s!==window.JWTShell||s.deep?.())){s.back(base+up());return}const r=document.referrer,home=u=>{try{sessionStorage.jwt_return=new URL(u).pathname}catch{}};home(base+up());if(history.length>1&&r.startsWith(base)&&!/(login|register|app-signin)\.html/.test(r)&&r.split(/[?#]/)[0]!==location.href.split(/[?#]/)[0]){home(r);history.back()}else location.href=base+up()};
  const ico=n=>'<svg class="ico" aria-hidden="true"><use href="'+base+"assets/icons/jwt-icons.svg#"+n+'"/></svg>';
  const btn=(tag,n,label,cls)=>{const e=document.createElement(tag);if(tag==="button")e.type="button";e.className="jn "+(cls||"");e.setAttribute("aria-label",label);e.title=label;e.innerHTML=ico(n);return e};
  function bar(){
@@ -43,6 +43,10 @@
   document.body.prepend(row);document.body.classList.add("has-nav");
  }
 
+ /* where you were on each page */
+ const place=()=>{const s=document.createElement("script");s.src=base+"assets/js/jwt-place.js";document.head.append(s)};if(document.readyState==="complete")place();else addEventListener("load",place);
+ /* on a computer the theme button stands beside the others at the top, so it covers nothing and needs no empty space below the page */
+ const lift=()=>{const g=document.querySelector(".jwt-nav .jn-gap"),f=document.querySelector("body>.atmos-fab,.jn-old [data-atmosphere]");if(f&&g&&matchMedia("(min-width:1000px)").matches){if(!f.matches(".atmos-fab"))f.innerHTML=ico("palette");f.classList.add("jn","jn-theme");f.title="Theme";f.setAttribute("aria-label","Theme");g.after(f)}};addEventListener("load",()=>{lift();setTimeout(lift,600);setTimeout(lift,2500)});
  /* ---------- a tap on a link answers at once ---------- */
  addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a||e.defaultPrevented||a.target||a.hasAttribute("download")||!a.href.startsWith(base)||a.href.split("#")[0]===location.href.split("#")[0])return;document.documentElement.classList.add("jwt-going")});
  addEventListener("pageshow",()=>document.documentElement.classList.remove("jwt-going"));
