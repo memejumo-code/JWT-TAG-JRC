@@ -15,7 +15,7 @@ const PLACES=[
 ["News for me","notifications bell habari taarifa",'bell',"member-dashboard.html#notifications","member"],
 ["Theme and colours","rangi mandhari dark light live background look appearance",'palette',"","all",{press:"[data-atmosphere],.atmos-fab,.jn-theme",now:1}],
 ["Full screen","skrini nzima",'full',"","all",{press:".jn-full",now:1}],
-["Training","mafunzo lessons somo learn jifunze course",'train',"training.html","all"],
+["The Workshop, training","mafunzo lessons somo learn jifunze course videos films karakana",'train',"training.html","all"],
 ["User guide","help msaada how to mwongozo maelekezo",'notes',"guide.html","all"],
 ["JWT assistant","ask question uliza swali chat msaidizi",'alert',"assistant.html","all"],
 ["With or without internet","offline download use without internet bila mtandao device ready",'download',"offline.html","all"],
@@ -36,7 +36,7 @@ const PLACES=[
 ["Transfer songs","backup export import usb bluetooth hamisha move",'transfer',I+"#backup","lead",pg("backup")],
 ["Official Song Library","add edit approve new song lock ongeza wimbo",'music',MD+"song-library.html","lead"],
 ["Musician's Studio","tools zana",'studio',S,"lead"],
-["Arrangements","arrange parts chords instruments mpangilio",'arrange',S,"lead",sec("arrangements")],
+["Song Room","arrange arrangement write song words chords key transpose band parts mpangilio andika wimbo",'arrange',MD+"song-room.html","lead"],
 ["Arrangement desks","drums bass guitar piano keyboard score",'arrange',MD+"arrangement-desks.html","lead"],
 ["Lead a rehearsal","live cues follow ongoza mazoezi",'live',S,"lead",sec("live")],
 ["Rehearsal notes","capture notes record andika",'notes',S,"lead",sec("rehearsal")],
@@ -77,17 +77,18 @@ let all=null,box=null,rows=[],at=0;
 const script=(n,g)=>window[g]?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=base+"assets/js/"+n;s.onload=s.onerror=r;document.head.append(s)});
 async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach;
  let L=PLACES.filter(x=>ok(x.f)).map(x=>x.h==="@home"?{...x,h:w.lead?"index.html":"member-dashboard.html"}:x);if(!w.lead)L=L.map(x=>x.t==="My dashboard"?null:x).filter(Boolean);
- all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide"),script("jwt-training-data.js","JWTTraining")]);
+ all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide"),script("jwt-training-data.js","JWTTraining"),script("jwt-workshop-data.js","JWTWorkshop")]);
  const may={all:1,member:1,md:w.lead,leader:w.lead,teacher:w.teach,projector:w.proj};
  all=L.concat((window.JWTGuide||[]).filter(t=>may[t.who]!==undefined?may[t.who]:true).map(t=>({t:t.title,w:(t.words||"")+" "+t.group,i:t.icon,h:"guide.html#"+t.id,k:"How to"})),
   w.proj?[["start","from cable to screen first time"],["bible","bible verses"],["songs","find a song"],["writer","write a song"],["schedule","service order"],["media","pictures"],["packs","hymn books"]].map(([g,n])=>({t:"Show me on the projector desk: "+n,w:"guide step help how projector",i:"project",h:P,k:"How to",d:{guide:g}})):[],
   (window.JWTTraining?.lessons||[]).filter(l=>w.proj||l.role!=="projector_operator").map(l=>({t:l.title,w:l.goal+" "+l.role.replace(/_/g," ")+" lesson somo",i:"train",h:"training.html#"+l.id,k:"Lessons",d:{lesson:l.id}})),
+  (window.JWTWorkshop?.ROOMS||[]).flatMap(r=>[{t:r.name+" room in the Workshop",w:"training practise play "+r.roles.join(" ").replace(/_/g," "),i:"train",h:"training.html#room-"+r.id,k:"Go to"},...(JWTWorkshop.D[r.id]||[]).map(d=>({t:d.name,w:d.goal+" practise drill zoezi "+r.name,i:"rehearse",h:"training.html#room-"+r.id,k:"Lessons",s:r.name})),...r.teach.flatMap(t=>(JWTWorkshop.FILMS[r.id]?.[t]||[]).map(f=>({t:f[2],w:f[3]+" video film youtube "+JWTWorkshop.T[t][0]+" "+r.name,i:"play",h:"training.html#film-"+f[0],k:"Films",s:JWTWorkshop.T[t][0]})))]),
   [...(w.lead?read("jwt02_songs",[]):[]),...read("jwt_songs_v1",[]),...(read("jwt_home",{})?.songs||[])].filter((s,i,a)=>s?.title&&a.findIndex(x=>x?.title===s.title)===i).map(s=>({t:s.title,w:[s.artist,String(s.lyrics||"").slice(0,1500)].join(" "),i:"music",k:"Songs",s:s.artist||"",...(w.lead?{h:"index.html#songs",d:{press:'[data-page="songs"]',box:"#search",fill:s.title}}:{h:MD+"song-library.html",d:{box:"#search",fill:s.title}})})));
  all.forEach(x=>{x.a=flat(x.t);x.b=flat(x.w)})}
 const rank=(x,q,T)=>{if(x.a===q)return 0;if(x.a.startsWith(q))return 1;if((" "+x.a).includes(" "+q))return 2;const A=" "+x.a+" "+x.b;if(!T.every(t=>A.includes(" "+t)||t.length>3&&A.includes(t)))return 99;return T.every(t=>(" "+x.a).includes(" "+t))?3:x.k==="Go to"?4:x.b.includes(q)?5:6};
 function draw(){const q=flat(box.querySelector("input").value),out=box.querySelector(".jf-list");let G=[];
- if(!q){const R=read("jwt_find_last",[]).map(t=>all.find(x=>x.t===t)).filter(Boolean).slice(0,4),w=who(),F=(w.boss?["Requests to answer","Give roles to people","Plan a service","Projector desk","Song library","Training"]:w.lead?["Plan a service","Official Song Library","Members and roles","Arrangements","Projector desk","Training"]:w.proj?["Projector desk","Connect the projector","Hymns and Bibles to download","Song library","Training","User guide"]:["Song library","Practice room","Propose a song","Music Studio","Training","User guide"]).map(t=>all.find(x=>x.t===t)).filter(x=>x&&!R.includes(x));G=[["Last opened",R],["Often used",F.slice(0,R.length?5:6)]]}
- else{const T=q.split(" "),L=all.map(x=>[rank(x,q,T),x]).filter(x=>x[0]<99).sort((a,b)=>a[0]-b[0]);G=[["Go to",6],["Songs",5],["How to",5],["Lessons",4]].map(([k,n])=>[k,L.filter(x=>x[1].k===k).slice(0,n).map(x=>x[1])]);const best=k=>L.find(x=>x[1].k===k)?.[0]??99;G.sort((a,b)=>best(a[0])-best(b[0]))}
+ if(!q){const R=read("jwt_find_last",[]).map(t=>all.find(x=>x.t===t)).filter(Boolean).slice(0,4),w=who(),F=(w.boss?["Requests to answer","Give roles to people","Plan a service","Projector desk","Song library","The Workshop, training"]:w.lead?["Plan a service","Official Song Library","Members and roles","Song Room","Projector desk","The Workshop, training"]:w.proj?["Projector desk","Connect the projector","Hymns and Bibles to download","Song library","The Workshop, training","User guide"]:["Song library","Practice room","Propose a song","Music Studio","The Workshop, training","User guide"]).map(t=>all.find(x=>x.t===t)).filter(x=>x&&!R.includes(x));G=[["Last opened",R],["Often used",F.slice(0,R.length?5:6)]]}
+ else{const T=q.split(" "),L=all.map(x=>[rank(x,q,T),x]).filter(x=>x[0]<99).sort((a,b)=>a[0]-b[0]);G=[["Go to",6],["Songs",5],["How to",5],["Lessons",4],["Films",4]].map(([k,n])=>[k,L.filter(x=>x[1].k===k).slice(0,n).map(x=>x[1])]);const best=k=>L.find(x=>x[1].k===k)?.[0]??99;G.sort((a,b)=>best(a[0])-best(b[0]))}
  rows=G.flatMap(g=>g[1]);at=0;out.innerHTML=G.filter(g=>g[1].length).map(([k,L])=>"<h3>"+k+"</h3>"+L.map(x=>'<a role="option" href="'+esc(x.h?base+x.h:"#")+'" data-n="'+rows.indexOf(x)+'">'+ico(x.i)+"<span>"+esc(x.t)+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</span></a>").join("")).join("")||'<p>Nothing with these words. Try one word, in English or Kiswahili, or <a href="'+base+'assistant.html">ask the assistant</a>.</p>';mark()}
 const mark=()=>{box.querySelectorAll("[data-n]").forEach(a=>a.setAttribute("aria-selected",String(+a.dataset.n===at)));box.querySelector('[data-n="'+at+'"]')?.scrollIntoView({block:"nearest"})};
 function pick(e,x){keep("jwt_find_last",[x.t,...read("jwt_find_last",[]).filter(t=>t!==x.t)].slice(0,6));const page=(x.h||here).split("#")[0];if(!x.h||page===here&&x.d){e.preventDefault();box.close();setTimeout(()=>press(x.d),120);return}if(x.d)keep("jwt_find_go",{page,d:x.d,at:Date.now()},sessionStorage);if(page===here){e.preventDefault();box.close();const h="#"+x.h.split("#")[1];if(location.hash===h||!x.h.includes("#"))location.reload();else{location.hash=h;location.reload()}return}box.close()}

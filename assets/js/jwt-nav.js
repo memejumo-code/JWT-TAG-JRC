@@ -22,7 +22,7 @@
  window.JWTForgetMember=()=>set("jwt_me",null);
 
  /* ---------- back and home ---------- */
- const NONE=["index.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html"];
+ const NONE=["index.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html","music-director/song-room.html"];
  const up=()=>["member-dashboard.html","guide.html","assistant.html","song-proposals.html","bible-library.html","super-admin.html","music-director/studio.html"].includes(here)?"index.html":md&&lead()?"music-director/studio.html":lead()?"index.html":"member-dashboard.html";
  const shell=()=>{try{return parent!==self&&parent.JWTShell||window.JWTShell}catch{return window.JWTShell}};
  const back=()=>{if(window.JWTPageBack?.())return;const s=shell();if(s&&(s.full()||s!==window.JWTShell||s.deep?.())){s.back(base+up());return}const r=document.referrer,home=u=>{try{sessionStorage.jwt_return=new URL(u).pathname}catch{}};home(base+up());if(history.length>1&&r.startsWith(base)&&!/(login|register|app-signin)\.html/.test(r)&&r.split(/[?#]/)[0]!==location.href.split(/[?#]/)[0]){home(r);history.back()}else location.href=base+up()};
