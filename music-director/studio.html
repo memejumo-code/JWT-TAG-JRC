@@ -1672,7 +1672,7 @@ onAuthStateChanged(auth, async user => {
     }
     accountLabel.textContent = (profile.displayName || user.displayName || user.email || "JWT member") + ", " + String(profile.role || "member").replace(/_/g, " ");
     window.JWTMember={name:profile.displayName||user.displayName||user.email||"JWT member",role:String(profile.role||"member").replace(/_/g," "),photo:profile.photoURL||user.photoURL||"",teams:Array.isArray(profile.memberTypes)?profile.memberTypes:[],part:profile.voicePart||profile.instrument||""};dispatchEvent(new Event("jwt:member"));
-    mountBell(db, user.uid);
+    mountBell(db, user.uid, { role, name: window.JWTMember.name });
     document.body.classList.remove("jwt-auth-pending");
     { startPendingMemberNotifications(); startSongProposalNotice(); }
     if (role === "music_director" || role === "admin" || role === "super_admin") startPracticeNotifications(user.uid);
