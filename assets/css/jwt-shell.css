@@ -29,3 +29,17 @@ html:is([data-theme=redemption],[data-theme=crown],[data-theme=sword]):not([data
 .jwt-app .side .side-brand b{display:flex;align-items:center;gap:12px}
 .jwt-app .side .side-brand b::before{content:"";flex:none;width:44px;height:44px;border-radius:50%;background:url(../icons/app/icon.svg) center/cover;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .folded .side .side-brand b{font-size:0;justify-content:center;gap:0}
+/* ---------- the menu in sections, one open at a time ---------- */
+.sg,.sg-body,.sg-body>div{display:contents}.sg-head{display:none}
+@media(min-width:1000px){
+.jwt-app .side{gap:0;padding:16px 14px 14px}.jwt-app .side .side-brand{padding:0 6px 12px;display:flex;align-items:center;gap:12px}.jwt-app .side .side-brand span{font-size:12.5px;line-height:1.35;margin:0}.jwt-app .side .side-brand b{font-size:0;gap:0}.jwt-app .side .member{margin-bottom:10px;padding:8px 10px}.jwt-app .side .member .who-is small+small{display:none}
+.jwt-app .side .sg{display:block;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.jwt-app .side .sg.side-end{margin-top:0;padding-top:0}
+.sg-head{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border-radius:var(--r-s,10px);cursor:pointer;font:650 15px/1.2 var(--ui);color:var(--ink);user-select:none}.sg-head:hover{background:var(--hover)}.sg-head:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}.sg-head span{flex:1}.sg-head i{flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .28s cubic-bezier(.3,.85,.3,1)}.sg.open>.sg-head i{transform:rotate(225deg) translate(-2px,-2px)}.sg.open>.sg-head,.sg.open>.sg-head .ico{color:var(--gold)}
+.sg:not(.open):has(.upd-count)>.sg-head .ico{color:var(--gold);filter:drop-shadow(0 0 5px var(--gold))}.sg:not(.open):has(.upd-count)>.sg-head span::after{content:"";display:inline-block;width:9px;height:9px;margin-left:9px;border-radius:50%;background:var(--gold)}
+.sg-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.3,.85,.3,1)}.sg.open>.sg-body{grid-template-rows:1fr}.sg-body>div{display:grid;gap:1px;min-height:0;overflow:hidden}.sg.open>.sg-body>div{padding-bottom:7px}
+.jwt-app .side .sg-body :is(button,a.item){min-height:40px;padding:8px 10px;font-size:15px}
+.jwt-app .side .side-foot{margin-top:auto;padding-top:10px;border-top:0;font-size:12.5px}
+.folded .side .sg-head{justify-content:center;padding:0}.folded .side .sg-head :is(span,i){display:none}.folded .side .side-brand{justify-content:center;padding:0 0 12px}.folded .side .sg-head .ico{opacity:.75}.folded .side .sg.open>.sg-head .ico{opacity:1}
+}
+@media(min-width:1000px) and (max-height:700px){.jwt-app .side{padding-top:10px;padding-bottom:6px}.jwt-app .side .side-brand{padding-bottom:7px}.jwt-app .side .member{margin-bottom:6px;padding:6px 10px}.sg-head{min-height:41px}.jwt-app .side .sg-body :is(button,a.item){min-height:36px;padding-block:6px}.jwt-app .side .side-foot{display:none}}
+@media(prefers-reduced-motion:reduce){.sg-body,.sg-head i{transition:none}}
