@@ -8,15 +8,15 @@
  const sounds=new Set,mics=new Set;for(const n of["AudioContext","webkitAudioContext"]){const C=window[n];if(C)window[n]=class extends C{constructor(...a){super(...a);sounds.add(this)}}}
  const gum=navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);if(gum)navigator.mediaDevices.getUserMedia=async c=>{const s=await gum(c);mics.add(s);return s};
 
- let slept=[];window.JWTRest=()=>{document.querySelectorAll("audio,video").forEach(m=>m.pause());slept=[...sounds].filter(c=>c.state==="running");slept.forEach(c=>c.suspend().catch(()=>{}));mics.forEach(s=>s.getTracks().forEach(t=>t.stop()));mics.clear()};
- window.JWTWake=()=>{slept.forEach(c=>c.state==="suspended"&&c.resume().catch(()=>{}));slept=[];dispatchEvent(new Event("resize"))};
+ let slept=[];window.JWTPageRest=()=>{document.querySelectorAll("audio,video").forEach(m=>m.pause());slept=[...sounds].filter(c=>c.state==="running");slept.forEach(c=>c.suspend().catch(()=>{}));mics.forEach(s=>s.getTracks().forEach(t=>t.stop()));mics.clear()};
+ window.JWTPageWake=()=>{slept.forEach(c=>c.state==="suspended"&&c.resume().catch(()=>{}));slept=[];dispatchEvent(new Event("resize"))};
 
  /* ---------- the page that stays, and the pages it shows. A page that is left waits behind, so the way back finds it as it was ---------- */
  if(!inside){const KEEP=5,views=[{url:location.href,title:document.title,f:null}],own=()=>views.at(-1),win=v=>v.f?v.f.contentWindow:window;let turn=0;
   const last=()=>{try{return JSON.parse(sessionStorage.getItem("jwt_go")||"{}")}catch{return{}}};
   /* a hidden page forgets where it was scrolled, so that is written down first */
-  const rest=v=>{const w=win(v);try{v.url=v.f?w.location.href:v.url;v.title=w.document.title;const L=[];w.document.querySelectorAll("*").forEach(e=>{if(e.scrollTop||e.scrollLeft)L.push([e,e.scrollTop,e.scrollLeft])});v.at=L;w.JWTRest?.();w.document.documentElement.classList.remove("jwt-going")}catch{}if(v.f)v.f.style.display="none";else root.classList.add("jwt-shelled")};
-  const wake=v=>{if(v.f){v.f.style.display="";v.f.style.visibility="visible"}else root.classList.remove("jwt-shelled");const w=win(v),put=()=>(v.at||[]).forEach(([e,t,l])=>{e.scrollTop=t;e.scrollLeft=l});try{w.JWTWake?.();put();setTimeout(put,420);history.replaceState(history.state,"",v.f?w.location.href:v.url);document.title=v.f?w.document.title:v.title}catch{}w.focus()};
+  const rest=v=>{const w=win(v);try{v.url=v.f?w.location.href:v.url;v.title=w.document.title;const L=[];w.document.querySelectorAll("*").forEach(e=>{if(e.scrollTop||e.scrollLeft)L.push([e,e.scrollTop,e.scrollLeft])});v.at=L;w.JWTPageRest?.();w.document.documentElement.classList.remove("jwt-going")}catch{}if(v.f)v.f.style.display="none";else root.classList.add("jwt-shelled")};
+  const wake=v=>{if(v.f){v.f.style.display="";v.f.style.visibility="visible"}else root.classList.remove("jwt-shelled");const w=win(v),put=()=>(v.at||[]).forEach(([e,t,l])=>{e.scrollTop=t;e.scrollLeft=l});try{w.JWTPageWake?.();put();setTimeout(put,420);history.replaceState(history.state,"",v.f?w.location.href:v.url);document.title=v.f?w.document.title:v.title}catch{}w.focus()};
   const swap=(put,close,p)=>{root.classList.remove("jwt-going");if(document.startViewTransition&&window.JWTCurtain){root.dataset.go=close?"close":"open";const t=document.startViewTransition(put);t.ready.then(()=>JWTCurtain.play(close,p)).catch(()=>{});t.finished.finally(()=>{delete root.dataset.go})}else put()};
   const spot=(close,from)=>{const m=last(),f=m.last&&Date.now()-m.last.t<9e3?m.last:null;return close?m.at?.[new URL(from,location.href).pathname]||f||{x:innerWidth/2,y:40}:f||{x:innerWidth/2,y:innerHeight/2}};
   const leave=v=>{const ask=new Event("beforeunload",{cancelable:true});win(v).dispatchEvent(ask);return!ask.defaultPrevented||confirm("Work on this page is not finished. Leave it?")};
