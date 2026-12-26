@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26f",
+      "title": "Search JWT, and an easier projector desk",
+      "items": [
+        "Search is at the top of every page. Type a word in English or Kiswahili to go straight to a page, song, lesson or help. On a computer, Ctrl and K opens it.",
+        "JWT changes between internet and no internet by itself. It keeps your songs on the device, and there is nothing to switch on.",
+        "The projector desk shows only what a service needs. More tools brings the rest.",
+        "How? in each part of the desk points at each button and says what to do.",
+        "Members can correct their own name and read their news."
+      ]
+    },
+    {
       "id": "2026-12-26e",
       "title": "Several roles, and changes that everyone sees",
       "items": [
