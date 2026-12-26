@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Message;
+import android.os.SystemClock;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.speech.tts.TextToSpeech;
@@ -54,7 +55,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * JWT Worship for Android. Every page of the app is packed inside the APK and served under the
+ * JWT Hub for Android. Every page of the app is packed inside the APK and served under the
  * team's own web address, so it opens without internet and Firebase sees the same site as the browser.
  */
 public class MainActivity extends Activity {
@@ -76,6 +77,15 @@ public class MainActivity extends Activity {
   Updates updates;
   volatile boolean updating;
 
+  /* the app lock */
+  Lock lock;
+  final Finger finger = new Finger();
+  WebView lockWeb;
+  volatile boolean locked, trusted; /* trusted: the PIN or finger was right, so the lock's own settings may change */
+  boolean asked; /* the finger window opens by itself once each time, then waits for a tap */
+  volatile String lockMode = "unlock";
+  long leftAt;
+
   /** A projector or stage window opened by the app. */
   static class Extra { WebView view; Presentation show; }
 
@@ -89,7 +99,14 @@ public class MainActivity extends Activity {
     catch (IOException e) { updates = null; } /* the packed pages still open */
     web = make(this);
     root.addView(web, full());
-    if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+    lock = new Lock(new Lock.Box() {
+      final android.content.SharedPreferences p = getSharedPreferences("lock", MODE_PRIVATE);
+      @Override public String get(String k) { return p.getString(k, ""); }
+      @Override public void put(String k, String v) { p.edit().putString(k, v).commit(); }
+    });
+    if (lock.forgot()) web.loadUrl("https://" + HOST + ROOT + "login.html");
+    else if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+    if (lock.on()) lockNow();
     fromGoogle(getIntent());
     tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
       @Override public void onInit(int s) { ttsReady = s == TextToSpeech.SUCCESS; }
@@ -116,7 +133,9 @@ public class MainActivity extends Activity {
     s.setUseWideViewPort(true);
     s.setLoadWithOverviewMode(true);
     s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.7");
+    s.setBuiltInZoomControls(true); /* two fingers enlarge the computer view */
+    s.setDisplayZoomControls(false);
+    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.8");
     CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); /* App Check runs in a Google frame */
     v.addJavascriptInterface(new Bridge(), "JWTAndroid");
     v.setWebViewClient(new Pages());
@@ -136,7 +155,7 @@ public class MainActivity extends Activity {
   /* ---------- pages packed in the APK ---------- */
   static final Map<String, String> TYPES = new HashMap<String, String>();
   static {
-    String[] t = {"html", "text/html", "js", "text/javascript", "mjs", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "svg", "image/svg+xml", "png", "image/png", "webp", "image/webp", "jpg", "image/jpeg", "woff2", "font/woff2", "woff", "font/woff", "txt", "text/plain", "wasm", "application/wasm"};
+    String[] t = {"html", "text/html", "js", "text/javascript", "mjs", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "svg", "image/svg+xml", "png", "image/png", "webp", "image/webp", "jpg", "image/jpeg", "woff2", "font/woff2", "woff", "font/woff", "txt", "text/plain", "wasm", "application/wasm", "mp3", "audio/mpeg"};
     for (int i = 0; i < t.length; i += 2) TYPES.put(t[i], t[i + 1]);
   }
 
@@ -156,8 +175,11 @@ public class MainActivity extends Activity {
     try {
       InputStream in = file.startsWith("www/") && updates != null ? updates.open(file.substring(4)) : null;
       if (in == null) in = getAssets().open(file);
-      /* the part that joins the pages to the phone always comes from the APK */
-      if (file.equals("www/assets/js/jwt-theme.js")) in = new SequenceInputStream(getAssets().open("app/jwt-app.js"), in);
+      /* the part that joins the pages to the phone is updated like any page. If a new one fails, Updates goes back to the packed one */
+      if (file.equals("www/assets/js/jwt-theme.js")) {
+        InputStream app = updates == null ? null : updates.open("assets/js/jwt-app.js");
+        in = new SequenceInputStream(new SequenceInputStream(app == null ? getAssets().open("www/assets/js/jwt-app.js") : app, new ByteArrayInputStream("\n".getBytes("UTF-8"))), in);
+      }
       return new WebResourceResponse(type, text ? "utf-8" : null, 200, "OK", h, in);
     } catch (IOException e) {
       return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new ByteArrayInputStream(new byte[0]));
@@ -233,6 +255,7 @@ public class MainActivity extends Activity {
       custom = v; customDone = cb;
       v.setBackgroundColor(Color.BLACK);
       root.addView(v, full());
+      if (lockWeb != null) lockWeb.bringToFront();
       getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
     @Override public void onHideCustomView() { leaveFull(); }
@@ -280,7 +303,7 @@ public class MainActivity extends Activity {
   @Override public void onRequestPermissionsResult(int code, String[] names, int[] got) {
     boolean ok = got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED;
     if (code == ASK_MIC && mic != null) {
-      if (ok) mic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else { mic.deny(); toast("The microphone is off for JWT Worship. You can allow it in Android settings."); }
+      if (ok) mic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else { mic.deny(); toast("The microphone is off for JWT Hub. You can allow it in Android settings."); }
       mic = null;
     }
     if (code == ASK_SAVE && waitingFile != null) {
@@ -290,6 +313,8 @@ public class MainActivity extends Activity {
   }
 
   @Override public void onBackPressed() {
+    if (locked) { moveTaskToBack(true); return; }
+    if (lockWeb != null) { lockHide(); return; }
     if (custom != null) { leaveFull(); return; }
     for (int i = extras.size() - 1; i >= 0; i--) if (extras.get(i).show == null) { drop(extras.get(i).view); return; }
     /* let the page close an open sheet, menu or drawer before leaving it */
@@ -298,16 +323,129 @@ public class MainActivity extends Activity {
         if ("true".equals(v)) return;
         if (web.canGoBack()) { web.goBack(); return; }
         long now = System.currentTimeMillis();
-        if (now - lastBack < 2200) finish(); else { lastBack = now; Toast.makeText(MainActivity.this, "Press back again to close JWT Worship", Toast.LENGTH_SHORT).show(); }
+        if (now - lastBack < 2200) finish(); else { lastBack = now; Toast.makeText(MainActivity.this, "Press back again to close JWT Hub", Toast.LENGTH_SHORT).show(); }
       }
     });
   }
 
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
+  /* leaving the app starts the clock; coming back after the chosen time asks for the finger or PIN */
+  @Override protected void onStop() { super.onStop(); leftAt = SystemClock.elapsedRealtime(); finger.stop(); }
+  @Override protected void onStart() {
+    super.onStart();
+    boolean away = leftAt > 0 && SystemClock.elapsedRealtime() - leftAt >= Math.max(1500L, lock.after() * 60000L);
+    asked = false;
+    if (away && lock.on() && !locked && picking == null) lockNow();
+  }
+  @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has && locked && !asked) lockSay("wake", ""); }
+
+  /* ---------- app lock: its own page over everything, packed in the APK, with its own bridge ---------- */
+  void lockNow() { asked = false; locked = true; trusted = false; web.setVisibility(View.INVISIBLE); lockShow("unlock"); }
+  void lockShow(String mode) {
+    lockMode = mode;
+    if (lockWeb != null) { lockWeb.bringToFront(); lockSay("mode", mode); return; }
+    WebView v = new WebView(this);
+    v.setBackgroundColor(Color.parseColor("#041D17"));
+    v.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    v.getSettings().setJavaScriptEnabled(true);
+    v.getSettings().setAllowFileAccess(false);
+    v.getSettings().setAllowContentAccess(false);
+    v.getSettings().setTextZoom(100);
+    v.addJavascriptInterface(new LockBridge(), "JWTLock");
+    v.setWebViewClient(new WebViewClient() {
+      @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
+        WebResourceResponse a = lockPage(r.getUrl());
+        return a != null ? a : new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
+      }
+      @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView w, String url) { return true; }
+    });
+    lockWeb = v;
+    root.addView(v, full());
+    v.loadUrl("https://" + HOST + ROOT + "jwt-lock.html");
+  }
+  /** Only what is inside the APK: the lock never uses the internet or a downloaded page. */
+  WebResourceResponse lockPage(Uri u) {
+    String path = u.getPath();
+    if (!HOST.equals(u.getHost()) || path == null || !path.startsWith(ROOT)) return null;
+    String f = path.substring(ROOT.length());
+    try {
+      if (f.equals("jwt-lock.html")) return new WebResourceResponse("text/html", "utf-8", getAssets().open("app/jwt-lock.html"));
+      String type = TYPES.get(f.substring(f.lastIndexOf('.') + 1));
+      return new WebResourceResponse(type == null ? "application/octet-stream" : type, null, getAssets().open("www/" + f));
+    } catch (IOException e) { return null; }
+  }
+  void lockSay(final String what, final String text) {
+    runOnUiThread(new Runnable() { @Override public void run() {
+      if (lockWeb != null) lockWeb.evaluateJavascript("window.JWTLockSay&&JWTLockSay(" + JSONObject.quote(what) + "," + JSONObject.quote(text) + ")", null);
+    } });
+  }
+  void lockHide() {
+    finger.stop();
+    locked = false; trusted = false;
+    web.setVisibility(View.VISIBLE);
+    final WebView v = lockWeb; lockWeb = null;
+    if (v == null) return;
+    root.removeView(v);
+    root.post(new Runnable() { @Override public void run() { v.destroy(); } });
+    web.requestFocus();
+    web.evaluateJavascript("window.dispatchEvent(new Event('jwt:lock'))", null);
+  }
+  /** The right finger or PIN: open the app, or open the lock's settings when those were asked for. */
+  void lockPassed() {
+    runOnUiThread(new Runnable() { @Override public void run() {
+      if (lockWeb == null) return;
+      if (locked) lockHide(); else { trusted = true; lockSay("passed", ""); }
+    } });
+  }
+
+  class LockBridge {
+    @JavascriptInterface public String state() {
+      try {
+        return new JSONObject().put("mode", lockMode).put("on", lock.on()).put("finger", lock.finger()).put("reader", Finger.state(MainActivity.this))
+          .put("window", Build.VERSION.SDK_INT >= 28).put("after", lock.after()).put("wait", lock.rest(System.currentTimeMillis())).put("left", lock.left()).put("forgot", lock.forgot()).toString();
+      } catch (org.json.JSONException e) { return "{}"; }
+    }
+    @JavascriptInterface public boolean check(String pin) { boolean ok = !lock.forgot() && lock.check(pin, System.currentTimeMillis()); if (ok) lockPassed(); return ok; }
+    @JavascriptInterface public boolean easy(String pin) { return !Lock.good(pin) || Lock.easy(pin); }
+    /** A new PIN is taken only when there is none yet, or after the old one was right. */
+    @JavascriptInterface public boolean set(String pin) { if (locked || lock.on() && !trusted) return false; boolean ok = lock.set(pin); if (ok) trusted = true; return ok; }
+    @JavascriptInterface public void ask() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        if (lockWeb == null || !lock.finger() || lock.forgot() || !hasWindowFocus()) { lockSay("finger", ""); return; }
+        asked = true;
+        finger.ask(MainActivity.this, new Finger.Reply() {
+          @Override public void yes() { lock.fresh(); lockPassed(); }
+          @Override public void no(String why) { lockSay("finger", why); }
+        });
+      } });
+    }
+    /** The finger must work once before it is switched on. */
+    @JavascriptInterface public void useFinger(final boolean on) {
+      if (!trusted) return;
+      if (!on) { lock.finger(false); lockSay("fingerSet", ""); return; }
+      runOnUiThread(new Runnable() { @Override public void run() {
+        finger.ask(MainActivity.this, new Finger.Reply() {
+          @Override public void yes() { if (trusted) lock.finger(true); lockSay("fingerSet", ""); }
+          @Override public void no(String why) { lockSay("fingerSet", why); }
+        });
+      } });
+    }
+    @JavascriptInterface public void after(int m) { if (trusted) lock.after(m); }
+    @JavascriptInterface public void off() { if (trusted) lock.clear(); }
+    @JavascriptInterface public void close() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked) lockHide(); } }); }
+    /** Signs out of JWT. The lock stays in front until the sign in page says that it is done. */
+    @JavascriptInterface public void forgot() {
+      lock.forgot(true);
+      runOnUiThread(new Runnable() { @Override public void run() { finger.stop(); web.loadUrl("https://" + HOST + ROOT + "login.html"); } });
+    }
+  }
+
   @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
   @Override protected void onDestroy() {
     if (tts != null) tts.shutdown();
+    finger.stop();
     for (Extra x : new ArrayList<Extra>(extras)) drop(x.view);
+    if (lockWeb != null) { root.removeView(lockWeb); lockWeb.destroy(); lockWeb = null; }
     root.removeAllViews();
     web.destroy();
     super.onDestroy();
@@ -323,13 +461,13 @@ public class MainActivity extends Activity {
         ContentValues v = new ContentValues();
         v.put("_display_name", name);
         v.put("mime_type", type);
-        v.put("relative_path", "Download/JWT Worship");
+        v.put("relative_path", "Download/JWT Hub");
         Uri u = getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
         if (u == null) throw new IOException("no place to save");
         OutputStream o = getContentResolver().openOutputStream(u);
         try { o.write(bytes); } finally { o.close(); }
       } else {
-        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "JWT Worship");
+        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "JWT Hub");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no Downloads folder");
         int dot = name.lastIndexOf('.');
         String stem = dot > 0 ? name.substring(0, dot) : name, end = dot > 0 ? name.substring(dot) : "";
@@ -338,7 +476,7 @@ public class MainActivity extends Activity {
         FileOutputStream o = new FileOutputStream(f);
         try { o.write(bytes); } finally { o.close(); }
       }
-      toast("Saved in Downloads, JWT Worship: " + name);
+      toast("Saved in Downloads, JWT Hub: " + name);
     } catch (Exception e) { toast("Could not save " + name + ": " + e.getMessage()); }
   }
 
@@ -393,16 +531,28 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "1.7.0"; }
+    @JavascriptInterface public String version() { return "1.9.0"; }
+    @JavascriptInterface public boolean lockOn() { return lock.on(); }
+    @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
+    @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
+    /** Called by the sign in page when nobody is signed in: there is nothing left to lock. */
+    @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 5; }
+    @JavascriptInterface public int code() { return 7; }
     @JavascriptInterface public String build() { return updates == null ? "" : updates.build(); }
     @JavascriptInterface public String badBuild() { return updates == null ? "" : updates.bad(); }
     @JavascriptInterface public void checkUpdate() { update(false); }
     @JavascriptInterface public void applyUpdate() { update(true); }
     @JavascriptInterface public void updateOk() { if (updates != null) updates.good(); }
     @JavascriptInterface public void getApp() { runOnUiThread(new Runnable() { @Override public void run() { outside(Uri.parse("https://" + HOST + ROOT + "downloads/JWT-Worship.apk")); } }); }
+    /** The share window of the phone, for a service order or the invitation. */
+    @JavascriptInterface public void share(final String title, final String text) {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text);
+        try { startActivity(Intent.createChooser(i, title)); } catch (RuntimeException e) { /* no app can take it */ }
+      } });
+    }
     @JavascriptInterface public void saveFile(final String name, final String type, final String data) {
       runOnUiThread(new Runnable() { @Override public void run() {
         String n = safe(name), t = type == null || type.isEmpty() ? "application/octet-stream" : type.split(";")[0];
@@ -414,7 +564,7 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void print(final String title) {
       runOnUiThread(new Runnable() { @Override public void run() {
-        String t = title == null || title.isEmpty() ? "JWT Worship" : title;
+        String t = title == null || title.isEmpty() ? "JWT Hub" : title;
         ((PrintManager) getSystemService(PRINT_SERVICE)).print(t, web.createPrintDocumentAdapter(t), new PrintAttributes.Builder().build());
       } });
     }
