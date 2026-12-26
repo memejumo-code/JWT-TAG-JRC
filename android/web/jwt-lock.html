@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JWT app lock</title>
+<style>
+@font-face{font-family:Inter;src:url(assets/fonts/inter.woff2);font-weight:100 900}
+@font-face{font-family:Playfair;src:url(assets/fonts/playfair.woff2);font-weight:400 900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#041d17;color:#f4f1e8;font:16px/1.5 Inter,sans-serif;user-select:none;-webkit-user-select:none}
+main{min-height:100%;max-width:400px;margin:auto;padding:24px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+[hidden]{display:none!important}
+img{width:76px;height:76px;border-radius:50%}
+h1{font:600 26px/1.2 Playfair,serif;margin:0;text-align:center}
+p{margin:0;color:#b9cac2;text-align:center}
+#say{min-height:48px;display:flex;align-items:center}#say.bad{color:#ffb9a6}
+.dots{display:flex;gap:18px;height:18px;align-items:center}.dots i{width:15px;height:15px;border:2px solid #e8c37b;border-radius:50%}.dots i.on{background:#e8c37b}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px 20px;margin-top:4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pad button{height:62px;border-radius:31px;background:#0f3129;font-size:25px;font-weight:500}.pad button:active{background:#e8c37b;color:#10231d}
+.pad button.plain{background:none;font-size:15px;color:#e8c37b}.pad button.plain:active{background:#0f3129;color:#e8c37b}
+.pad svg{width:34px;height:34px;display:block;margin:auto}
+button:focus-visible{outline:2px solid #e8c37b;outline-offset:2px}button:disabled{opacity:.35}
+.link{min-height:44px;padding:8px 14px;color:#e8c37b;font-weight:600}
+.set{align-self:stretch;display:grid;gap:10px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:60px;padding:10px 16px;border-radius:14px;background:#0f3129;text-align:left}
+.line small{display:block;color:#b9cac2;font-size:13px;line-height:1.35}.line b{font-weight:600}
+.sw{flex:none;width:46px;height:28px;border-radius:14px;background:#33544a;position:relative}.sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#f4f1e8}
+[aria-checked=true] .sw{background:#e8c37b}[aria-checked=true] .sw:after{left:21px;background:#10231d}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.times button{min-height:44px;border-radius:12px;background:#1b4338;font-size:14px}.times [aria-pressed=true]{background:#e8c37b;color:#10231d;font-weight:600}
+.box{padding:12px 16px 16px;border-radius:14px;background:#0f3129}
+.main{min-height:50px;border-radius:14px;background:#e8c37b;color:#10231d;font-weight:700;width:100%}.off{min-height:48px;border:1px solid #6d4a40;border-radius:14px;color:#ffb9a6;width:100%}
+@media(max-height:620px){img{width:48px;height:48px}main{gap:8px;padding:12px 22px}.pad button{height:50px}#say{min-height:26px}}
+@media(max-height:460px){main{max-width:none;display:grid;grid-template-columns:1fr auto;grid-auto-flow:row;justify-items:center;gap:4px 24px}main>.pad{grid-column:2;grid-row:1/7;gap:8px 16px}.pad button{height:46px}main>.set{grid-column:1/3;justify-self:stretch}}
+</style></head>
+<body><main>
+<img src="assets/icons/app/icon-192.png" alt="">
+<h1 id="title">JWT Hub</h1>
+<p id="say" role="status" aria-live="polite"></p>
+<div class="dots" id="dots" role="img" aria-label="PIN"><i></i><i></i><i></i><i></i></div>
+<div class="pad" id="pad"></div>
+<button class="link" id="low" type="button"></button>
+<section class="set" id="set" hidden>
+ <button class="line" id="finger" type="button" role="switch" aria-checked="false"><span><b>Fingerprint</b><small id="fingerNote">Open JWT with a touch</small></span><span class="sw"></span></button>
+ <div class="box"><b>Lock when I have been away for</b><div class="times" id="times"></div></div>
+ <button class="line" id="change" type="button"><span><b>Change PIN</b></span></button>
+ <button class="off" id="off" type="button">Turn off the lock</button>
+ <button class="main" id="done" type="button">Done</button>
+</section>
+<section class="set" id="sure" hidden>
+ <button class="main" id="sureYes" type="button">Sign out and sign in again</button>
+ <button class="link" id="sureNo" type="button">Go back</button>
+</section>
+</main>
+<script>
+(()=>{
+const L=window.JWTLock,$=i=>document.getElementById(i),st=()=>JSON.parse(L.state());
+let step="",pin="",first="",busy=false,tick=0;
+const FP='<svg viewBox="0 0 24 24" fill="none" stroke="#e8c37b" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 8.5A8 8 0 0 1 19 8.5M3.8 13a8.3 8.3 0 0 1 16.4-2.6c.3 1.900.3 3.700 0 5.600M6.800 17.500c.6-1.700.7-3 .7-4.500a4.500 4.500 0 0 1 9 0c0 2.500-.3 4.700-1.100 6.900M9.700 20c1-2.300 1.300-4.500 1.300-7a1 1 0 0 1 2 0c0 2.900-.3 5.300-1.200 7.900"/></svg>';
+const say=(t,bad)=>{$("say").textContent=t;$("say").className=bad?"bad":""};
+const dots=()=>{[...$("dots").children].forEach((d,i)=>d.className=i<pin.length?"on":"");$("dots").setAttribute("aria-label",pin.length+" of 4 numbers entered")};
+["1","2","3","4","5","6","7","8","9","f","0","x"].forEach(k=>{const b=document.createElement("button");b.type="button";b.dataset.k=k;if(k==="f"){b.className="plain";b.innerHTML=FP;b.setAttribute("aria-label","Use fingerprint")}else if(k==="x"){b.className="plain";b.textContent="Delete"}else b.textContent=k;$("pad").append(b)});
+const key=k=>$("pad").querySelector(`[data-k="${k}"]`);
+const hold=on=>$("pad").querySelectorAll("button").forEach(b=>{if(b.dataset.k!=="f")b.disabled=on});
+const mins=m=>m<1?"At once":m+" min";
+/* what is on the screen */
+function show(s){
+ step=s;pin="";dots();clearInterval(tick);tick=0;hold(false);
+ const typing=["unlock","ask","new","again"].includes(s),x=st();
+ $("dots").hidden=$("pad").hidden=!typing;$("set").hidden=s!=="set";$("sure").hidden=s!=="sure";
+ key("f").style.visibility=(s==="unlock"||s==="ask")&&x.finger&&x.reader==="ok"?"":"hidden";
+ $("low").hidden=!typing;$("low").textContent=s==="unlock"?"Forgot PIN?":"Cancel";
+ $("title").textContent={unlock:"JWT Hub",ask:"App lock",new:x.on?"New PIN":"App lock",again:"App lock",set:"App lock",sure:"Forgot PIN"}[s]||"JWT Hub";
+ if(s==="unlock"||s==="ask"){say(x.finger&&x.reader==="ok"?"Touch the fingerprint reader or enter your PIN":s==="ask"?"Enter your PIN to change the lock":"Enter your PIN");waiting()}
+ if(s==="new")say("Choose a PIN of 4 numbers. You will use it to open JWT on this phone.");
+ if(s==="again")say("Enter the same PIN again");
+ if(s==="set"){say("The lock is on. You stay signed in.");settings()}
+ if(s==="sure")say("You will be signed out, and the lock will be removed. After you sign in you can choose a new PIN. Songs saved on this phone stay.");
+ if(s==="out"){$("title").textContent="Signing out";say("One moment…");}
+}
+function settings(){
+ const x=st();$("finger").setAttribute("aria-checked",String(x.finger));$("finger").disabled=x.reader!=="ok"&&!x.finger;
+ $("fingerNote").textContent=x.reader==="ok"?"Open JWT with a touch":x.reader==="none"?"Add a fingerprint in the phone's settings first":"This phone has no fingerprint reader for apps";
+ $("times").innerHTML="";[0,1,5,30].forEach(m=>{const b=document.createElement("button");b.type="button";b.textContent=mins(m);b.setAttribute("aria-pressed",String(x.after===m));b.onclick=()=>{L.after(m);settings()};$("times").append(b)});
+}
+/* after 5 wrong tries the keys rest */
+function waiting(){
+ const go=()=>{const w=st().wait;if(w<=0){clearInterval(tick);tick=0;hold(false);say("Enter your PIN");return}hold(true);const n=Math.ceil(w/1000);say("Too many wrong tries. Try again in "+(n>90?Math.ceil(n/60)+" minutes":n+" seconds")+".",1)};
+ if(st().wait>0&&!tick){go();tick=setInterval(go,1000)}
+}
+function entered(){
+ const p=pin;pin="";
+ if(step==="unlock"||step==="ask"){
+  busy=true;say("Checking…");
+  setTimeout(()=>{const ok=L.check(p);busy=false;if(ok)return;dots();navigator.vibrate?.(120);const x=st();if(x.wait>0)waiting();else say("That PIN is not right. "+(x.left===1?"1 try":x.left+" tries")+" left.",1)},30);return}
+ if(step==="new"){if(L.easy(p)){dots();say("That PIN is too easy to guess. Choose another one.",1);return}first=p;show("again");return}
+ if(step==="again"){
+  if(p!==first){first="";show("new");say("The two PINs were not the same. Choose your PIN again.",1);return}
+  first="";if(!L.set(p)){show("new");say("The PIN could not be saved. Try again.",1);return}
+  show("set");const x=st();if(!x.finger&&x.reader==="ok"){say("Your PIN is saved. Now touch the fingerprint reader.");L.useFinger(true)}}
+}
+$("pad").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;const k=b.dataset.k;
+ if(k==="f"){L.ask();return}
+ if(k==="x")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;dots();if(pin.length===4)entered()};
+addEventListener("keydown",e=>{if($("pad").hidden)return;const b=/^[0-9]$/.test(e.key)?key(e.key):e.key==="Backspace"?key("x"):null;if(b&&!b.disabled)b.click()});
+$("low").onclick=()=>{if(step==="unlock")show("sure");else if(st().on&&step!=="ask")show("set");else L.close()};
+$("sureNo").onclick=()=>show("unlock");$("sureYes").onclick=()=>{show("out");L.forgot()};
+$("finger").onclick=()=>{const on=$("finger").getAttribute("aria-checked")==="true";if(!on)say("Touch the fingerprint reader");L.useFinger(!on)};
+$("change").onclick=()=>show("new");$("done").onclick=()=>L.close();$("off").onclick=()=>{L.off();L.close()};
+/* the phone speaks to this page */
+window.JWTLockSay=(what,text)=>{
+ if(what==="wake"){if(step==="unlock"){waiting();const x=st();if(x.finger&&x.reader==="ok")L.ask()}}
+ else if(what==="mode")start(text);
+ else if(what==="passed")show("set");
+ else if(what==="finger"){if((step==="unlock"||step==="ask")&&!tick)say(text||"Enter your PIN",!!text)}
+ else if(what==="fingerSet"&&step==="set"){settings();const x=st();say(x.finger?"Fingerprint is on. You stay signed in.":text||"The lock is on with your PIN. You stay signed in.",!x.finger&&!!text)}
+};
+function start(mode){const x=st();if(x.forgot){show("out");return}show(mode==="setup"?"new":mode==="settings"?"ask":"unlock");if(mode!=="setup"&&x.finger&&x.reader==="ok")L.ask()}
+start(st().mode);
+})();
+</script></body></html>
