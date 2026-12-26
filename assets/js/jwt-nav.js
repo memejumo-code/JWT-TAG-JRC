@@ -51,6 +51,9 @@
  document.body?bottom():0;addEventListener("DOMContentLoaded",bottom);addEventListener("load",bottom);addEventListener("jwt:member",bottom);
  /* say it when there is no internet, once and quietly */
  const line=()=>{let e=document.querySelector(".off-line");if(navigator.onLine){e?.remove();return}if(!e&&document.body&&!window.opener){e=document.createElement("p");e.className="off-line";e.setAttribute("role","status");e.textContent="No internet. JWT still works.";document.body.append(e);setTimeout(()=>e.remove(),4500)}};addEventListener("offline",line);addEventListener("online",line);addEventListener("load",line);
+ /* what is needed without internet is kept by itself, when the page is quiet */
+ const ready=()=>{if(window.opener||!get("jwt_me")||["login.html","register.html","app-signin.html","projector-login.html"].includes(here)||document.documentElement.classList.contains("screen-mode")||(()=>{try{return parent!==self}catch{return true}})())return;const go=()=>window.JWTOffline?.auto?.();if(window.JWTOffline)return go();const s=document.createElement("script");s.src=base+"assets/js/jwt-offline.js";s.onload=go;document.head.append(s)};
+ const soon=()=>setTimeout(ready,9000);document.readyState==="complete"?soon():addEventListener("load",soon);addEventListener("online",()=>setTimeout(ready,4000));
  /* where you were on each page */
  const place=()=>{const s=document.createElement("script");s.src=base+"assets/js/jwt-place.js";document.head.append(s)};if(document.readyState==="complete")place();else addEventListener("load",place);
  /* on a computer the theme button stands beside the others at the top, so it covers nothing and needs no empty space below the page */
@@ -70,5 +73,6 @@
   document.addEventListener("fullscreenchange",()=>{if(shown&&!document.fullscreenElement)setTimeout(()=>{if(!document.fullscreenElement)wants(false)},400);shown=on();paint()});
   if(wants()&&!on()){const again=e=>{if(e.key==="Escape"||e.target.closest?.(".jn-full"))return;off();if(wants()&&!on())enter()},off=()=>{removeEventListener("pointerup",again,true);removeEventListener("keydown",again,true)};addEventListener("pointerup",again,true);addEventListener("keydown",again,true)}}
 
+ {const f=document.createElement("script");f.src=base+"assets/js/jwt-find.js";f.async=false;document.head.append(f)}
  const go=()=>{early();bar();full()};document.readyState==="loading"?addEventListener("DOMContentLoaded",go,{once:true}):go();
 })();

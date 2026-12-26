@@ -10,5 +10,15 @@
   try{await navigator.storage?.persist?.()}catch{}
   const c=await caches.open(KEEP),t=document.documentElement.dataset.theme,more=["assets/img/scenes/"+t+".webp","assets/img/scenes/"+t+"-m.webp","training.html","offline.html"].map(x=>base+x);let n=0;for(const u of more){try{if(!await caches.match(u))await c.add(u)}catch{}say("Saving pictures and training…",.1+.15*++n/more.length)}
   if(withParts&&window.JWTParts?.prepare)await window.JWTParts.prepare((t,p)=>say(t,.25+.75*p));put("jwt_offline_at",Date.now());say("Ready.",1)}
- window.JWTOffline={drop,state,prepare,KEEP};
+ /* By itself, a while after a page has opened with internet: everything a member needs is kept, so losing the internet changes nothing. It never asks, and it never uses a phone's data bundle for the Bibles. */
+ const need=(n,g)=>window[g]?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=base+"assets/js/"+n;s.onload=s.onerror=r;document.head.append(s)});
+ async function auto(now){const me=get("jwt_me");if(!me||!navigator.onLine||!now&&Date.now()-(get("jwt_auto_at")||0)<432e5)return;put("jwt_auto_at",Date.now());
+  const n=navigator.connection||{},small=Math.min(screen.width,screen.height)<=600,dear=n.saveData||n.type==="cellular"||/2g|3g/.test(n.effectiveType||"")||small&&!n.type;
+  try{if(!/firefox/i.test(navigator.userAgent))await navigator.storage?.persist?.()}catch{}
+  const c=await caches.open(KEEP),t=document.documentElement.dataset.theme;if(t)for(const u of["assets/img/scenes/"+t+(small?"-m":"")+".webp"].map(x=>base+x))try{if(!await caches.match(u))await c.add(u)}catch{}
+  /* the approved songs, and who you are */
+  try{const{auth,db}=await import(base+"firebase-config.js");await auth.authStateReady?.();const u=auth.currentUser;if(u){const F=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");await Promise.all([F.getDoc(F.doc(db,"users",u.uid)),F.getDocs(F.query(F.collection(db,"songs"),F.where("status","==","approved")))])}}catch{}
+  if(!dear){await need("jwt-packs.js","JWTPacks");const P=window.JWTPacks,did=get("jwt_auto_packs")||[],h=await P?.have?.();const lead=["admin","music_director","super_admin"].includes(me.key),proj=lead||(me.teams||[]).some(x=>/projector|media/i.test(x));if(h)for(const id of["NENO","WEB",...(proj?["hymns-en"]:[])]){if(did.includes(id))continue;try{if(!h.bibles.includes(id)&&!h.packs.some(p=>p.id===id))await P.get(id);did.push(id);put("jwt_auto_packs",did)}catch{break}}}
+  put("jwt_offline_at",Date.now())}
+ window.JWTOffline={drop,state,prepare,auto,KEEP};
 })();

@@ -1,0 +1,104 @@
+/* Search JWT: one button on every page that goes straight to any page, tool, guide, lesson or song. Works without internet. Ctrl and K opens it too */
+(()=>{
+const base=new URL("../../",document.currentScript.src).href,here=location.href.split(/[?#]/)[0].slice(base.length)||"index.html";
+if(["login.html","register.html","app-signin.html","projector-login.html"].includes(here)||document.documentElement.classList.contains("screen-mode")||/[?&](screen|stage)=1/.test(location.search)||window.opener||window.JWTFind)return;
+const read=(k,d,s=localStorage)=>{try{return JSON.parse(s.getItem(k))??d}catch{return d}},keep=(k,v,s=localStorage)=>{try{s.setItem(k,JSON.stringify(v))}catch{}};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),ico=n=>'<svg class="ico" aria-hidden="true"><use href="'+base+"assets/icons/jwt-icons.svg#"+n+'"/></svg>',flat=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const who=()=>{const m=read("jwt_me",{})||{},lead=["admin","music_director","super_admin"].includes(m.key),teams=(m.teams||[]).map(t=>flat(t).replace(/ /g,"_"));return{lead,boss:m.key==="super_admin",proj:lead||teams.some(t=>/projector|media/.test(t)),teach:lead||m.teacher||teams.some(t=>/teacher/.test(t)),name:m.name}};
+const MD="music-director/",S=MD+"studio.html",M=MD+"music-studio.html",P=MD+"projector.html",I="index.html";
+/* title, extra words, picture, page, for whom, what to press there */
+const sec=n=>({press:'[data-section="'+n+'"]'}),pg=n=>({press:'[data-page="'+n+'"]'}),tb=n=>({press:'[data-tab="'+n+'"]'});
+const PLACES=[
+["Home","nyumbani start mwanzo",'home',"@home","all"],
+["My dashboard","my roles profile name jina wasifu my part",'mypage',"member-dashboard.html#mine","lead"],
+["Notifications","bell news habari taarifa changes",'bell',"index.html","lead",{press:"#jwtBell"}],
+["News for me","notifications bell habari taarifa",'bell',"member-dashboard.html#notifications","member"],
+["Theme and colours","rangi mandhari dark light live background look appearance",'palette',"","all",{press:"[data-atmosphere],.atmos-fab,.jn-theme",now:1}],
+["Full screen","skrini nzima",'full',"","all",{press:".jn-full",now:1}],
+["Training","mafunzo lessons somo learn jifunze course",'train',"training.html","all"],
+["User guide","help msaada how to mwongozo maelekezo",'notes',"guide.html","all"],
+["JWT assistant","ask question uliza swali chat msaidizi",'alert',"assistant.html","all"],
+["With or without internet","offline download use without internet bila mtandao device ready",'download',"offline.html","all"],
+["Propose a song","suggest pendekeza wimbo service",'plus',"song-proposals.html","all"],
+["My song proposals","sent waiting answer mapendekezo yangu",'queue',"song-proposals.html#mine","all"],
+["Song proposals to approve","review waiting approve idhinisha",'queue',"song-proposals.html","teach",tb("review")],
+["Music Studio","listen key chords upload recording sikiliza",'wave',M,"all"],
+["Practice room","zoezi metronome warm up scales practise mazoezi",'rehearse',M+"#practice","all"],
+["Metronome","tempo bpm click beat kipimo mapigo",'metronome',M+"#practice","all"],
+["Personal rehearsal","practise my part mazoezi binafsi timer",'rehearse',"personal-rehearsal.html","all"],
+["General rehearsal","team programme tasks mazoezi ya pamoja kazi",'live',"general-rehearsal.html","all"],
+["Voice development","singing vocal exercises sauti kuimba breath",'voice',"voice-development.html","all"],
+["My points","score reward alama",'points',"points.html","all"],
+["Bible library","biblia scripture verse andiko neno",'bible',"bible-library.html","all"],
+["Song library","songs nyimbo words lyrics maneno",'music',I+"#songs","lead",pg("songs")],
+["Song library","songs nyimbo words lyrics maneno read",'music',MD+"song-library.html","member"],
+["Plan a service","planner programme order ibada ratiba playlist",'plan',I+"#planner","lead",pg("planner")],
+["Transfer songs","backup export import usb bluetooth hamisha move",'transfer',I+"#backup","lead",pg("backup")],
+["Official Song Library","add edit approve new song lock ongeza wimbo",'music',MD+"song-library.html","lead"],
+["Musician's Studio","tools zana",'studio',S,"lead"],
+["Arrangements","arrange parts chords instruments mpangilio",'arrange',S,"lead",sec("arrangements")],
+["Arrangement desks","drums bass guitar piano keyboard score",'arrange',MD+"arrangement-desks.html","lead"],
+["Lead a rehearsal","live cues follow ongoza mazoezi",'live',S,"lead",sec("live")],
+["Rehearsal notes","capture notes record andika",'notes',S,"lead",sec("rehearsal")],
+["Music tools","transpose chord finder scale zana",'tools',S,"lead",sec("tools")],
+["Key detector","find key ufunguo pitch",'key',MD+"key-detector.html","lead"],
+["Pitch trainer","precision tune ear sikio",'pitch',MD+"precision-pitch.html","lead"],
+["Members and roles","people accept approve remove watu wanachama majukumu team",'members',MD+"members.html","lead"],
+["Appoint teachers","teacher appointments walimu mwalimu",'teacher',MD+"teacher-management.html","lead"],
+["Appoint admins","admin appointments msimamizi",'shield',MD+"teacher-management.html","lead",tb("admins")],
+["Teams and leaders","ministry administration viongozi timu",'leader',MD+"ministry.html","lead"],
+["Member development","who practised monitor maendeleo progress",'monitor',MD+"development-monitor.html","lead"],
+["Activity record","audit who changed history kumbukumbu",'audit',MD+"audit.html","lead"],
+["Requests to answer","permission approve ruhusa maombi",'shield',"super-admin.html#requests","boss"],
+["Give roles to people","super admin platform console assign several majukumu",'members',"super-admin.html","boss"],
+["Teacher workspace","assess mark mwalimu tathmini",'teacher',"teacher-workspace.html","teach"],
+["Team leader workspace","kiongozi timu",'leader',"ministry-leader.html","lead"],
+["Projector desk","screen slides present skrini maneno easyworship propresenter",'project',P,"proj"],
+["Connect the projector","hdmi extend second screen tv cable unganisha",'screen',P,"proj",{press:"#connect"}],
+["Write a song for the screen","lyrics slides andika",'edit',P,"proj",{press:"#writeSong"}],
+["Bible verses on the screen","scripture biblia andiko slides",'bible',P,"proj",tb("bible")],
+["Pictures behind the words","background video picha",'image',P,"proj",tb("media")],
+["Hymns and Bibles to download","tenzi nyimbo hymnal package kitabu",'download',P,"proj",tb("packs")],
+["Announcement or countdown","message tangazo timer minutes",'clock',P,"proj",{...tb("text"),more:1}],
+["Size and look of the words","font letters colour herufi kubwa",'type',P,"proj",{...tb("look"),more:1}],
+["Remote control","md remote phone",'remote',MD+"remote-control.html","lead"]
+].map(([t,w,i,h,f,d])=>({t,w,i,h,f,d,k:"Go to"}));
+/* ---- what was asked for on the last page is pressed when this page is ready ---- */
+function press(d){const end=Date.now()+12000;let more=false;(function go(){if(document.body.classList.contains("jwt-auth-pending")){if(Date.now()<end)setTimeout(go,200);return}
+ if(d.guide){if(window.JWTDeskGuide)return window.JWTDeskGuide(d.guide)}
+ else if(d.lesson){const e=document.querySelector('[data-id="'+d.lesson+'"]');if(e){e.open=true;return e.scrollIntoView({block:"center"})}}
+ else if(!d.press){const f=document.querySelector(d.box);if(f?.offsetParent){f.value=d.fill;f.dispatchEvent(new Event("input",{bubbles:true}));return}}
+ else{if(d.more&&!more&&document.querySelector("#console.simple #moreTools")){more=true;document.querySelector("#moreTools").click()}
+  const e=[...document.querySelectorAll(d.press)],b=e.find(x=>x.offsetParent)||e[0];if(b&&!b.disabled&&(b.offsetParent||!d.now)){b.click();if(d.fill!=null)setTimeout(()=>{const f=document.querySelector(d.box);if(f){f.value=d.fill;f.dispatchEvent(new Event("input",{bubbles:true}))}},150);return}}
+ if(Date.now()<end)setTimeout(go,200)})()}
+{const w=read("jwt_find_go",null,sessionStorage);if(w){try{sessionStorage.removeItem("jwt_find_go")}catch{}if(w.page===here&&Date.now()-w.at<30000){const f=()=>setTimeout(()=>press(w.d),350);document.readyState==="complete"?f():addEventListener("load",f)}}}
+/* ---- everything that can be found ---- */
+let all=null,box=null,rows=[],at=0;
+const script=(n,g)=>window[g]?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=base+"assets/js/"+n;s.onload=s.onerror=r;document.head.append(s)});
+async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach;
+ let L=PLACES.filter(x=>ok(x.f)).map(x=>x.h==="@home"?{...x,h:w.lead?"index.html":"member-dashboard.html"}:x);if(!w.lead)L=L.map(x=>x.t==="My dashboard"?null:x).filter(Boolean);
+ all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide"),script("jwt-training-data.js","JWTTraining")]);
+ const may={all:1,member:1,md:w.lead,leader:w.lead,teacher:w.teach,projector:w.proj};
+ all=L.concat((window.JWTGuide||[]).filter(t=>may[t.who]!==undefined?may[t.who]:true).map(t=>({t:t.title,w:(t.words||"")+" "+t.group,i:t.icon,h:"guide.html#"+t.id,k:"How to"})),
+  w.proj?[["start","from cable to screen first time"],["bible","bible verses"],["songs","find a song"],["writer","write a song"],["schedule","service order"],["media","pictures"],["packs","hymn books"]].map(([g,n])=>({t:"Show me on the projector desk: "+n,w:"guide step help how projector",i:"project",h:P,k:"How to",d:{guide:g}})):[],
+  (window.JWTTraining?.lessons||[]).filter(l=>w.proj||l.role!=="projector_operator").map(l=>({t:l.title,w:l.goal+" "+l.role.replace(/_/g," ")+" lesson somo",i:"train",h:"training.html#"+l.id,k:"Lessons",d:{lesson:l.id}})),
+  [...(w.lead?read("jwt02_songs",[]):[]),...read("jwt_songs_v1",[]),...(read("jwt_home",{})?.songs||[])].filter((s,i,a)=>s?.title&&a.findIndex(x=>x?.title===s.title)===i).map(s=>({t:s.title,w:[s.artist,String(s.lyrics||"").slice(0,1500)].join(" "),i:"music",k:"Songs",s:s.artist||"",...(w.lead?{h:"index.html#songs",d:{press:'[data-page="songs"]',box:"#search",fill:s.title}}:{h:MD+"song-library.html",d:{box:"#search",fill:s.title}})})));
+ all.forEach(x=>{x.a=flat(x.t);x.b=flat(x.w)})}
+const rank=(x,q,T)=>{if(x.a===q)return 0;if(x.a.startsWith(q))return 1;if((" "+x.a).includes(" "+q))return 2;const A=" "+x.a+" "+x.b;if(!T.every(t=>A.includes(" "+t)||t.length>3&&A.includes(t)))return 99;return T.every(t=>(" "+x.a).includes(" "+t))?3:x.k==="Go to"?4:x.b.includes(q)?5:6};
+function draw(){const q=flat(box.querySelector("input").value),out=box.querySelector(".jf-list");let G=[];
+ if(!q){const R=read("jwt_find_last",[]).map(t=>all.find(x=>x.t===t)).filter(Boolean).slice(0,4),w=who(),F=(w.boss?["Requests to answer","Give roles to people","Plan a service","Projector desk","Song library","Training"]:w.lead?["Plan a service","Official Song Library","Members and roles","Arrangements","Projector desk","Training"]:w.proj?["Projector desk","Connect the projector","Hymns and Bibles to download","Song library","Training","User guide"]:["Song library","Practice room","Propose a song","Music Studio","Training","User guide"]).map(t=>all.find(x=>x.t===t)).filter(x=>x&&!R.includes(x));G=[["Last opened",R],["Often used",F.slice(0,R.length?5:6)]]}
+ else{const T=q.split(" "),L=all.map(x=>[rank(x,q,T),x]).filter(x=>x[0]<99).sort((a,b)=>a[0]-b[0]);G=[["Go to",6],["Songs",5],["How to",5],["Lessons",4]].map(([k,n])=>[k,L.filter(x=>x[1].k===k).slice(0,n).map(x=>x[1])]);const best=k=>L.find(x=>x[1].k===k)?.[0]??99;G.sort((a,b)=>best(a[0])-best(b[0]))}
+ rows=G.flatMap(g=>g[1]);at=0;out.innerHTML=G.filter(g=>g[1].length).map(([k,L])=>"<h3>"+k+"</h3>"+L.map(x=>'<a role="option" href="'+esc(x.h?base+x.h:"#")+'" data-n="'+rows.indexOf(x)+'">'+ico(x.i)+"<span>"+esc(x.t)+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</span></a>").join("")).join("")||'<p>Nothing with these words. Try one word, in English or Kiswahili, or <a href="'+base+'assistant.html">ask the assistant</a>.</p>';mark()}
+const mark=()=>{box.querySelectorAll("[data-n]").forEach(a=>a.setAttribute("aria-selected",String(+a.dataset.n===at)));box.querySelector('[data-n="'+at+'"]')?.scrollIntoView({block:"nearest"})};
+function pick(e,x){keep("jwt_find_last",[x.t,...read("jwt_find_last",[]).filter(t=>t!==x.t)].slice(0,6));const page=(x.h||here).split("#")[0];if(!x.h||page===here&&x.d){e.preventDefault();box.close();setTimeout(()=>press(x.d),120);return}if(x.d)keep("jwt_find_go",{page,d:x.d,at:Date.now()},sessionStorage);if(page===here){e.preventDefault();box.close();const h="#"+x.h.split("#")[1];if(location.hash===h||!x.h.includes("#"))location.reload();else{location.hash=h;location.reload()}return}box.close()}
+async function open(){if(document.querySelector("dialog[open]"))return;if(!box){box=document.createElement("dialog");box.id="jwtFind";box.setAttribute("aria-label","Search JWT");box.innerHTML='<div class="jf-top">'+ico("search")+'<input type="search" placeholder="Songs, pages, lessons, help" aria-label="Search JWT" autocomplete="off" enterkeyhint="go"><button type="button" aria-label="Close">'+ico("close")+'</button></div><div class="jf-list" role="listbox"></div>';document.body.append(box);
+  box.querySelector("input").oninput=draw;box.querySelector(".jf-top button").onclick=()=>box.close();box.addEventListener("click",e=>{if(e.target===box)return box.close();const a=e.target.closest("[data-n]");if(a)pick(e,rows[+a.dataset.n])});
+  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();at=Math.max(0,Math.min(rows.length-1,at+(e.key==="ArrowDown"?1:-1)));mark()}else if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();box.querySelector('[data-n="'+at+'"]')?.click()}})}
+ const i=box.querySelector("input");i.value="";all=null;const g=gather();draw();box.showModal();i.focus();await g;if(box.open)draw()}
+window.JWTFind=open;
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="k"){e.preventDefault();box?.open?box.close():open()}},true);
+function put(){if(document.querySelector(".jf-open"))return;const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Search JWT");b.title="Search JWT, Ctrl and K";b.innerHTML=ico("search")+"<span>Search</span>";b.onclick=open;
+ const top=document.querySelector(".topbar"),bar=document.querySelector(".bar [data-atmosphere]"),gap=document.querySelector(".jwt-nav .jn-gap");
+ if(gap){b.className="jn jf-open";const w=document.querySelector(".jwt-nav .jn-who");(w||gap).after(b)}else if(bar){b.className="rnd jn jf-open jf-small";bar.before(b)}else if(top){b.className="icon-btn jf-open";const w=top.querySelector(".who");w?w.after(b):top.prepend(b)}}
+const ready=()=>{put();setTimeout(put,800)};document.readyState==="loading"?addEventListener("DOMContentLoaded",()=>setTimeout(ready)):setTimeout(ready);
+})();
