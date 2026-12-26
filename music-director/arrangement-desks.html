@@ -81,7 +81,11 @@ footer{text-align:center;font-size:11px;color:#c6d4cc;padding:15px}
 .jwt-section-builder{margin:16px 0 12px;padding:13px;border:1px solid rgba(214,182,111,.28);border-radius:13px;background:rgba(0,0,0,.12)}.jwt-section-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.jwt-section-row>div{flex:1;min-width:140px}.jwt-section-row strong{display:block;color:#d6b66f}.jwt-section-row small{display:block;color:#c6d4cc;font-size:11px}.jwt-section-row.active{border-color:#d6b66f;background:rgba(214,182,111,.13)}.jwt-section-row button{padding:6px 9px}
 .jwt-chord-roadmap{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}.jwt-chord-step{min-width:54px;padding:8px 10px;border:1px solid #d4d9d2;border-radius:8px;background:#fff;color:#26352d;text-align:center;font-weight:850;font-size:13px}.jwt-chord-step small{display:block;font-size:8px;letter-spacing:.08em;color:#77847b;margin-top:3px}.jwt-chord-step.active{border-color:#286047;background:#e7eee7;box-shadow:inset 0 -3px #286047}.jwt-chord-roadmap-note{font-size:10px;color:#69766f;margin-top:7px}
 .jwt-live-stage{margin:16px 0;padding:clamp(14px,2vw,22px);border:1px solid rgba(198,217,169,.23);border-radius:22px;background:radial-gradient(ellipse at 10% 0%,rgba(63,108,78,.23),transparent 45%),linear-gradient(145deg,#0c1c16,#142b21 58%,#1c3528);box-shadow:0 20px 48px rgba(0,0,0,.22);color:#edf2eb}.jwt-live-stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.jwt-live-eyebrow{font-size:9px;letter-spacing:.2em;font-weight:900;color:#c6d9a9}.jwt-live-stage-top h3{font-size:19px;color:#f4f4ed;margin:5px 0 0}.jwt-live-badges{display:flex;gap:7px;flex-wrap:wrap}.jwt-live-badges span{padding:6px 9px;border:1px solid rgba(198,217,169,.24);border-radius:20px;font-size:9px;letter-spacing:.08em;color:#c6d9a9}.jwt-live-stage .jwt-musician-display{grid-template-columns:minmax(0,1fr) minmax(230px,300px);margin:0}.jwt-live-stage .jwt-score-preview{background:#f4f2e9;border:0;box-shadow:0 8px 20px rgba(0,0,0,.12)}.jwt-live-stage .jwt-now-playing{position:relative;top:auto;align-self:stretch;background:linear-gradient(150deg,#203d2d,#10251b);border-color:rgba(214,182,111,.5)}.jwt-live-stage .jwt-now-chord{font-size:clamp(38px,5vw,58px)}.jwt-live-transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}.jwt-live-transport button{padding:9px 13px;border:1px solid rgba(198,217,169,.25);border-radius:9px;background:rgba(255,255,255,.07);color:#f4f4ed}.jwt-live-transport button.primary{background:#d6b66f;color:#17251f;border:0;font-weight:850}.jwt-live-transport span{margin-left:auto;font-size:11px;color:#c6d9a9;font-variant-numeric:tabular-nums}.jwt-live-transport label{font-size:10px;color:#c6d9a9}.jwt-live-progress{height:4px;background:rgba(255,255,255,.12);border-radius:10px;overflow:hidden;margin-top:12px}.jwt-live-progress div{height:100%;width:0;background:#d6b66f;transition:width .12s linear}@media(max-width:820px){.jwt-live-stage .jwt-musician-display{grid-template-columns:1fr}.jwt-live-stage .jwt-now-playing{order:-1}.jwt-live-transport span{margin-left:0}}
-</style><link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-theme.js"></script>
+#deskBody [hidden]{display:none!important}.desk-pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.desk-pick button{display:grid;gap:1px;text-align:left;padding:9px 16px!important;min-height:50px}.desk-pick small{font-weight:500;font-size:12.5px;opacity:.8}.desk-pick button[aria-pressed=true] small{color:inherit!important}.desk-pick button[aria-pressed=true]{background:var(--gold)!important;color:var(--on-gold)!important;border-color:var(--gold)!important}
+html body #deskBody .jwt-keyboard-desks.jwt-keyboard-desks{grid-template-columns:minmax(0,1fr)!important}@media(min-width:900px){html body #deskBody .jwt-keyboard-desk:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:10px 18px}#deskBody .jwt-keyboard-desk>:is(h4,.grid){grid-column:1/-1}#deskBody .jwt-keyboard-desk>*{margin-top:0!important}}#deskBody .jwt-keyboard-desk[hidden]{display:none!important}.desk-how{margin:4px 0 14px}.desk-how summary{cursor:pointer;font-weight:600;color:var(--gold);min-height:36px}.desk-how :is(p,li){font-size:14.5px;line-height:1.55;max-width:76ch}.desk-how ol{padding-left:22px;margin:8px 0;display:grid;gap:5px}
+#bringBox{width:min(560px,94vw);max-height:84dvh;overflow:auto;border:1px solid var(--line);border-radius:20px;padding:24px;background:rgb(var(--deep));color:var(--ink)}#bringBox::backdrop{background:rgba(0,0,0,.6)}#bringList{display:grid;gap:8px;margin-top:12px}#bringList button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%}
+@media(max-width:820px){.desk-pick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.desk-pick button{flex:none}}
+</style><link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-score.js"></script><script src="../assets/js/jwt-theme.js"></script>
 <style>
 body.jwt-skin{padding:0!important}body.jwt-skin>main{max-width:1320px!important;margin:0 auto!important;padding:14px clamp(14px,2.6vw,36px) 90px!important;background:none!important;border:0!important}[hidden]{display:none!important}
 .desk-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}.desk-top h1{font-size:clamp(30px,3.6vw,46px)!important;margin:0 auto 0 0!important}
@@ -101,9 +105,12 @@ body.jwt-skin{padding:0!important}body.jwt-skin>main{max-width:1320px!important;
 <em>Worship in Spirit and Truth. — John 4:23</em>
 </header>
 <main>
-<div class="desk-top"><a class="btn" href="studio.html">Studio</a><h1>Arrangement desks</h1><a class="btn primary" href="music-studio.html">Bring a song from Music Studio</a></div>
+<div class="desk-top"><a class="btn" href="studio.html">Studio</a><h1>Arrangement desks</h1><button type="button" class="btn primary" id="bringSong">Bring a song from Music Studio</button></div>
+<dialog id="bringBox"><h2>Bring a song</h2><p class="hint" id="bringText"></p><div id="bringList"></div><div class="row" style="margin-top:14px"><button type="button" id="bringClose">Close</button><a class="btn" href="music-studio.html">Open Music Studio</a></div></dialog>
 <div class="desk-shell"><nav id="deskNav" aria-label="Arrangement desks"></nav><div id="deskBody">
 
+<section class="panel" id="captureHow"><h2>How to capture notes</h2>
+<details class="desk-how" open><summary>What is this for?</summary><p>You have a melody in your head or on your lips and want it written down, so you can teach it. JWT listens and writes each note for you.</p><ol><li>Set the tempo, then press <b>Start Recording</b> and allow the microphone.</li><li>Sing or play <b>one clear note at a time</b> in a quiet place. Each note appears by itself.</li><li>Press <b>Stop Recording</b>. Look at the staff and the list of notes, and correct or delete what is wrong.</li><li>Press <b>Analyse Melody Key</b> to see the likely key. It needs at least 8 notes.</li><li>Open <b>Save and export</b> to keep it.</li></ol><p>For a whole song with many instruments, use Music Studio instead. It finds the chords and the melody together.</p></details></section>
 <section class="panel">
 <h2>1. Recording controls</h2>
 <div class="grid">
@@ -284,8 +291,8 @@ body.jwt-skin{padding:0!important}body.jwt-skin>main{max-width:1320px!important;
  <div class="status" id="jwtExerciseStatus">Choose an exercise and begin in a comfortable register.</div>
  <div class="field" style="margin-top:10px"><label>Recent practice history (stored on this device)</label><div id="jwtExerciseHistory" class="hint">No sessions recorded yet.</div></div>
 </div><div class="jwt-keyboard-workstation jwt-md-rehearsal-desk">
- <div class="jwt-cue-head"><strong>MD Rehearsal Control Desk</strong><span class="hint">Broadcast rehearsal cues</span></div>
- <p class="hint">Control section and chord cues from this desk. BroadcastChannel synchronises JWT tabs and windows on the same device/browser profile. Cross-device online broadcasting needs the authenticated Firebase realtime layer and is not enabled here.</p>
+ <div class="jwt-cue-head"><strong>Lead the rehearsal</strong><span class="hint">Send cues to the team</span></div>
+ <details class="desk-how" open><summary>What is this for?</summary><p>You stand in front and the team looks at a screen. Here you tell them where the song is and what to do next, without stopping the music.</p><ol><li>Write the song name and tempo, then press <b>Start</b>.</li><li>Write the section, for example Chorus, the chord, and a short instruction such as Drums down.</li><li>Press <b>Send cue</b>. Everyone who has joined sees it at once.</li><li>Press <b>End</b> when the rehearsal is over.</li></ol><p>To follow, open this same desk on another phone or computer, go to <b>Follow the leader</b> and press <b>Join</b>.</p></details>
  <div class="grid">
   <div class="field"><label for="jwtMDRehearsalSong">Rehearsal / song name</label><input id="jwtMDRehearsalSong" placeholder="e.g. Sunday worship set"></div>
   <div class="field"><label for="jwtMDRehearsalTempo">Tempo (BPM)</label><input id="jwtMDRehearsalTempo" type="number" min="30" max="240" value="80"></div>
@@ -293,11 +300,11 @@ body.jwt-skin{padding:0!important}body.jwt-skin>main{max-width:1320px!important;
  <div class="field"><label for="jwtMDRehearsalSection">Current section</label><input id="jwtMDRehearsalSection" placeholder="e.g. Chorus"></div>
  <div class="field"><label for="jwtMDRehearsalChord">Current chord / cue</label><input id="jwtMDRehearsalChord" placeholder="e.g. Cmaj7 · Build · Stop"></div>
  <div class="field"><label for="jwtMDRehearsalMessage">Instruction to musicians</label><textarea id="jwtMDRehearsalMessage" rows="2" placeholder="e.g. Drums down, vocals enter after two bars"></textarea></div>
- <div class="row"><button id="jwtMDRehearsalStart" class="primary">Start broadcast</button><button id="jwtMDRehearsalSend">Send cue</button><button id="jwtMDRehearsalStop">End broadcast</button></div>
- <div class="status" id="jwtMDRehearsalStatus">Broadcast not started.</div>
+ <div class="row"><button id="jwtMDRehearsalStart" class="primary">Start</button><button id="jwtMDRehearsalSend">Send cue</button><button id="jwtMDRehearsalStop">End</button></div>
+ <div class="status" id="jwtMDRehearsalStatus">Not started.</div>
 </div><div class="jwt-keyboard-workstation jwt-live-rehearsal">
- <div class="jwt-cue-head"><strong>Live Rehearsal Companion</strong><span class="hint">Follow the song in real time</span></div>
- <p class="hint">Load a musician part file above, then use this companion to step through its chord positions and song sections. Tempo is a rehearsal reference; this does not listen for or automatically follow the band.</p>
+ <div class="jwt-cue-head"><strong>Follow the leader</strong><span class="hint">See each cue as it is sent</span></div>
+ <p class="hint">Press Join and the section, chord and instruction from the leader appear here. You can also load your part file and step through it yourself with Previous and Next.</p>
  <div class="row"><button id="jwtLiveRehearsalLoad">Load current musician part</button><button id="jwtLiveRehearsalPrev" disabled>Previous</button><button id="jwtLiveRehearsalNext" disabled class="primary">Next</button><button id="jwtLiveRehearsalReset" disabled>Reset</button></div>
  <div class="grid" style="margin-top:12px">
   <div class="field"><label>Current section / position</label><div class="jwt-harmony-note" id="jwtLiveRehearsalSection">Not loaded</div></div>
@@ -561,7 +568,7 @@ function newKeyboardPart(){return {role:"Other",register:"Mid register",voicing:
 function renderKeyboardDesks(){
  const host=$("jwtKeyboardDesks");
  $("jwtKeyboardCount").textContent=jwtKeyboardParts.length+" keyboard part"+(jwtKeyboardParts.length===1?"":"s");
- host.innerHTML=jwtKeyboardParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-desk="'+i+'"><h4>KEYBOARD '+(i+1)+' <button type="button" class="danger" data-desk-remove="'+i+'">Remove</button></h4><div class="field"><label>Instrument / role</label><select data-desk-field="role">'+["Main piano","Second keyboard","Organ","Electric piano","Pad / strings","Synth lead","Other"].map(v=>'<option'+(p.role===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="grid"><div class="field"><label>Register</label><select data-desk-field="register">'+["Low register","Mid register","Upper register","Wide / layered"].map(v=>'<option'+(p.register===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Voicing approach</label><select data-desk-field="voicing">'+["Full chord voicings","Inversions / fills","Sustained pads","Open voicings","Single-note motifs","Octaves / unison","Arpeggios"].map(v=>'<option'+(p.voicing===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Chord part / progression</label><input data-desk-field="chords" value="'+escapeHtml(p.chords)+'" placeholder="e.g. Cmaj9 · G/B · Am7 · Fmaj9"></div><div class="field"><label>Playing instructions</label><textarea data-desk-field="direction">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
+ host.innerHTML=jwtKeyboardParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-desk="'+i+'"><h4>Keyboard '+(i+1)+' <button type="button" class="danger" data-desk-remove="'+i+'">Remove</button></h4><div class="field"><label>Instrument / role</label><select data-desk-field="role">'+["Main piano","Second keyboard","Organ","Electric piano","Pad / strings","Synth lead","Other"].map(v=>'<option'+(p.role===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="grid"><div class="field"><label>Register</label><select data-desk-field="register">'+["Low register","Mid register","Upper register","Wide / layered"].map(v=>'<option'+(p.register===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Voicing approach</label><select data-desk-field="voicing">'+["Full chord voicings","Inversions / fills","Sustained pads","Open voicings","Single-note motifs","Octaves / unison","Arpeggios"].map(v=>'<option'+(p.voicing===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Chord part / progression</label><input data-desk-field="chords" value="'+escapeHtml(p.chords)+'" placeholder="e.g. Cmaj9 · G/B · Am7 · Fmaj9"></div><div class="field"><label>Playing instructions</label><textarea data-desk-field="direction">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
  host.querySelectorAll("[data-desk-field]").forEach(el=>el.addEventListener("input",()=>{const card=el.closest("[data-desk]");jwtKeyboardParts[Number(card.dataset.desk)][el.dataset.deskField]=el.value;}));
  host.querySelectorAll("[data-desk-remove]").forEach(el=>el.addEventListener("click",()=>{if(jwtKeyboardParts.length<=1){$("saveStatus").textContent="Keep at least one keyboard desk.";return;}jwtKeyboardParts.splice(Number(el.dataset.deskRemove),1);renderKeyboardDesks();}));
 }
@@ -569,6 +576,8 @@ renderKeyboardDesks();
 $("jwtAddKeyboard").onclick=()=>{if(jwtKeyboardParts.length>=24){$("saveStatus").textContent="Maximum 24 keyboard parts reached.";return;}jwtKeyboardParts.push(newKeyboardPart());renderKeyboardDesks();$("saveStatus").textContent="Keyboard "+jwtKeyboardParts.length+" added.";};
 $("jwtCopySectionChords").onclick=()=>{const active=[...jwtSections].reverse().find(x=>x.start<=audio.currentTime)||jwtSections[0];const chords=active?.chords||$("songChords").value.trim();jwtKeyboardParts=jwtKeyboardParts.map(x=>({...x,chords}));renderKeyboardDesks();$("saveStatus").textContent=active?"Current section chords copied to all keyboard desks.":"Main chord progression copied to all keyboard desks.";};
 $("jwtClearKeyboardDesks").onclick=()=>{jwtKeyboardParts=jwtDeskDefaults.map(x=>({...x,chords:""}));renderKeyboardDesks();};
+/* a number is only needed when two players have the same instrument or voice */
+function jwtNth(list,i,k){return list.filter(x=>x[k]===list[i][k]).length>1?" "+(list.slice(0,i+1).filter(x=>x[k]===list[i][k]).length):"";}
 /* Expandable guitar, bass and other instrument desks */
 const jwtOtherDefaults=[
  {type:"Rhythm guitar",role:"Rhythm / strumming",register:"Mid register",technique:"Muted / controlled strumming",tuning:"Standard tuning · E A D G B E",chords:"",direction:"Lock with the kick and snare. Keep strumming controlled and leave space for vocals."},
@@ -579,7 +588,7 @@ let jwtOtherParts=jwtOtherDefaults.map(x=>({...x}));
 function newOtherPart(){return {type:"Other instrument",role:"Support",register:"Mid register",technique:"Sustained / supportive",tuning:"",chords:"",direction:"Add instrument-specific playing directions."};}
 function renderOtherDesks(){
  const host=$("jwtOtherDesks");$("jwtOtherCount").textContent=jwtOtherParts.length+" instrument part"+(jwtOtherParts.length===1?"":"s");
- host.innerHTML=jwtOtherParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-other="'+i+'"><h4>'+escapeHtml(p.type)+' '+(i+1)+' <button type="button" class="danger" data-other-remove="'+i+'">Remove</button></h4><div class="field"><label>Instrument</label><select data-other-field="type">'+["Rhythm guitar","Lead guitar","Acoustic guitar","Bass guitar","Violin / strings","Brass","Saxophone","Other instrument"].map(v=>'<option'+(p.type===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="grid"><div class="field"><label>Musical role</label><input data-other-field="role" value="'+escapeHtml(p.role)+'"></div><div class="field"><label>Register</label><select data-other-field="register">'+["Low register","Mid register","Upper register","Wide / layered"].map(v=>'<option'+(p.register===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Technique / playing approach</label><input data-other-field="technique" value="'+escapeHtml(p.technique)+'"></div><div class="field"><label>Tuning / setup</label><input data-other-field="tuning" value="'+escapeHtml(p.tuning)+'" placeholder="Tuning, capo, instrument setup"></div><div class="field"><label>Chord / note part</label><input data-other-field="chords" value="'+escapeHtml(p.chords)+'" placeholder="Chord progression, bass line or note cues"></div><div class="field"><label>Playing instructions</label><textarea data-other-field="direction">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
+ host.innerHTML=jwtOtherParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-other="'+i+'"><h4>'+escapeHtml(p.type)+jwtNth(jwtOtherParts,i,"type")+' <button type="button" class="danger" data-other-remove="'+i+'">Remove</button></h4><div class="field"><label>Instrument</label><select data-other-field="type">'+["Rhythm guitar","Lead guitar","Acoustic guitar","Bass guitar","Violin / strings","Brass","Saxophone","Other instrument"].map(v=>'<option'+(p.type===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="grid"><div class="field"><label>Musical role</label><input data-other-field="role" value="'+escapeHtml(p.role)+'"></div><div class="field"><label>Register</label><select data-other-field="register">'+["Low register","Mid register","Upper register","Wide / layered"].map(v=>'<option'+(p.register===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Technique / playing approach</label><input data-other-field="technique" value="'+escapeHtml(p.technique)+'"></div><div class="field"><label>Tuning / setup</label><input data-other-field="tuning" value="'+escapeHtml(p.tuning)+'" placeholder="Tuning, capo, instrument setup"></div><div class="field"><label>Chord / note part</label><input data-other-field="chords" value="'+escapeHtml(p.chords)+'" placeholder="Chord progression, bass line or note cues"></div><div class="field"><label>Playing instructions</label><textarea data-other-field="direction">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
  host.querySelectorAll("[data-other-field]").forEach(el=>el.addEventListener("input",()=>{const card=el.closest("[data-other]");jwtOtherParts[Number(card.dataset.other)][el.dataset.otherField]=el.value;}));
  host.querySelectorAll("[data-other-remove]").forEach(el=>el.addEventListener("click",()=>{if(jwtOtherParts.length<=1){$("saveStatus").textContent="Keep at least one instrument part.";return;}jwtOtherParts.splice(Number(el.dataset.otherRemove),1);renderOtherDesks();}));
 }
@@ -642,7 +651,7 @@ function newVocalPart(){return {voice:"Additional vocal",role:"Support",range:"C
 function renderVocalDesks(){
  const host=$("jwtVocalDesks");$("jwtVocalCount").textContent=jwtVocalParts.length+" vocal part"+(jwtVocalParts.length===1?"":"s");
  const options={voice:["Lead vocal","Soprano","Alto","Tenor","Backing vocals","Ad-lib","Choir","Additional vocal"],role:["Lead melody","Upper harmony","Middle harmony","Lower harmony","Unison / doubling","Call and response","Ad-lib / runs","Choir support"],range:["Low register","Lower-mid register","Mid register","Upper register","Comfortable lead range","Wide range"],harmony:["Main melody","Third above","Fifth above","Third below","Inner harmony","Unison","Octave","Custom harmony"]};
- host.innerHTML=jwtVocalParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-vocal="'+i+'"><h4>'+escapeHtml(p.voice)+' '+(i+1)+' <button type="button" class="danger" data-vocal-remove="'+i+'">Remove</button></h4><div class="grid"><div class="field"><label>Voice / part</label><select data-vocal-field="voice">'+options.voice.map(v=>'<option'+(p.voice===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Musical role</label><select data-vocal-field="role">'+options.role.map(v=>'<option'+(p.role===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Vocal range</label><select data-vocal-field="range">'+options.range.map(v=>'<option'+(p.range===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Harmony / interval</label><select data-vocal-field="harmony">'+options.harmony.map(v=>'<option'+(p.harmony===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Entrance / section cue</label><input data-vocal-field="entrance" value="'+escapeHtml(p.entrance)+'" placeholder="e.g. Chorus bar 1 / after lead phrase"></div><div class="field"><label>Assigned lyrics / response</label><textarea data-vocal-field="lyrics" rows="2" placeholder="Enter this voice\'s exact lyric or response">'+escapeHtml(p.lyrics)+'</textarea></div><div class="field"><label>Delivery / rehearsal instructions</label><textarea data-vocal-field="direction" rows="2">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
+ host.innerHTML=jwtVocalParts.map((p,i)=>'<section class="jwt-keyboard-desk" data-vocal="'+i+'"><h4>'+escapeHtml(p.voice)+jwtNth(jwtVocalParts,i,"voice")+' <button type="button" class="danger" data-vocal-remove="'+i+'">Remove</button></h4><div class="grid"><div class="field"><label>Voice / part</label><select data-vocal-field="voice">'+options.voice.map(v=>'<option'+(p.voice===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Musical role</label><select data-vocal-field="role">'+options.role.map(v=>'<option'+(p.role===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Vocal range</label><select data-vocal-field="range">'+options.range.map(v=>'<option'+(p.range===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Harmony / interval</label><select data-vocal-field="harmony">'+options.harmony.map(v=>'<option'+(p.harmony===v?' selected':'')+'>'+v+'</option>').join("")+'</select></div></div><div class="field"><label>Entrance / section cue</label><input data-vocal-field="entrance" value="'+escapeHtml(p.entrance)+'" placeholder="e.g. Chorus bar 1 / after lead phrase"></div><div class="field"><label>Assigned lyrics / response</label><textarea data-vocal-field="lyrics" rows="2" placeholder="Enter this voice\'s exact lyric or response">'+escapeHtml(p.lyrics)+'</textarea></div><div class="field"><label>Delivery / rehearsal instructions</label><textarea data-vocal-field="direction" rows="2">'+escapeHtml(p.direction)+'</textarea></div></section>').join("");
  host.querySelectorAll("[data-vocal-field]").forEach(el=>el.addEventListener("input",()=>{const card=el.closest("[data-vocal]");jwtVocalParts[Number(card.dataset.vocal)][el.dataset.vocalField]=el.value;}));
  host.querySelectorAll("[data-vocal-remove]").forEach(el=>el.addEventListener("click",()=>{if(jwtVocalParts.length<=1){$("jwtVocalStatus").textContent="Keep at least one vocal part.";return;}jwtVocalParts.splice(Number(el.dataset.vocalRemove),1);renderVocalDesks();}));
 }
@@ -740,13 +749,13 @@ $("jwtPracticeStop").onclick=()=>{jwtPracticeStop();$("jwtPracticeStatus").textC
 let jwtMDCueChannel=null,jwtMDCueActive=false;
 try{if("BroadcastChannel" in window)jwtMDCueChannel=new BroadcastChannel("jwt-worship-rehearsal-v1");}catch(e){}
 function jwtMDSendCue(type){
- if(!jwtMDCueChannel){$("jwtMDRehearsalStatus").textContent="BroadcastChannel is unavailable in this browser.";return;}
+ if(!jwtMDCueChannel){return;}
  const payload={app:"JWT Worship OS",type,session:$("jwtMDRehearsalSong").value.trim()||"JWT rehearsal",section:$("jwtMDRehearsalSection").value.trim(),chord:$("jwtMDRehearsalChord").value.trim(),message:$("jwtMDRehearsalMessage").value.trim(),tempo:Math.max(30,Math.min(240,Number($("jwtMDRehearsalTempo").value)||80)),sentAt:Date.now()};
  jwtMDCueChannel.postMessage(payload);
- $("jwtMDRehearsalStatus").textContent=type==="end"?"Rehearsal broadcast ended.":"Cue broadcast locally: "+payload.section+" · "+payload.chord;
+ 
 }
 $("jwtMDRehearsalStart").onclick=()=>{jwtMDCueActive=true;jwtMDSendCue("start");};
-$("jwtMDRehearsalSend").onclick=()=>{if(!jwtMDCueActive){$("jwtMDRehearsalStatus").textContent="Start the broadcast first.";return;}jwtMDSendCue("cue");};
+$("jwtMDRehearsalSend").onclick=()=>{if(!jwtMDCueActive)return;jwtMDSendCue("cue");};
 $("jwtMDRehearsalStop").onclick=()=>{if(jwtMDCueActive)jwtMDSendCue("end");jwtMDCueActive=false;};
 /* Live rehearsal companion: manual section/chord stepping and local metronome */
 let jwtLiveRehearsalData=null,jwtLiveRehearsalIndex=0,jwtLiveMetronomeTimer=null,jwtLiveMetronomeAudio=null,jwtLiveBeat=0;
@@ -1386,10 +1395,14 @@ if(notes.length)updateKey();
 /* JWT authenticated Firestore rehearsal adapter. Profile contract matches studio.html: users/{uid}, status=active, role=music_director. */
 import {auth,db} from "../firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-import {doc,getDoc,collection,onSnapshot,query,orderBy,limit,where} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {doc,getDoc,collection,onSnapshot,query,orderBy,limit,where,runTransaction,writeBatch,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $id=id=>document.getElementById(id);
-const jwtRehearsalFunctions=getFunctions(undefined,"africa-south1");
+const LEADS=["music_director","admin","super_admin"];
+/* the session and its cues are saved straight in the database; only leaders may write there */
+const cueNow=()=>({currentSection:$id("jwtMDRehearsalSection").value.trim().slice(0,100),currentChord:$id("jwtMDRehearsalChord").value.trim().slice(0,40),instruction:$id("jwtMDRehearsalMessage").value.trim().slice(0,500),tempo:Math.round(Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80)))});
+async function startSession(){const ref=doc(collection(db,"rehearsalSessions")),b=writeBatch(db);b.set(ref,{churchId:"tag-jrc",songTitle:$id("jwtMDRehearsalSong").value.trim().slice(0,160)||"JWT rehearsal",status:"active",...cueNow(),createdBy:jwtOnlineUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+144e5),lastSequence:0});await b.commit();return ref.id}
+async function sendCue(id){return runTransaction(db,async tx=>{const ref=doc(db,"rehearsalSessions",id),s=await tx.get(ref);if(!s.exists()||s.data().status!=="active")throw Error("this rehearsal has ended. Press Start again");const sequence=Number(s.data().lastSequence||0)+1,c=cueNow();tx.update(ref,{...c,lastSequence:sequence,updatedAt:serverTimestamp()});tx.set(doc(collection(ref,"cues")),{type:"cue",sequence,...c,createdBy:jwtOnlineUser.uid,createdAt:serverTimestamp()});return sequence})}
+async function endSession(id){const b=writeBatch(db);b.update(doc(db,"rehearsalSessions",id),{status:"ended",updatedAt:serverTimestamp(),endedAt:serverTimestamp()});await b.commit()}
 let jwtOnlineUser=null,jwtOnlineRole="",jwtOnlineSession=null,jwtOnlineUnsub=null,jwtOnlineCueUnsub=null,jwtOnlineLastSeq=0;
 function jwtOnlineStatus(msg){const n=$id("jwtMDRehearsalStatus");if(n)n.textContent=msg;}
 function jwtOnlineSetControls(allowed){["jwtMDRehearsalStart","jwtMDRehearsalSend","jwtMDRehearsalStop"].forEach(id=>{const n=$id(id);if(n)n.disabled=!allowed;});}
@@ -1408,7 +1421,7 @@ function jwtOnlineApply(data){
  put("jwtLiveRehearsalChord",data.currentChord||"—");
  put("jwtLiveRehearsalLyrics",data.instruction||"Follow the Music Director.");
  put("jwtLiveRehearsalTempo",(data.tempo||"—")+" BPM");
- const status=$id("jwtLiveRehearsalStatus");if(status)status.textContent=data.status==="ended"?"MD ended this online rehearsal.":"ONLINE MD CUE · "+(data.songTitle||"JWT rehearsal")+" · "+(data.currentSection||"")+" · "+(data.currentChord||"")+" · "+(data.instruction||"");
+ const status=$id("jwtLiveRehearsalStatus");if(status)status.textContent=data.status==="ended"?"The rehearsal has ended.":"Cue: "+(data.songTitle||"JWT rehearsal")+" · "+(data.currentSection||"")+" · "+(data.currentChord||"")+" · "+(data.instruction||"");
 }
 async function jwtOnlineJoin(sessionId){
  jwtOnlineClose();jwtOnlineSession=sessionId;
@@ -1426,50 +1439,38 @@ onAuthStateChanged(auth,async user=>{
  if(!user){jwtOnlineSetControls(false);jwtOnlineStatus("Sign in to JWT to use online rehearsal.");return;}
  try{
   jwtOnlineRole=await jwtOnlineProfile(user);
-  const md=jwtOnlineRole==="music_director";jwtOnlineSetControls(md);
-  jwtOnlineStatus(md?"Authenticated as Music Director. Online rehearsal controls are available.":"Signed in. A live rehearsal will appear here when the Music Director starts one.");
-  if(!md)jwtOnlineFind=onSnapshot(query(collection(db,"rehearsalSessions"),where("status","==","active")),s=>{
+  const md=LEADS.includes(jwtOnlineRole);jwtOnlineSetControls(md);
+  jwtOnlineStatus(md?"Ready. Press Start when the team is ready.":"Only leaders can send cues. To follow, press Join under Follow the leader.");
+  jwtOnlineFind=onSnapshot(query(collection(db,"rehearsalSessions"),where("status","==","active")),s=>{
    const live=s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>(d.expiresAt?.toMillis?.()||0)>Date.now()).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0))[0],box=$id("jwtOnlineSessionId");
-   if(!live||jwtOnlineSession||!box)return;box.value=live.id;jwtOnlineStatus((live.songTitle||"JWT rehearsal")+" is live now. Press Join online session.");
-  },()=>{});
+   if(!box)return;const w=$id("jwtJoinSay");if(jwtOnlineSession)return;box.value=live?.id||"";$id("jwtOnlineJoin").disabled=!live;w.textContent=live?(live.songTitle||"JWT rehearsal")+" is live now. Press Join.":"No rehearsal is live at the moment.";
+  },()=>{const w=$id("jwtJoinSay");if(w)w.textContent="Following from this account is not open yet. Ask the Music Director."});
  }catch(e){jwtOnlineSetControls(false);jwtOnlineStatus("JWT profile verification failed: "+e.message);}
 });
 $id("jwtMDRehearsalStart")?.addEventListener("click",async()=>{
- if(!jwtOnlineUser||jwtOnlineRole!=="music_director"){jwtOnlineStatus("Only an active Music Director can start an online rehearsal.");return;}
+ if(!jwtOnlineUser||!LEADS.includes(jwtOnlineRole)){jwtOnlineStatus("Only leaders can start a rehearsal.");return;}
  try{
-  const result=await httpsCallable(jwtRehearsalFunctions,"startRehearsalSession")({
-   songTitle:$id("jwtMDRehearsalSong").value.trim()||"JWT rehearsal",
-   currentSection:$id("jwtMDRehearsalSection").value.trim(),
-   currentChord:$id("jwtMDRehearsalChord").value.trim(),
-   instruction:$id("jwtMDRehearsalMessage").value.trim(),
-   tempo:Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80))
-  });
-  jwtOnlineLastSeq=0;await jwtOnlineJoin(result.data.sessionId);
-  jwtOnlineStatus("ONLINE SESSION ACTIVE · Session ID: "+result.data.sessionId+" · Share this ID with musicians.");
+  const id=await startSession();jwtOnlineLastSeq=0;await jwtOnlineJoin(id);
+  jwtOnlineStatus("The rehearsal is live. Ask the team to press Join, then send your first cue.");
  }catch(e){jwtOnlineStatus("Could not start online session: "+e.message);}
 });
 $id("jwtMDRehearsalSend")?.addEventListener("click",async()=>{
- if(!jwtOnlineSession||jwtOnlineRole!=="music_director"){jwtOnlineStatus("Start an online session first.");return;}
+ if(!jwtOnlineSession||!LEADS.includes(jwtOnlineRole)){jwtOnlineStatus("Press Start first.");return;}
  try{
-  const result=await httpsCallable(jwtRehearsalFunctions,"publishRehearsalCue")({
-   sessionId:jwtOnlineSession,currentSection:$id("jwtMDRehearsalSection").value.trim(),
-   currentChord:$id("jwtMDRehearsalChord").value.trim(),
-   instruction:$id("jwtMDRehearsalMessage").value.trim(),
-   tempo:Math.max(30,Math.min(240,Number($id("jwtMDRehearsalTempo").value)||80))
-  });
-  jwtOnlineStatus("Online cue published · Sequence "+result.data.sequence+".");
+  const sequence=await sendCue(jwtOnlineSession);
+  jwtOnlineStatus("Cue "+sequence+" sent.");
  }catch(e){jwtOnlineStatus("Cue was not sent: "+e.message);}
 });
 $id("jwtMDRehearsalStop")?.addEventListener("click",async()=>{
- if(!jwtOnlineSession||jwtOnlineRole!=="music_director")return;
- try{await httpsCallable(jwtRehearsalFunctions,"endRehearsalSession")({sessionId:jwtOnlineSession});jwtOnlineStatus("Online rehearsal ended.");jwtOnlineClose();}
+ if(!jwtOnlineSession||!LEADS.includes(jwtOnlineRole))return;
+ try{await endSession(jwtOnlineSession);jwtOnlineStatus("The rehearsal has ended.");jwtOnlineClose();}
  catch(e){jwtOnlineStatus("Could not end session: "+e.message);}
 });
-const joinWrap=document.createElement("div");joinWrap.className="field";joinWrap.innerHTML='<label for="jwtOnlineSessionId">Join an online rehearsal (session ID from MD)</label><input id="jwtOnlineSessionId" autocomplete="off" placeholder="Paste session ID"><button type="button" id="jwtOnlineJoin" class="action">Join online session</button>';
-$id("jwtLiveRehearsalStatus")?.parentElement?.append(joinWrap);
+const joinWrap=document.createElement("div");joinWrap.className="field";joinWrap.innerHTML='<input id="jwtOnlineSessionId" type="hidden"><div class="row"><button type="button" id="jwtOnlineJoin" class="primary" disabled>Join</button><span class="hint" id="jwtJoinSay" role="status">Looking for a live rehearsal.</span></div>';
+$id("jwtLiveRehearsalLoad")?.closest(".row")?.before(joinWrap);
 $id("jwtOnlineJoin")?.addEventListener("click",async()=>{
- const id=$id("jwtOnlineSessionId").value.trim();if(!id||!jwtOnlineUser){jwtOnlineStatus("Sign in and enter the session ID shared by the MD.");return;}
- try{await jwtOnlineJoin(id);jwtOnlineStatus("Connecting to online rehearsal…");}catch(e){jwtOnlineStatus("Unable to join session: "+e.message);}
+ const id=$id("jwtOnlineSessionId").value.trim();if(!id||!jwtOnlineUser)return;
+ try{await jwtOnlineJoin(id);$id("jwtJoinSay").textContent="You have joined. Cues appear below.";}catch(e){$id("jwtJoinSay").textContent="Could not join: "+e.message;}
 });
 </script>
 <script>
@@ -1482,10 +1483,19 @@ b.onclick=()=>{if(t){clearInterval(t);t=null}else{c=c||new(window.AudioContext||
 const plain=[...sheet.children].filter(e=>!e.matches(".jwt-keyboard-workstation"));
 const D=[["Song and piano",plain],["Keyboards",ws("jwt-keyboard-workstation").filter(e=>e.classList.length===1)],["Guitar and others",ws("jwt-other-instruments")],["Bass",ws("jwt-bass-workstation")],["Drums",ws("jwt-drum-workstation")],["Voices",ws("jwt-vocal-workstation")],["Harmony",[...ws("jwt-harmony-composer"),...ws("jwt-group-rehearsal")]],["Rehearsal sheet",ws("jwt-rehearsal-sheet")],["Find my voice",[...ws("jwt-vocal-assessment"),...ws("jwt-pitch-trainer")]],["Lead a rehearsal",[...ws("jwt-md-rehearsal-desk"),...ws("jwt-live-rehearsal"),...ws("jwt-part-viewer"),...ws("jwt-part-sharing")]],["Capture notes",P.filter(p=>!by("Save and backup").includes(p))],["Save and export",[...ws("jwt-arrangement-library"),...ws("jwt-arrangement-export"),...by("Save and backup")]]];
 const all=new Set(D.flatMap(d=>d[1]));[...sheet.children,...P].forEach(e=>{if(!all.has(e))D[0][1].push(e)});
+/* players stand in a row, in their own order. Choose one to see that part alone */
+[["jwtKeyboardDesks","jwtAddKeyboard"],["jwtOtherDesks","jwtAddOther"],["jwtVocalDesks","jwtAddVocal"]].forEach(([id,add])=>{const h=$(id);if(!h)return;let at=0,n=0;const row=document.createElement("nav");row.className="desk-pick";row.setAttribute("aria-label","Players");h.before(row);const all=h.parentElement.querySelector(":scope>.grid");if(all){all.before(row,h);const last=$(add).closest(".row");h.after(last)}
+ const name=(c,i)=>{const t=(c.querySelector("h4")?.firstChild?.textContent||"Player "+(i+1)).trim(),r=c.querySelector('[data-desk-field="role"]')?.value;return r?[t,r]:[t,""]};
+ const draw=()=>{const L=[...h.children].filter(c=>c.matches(".jwt-keyboard-desk"));if(n&&L.length>n)at=L.length-1;n=L.length;at=Math.max(0,Math.min(at,n-1));L.forEach((c,i)=>c.hidden=i!==at);row.replaceChildren(...L.map((c,i)=>{const b=document.createElement("button"),[t,r]=name(c,i);b.type="button";b.setAttribute("aria-pressed",String(i===at));const x=document.createElement("b");x.textContent=t;b.append(x);if(r){const y=document.createElement("small");y.textContent=r;b.append(y)}b.onclick=()=>{at=i;draw()};return b}))};
+ h.addEventListener("change",draw);new MutationObserver(draw).observe(h,{childList:true});draw()});
+/* a song from Music Studio: its words, chords, sections and melody. The instructions for the players stay */
+{const box=$("bringBox"),say=$("bringText"),tracks=()=>new Promise(ok=>{const r=indexedDB.open("jwt_music_v1");r.onupgradeneeded=()=>r.transaction.abort();r.onerror=()=>ok([]);r.onsuccess=()=>{try{const q=r.result.transaction("tracks").objectStore("tracks").getAll();q.onsuccess=()=>ok(q.result.sort((a,b)=>b.added-a.added));q.onerror=()=>ok([])}catch{ok([])}}});
+ $("bringClose").onclick=()=>box.close();$("bringSong").onclick=async()=>{const L=await tracks();say.textContent=L.length?"Choose a song. Its words, chords, sections and melody replace the ones on the desk now. Your instructions for the players stay.":"There is no song in Music Studio on this device yet. Open Music Studio, upload or record one, then come back here.";
+  $("bringList").replaceChildren(...L.map(t=>{const b=document.createElement("button"),k=t.key||{},S=window.JWTScore;b.type="button";const x=document.createElement("b"),y=document.createElement("small");x.textContent=t.title;y.textContent=(k.tonic!=null?S.pcName(k.tonic,S.fifths(k.tonic,k.mode),k.mode==="minor")+" "+k.mode+", ":"")+Math.round(t.a.bpm)+" BPM";b.append(x,y);b.onclick=()=>{try{save();const o=JSON.parse(localStorage.getItem("jwt_transcriber_v2")||"{}"),d=S.transcriber({...t.a,useKey:t.key},S.grid(t.a,t.sig||"4/4"),t.lines||[]);["keyboardParts","otherParts","bassPlan","drumPlan","vocalParts","vocalMeta","pianoRole"].forEach(f=>{if(o[f]!==undefined)d[f]=o[f]});localStorage.setItem("jwt_transcriber_v2",JSON.stringify(d));sessionStorage.jwt_desk=0;location.reload()}catch(e){say.textContent="This song could not be brought in: "+e.message}};return b}));box.showModal()}}
 /* headings lose the old running numbers */
 body.querySelectorAll(".panel h2").forEach(h=>h.textContent=h.textContent.replace(/^\d+\.\s*/,""));
-function show(i){D.forEach(([,els],k)=>els.forEach(e=>e.hidden=k!==i));sheet.hidden=!D[i][1].some(e=>sheet.contains(e));$("deskNav").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));try{sessionStorage.jwt_desk=i}catch{}dispatchEvent(new Event("resize"))}
-$("deskNav").innerHTML=D.map(d=>'<button type="button">'+d[0]+"</button>").join("");$("deskNav").onclick=e=>{const b=e.target.closest("button");if(b){show([...b.parentElement.children].indexOf(b));scrollTo(0,0)}};let i=0;try{i=Number(sessionStorage.jwt_desk)||0}catch{}show(D[i]?i:0)})();
+function show(i){D.forEach(([,els],k)=>els.forEach(e=>e.hidden=k!==i));sheet.hidden=!D[i][1].some(e=>sheet.contains(e));document.querySelectorAll("#deskBody .jf-wrap").forEach(w=>{if(!w.matches(".jwt-keyboard-desk *"))w.hidden=[...w.children].every(e=>e.hidden||e.matches(".jf-head"))});$("deskNav").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));try{sessionStorage.jwt_desk=i}catch{}dispatchEvent(new Event("resize"))}
+$("deskNav").innerHTML=D.map(d=>'<button type="button">'+d[0]+"</button>").join("");$("deskNav").onclick=e=>{const b=e.target.closest("button");if(b){show([...b.parentElement.children].indexOf(b));scrollTo(0,0)}};let i=0;try{i=Number(sessionStorage.jwt_desk)||0}catch{}show(D[i]?i:0);addEventListener("load",()=>[60,700].forEach(t=>setTimeout(()=>{const k=[...$("deskNav").children].findIndex(b=>b.getAttribute("aria-pressed")==="true");if(k>=0)show(k)},t)))})();
 </script>
 </body>
 </html>

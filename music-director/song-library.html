@@ -647,7 +647,7 @@ list();
 window.jwtLibrarySetCloudStatus=message=>{$('jwtCloudStatus').textContent=message;};
 window.jwtLibrarySetLockState=locked=>{
  window.jwtLibraryIsGloballyLocked=!!locked;
- ['new','import','jwtCloudSync'].forEach(id=>{const el=$(id);if(el)el.disabled=!!locked;});
+ ['import','jwtCloudSync'].forEach(id=>{const el=$(id);if(el)el.disabled=!!locked;});$('new').textContent=locked?'New song (locked)':'New song';
  if(locked && !$('editor').classList.contains('hide')) page('library');
  list();
 }; 
@@ -786,7 +786,7 @@ else keyMessage='Tempo loaded. Suggested key '+estimate+' is not an available se
 $('transcriberImportStatus').textContent='Transcription loaded ('+data.notes.length+' notes). '+keyMessage+' Lyrics and chords were not imported.';
 }catch(error){$('transcriberImportStatus').textContent=error.message;}
 });
-$('new').onclick=fresh;
+$('new').onclick=()=>window.jwtLibraryIsGloballyLocked?window.jwtUnlockFor?.(fresh):fresh();
 $('cancel').onclick=()=>page('library');
 $('back').onclick=()=>page(previewReturnPage);
 
@@ -1119,6 +1119,24 @@ globalUnlockButton.addEventListener("click", async () => {
   } catch (error) { alert("Could not unlock library: " + (error.message || error)); }
   finally { globalUnlockButton.disabled = false; }
 });
+/* New song on a locked library: say why, and let a leader open it for an hour right here */
+window.jwtUnlockFor = then => {
+  let d = document.getElementById("unlockBox");
+  if (!d) { d = document.createElement("dialog"); d.id = "unlockBox"; d.style.cssText = "width:min(480px,94vw);border:1px solid var(--line);border-radius:20px;padding:24px;background:rgb(var(--deep));color:var(--ink)"; document.body.append(d); }
+  const can = isSongManager && globalSettingsExists;
+  d.innerHTML = '<h2 style="margin:0 0 8px">The library is locked</h2><p>' + (can ? "The official songs are protected, so nothing changes by accident. Unlock it to add your song. It locks again by itself." : isSongManager ? "The library must be set up once first. Open Library tools below and press Initialize." : "Only the Music Director can add official songs. You can propose a song instead, and it goes to the leaders.") + '</p>' + (can ? '<div class="field"><label for="unlockFor">Keep it open for</label><select id="unlockFor"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="120">2 hours</option></select></div>' : "") + '<p class="muted" role="status"></p><div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' + (can ? '<button type="button" class="primary" data-ok>Unlock and add a song</button>' : isSongManager ? "" : '<a class="btn" href="../song-proposals.html">Propose a song</a>') + '<button type="button" data-no>Close</button></div>';
+  d.querySelector("[data-no]").onclick = () => d.close();
+  const ok = d.querySelector("[data-ok]"); if (ok) ok.onclick = async () => {
+    const minutes = Number(d.querySelector("#unlockFor").value), say = d.querySelector("[role=status]"); ok.disabled = true; say.textContent = "Unlocking.";
+    try {
+      const expiresAt = new Date(Date.now() + minutes * 60000), batch = writeBatch(db), reason = "Adding a new song";
+      const auditId = createLockAudit(batch, "GLOBAL_LIBRARY_UNLOCKED", "settings/songLibrary", { reason, durationMinutes: minutes, expiresAt: expiresAt.toISOString() });
+      batch.set(doc(db, "settings", "songLibrary"), { locked: false, unlockExpiresAt: expiresAt, updatedAt: serverTimestamp(), updatedBy: currentUser.uid, reason, auditId });
+      await batch.commit(); const t0 = Date.now(); (function wait() { if (!window.jwtLibraryIsGloballyLocked) { d.close(); then(); } else if (Date.now() - t0 < 8000) setTimeout(wait, 120); else { say.textContent = "It is taking long. Close this and try again."; ok.disabled = false; } })();
+    } catch (error) { say.textContent = "It could not be unlocked: " + (error.message || error); ok.disabled = false; }
+  };
+  d.showModal();
+};
 let currentUser = null;
 let isAdmin = false;
 let unsubscribeSongs = null;
