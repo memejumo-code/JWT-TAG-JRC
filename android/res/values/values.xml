@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">JWT Worship</string>
+  <string name="app_name">JWT Hub</string>
   <color name="night">#041D17</color>
   <style name="App" parent="@android:style/Theme.Material.NoActionBar">
     <item name="android:windowBackground">@drawable/splash</item>
