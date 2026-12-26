@@ -1,0 +1,3 @@
+Voices: VocalSet, by J. Wilkins, P. Seetharaman, A. Wahl and B. Pardo (ISMIR 2018), https://zenodo.org/records/1442513
+Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Changed for JWT: held vowels of singers f9, f8, m10 and m6 were laid on other notes, given a light vibrato, evened in loudness and made to repeat.
