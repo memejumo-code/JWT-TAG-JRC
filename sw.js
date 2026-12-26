@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v46';
+const CACHE = 'jwt-app-shell-v47';
 const ASSETS = [
   './',
   './index.html',
@@ -186,7 +186,7 @@ self.addEventListener('fetch', event => {
   // The update list must always come from the website.
   if (url.pathname.endsWith('/app-update.txt')) return;
   // Packages are kept by the pages that open them, not a second time here.
-  if (isAppAsset && url.pathname.includes('/downloads/')) return;
+  if (isAppAsset && /\/(packs|downloads)\//.test(url.pathname)) return;
 
   // Files of one build belong together. What is saved is shown at once and is not asked for again;
   // a new build brings its own complete set when it is installed.
