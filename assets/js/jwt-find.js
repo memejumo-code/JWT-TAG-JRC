@@ -19,7 +19,7 @@ const PLACES=[
 ["User guide","help msaada how to mwongozo maelekezo",'notes',"guide.html","all"],
 ["JWT assistant","ask question uliza swali chat msaidizi",'alert',"assistant.html","all"],
 ["Install JWT on this computer","install computer desktop program windows mac setup sakinisha kompyuta icon","screen","offline.html","all"],
-["With or without internet","offline download use without internet bila mtandao device ready",'download',"offline.html","all"],
+["What is saved on this device","offline download use without internet bila mtandao device ready",'download',"offline.html","all"],
 ["Propose a song","suggest pendekeza wimbo service",'plus',"song-proposals.html","all"],
 ["My song proposals","sent waiting answer mapendekezo yangu",'queue',"song-proposals.html#mine","all"],
 ["Song proposals to approve","review waiting approve idhinisha",'queue',"song-proposals.html","teach",tb("review")],
