@@ -1414,21 +1414,23 @@ async function jwtOnlineProfile(user){
  return String(p.role||"member").toLowerCase();
 }
 function jwtOnlineClose(){jwtOnlineUnsub?.();jwtOnlineCueUnsub?.();jwtOnlineUnsub=null;jwtOnlineCueUnsub=null;jwtOnlineSession=null;}
+let jwtSongNow="",jwtLiveSeen=null;
+const jwtSayLive=()=>{const w=$id("jwtJoinSay"),l=jwtLiveSeen;if(!w||jwtOnlineSession)return;$id("jwtOnlineSessionId").value=l?.id||"";$id("jwtOnlineJoin").disabled=!l;w.textContent=l?(l.songTitle||"JWT rehearsal")+" is live now. Press Join.":"No rehearsal is live at the moment.";};
 function jwtOnlineApply(data){
- if(!data)return;
+ if(!data)return;if(data.songTitle)jwtSongNow=data.songTitle;
  const put=(id,v)=>{const n=$id(id);if(n)n.textContent=v??"—";};
  put("jwtLiveRehearsalSection",data.currentSection||"MD cue");
  put("jwtLiveRehearsalChord",data.currentChord||"—");
  put("jwtLiveRehearsalLyrics",data.instruction||"Follow the Music Director.");
  put("jwtLiveRehearsalTempo",(data.tempo||"—")+" BPM");
- const status=$id("jwtLiveRehearsalStatus");if(status)status.textContent=data.status==="ended"?"The rehearsal has ended.":"Cue: "+(data.songTitle||"JWT rehearsal")+" · "+(data.currentSection||"")+" · "+(data.currentChord||"")+" · "+(data.instruction||"");
+ const status=$id("jwtLiveRehearsalStatus");if(status)status.textContent=data.status==="ended"?"The rehearsal has ended.":"Cue: "+(jwtSongNow||"JWT rehearsal")+" · "+(data.currentSection||"")+" · "+(data.currentChord||"")+" · "+(data.instruction||"");
 }
 async function jwtOnlineJoin(sessionId){
  jwtOnlineClose();jwtOnlineSession=sessionId;
  jwtOnlineUnsub=onSnapshot(doc(db,"rehearsalSessions",sessionId),snap=>{
   if(!snap.exists()){jwtOnlineStatus("Online rehearsal session no longer exists.");return;}
   const d=snap.data();jwtOnlineApply(d);
-  if(d.status==="ended"){jwtOnlineClose();return;}
+  if(d.status==="ended"){jwtOnlineClose();if(jwtLiveSeen?.id===sessionId)jwtLiveSeen=null;jwtSayLive();return;}
  },err=>jwtOnlineStatus("Online session listener error: "+err.message));
  const q=query(collection(db,"rehearsalSessions",sessionId,"cues"),orderBy("sequence","desc"),limit(1));
  jwtOnlineCueUnsub=onSnapshot(q,snap=>{if(snap.empty)return;const d=snap.docs[0].data();if(d.sequence>jwtOnlineLastSeq){jwtOnlineLastSeq=d.sequence;jwtOnlineApply(d);}},err=>jwtOnlineStatus("Cue listener error: "+err.message));
@@ -1443,7 +1445,7 @@ onAuthStateChanged(auth,async user=>{
   jwtOnlineStatus(md?"Ready. Press Start when the team is ready.":"Only leaders can send cues. To follow, press Join under Follow the leader.");
   jwtOnlineFind=onSnapshot(query(collection(db,"rehearsalSessions"),where("status","==","active")),s=>{
    const live=s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>(d.expiresAt?.toMillis?.()||0)>Date.now()).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0))[0],box=$id("jwtOnlineSessionId");
-   if(!box)return;const w=$id("jwtJoinSay");if(jwtOnlineSession)return;box.value=live?.id||"";$id("jwtOnlineJoin").disabled=!live;w.textContent=live?(live.songTitle||"JWT rehearsal")+" is live now. Press Join.":"No rehearsal is live at the moment.";
+   if(!box)return;jwtLiveSeen=live||null;jwtSayLive();
   },()=>{const w=$id("jwtJoinSay");if(w)w.textContent="Following from this account is not open yet. Ask the Music Director."});
  }catch(e){jwtOnlineSetControls(false);jwtOnlineStatus("JWT profile verification failed: "+e.message);}
 });
@@ -1463,7 +1465,7 @@ $id("jwtMDRehearsalSend")?.addEventListener("click",async()=>{
 });
 $id("jwtMDRehearsalStop")?.addEventListener("click",async()=>{
  if(!jwtOnlineSession||!LEADS.includes(jwtOnlineRole))return;
- try{await endSession(jwtOnlineSession);jwtOnlineStatus("The rehearsal has ended.");jwtOnlineClose();}
+ try{await endSession(jwtOnlineSession);jwtOnlineStatus("The rehearsal has ended.");jwtOnlineClose();jwtLiveSeen=null;jwtSayLive();}
  catch(e){jwtOnlineStatus("Could not end session: "+e.message);}
 });
 const joinWrap=document.createElement("div");joinWrap.className="field";joinWrap.innerHTML='<input id="jwtOnlineSessionId" type="hidden"><div class="row"><button type="button" id="jwtOnlineJoin" class="primary" disabled>Join</button><span class="hint" id="jwtJoinSay" role="status">Looking for a live rehearsal.</span></div>';
