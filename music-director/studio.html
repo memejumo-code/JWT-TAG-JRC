@@ -507,7 +507,7 @@ function updateMDOverview(){
  if($("mdRehearsalCount"))$("mdRehearsalCount").textContent=rehearsalCount;
 }
 function openSection(id){
-
+ if(id==="arrangements"){location.href="song-room.html"+(location.hash==="#assistant"?"#assistant":"");return}
  document.querySelectorAll(".section").forEach(s=>{
   s.classList.remove("active");
  });
@@ -1499,6 +1499,7 @@ document.querySelectorAll("#trainingChecks input").forEach(c=>{
 /* JWT Assistant hands over an arrangement: fill the form, never save it */
 function takeAssistantDraft(){
  if(location.hash!=="#assistant")return;
+ if(true){location.replace("song-room.html#assistant");return}
  let pack=null;
  try{pack=JSON.parse(localStorage.getItem("jwt_assistant_draft")||"null");}catch(error){}
  history.replaceState(null,"",location.pathname);
