@@ -86,7 +86,7 @@ more.onclick=()=>{keep("jwt_desk_more",con.classList.contains("simple")?"1":"0")
 /* ---- the card that points ---- */
 let g=null,at=0,on=null,L=[];
 const card=document.createElement("div");card.id="coach";card.setAttribute("role","dialog");card.setAttribute("aria-label","Guide");card.hidden=true;
-const seen=s=>[...document.querySelectorAll(s)].find(e=>e.offsetParent&&e.getClientRects().length&&!e.closest("dialog:not([open])"));
+const seen=s=>[...document.querySelectorAll(s)].find(e=>(window.JWTDeskPage?.of(e),e.offsetParent)&&e.getClientRects().length&&!e.closest("dialog:not([open])"));
 const host=()=>$("dialog[open]")||document.body;
 function place(){if(card.hidden||!on)return;if(!on.isConnected||!on.offsetParent){on=seen(L[at][0]);if(!on)return;on.classList.add("coached")}
  const r=on.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight,W=innerWidth,H=innerHeight,m=14;let x=Math.min(Math.max(m,r.left+r.width/2-w/2),W-w-m),y;
@@ -113,3 +113,13 @@ paintMore();window.JWTDeskGuide=k=>{if(["text","look","remote"].includes(k)&&con
 /* the first visit offers the short tour once, and never over a running service */
 if(!keep("jwt_desk_seen"))setTimeout(()=>{keep("jwt_desk_seen","1");if($("dialog[open]")||!$("#writer").hidden||$("#scheduleList .pick")||$(".is-live"))return;gb.classList.add("calls");gb.addEventListener("click",()=>gb.classList.remove("calls"),{once:true})},1200);
 })();
+/* The desk on a phone: four pages instead of one long one. Next slide stays at the bottom of all of them */
+(()=>{const c=document.getElementById("console");if(!c||document.documentElement.classList.contains("screen-mode"))return;
+ const P=[["find","Songs"],["slides","Slides"],["order","Order"],["screen","Screen"]],n=document.createElement("nav");n.id="deskPages";n.setAttribute("aria-label","Pages of the desk");n.innerHTML=P.map(([k,t])=>'<button type="button" data-pg="'+k+'">'+t+"</button>").join("");c.querySelector(".bar").after(n);
+ const phone=matchMedia("(max-width:760px)");let now="";const go=k=>{if(k===now)return;now=c.dataset.pg=k;n.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pg===k)))};
+ n.onclick=e=>{const b=e.target.closest("[data-pg]");if(b)go(b.dataset.pg)};go("find");
+ const home=e=>e.closest(".resources")?"find":e.closest(".work")?"slides":e.closest(".schedule")?"order":e.closest(".out")&&!e.closest(".turn")?"screen":"";
+ window.JWTDeskPage={go,of(e){if(phone.matches){const k=home(e);if(k)go(k)}}};
+ /* a chosen song shows its slides, a chosen verse or picture is already on the screen */
+ c.addEventListener("click",e=>{if(!phone.matches)return;if(e.target.closest("#songList [data-id]:not(.plus),#scheduleList .pick,#writeSong,#annAdd,#cdAdd,#verseAdd"))setTimeout(()=>go("slides"));else if(e.target.closest(".live-mon,#slideStatus"))go("screen")});
+ const w=document.getElementById("wClose");w?.addEventListener("click",()=>{if(phone.matches)go("find")})})();

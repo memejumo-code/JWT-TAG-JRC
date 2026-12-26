@@ -35,12 +35,12 @@ const FILMS={
 /* ---------- drills: numbers are half steps above the key. Each step is [beats, right hand or tune, left hand or bass, what it is called] ---------- */
 const D={
  keys:[
-  {id:"flow",name:"Flow in worship",goal:"Four chords with the smallest movement of the hand.",bpm:66,key:0,steps:[[4,[4,7,12],[0],"1"],[4,[4,7,11],[-5],"5"],[4,[4,9,12],[-3],"6m"],[4,[5,9,12],[-7],"4"]]},
+  {id:"flow",name:"Flow in worship",goal:"Four chords with the smallest movement of the hand.",bpm:66,key:0,steps:[[4,[4,7,12],[0],"1"],[4,[2,7,11],[-5],"5"],[4,[4,9,12],[-3],"6m"],[4,[5,9,12],[-7],"4"]]},
   {id:"walk",name:"The bass walks down",goal:"The left hand goes down by steps while the right hand stays close.",bpm:70,key:0,steps:[[2,[4,7,12],[0],"1"],[2,[2,7,11],[-1],"5/7"],[2,[4,9,12],[-3],"6m"],[2,[4,7,12],[-5],"1/5"],[2,[5,9,12],[-7],"4"],[2,[4,7,12],[-8],"1/3"],[2,[5,9,14],[-10],"2m7"],[2,[5,7,11,14],[-5],"5 7"]]},
-  {id:"736",name:"The 7 3 6",goal:"The gospel move into the sad chord. Learn it in one key a week.",bpm:60,key:0,steps:[[2,[4,7,12],[0],"1"],[2,[2,5,9,12],[-1],"7 half dim"],[2,[2,5,8,11],[-8],"3 7"],[2,[4,7,12],[-3],"6m7"]]},
+  {id:"736",name:"The 7 3 6",goal:"The gospel move into the sad chord. Learn it in one key a week.",bpm:60,key:0,steps:[[2,[4,7,12],[0],"1"],[2,[2,5,9,11],[-1],"7 half dim"],[2,[2,5,8,11],[-8],"3 7b9"],[2,[4,7,12],[-3],"6m7"]]},
   {id:"251",name:"The 2 5 1",goal:"The way home, with full chords.",bpm:72,key:0,steps:[[2,[5,9,12,16],[2],"2m9"],[2,[5,9,11,16],[-5],"5 13"],[4,[4,7,11,14],[0],"1 maj9"]]},
   {id:"dim",name:"Climb with diminished chords",goal:"One chord between every two, half a step below the next.",bpm:64,key:0,steps:[[2,[4,7,12],[0],"1"],[2,[4,7,10,13],[1],"#1 dim"],[2,[5,9,12],[2],"2m7"],[2,[6,9,12,15],[3],"#2 dim"],[2,[7,11,14],[4],"3m7"],[2,[5,9,12],[5],"4"],[2,[5,7,11,14],[7],"5 7"],[2,[4,7,12],[0],"1"]]},
-  {id:"run",name:"A run with five notes",goal:"Slow and even. Speed comes by itself.",bpm:60,key:0,steps:[[.5,[24],[0],"down"],[.5,[21],0,""],[.5,[19],0,""],[.5,[16],0,""],[.5,[14],0,""],[.5,[12],0,""],[.5,[9],0,""],[.5,[7],0,""],[.5,[4],[-7],"up"],[.5,[7],0,""],[.5,[9],0,""],[.5,[12],0,""],[2,[4,7,12],[0],"home"]]}],
+  {id:"run",name:"A run with five notes",goal:"Slow and even. Speed comes by itself.",bpm:60,key:0,steps:[[.5,[24],[0],"1"],[.5,[21],0,""],[.5,[19],0,""],[.5,[16],0,""],[.5,[14],0,""],[.5,[12],0,""],[.5,[9],0,""],[.5,[7],0,""],[.5,[4],[-7],"4 maj7"],[.5,[7],0,""],[.5,[9],0,""],[.5,[12],0,""],[2,[4,7,12],[0],"1"]]}],
  bass:[
   {id:"root",name:"Root, fifth, octave",goal:"The three notes that never go wrong.",bpm:72,key:0,steps:[[1,0,[0],"1"],[1,0,[7],""],[1,0,[12],""],[1,0,[7],""],[1,0,[-5],"5"],[1,0,[2],""],[1,0,[7],""],[1,0,[2],""],[1,0,[-3],"6m"],[1,0,[4],""],[1,0,[9],""],[1,0,[4],""],[1,0,[5],"4"],[1,0,[12],""],[1,0,[5],""],[1,0,[-1],""]]},
   {id:"pocket",name:"In the pocket",goal:"Play with the kick. The rests are also yours.",bpm:80,key:0,feel:"praise",steps:[[.75,0,[0],"1"],[.75,0,[0],""],[.5,0,0,"rest"],[1,0,[7],""],[1,0,[10],""],[.75,0,[5],"4"],[.75,0,[5],""],[.5,0,0,"rest"],[1,0,[7],"5"],[1,0,[11],""]]},
@@ -61,7 +61,7 @@ const D={
   {id:"sebene",name:"Sebene",goal:"The snare talks between the beats.",bpm:116,n:16,g:{h:"x.xxx.xxx.xxx.xx",s:"...x..x....x..x.",k:"x...x...x...x..."}},
   {id:"shuffle",name:"Gospel shuffle",goal:"Swing it. Say: ti-ta, ti-ta.",bpm:92,n:12,g:{d:"x.xx.xx.xx.x",s:"...x.....x..",k:"x....xx....."}}],
  voice:[
-  {id:"hum",name:"Wake the voice",goal:"Hum it, lips closed. Then sing noo.",bpm:76,climb:6,sing:"mm",steps:[[.5,[0]],[.5,[2]],[.5,[4]],[.5,[5]],[.5,[7]],[.5,[5]],[.5,[4]],[.5,[2]],[2,[0]]]},
+  {id:"hum",name:"Wake the voice",goal:"Sing noo, small and soft. Humming works too.",bpm:76,climb:6,sing:"noo",steps:[[.5,[0]],[.5,[2]],[.5,[4]],[.5,[5]],[.5,[7]],[.5,[5]],[.5,[4]],[.5,[2]],[2,[0]]]},
   {id:"arp",name:"Open the high notes",goal:"Light on top. Never push.",bpm:84,climb:8,sing:"nay",steps:[[.5,[0]],[.5,[4]],[.5,[7]],[1.5,[12]],[.5,[7]],[.5,[4]],[2,[0]]]},
   {id:"run1",name:"Your first run",goal:"Five clear notes, like steps, not a slide.",bpm:58,climb:4,sing:"yeah",steps:[[1,[12]],[.25,[12]],[.25,[9]],[.25,[7]],[.25,[4]],[1,[2]],[1,[0]]]},
   {id:"run2",name:"A run that turns back",goal:"Down, back up one, then home.",bpm:56,climb:4,sing:"oh",steps:[[1,[7]],[.25,[9]],[.25,[7]],[.25,[4]],[.25,[2]],[.25,[4]],[.25,[2]],[.25,[0]],[.25,[-3]],[2,[0]]]},

@@ -68,6 +68,7 @@ class Player{
    melody?.(x,t,st,n)};
   const run=()=>{if(!this.on)return;while(this.on&&t<ctx.currentTime+.45){if(i>=bars.length){if(loop&&bars.length){i=0;continue}const w=(t-ctx.currentTime)*1000;this.endT=setTimeout(()=>{if(this.on){this.stop();onend()}},w+200);return}const x=bars[i];x.next=bars[i+1]?.chords[0]?.name;bar(x,t);const k=i,when=t,L=T();tick.push(setTimeout(()=>this.on&&onbar(k,L,x),Math.max(0,(when-ctx.currentTime)*1000)));t+=L;i++}this.timer=setTimeout(run,110)};this.tick=tick;run()}
  stop(){this.on=false;clearTimeout(this.timer);clearTimeout(this.endT);this.tick?.forEach(clearTimeout);if(this.tick)hush();this.tick=null}}
+I.sample=(b,{t,dur,rate=1,from=0,loop,vol=.6,a=.03,r=.12,send=.42})=>{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;if(loop){s.loop=true;s.loopStart=loop[0];s.loopEnd=loop[1]}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setValueAtTime(vol,Math.max(t+a,t+dur-r*.4));g.gain.setTargetAtTime(0,Math.max(t+a,t+dur-r*.4),r/3);s.connect(g);g.connect(out);const w=ctx.createGain();w.gain.value=send;g.connect(w).connect(wet);s.start(t,from);s.stop(t+dur+r*2);live.add(s);s.onended=()=>live.delete(s)};
 const strum=s=>{on();const v=voicing(s,null),t=ctx.currentTime+.02;if(!v.notes.length)return;I.bass(v.bass,t,1.1,.2);v.notes.forEach((q,i)=>I.keys(q,t+i*.012,1.4,.15))};
 window.JWTBand={pc,name,flats,parse,move,number,family,next,voicing,NUM,FEEL,steps,beats,barTime,Player,strum,hush,I,drum,on,get ctx(){return ctx},hz,mod};
 })();

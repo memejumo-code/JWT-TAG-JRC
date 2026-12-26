@@ -56,7 +56,7 @@
   const b=document.querySelector("#jwtPianoLyrics .jwt-section-builder"),l=document.getElementById("jwtSectionList");if(b)fold(b,"Song sections",{old:b.querySelector(".jwt-cue-head"),note:()=>{const n=l.querySelectorAll("button").length?l.children.length:0;return n?String(n):""}});
   [["vocal-assessment",1],["pitch-trainer"],["md-rehearsal-desk",1],["live-rehearsal"],["part-viewer"],["part-sharing"],["group-rehearsal",1],["harmony-composer"]].forEach(([c,o])=>$$("#deskBody .jwt-keyboard-workstation.jwt-"+c).forEach(w=>{const h=w.querySelector(".jwt-cue-head strong,h3,strong");if(h&&!w.classList.contains("jf"))fold(w,h.textContent.trim(),{open:!!o,old:h})}));
   const J=document.getElementById("jwtPianoLyrics"),L=J?.querySelector(".jwt-live-stage"),T=J?.querySelector(".jwt-piano-toolbar");
-  if(L){fold(wrap([L]),"Live music display",{open:true})}if(T){const n=[];for(let e=T;e;e=e.nextElementSibling)n.push(e);fold(wrap(n),"Piano performance view",{old:T.querySelector("h3")})}
+  if(L){fold(wrap([L]),"Live music display",{open:false})}if(T){const n=[];for(let e=T;e;e=e.nextElementSibling)n.push(e);fold(wrap(n),"Piano performance view",{old:T.querySelector("h3")})}
   all("#deskBody>.panel:not(#jwtPianoLyrics,#captureHow)",[0,5,7]);
  },
  "remote-control.html"(){all("main>.panel",[0,1,2])}
