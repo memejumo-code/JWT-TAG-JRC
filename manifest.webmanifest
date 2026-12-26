@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "JWT, Jerusalem Worship Team",
-  "short_name": "JWT",
+  "name": "JWT Hub, Jerusalem Worship Team",
+  "short_name": "JWT Hub",
   "description": "Songs, rehearsal, music studio and projection for the Jerusalem Worship Team, TAG Jerusalem Revival Centre.",
   "start_url": "./index.html",
   "scope": "./",

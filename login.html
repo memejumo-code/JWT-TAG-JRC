@@ -36,7 +36,7 @@ html body #updateBtn[hidden]{display:none!important}
 </style></head>
 <body class="jwt-skin jwt-gate" data-atmosphere-button data-water>
 <main class="card">
-  <img class="gate-icon" src="assets/icons/app/icon-512.png" width="132" height="132" alt="Jerusalem Revival Center logo"><div class="brand">JWT</div>
+  <img class="gate-icon" src="assets/icons/app/icon-512.png" width="132" height="132" alt="Jerusalem Revival Center logo"><div class="brand">JWT Hub</div>
   <div class="sub">JERUSALEM WORSHIP TEAM · TAG-JRC</div>
   <h1>Secure sign in</h1>
   <p>Sign in with your registered JWT account. New members must register and wait for Music Director approval.</p>
@@ -63,7 +63,7 @@ html body #updateBtn[hidden]{display:none!important}
   </div>
   </div>
   <p class="gate-help"><a href="guide.html">New to the app? Read the user guide</a></p>
-  <section class="get-app" id="getApp" aria-label="JWT Worship app for Android">
+  <section class="get-app" id="getApp" aria-label="JWT Hub app for Android">
     <a class="get-app-btn" href="downloads/JWT-Worship.apk" download="JWT-Worship.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download app for more features</a>
     <p>Android phones only, 5.9 MB. Opens without internet and shows words on a second screen. Allow the install when your phone asks.</p>
   </section>
@@ -152,7 +152,7 @@ $("loginForm").addEventListener("submit", async event=>{
   }
 });
 $("googleBtn").addEventListener("click", async ()=>{
-  if(phone){ message("Choose your Google account in the browser, then tap Open JWT Worship."); phone.googleSignIn(); return; }
+  if(phone){ message("Choose your Google account in the browser, then tap Open JWT Hub."); phone.googleSignIn(); return; }
   message("Opening Google…");
   location.href = "app-signin.html#login";
 });
