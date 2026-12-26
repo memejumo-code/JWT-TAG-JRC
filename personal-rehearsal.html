@@ -43,15 +43,20 @@ $("startBtn").addEventListener("click",async()=>{
  const songId=$("songSelect").value,songTitle=($("songSelect").selectedOptions[0]?.dataset.title||"").slice(0,160),role=$("roleSelect").value;
  if(!songId||!role){say(role?"Choose a song first.":"Your practice role has not been given yet. Ask the Music Director.");return;}
  $("startBtn").disabled=true;say("Starting…");
- if(!navigator.onLine){say(why({}));$("startBtn").disabled=false;return;}
+ if(!navigator.onLine){setActive({id:"",songTitle,role,began:Date.now()});return;}
  try{const ref=await addDoc(collection(db,"personalPracticeSessions",user.uid,"sessions"),{memberUid:user.uid,songId,songTitle,role,status:"in_progress",startedAt:serverTimestamp(),completedAt:null});setActive({id:ref.id,songTitle,role,began:Date.now()});}
  catch(e){say("Could not start practice. "+why(e));$("startBtn").disabled=false;}
 });
-async function finish(status){const x=active;if(!x)return;$("finishBtn").disabled=true;clearInterval(clock);say("Saving…");
- if(!navigator.onLine){say("There is no internet. Your session is still open. Connect, then tap Finish session.");$("finishBtn").disabled=false;return;}
- try{await updateDoc(at(x.id),{status,completedAt:serverTimestamp()});const s=await getDoc(at(x.id));setActive(null);say(status==="completed"?"Well done. You practised "+x.songTitle+" for "+fmtDuration(secs(s.data()))+".":"A session was open for more than 4 hours, so it was closed and does not count. You can start a new one.");}
+async function finish(status){const x=active;if(!x)return;
+ if(!x.id){setActive(null);say("Well done. You practised "+x.songTitle+" for "+fmtDuration((Date.now()-x.began)/1000|0)+". You were without internet, so this time is not added to your total.");return;}
+ $("finishBtn").disabled=true;clearInterval(clock);say("Saving…");
+ if(!navigator.onLine){try{localStorage.setItem("jwt_practice_end",JSON.stringify({id:x.id,at:Date.now()}))}catch{}setActive(null);$("startBtn").disabled=true;say("You practised "+x.songTitle+" for "+fmtDuration((Date.now()-x.began)/1000|0)+". It is closed by itself when the internet is back.");active=x;return;}
+ try{await updateDoc(at(x.id),{status,completedAt:serverTimestamp()});const s=await getDoc(at(x.id));setActive(null);say(status==="completed"?"Well done. You practised "+x.songTitle+" for "+fmtDuration(secs(s.data()))+".":"The last session was open too long, so it was closed and does not count. You can start a new one.");}
  catch(e){if(status==="completed"&&e.code==="permission-denied"&&Date.now()-x.began>LONGEST*1000)return finish("not_finished");say("Could not save it. "+why(e));$("finishBtn").disabled=false;}}
 $("finishBtn").addEventListener("click",()=>finish("completed"));
+/* a session finished without internet is closed when it returns. The database sets the end, so it counts only when that is within 10 minutes */
+const ended=()=>{try{return JSON.parse(localStorage.getItem("jwt_practice_end")||"null")}catch{return null}},settle=()=>{const e=ended();if(!e||!navigator.onLine||!active||active.id!==e.id)return false;localStorage.removeItem("jwt_practice_end");finish(Date.now()-e.at<6e5?"completed":"not_finished");return true};
+addEventListener("online",()=>setTimeout(settle,1500));
 onAuthStateChanged(auth,async u=>{
  if(!u){location.replace("login.html");return;}user=u;
  try{
@@ -68,7 +73,7 @@ onAuthStateChanged(auth,async u=>{
   renderPartGuide();
   const historyQuery=query(collection(db,"personalPracticeSessions",u.uid,"sessions"),orderBy("startedAt","desc"),limit(100));
   stopHistory=onSnapshot(historyQuery,snap=>{
-   const items=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));const open=items.find(x=>x.status==="in_progress");if(open&&!active&&!snap.metadata.hasPendingWrites){setActive({id:open.id,songTitle:open.songTitle,role:open.role,began:open.startedAt.toMillis()});if($("songSelect").querySelector('option[value="'+CSS.escape(open.songId)+'"]')){$("songSelect").value=open.songId;$("roleSelect").value=open.role;renderPartGuide()}if(Date.now()-open.startedAt.toMillis()>LONGEST*1000)finish("not_finished")}const completed=items.filter(x=>x.status==="completed");
+   const items=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));const open=items.find(x=>x.status==="in_progress");if(open&&!active&&!snap.metadata.hasPendingWrites){setActive({id:open.id,songTitle:open.songTitle,role:open.role,began:open.startedAt.toMillis()});if($("songSelect").querySelector('option[value="'+CSS.escape(open.songId)+'"]')){$("songSelect").value=open.songId;$("roleSelect").value=open.role;renderPartGuide()}if(!settle()&&Date.now()-open.startedAt.toMillis()>LONGEST*1000)finish("not_finished")}const completed=items.filter(x=>x.status==="completed");
    const total=completed.reduce((sum,x)=>sum+(secs(x)||0),0);
    $("summary").textContent=completed.length+(completed.length===1?" session":" sessions")+" finished. Total practice time: "+fmtDuration(total)+".";
    $("history").innerHTML=items.length?items.map(x=>'<article class="entry"><strong>'+esc(x.songTitle||"Practice session")+'</strong><div class="muted">'+esc(roleLabels[x.role]||x.role||"Role not specified")+' · '+fmtDate(x.startedAt)+'</div><div class="muted">'+(x.status==="completed"?"Practised for "+fmtDuration(secs(x)):x.status==="in_progress"?"Going on now":"Not finished, so not counted")+'</div></article>').join(""):'<p class="muted">No sessions yet. Start your first one above.</p>';

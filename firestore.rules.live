@@ -62,19 +62,138 @@ service cloud.firestore {
         && request.resource.data.memberTypes == []
         && request.resource.data.createdAt == request.time;
 
-      // The Music Director approves, edits and removes members, but cannot change
-      // anyone's role or touch a Super Admin. Only a Super Admin gives roles, and
-      // nobody can change their own role or remove their own account.
+      // A Super Admin changes people at once, but never their own role or status.
+      // Everyone may correct their own name. The Music Director and other admins cannot
+      // change people by themselves: they ask, and a confirmed request is carried out below.
       allow update: if (isSuperAdmin()
           && (userId != request.auth.uid
             || request.resource.data.get('role', 'member') == resource.data.get('role', 'member')
               && request.resource.data.status == resource.data.status))
-        || (isAdmin()
-          && resource.data.get('role', 'member') != 'super_admin'
-          && request.resource.data.get('role', 'member') == resource.data.get('role', 'member'));
-      allow delete: if userId != request.auth.uid
-        && (isSuperAdmin()
-          || (isAdmin() && resource.data.get('role', 'member') != 'super_admin'));
+        || (activeMember()
+          && userId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 80)
+        || (resource.data.get('role', 'member') == 'member'
+          && request.resource.data.get('role', 'member') == 'member'
+          && request.resource.data.get('lastRequest', '') is string
+          && request.resource.data.get('lastRequest', '') != ''
+          && confirmsRequest(request.resource.data.lastRequest, userId)
+          && carriesOut(requestBefore(request.resource.data.lastRequest).change));
+      allow delete: if isSuperAdmin() && userId != request.auth.uid;
+
+      // Only what was asked for may change, and to the value that was asked for.
+      function carriesOut(asked) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+            ['status', 'memberTypes', 'practicePart', 'ministryLeadership', 'deviceType', 'lastRequest', 'approvedAt'])
+          && asIs('status', asked) && asIs('memberTypes', asked) && asIs('practicePart', asked)
+          && asIs('ministryLeadership', asked) && asIs('deviceType', asked);
+      }
+      function asIs(key, asked) {
+        return key in asked
+          ? request.resource.data[key] == asked[key]
+          : !(key in request.resource.data.diff(resource.data).affectedKeys());
+      }
+    }
+
+    // REQUESTS TO CHANGE PEOPLE
+    // The Music Director or an admin asks. A Super Admin answers. When a request has waited
+    // for one hour, another admin may answer, but never the one who asked, never about
+    // themselves, and never about who is an admin.
+    function requestBefore(id) {
+      return get(/databases/$(database)/documents/changeRequests/$(id)).data;
+    }
+
+    function requestAfter(id) {
+      return getAfter(/databases/$(database)/documents/changeRequests/$(id)).data;
+    }
+
+    function colleagueMayAnswer(asked) {
+      return isAdmin()
+        && asked.byUid != request.auth.uid
+        && asked.targetUid != request.auth.uid
+        && !('role' in asked.change)
+        && request.time > asked.createdAt + duration.value(1, 'h');
+    }
+
+    function confirmsRequest(id, personId) {
+      return requestBefore(id).status == 'waiting'
+        && requestBefore(id).targetUid == personId
+        && colleagueMayAnswer(requestBefore(id))
+        && requestAfter(id).status == 'done'
+        && requestAfter(id).decidedByUid == request.auth.uid;
+    }
+
+    match /changeRequests/{requestId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind', 'targetUid', 'targetName', 'change', 'note', 'byUid', 'byName', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'targetUid', 'targetName', 'change', 'note', 'byUid', 'byName', 'status', 'createdAt'])
+        && request.resource.data.kind in ['accept', 'refuse', 'remove', 'restore', 'roles', 'level', 'teacher']
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.targetName is string
+        && request.resource.data.targetName.size() <= 120
+        && request.resource.data.byName is string
+        && request.resource.data.byName.size() <= 120
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 300
+        && request.resource.data.change is map
+        && request.resource.data.change.size() > 0
+        && request.resource.data.change.keys().hasOnly(['status', 'memberTypes', 'practicePart', 'ministryLeadership', 'deviceType', 'role', 'teacher'])
+        && request.resource.data.change.get('status', 'active') in ['active', 'inactive', 'rejected']
+        && request.resource.data.change.get('role', 'member') in ['member', 'music_director', 'super_admin']
+        && request.resource.data.change.get('teacher', 'active') in ['active', 'suspended', 'removed']
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.createdAt == request.time;
+
+      // A request is answered once, or taken back by the one who asked.
+      allow update: if resource.data.status == 'waiting'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedByUid', 'decidedByName', 'decidedAt', 'answer'])
+        && request.resource.data.decidedByUid == request.auth.uid
+        && request.resource.data.decidedAt == request.time
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() <= 300
+        && (request.resource.data.status in ['done', 'declined'] && (isSuperAdmin() || colleagueMayAnswer(resource.data))
+          || request.resource.data.status == 'cancelled' && isAdmin() && resource.data.byUid == request.auth.uid);
+    }
+
+    // TEACHER APPOINTMENTS follow the same way: the Super Admin, or a confirmed request.
+    match /jwtTeachers/{personId} {
+      allow read: if isAdmin();
+      allow create, update: if isSuperAdmin()
+        || (request.resource.data.get('lastRequest', '') != ''
+          && confirmsRequest(request.resource.data.lastRequest, personId)
+          && request.resource.data.status == requestBefore(request.resource.data.lastRequest).change.get('teacher', ''));
+      allow delete: if isSuperAdmin();
+    }
+
+    match /jwtTeacherPublic/{personId} {
+      allow read: if isAdmin();
+      allow create, update: if isSuperAdmin()
+        || (request.resource.data.get('lastRequest', '') != ''
+          && confirmsRequest(request.resource.data.lastRequest, personId)
+          && request.resource.data.status == requestBefore(request.resource.data.lastRequest).change.get('teacher', ''));
+      allow delete: if isSuperAdmin();
+    }
+
+    // THE ACTIVITY RECORD. Leaders read it and add to it in their own name. Nobody changes it.
+    match /auditLogs/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // NEWS FOR ONE PERSON. The person reads it and marks it as read. Leaders write it.
+    match /notifications/{personId}/items/{itemId} {
+      allow read: if activeMember() && request.auth.uid == personId;
+      allow update: if activeMember()
+        && request.auth.uid == personId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
     }
 
     // SONG LIBRARY
@@ -222,9 +341,9 @@ service cloud.firestore {
             && request.time < resource.data.startedAt + duration.value(4, 'h'));
     }
 
-    // OTHER COLLECTIONS. Accounts and personal practice are left out, so the limits above always hold.
+    // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /{collection}/{document=**} {
-      allow read, write: if !(collection in ['users', 'personalPracticeSessions']) && isAdmin();
+      allow read, write: if !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs']) && isAdmin();
     }
   }
 }
