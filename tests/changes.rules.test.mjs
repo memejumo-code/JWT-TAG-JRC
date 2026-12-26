@@ -27,7 +27,7 @@ describe("requests to change people", () => {
   }
   before(async () => { env = await initializeTestEnvironment({ projectId: "jwt-changes", firestore: { rules: readFileSync(process.env.RULES || "firestore.rules.live", "utf8") } }); });
   after(async () => env.cleanup());
-  beforeEach(async () => { await env.clearFirestore(); await env.withSecurityRulesDisabled(async c => { for (const [id, role, status] of people) await setDoc(doc(c.firestore(), "users", id), { displayName: id, email: id + "@example.com", role, status, memberTypes: [] }); }); });
+  beforeEach(async () => { await env.clearFirestore(); await env.withSecurityRulesDisabled(async c => { const f = c.firestore(); for (const [id, role, status] of people) await setDoc(doc(f, "users", id), { displayName: id, email: id + "@example.com", role, status, memberTypes: [] }); }); });
 
   test("the Super Admin changes people at once, several together", async () => {
     const db = as("boss"), w = writeBatch(db);
