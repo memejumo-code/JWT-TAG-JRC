@@ -1497,7 +1497,7 @@ const all=new Set(D.flatMap(d=>d[1]));[...sheet.children,...P].forEach(e=>{if(!a
 /* headings lose the old running numbers */
 body.querySelectorAll(".panel h2").forEach(h=>h.textContent=h.textContent.replace(/^\d+\.\s*/,""));
 function show(i){D.forEach(([,els],k)=>els.forEach(e=>e.hidden=k!==i));sheet.hidden=!D[i][1].some(e=>sheet.contains(e));document.querySelectorAll("#deskBody .jf-wrap").forEach(w=>{if(!w.matches(".jwt-keyboard-desk *"))w.hidden=[...w.children].every(e=>e.hidden||e.matches(".jf-head"))});$("deskNav").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));try{sessionStorage.jwt_desk=i}catch{}dispatchEvent(new Event("resize"))}
-$("deskNav").innerHTML=D.map(d=>'<button type="button">'+d[0]+"</button>").join("");$("deskNav").onclick=e=>{const b=e.target.closest("button");if(b){show([...b.parentElement.children].indexOf(b));scrollTo(0,0)}};let i=0;try{i=Number(sessionStorage.jwt_desk)||0}catch{}show(D[i]?i:0);addEventListener("load",()=>[60,700].forEach(t=>setTimeout(()=>{const k=[...$("deskNav").children].findIndex(b=>b.getAttribute("aria-pressed")==="true");if(k>=0)show(k)},t)))})();
+$("deskNav").innerHTML=D.map(d=>'<button type="button">'+d[0]+"</button>").join("");$("deskNav").onclick=e=>{const b=e.target.closest("button");if(b){show([...b.parentElement.children].indexOf(b));scrollTo(0,0)}};let i=0;try{i=Number(sessionStorage.jwt_desk)||0}catch{}if(location.hash==="#lead")i=D.findIndex(d=>d[0]==="Lead a rehearsal");show(D[i]?i:0);addEventListener("load",()=>[60,700].forEach(t=>setTimeout(()=>{const k=[...$("deskNav").children].findIndex(b=>b.getAttribute("aria-pressed")==="true");if(k>=0)show(k)},t)))})();
 </script>
 </body>
 </html>

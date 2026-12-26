@@ -99,7 +99,7 @@ body.jwt-auth-pending header,body.jwt-auth-pending main{visibility:hidden}
 body.jwt-readonly #new,body.jwt-readonly [data-tab="editor"],body.jwt-readonly #import,body.jwt-readonly #file{display:none!important}
 </style>
 <link rel="stylesheet" href="../assets/css/jwt-cover-flow.css">
-<link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-theme.js"></script><style>
+<link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-read.js" defer></script><script src="../assets/js/jwt-theme.js"></script><style>
 body.jwt-skin{padding:0!important}#jwtAccountBar{max-width:none!important;margin:0!important;padding:14px clamp(14px,3vw,44px)!important;border:0!important;border-radius:0!important;background:none!important;gap:12px}#jwtAccountLabel{margin-right:auto}
 .jwt-skin>main{max-width:1240px!important;margin:0 auto!important;padding:4px clamp(14px,3vw,44px) 100px!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .lib-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 30px;margin:0 0 20px}.lib-head h1{font-size:clamp(38px,5vw,66px)!important;margin:0!important;text-align:left}.lib-head .tabs{display:flex;gap:6px;margin:0!important;position:static!important;background:none!important;padding:0!important;border:0!important}
@@ -599,7 +599,7 @@ ${JWT.coverThumb(song.title||'Untitled song')}
 <small class="hint">${window.jwtLibrarySongLocks?.[String(song.id)]?.locked ? '🔒 This song is locked' : (window.jwtLibraryIsGloballyLocked ? '🔒 Library locked' : '🔓 Editing available')}</small>
 </div>
 <div>
-<button type="button" data-open="${esc(song.id)}">Open</button>
+<button type="button" data-open="${esc(song.id)}">Open</button><button type="button" data-read="${esc(song.id)}">Read</button>
 ${document.body.classList.contains('jwt-readonly')?'':`<button type="button" data-edit="${esc(song.id)}" ${window.jwtLibraryIsGloballyLocked || window.jwtLibrarySongLocks?.[String(song.id)]?.locked ? 'disabled' : ''}>Edit</button><button type="button" data-song-lock="${esc(song.id)}">${window.jwtLibrarySongLocks?.[String(song.id)]?.locked ? 'Unlock song' : 'Lock song'}</button>`}
 </div>
 </div>`).join('')
@@ -886,6 +886,8 @@ bindMelodyPlayback(current);
 /* Open/edit songs from library */
 $('search').oninput=list;
 $('list').onclick=event=>{
+const readButton=event.target.closest('[data-read]');
+if(readButton){window.JWTRead?.open(songs.find(s=>String(s.id)===readButton.dataset.read));return}
 const editButton=event.target.closest('[data-edit]');
 const openButton=event.target.closest('[data-open]');
 if(editButton){
