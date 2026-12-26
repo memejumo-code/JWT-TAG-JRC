@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v51';
+const CACHE = 'jwt-app-shell-v52';
 const ASSETS = [
   './',
   './index.html',
@@ -111,6 +111,7 @@ const ASSETS = [
   './assets/css/jwt-workshop.css',
   './assets/js/jwt-workshop.js',
   './assets/js/jwt-workshop-data.js',
+  './assets/js/jwt-workshop-styles.js',
   './assets/js/jwt-find.js',
   './assets/vendor/vexflow.js',
   './assets/vendor/vexflow-leland.js',
@@ -206,7 +207,7 @@ self.addEventListener('fetch', event => {
     try {
       const response = await fetch(request);
       if (response && response.ok && response.status === 200) {
-        const cache = await caches.open(isRunner || isFirebaseSdk ? EXTRA : CACHE);
+        const cache = await caches.open(isRunner || isFirebaseSdk || url.pathname.includes('/assets/audio/') ? EXTRA : CACHE);
         event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
       }
       return response;
