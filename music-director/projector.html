@@ -13,7 +13,7 @@
  <button class="btn gold" id="connect" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#screen"/></svg><span id="screenState">Connect the screen</span></button><button class="btn" id="openStage" type="button"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#leader"/></svg>Stage display</button><button class="rnd" type="button" data-atmosphere aria-label="Choose theme"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#palette"/></svg></button></header>
 
 <div class="desk">
-<section class="schedule" aria-label="Service order"><div class="col-head"><h2>Service order</h2><button class="btn small" id="serviceMenu" type="button" aria-haspopup=dialog>Service</button></div>
+<section class="schedule" aria-label="Service order"><div class="col-head"><h2>Order</h2><button class="btn small" id="serviceMenu" type="button" aria-haspopup=dialog>Service</button></div>
  <ol id="scheduleList"></ol></section>
 
 <section class="work" aria-label="Slides"><div id="slidesView"><div class="col-head"><h2 id="previewTitle">Nothing chosen</h2><span class="grow"></span><button class="btn small" id="orderParts" type="button" hidden>Order of parts</button><button class="btn small" id="editSlide" type="button" disabled><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#edit"/></svg>Edit words</button><button class="btn small" id="addToOrder" type="button" disabled><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#plus"/></svg>Add to order</button><button class="btn small gold" id="goLive" type="button" disabled>Show</button></div>
@@ -25,7 +25,7 @@
    <div class="w-do"><button class="btn gold" id="wShow" type="button">Show now</button><button class="btn" id="wOrder" type="button">Save and add to order</button><button class="btn" id="wSave" type="button">Save</button><button class="btn" id="wDelete" type="button" hidden>Delete</button><span class="fine" id="wSay" role="status"></span></div></div>
    <div class="slides" id="wSlides" aria-label="How it will look"></div></div></form></section>
 
-<section class="out" aria-label="On the screen"><div class="col-head"><h2>On the screen</h2><span id="slideStatus" class="fine" aria-live="polite">Nothing on screen</span></div>
+<section class="out" aria-label="On the screen"><div class="col-head"><h2>Screen</h2><span id="slideStatus" class="fine" aria-live="polite">Nothing on screen</span></div>
  <div class="monitor live-mon" id="liveMon"><iframe id="liveFrame" title="What the congregation sees" tabindex="-1"></iframe></div>
  <div class="layers" role="group" aria-label="Screen"><button id="blank" type="button" aria-pressed="false" title="B">Black</button><button id="clearText" type="button" aria-pressed="false" title="T">No words</button><button id="clearBg" type="button" aria-pressed="false" title="G">No picture</button><button id="logo" type="button" aria-pressed="false" title="L">Logo</button></div>
  <div class="turn"><button id="previous" type="button" aria-label="Previous slide"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#prev"/></svg></button><button id="next" type="button" class="gold">Next slide<svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#nextt"/></svg></button></div>
@@ -67,5 +67,6 @@
 
 <script src="../assets/js/jwt-packs.js"></script>
 <script type="module" src="../assets/js/jwt-projector.js"></script>
+<script defer src="../assets/js/jwt-desk-guide.js"></script>
 </body>
 </html>
