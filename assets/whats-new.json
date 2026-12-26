@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26e",
+      "title": "Several roles, and changes that everyone sees",
+      "items": [
+        "One person can have several roles. The Super Admin can give a role to many people at once.",
+        "The Music Director and admins ask the Super Admin before a member is accepted, changed or removed.",
+        "If the Super Admin does not answer within an hour, another admin can confirm.",
+        "Leaders see each other's changes under the bell.",
+        "The projector is now only for leaders and the projector team."
+      ]
+    },
+    {
       "id": "2026-12-26d",
       "title": "A new projector desk",
       "items": [
