@@ -1189,27 +1189,20 @@ function estimateDuration(ms){
  return choices.reduce((best,x)=>Math.abs(x.b-beats)<Math.abs(best.b-beats)?x:best,choices[2]).v;
 }
 
-// Autocorrelation pitch detector for a single dominant sustained tone.
+// Pitch of one clear note (the YIN way). score is 1 for a perfect tone, 0 for noise, whatever the loudness.
 function detectPitch(buffer,sampleRate){
  let rms=0;
  for(let i=0;i<buffer.length;i++)rms+=buffer[i]*buffer[i];
  rms=Math.sqrt(rms/buffer.length);
- if(rms<0.012)return null;
-
- const minFreq=65,maxFreq=1000;
- const minLag=Math.floor(sampleRate/maxFreq);
- const maxLag=Math.min(Math.floor(sampleRate/minFreq),buffer.length/2);
- let bestLag=-1,best=-1;
- for(let lag=minLag;lag<=maxLag;lag++){
-  let sum=0;
-  for(let i=0;i<buffer.length-lag;i+=2)sum+=buffer[i]*buffer[i+lag];
-  const score=sum/(buffer.length-lag);
-  if(score>best){best=score;bestLag=lag;}
- }
- if(bestLag<0)return null;
- const freq=sampleRate/bestLag;
- if(freq<minFreq||freq>maxFreq)return null;
- return {freq,midi:frequencyToMidi(freq),rms,score:best};
+ if(rms<0.0008)return null;
+ const maxLag=Math.min(Math.floor(sampleRate/65),buffer.length>>1),minLag=Math.floor(sampleRate/1000),W=Math.min(1600,buffer.length-maxLag),d=new Float32Array(maxLag+2);
+ let run=0,lag=-1;
+ for(let t=1;t<=maxLag;t++){let x=0;for(let i=0;i<W;i+=2){const v=buffer[i]-buffer[i+t];x+=v*v}run+=x;d[t]=x*t/(run||1)}
+ for(let t=minLag;t<maxLag;t++)if(d[t]<0.2){while(t+1<maxLag&&d[t+1]<d[t])t++;lag=t;break}
+ if(lag<2)return null;
+ const q=d[lag-1]-2*d[lag]+d[lag+1],freq=sampleRate/(lag+(q>0?(d[lag-1]-d[lag+1])/(2*q):0));
+ if(freq<65||freq>1000)return null;
+ return {freq,midi:frequencyToMidi(freq),rms,score:1-d[lag]};
 }
 
 async function startRecording(){
