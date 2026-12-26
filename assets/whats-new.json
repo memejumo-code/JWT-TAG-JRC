@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26l",
+      "title": "With or without internet, by itself",
+      "items": [
+        "The link Use without internet is gone, because there is nothing to choose. JWT Hub changes over by itself.",
+        "When the internet goes, a short note says so and you continue. When it returns, JWT Hub sends what was waiting."
+      ]
+    },
+    {
       "id": "2026-12-26j",
       "title": "JWT is now JWT Hub",
       "items": [
