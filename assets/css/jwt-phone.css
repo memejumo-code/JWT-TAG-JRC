@@ -80,3 +80,12 @@
 :is(.help-roles,#deskNav,nav.tabs).more-r{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 :is(.help-roles,#deskNav,nav.tabs).more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%);mask-image:linear-gradient(90deg,transparent,#000 12%)}
 :is(.help-roles,#deskNav,nav.tabs).more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+/* a finger needs room: small buttons keep their look and take a larger touch */
+@media(pointer:coarse){
+ html body :is(.btn.small,.how,.rnd.s){position:relative}html body :is(.btn.small,.how,.rnd.s)::after{content:"";position:absolute;inset:-7px -4px}
+ button,a,summary,label,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .is-down{filter:brightness(.6)!important}
+}
+.is-wait{position:relative;animation:jwait .9s ease-in-out infinite alternate}@keyframes jwait{to{opacity:.45}}
+#phoneView{position:absolute!important;z-index:9000;transform:translateX(-50%);margin:0!important;min-height:calc(46px*var(--k,1))!important;padding:0 calc(20px*var(--k,1))!important;border:0!important;border-radius:999px!important;background:var(--gold,#e8c37b)!important;color:#14110c!important;font:700 calc(15px*var(--k,1))/1 Inter,sans-serif!important;box-shadow:0 6px 40px #000a!important;width:auto!important;white-space:nowrap}
+.has-phoneview{padding-bottom:calc(80px*var(--k,2.6))!important}
