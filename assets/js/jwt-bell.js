@@ -1,6 +1,6 @@
 /* Notification bell: practice completions, assessments and rehearsal updates
    addressed to the signed-in user. Uses the existing notifications/{uid}/items records. */
-import { collection, query, orderBy, limit, onSnapshot, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, query, orderBy, limit, onSnapshot, getDocs, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* Sounds are made on the device, so they need no download and work offline. */
 const SOUNDS = { bell: "Church bell", harp: "Harp", chime: "Soft chime", keys: "Piano", drop: "Water drop", off: "Silent" };
@@ -26,11 +26,30 @@ export function playBell(kind = pref("jwt_bell_sound", "bell"), volume = Number(
 }
 function ring(button) { button.classList.remove("ringing"); void button.offsetWidth; button.classList.add("ringing"); setTimeout(() => button.classList.remove("ringing"), 2000); playBell(); try { if (pref("jwt_bell_sound", "bell") !== "off") navigator.vibrate?.([30, 60, 30]); } catch {} }
 
-export function mountBell(db, uid) {
+/* For the leaders: requests about people that wait for an answer, answers to their own, and what other leaders changed. */
+async function leaderNews(db, uid, who, show) {
+  const C = await import("./jwt-changes.js"), me = { uid, name: who.name || "", boss: who.role === "super_admin" }, seenKey = "jwt_changes_seen:" + uid;
+  let asks = [], done = [], people = null, seen = Number(pref(seenKey, String(Date.now() - 2 * 864e5)));
+  const ms = t => t?.toMillis?.() || Date.now(), page = me.boss ? "super-admin.html" : "music-director/members.html", root = new URL("../../", import.meta.url).href, name = id => people?.get(id)?.displayName || people?.get(id)?.email || "A leader";
+  const build = () => { const rows = [];
+    asks.forEach(r => { r.targetLead = C.roleOf(people?.get(r.targetUid)) !== "member"; const mine = r.byUid === uid;
+      if (r.status === "waiting" && !mine) { const m = C.may(me, r); rows.push({ id: "w" + r.id + (m.ok ? 1 : 0), t: C.title(r), s: C.words(r.change || {}).replace(/^./, c => c.toUpperCase()) + ". " + (m.ok ? "Tap to answer." : m.why), at: ms(r.createdAt), hot: m.ok, top: m.ok, href: root + page + "#requests" }); }
+      else if (mine && ["done", "declined"].includes(r.status) && Date.now() - ms(r.decidedAt) < 7 * 864e5) rows.push({ id: "a" + r.id, t: r.decidedByName + (r.status === "done" ? " agreed" : " did not agree"), s: C.title(r).replace(/^.*? asks to /, "You asked to ") + "." + (r.answer ? " " + r.answer : ""), at: ms(r.decidedAt), hot: ms(r.decidedAt) > seen, href: root + page + "#requests" }); });
+    const answered = new Set(asks.filter(r => r.byUid === uid).map(r => r.id));
+    done.forEach(x => { if (x.actorUid === uid || answered.has(x.details?.request)) return; const [t, s] = C.did(x, name); rows.push({ id: "c" + x.id, t, s, at: ms(x.createdAt), hot: ms(x.createdAt) > seen, href: root + "music-director/audit.html" }); });
+    show(rows.sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || b.at - a.at).slice(0, 25)); };
+  getDocs(collection(db, "users")).then(s => { people = new Map(s.docs.map(d => [d.id, d.data()])); build(); }).catch(() => {});
+  C.watch(db, L => { asks = L; build(); }); setInterval(build, 6e4);
+  onSnapshot(query(collection(db, "auditLogs"), orderBy("createdAt", "desc"), limit(30)), s => { done = s.docs.map(d => ({ id: d.id, ...d.data() })); build(); }, () => {});
+  return () => { seen = Date.now(); keep(seenKey, String(seen)); build(); };
+}
+
+export function mountBell(db, uid, who = {}) {
   const button = document.getElementById("jwtBell"), panel = document.getElementById("jwtBellPanel");
   if (!button || !panel) return;
   const badge = button.querySelector(".bell-count"), list = panel.querySelector("[data-list]");
-  const close = () => { panel.hidden = true; button.setAttribute("aria-expanded", "false"); };
+  let seenAll = null, waits = 0;
+  const close = () => { if (!panel.hidden) seenAll?.(); panel.hidden = true; button.setAttribute("aria-expanded", "false"); };
   button.hidden = false;
   const tools = document.createElement("div");
   tools.className = "bell-tools";
@@ -45,15 +64,25 @@ export function mountBell(db, uid) {
   let known = null, unread = 0;
   /* app updates are counted with the notifications and stand at the top of the list */
   const update = document.createElement("div"); tools.after(update);
-  const total = () => { const w = window.JWTWaiting, n = unread + (w?.count || 0); badge.hidden = !n; badge.textContent = n; button.setAttribute("aria-label", n ? "Notifications: " + unread + " unread, app updates waiting: " + (w?.count || 0) : "Notifications");
+  const total = () => { const w = window.JWTWaiting, n = unread + waits + (w?.count || 0); badge.hidden = !n; badge.textContent = n; button.setAttribute("aria-label", n ? "Notifications: " + (unread + waits) + " unread, app updates waiting: " + (w?.count || 0) : "Notifications");
     update.replaceChildren(); if (!w) return; const row = document.createElement("button"), t = document.createElement("strong"), s = document.createElement("span"); row.type = "button"; row.className = "bell-item unread"; t.textContent = w.count === 1 ? "1 app update is ready" : w.count + " app updates are ready"; s.textContent = w.titles.join(". ") + ". Tap to update."; row.append(t, s); row.onclick = () => { close(); w.open(); }; update.append(row); };
   addEventListener("jwt:waiting", total); total();
   button.addEventListener("click", () => {
-    panel.hidden = !panel.hidden;
+    if (!panel.hidden) return close();
+    panel.hidden = false;
     button.setAttribute("aria-expanded", String(!panel.hidden));
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { close(); button.focus(); } });
   document.addEventListener("click", e => { if (!panel.contains(e.target) && !button.contains(e.target)) close(); });
+
+  if (["admin", "music_director", "super_admin"].includes(who.role)) {
+    const head = document.createElement("h4"), box = document.createElement("div"); head.textContent = "Changes and requests"; head.className = "bell-head"; head.hidden = true; list.before(head, box); let had = null;
+    leaderNews(db, uid, who, rows => {
+      head.hidden = !rows.length; waits = rows.filter(r => r.hot).length; total();
+      const fresh = had && rows.some(r => r.hot && !had.has(r.id)); had = new Set([...(had || []), ...rows.map(r => r.id)]); if (fresh) ring(button);
+      box.replaceChildren(...rows.map(r => { const a = document.createElement("a"), t = document.createElement("strong"), s = document.createElement("span"), w = document.createElement("small"); a.className = "bell-item" + (r.hot ? " unread" : ""); a.href = r.href; t.textContent = r.t; s.textContent = r.s; w.textContent = " " + new Date(r.at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); a.append(t, s, w); return a; }));
+    }).then(f => { seenAll = f; }).catch(() => {});
+  }
 
   onSnapshot(query(collection(db, "notifications", uid, "items"), orderBy("createdAt", "desc"), limit(30)), snapshot => {
     /* the first load is quiet; only something that arrives after it rings */
@@ -79,5 +108,5 @@ export function mountBell(db, uid) {
       });
       list.append(row);
     });
-  }, error => { list.textContent = "Notifications could not load: " + error.message; });
+  }, error => { list.textContent = "Your own news could not load now."; console.warn("Notifications:", error); });
 }

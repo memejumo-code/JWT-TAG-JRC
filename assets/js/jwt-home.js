@@ -1,7 +1,7 @@
 /* The member's own home. It is drawn at once from what this device remembers, also without internet; the newest facts follow. */
 (()=>{
  const $=i=>document.getElementById(i),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),get=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
- const ico=n=>`<svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#${n}"/></svg>`,LEAD=["admin","music_director","super_admin"],preview=location.hash==="#preview";
+ const ico=n=>`<svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#${n}"/></svg>`,LEAD=["admin","music_director","super_admin"],preview=location.hash==="#preview",part=location.hash==="#mine";
  let roles=[],now="",songs=[],open=false,teacher=false,leader=false;
  const mine=()=>{const L=(roles.length?roles:["member"]).map(JWTRoles.key);if(teacher&&!L.includes("teacher"))L.push("teacher");return[...new Set(L)]};
  function draw(){const L=preview?JWTRoles.all.filter(k=>!["music_director","super_admin"].includes(k)):mine();if(!L.includes(now)){const k=get("jwt_my_role");now=L.includes(k)?k:L[0]}const r=JWTRoles.get(now);
@@ -25,7 +25,7 @@
  $("songFind").oninput=list;$("songMore").onclick=()=>{open=true;list()};
  const next=(h,icon,t,s,hot)=>{$("next").hidden=false;$("next").innerHTML=`<a href="${h}" class="${hot?"hot":""}">${ico(icon)}<span><b>${esc(t)}</b><small>${esc(s)}</small></span>${ico("arrow")}</a>`};
 
- const me=get("jwt_me"),kept=get("jwt_home")||{};if(me&&(!LEAD.includes(me.key)||preview)){roles=me.teams||[];teacher=!!kept.teacher;leader=!!kept.leader;greet(me.name)}else greet("");
+ const me=get("jwt_me"),kept=get("jwt_home")||{};if(me&&(!LEAD.includes(me.key)||preview||part)){roles=me.teams||[];teacher=!!kept.teacher;leader=!!kept.leader;greet(me.name)}else greet("");
  draw();week(kept.week||[]);songs=kept.songs||[];if(songs.length)list();if(kept.next)next(...kept.next);
  const keep=v=>{Object.assign(kept,v);put("jwt_home",kept)};
  addEventListener("pageshow",e=>{if(e.persisted)draw()});
@@ -34,7 +34,7 @@
   $("signOut").addEventListener("click",async()=>{window.JWTForgetMember?.();try{localStorage.removeItem("jwt_home")}catch{}await signOut(auth);location.replace("login.html")});
   onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
    try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().status!=="active")throw Error("JWT membership is not active.");const p=s.data(),role=String(p.role||"member").toLowerCase(),name=p.displayName||user.displayName||user.email||"JWT member";
-    if(LEAD.includes(role)&&!preview){location.replace("index.html");return}
+    if(LEAD.includes(role)&&!preview&&!(part&&p.memberTypes?.length)){location.replace("index.html");return}
     if(kept.uid!==user.uid){for(const k in kept)delete kept[k];keep({uid:user.uid});songs=[];list()}
     if(!preview){window.JWTMember={name,role,photo:p.photoURL||user.photoURL||"",teams:Array.isArray(p.memberTypes)?p.memberTypes:[],part:p.practicePart||""};dispatchEvent(new Event("jwt:member"))}
     roles=p.memberTypes||[];greet(name);$("accountLabel").textContent=name;$("displayNameInput").value=p.displayName||"";document.body.classList.remove("jwt-auth-pending");draw();

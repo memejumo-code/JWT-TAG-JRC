@@ -377,6 +377,8 @@ onAuthStateChanged(auth,async user=>{
 mayEdit=false;paintEdit();stopRemoteListeners();$("pairingCodeButton").disabled=true;$("pairingCodeDisplay").textContent="";$("pairingExpiry").textContent="";
 if(!user){setRemoteStatus("Not signed in. Sign in with the authorised projector device account.");return;}
 try{const profileSnap=await getDoc(doc(db,"users",user.uid));const profile=profileSnap.data();
+/* the desk belongs to the leaders and the projector team; a computer where nobody is signed in still works */
+if(profile?.status==="active"&&String(profile.role||"member")==="member"&&profile.deviceType!=="projector"&&!(profile.memberTypes||[]).some(t=>["projector_operator","media"].includes(t))){location.replace("../member-dashboard.html");return}
 mayEdit=profile?.status==="active"&&["music_director","admin","super_admin"].includes(String(profile?.role||"").toLowerCase());paintEdit();
 if(!profileSnap.exists()||profile?.status!=="active"||profile?.deviceType!=="projector"){setRemoteStatus("This account is not registered as an active projector device.");return;}
 $("pairingCodeButton").disabled=false;setRemoteStatus("Projector device authenticated. Generate a pairing code when ready.");watchProjectorSessions(user.uid);
