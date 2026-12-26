@@ -187,9 +187,8 @@ main:has(>#ministryWorkspace)>.grid a.tile :is(p,small,span:not(:first-child)){d
 }
 /* ---------- full screen: nothing scrolls ---------- */
 .jwt-shelled>body>:not(.jwt-layer){display:none!important}
-.jwt-fit,.jwt-fit body{overflow:hidden!important}.jwt-fit .fit-off{display:none!important}.jwt-fit .fit-in{overflow:auto!important}.jwt-fit footer{display:none!important}
+.jwt-fit,.jwt-fit body{overflow:hidden!important}.jwt-fit .fit-off{display:none!important}.jwt-fit .fit-in{overflow:auto!important}.jwt-fit footer:not(.deck){display:none!important}
 .jwt-fit main:not(#_){margin-bottom:0!important;padding-bottom:8px!important}.jwt-fit .side{overflow:hidden!important}.jwt-fit.fit-paged body:not(#_){padding-bottom:62px!important;box-sizing:border-box}
-.jwt-fit .atmos-fab{bottom:10px;right:12px}
 .fit-bar{position:fixed;z-index:39;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:calc(100vw - 420px);padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--deep),.92);box-shadow:0 10px 34px rgba(0,0,0,.4)}
 html body .fit-bar.fit-bar button{flex:0 1 auto;width:auto;min-width:0;min-height:36px;margin:0;padding:0 14px;border:0!important;border-radius:999px!important;background:none!important;color:var(--ink)!important;font:600 13.5px var(--ui,Inter,sans-serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 html body .fit-bar.fit-bar button[aria-current=true]{flex:none;background:var(--gold)!important;color:var(--on-gold)!important}html body .fit-bar.fit-bar .fit-arrow{flex:none;width:38px;padding:0;font-size:22px;line-height:1}html body .fit-bar button:disabled{opacity:.3}
@@ -197,3 +196,11 @@ html body .fit-bar.fit-bar.dots button:not(.fit-arrow,[aria-current=true]){flex:
 .jwt-fit .fit-low,.fit-paged body,.fit-paged main{min-height:0!important}.fit-paged main textarea{max-height:22vh}
 .jwt-fit .top .brand,.jwt-fit .top .brand+.muted,.jwt-fit .topbar .brand small{display:none!important}.jwt-fit .top:has(.brand){margin-bottom:6px!important}
 html body .fit-tight.fit-tight button,html body .fit-tight.fit-tight a{min-height:0!important;padding-top:5px!important;padding-bottom:5px!important;margin-top:0!important;margin-bottom:0!important}.fit-tight.fit-tight{padding-top:8px!important;padding-bottom:8px!important}.fit-tight p{margin:4px 0!important}
+/* no empty space to scroll through at the end of a page */
+@media(min-width:1000px){html body.has-nav main:not(#_){padding-bottom:22px!important;margin-bottom:0!important}html body.jwt-app main:not(#_){padding-bottom:22px!important}
+.jwt-nav .jn-theme.jn-theme{position:static!important;width:44px!important;height:44px;min-height:44px;min-width:44px;padding:0!important;justify-content:center;gap:0;font-size:0!important;border-radius:50%!important;box-shadow:none;background:var(--fill)}}
+.sec-back[hidden]{display:none!important}
+.jwt-fit .fit-bar{max-width:calc(100vw - 120px)}
+@media(min-width:1000px){html body.snug main:not(#_){padding-top:4px!important;padding-bottom:8px!important}.snug main h1{margin-top:4px!important;margin-bottom:6px!important}.snug main :is(.panel,.card,.glass,section){margin-top:8px!important;margin-bottom:8px!important;padding-top:12px!important;padding-bottom:12px!important}.snug main p{margin-top:6px!important;margin-bottom:8px!important}}
+.jwt-fit .desk-top{position:fixed!important;z-index:5;top:9px;left:50%;transform:translateX(-50%);margin:0!important;padding:0!important}.jwt-fit .desk-top h1{display:none!important}
+.jwt-skin .status:empty{display:none!important}

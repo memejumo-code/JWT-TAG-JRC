@@ -161,3 +161,10 @@ dialog{width:min(720px,94vw);max-height:90dvh;border:1px solid var(--line);borde
 .piano .b.on{background:linear-gradient(180deg,color-mix(in srgb,var(--k,var(--rh)) 60%,#000),var(--k,var(--rh)) 78%,color-mix(in srgb,var(--k,var(--rh)) 70%,#fff));border-color:color-mix(in srgb,var(--k,var(--rh)) 45%,#000)}
 .piano .lh{--k:var(--lh)}.piano .rh{--k:var(--rh)}.piano .mel{--k:var(--ml)}
 html body.music .hands .lh b{background:#2f7de1;color:#fff}html body.music .hands .rh b{background:#0d8a5e;color:#fff}.hands{gap:18px}.hands b{min-width:36px;padding:7px 8px}
+/* the play bar that hides by itself; the piano takes its room and gives it back */
+@media(hover:hover) and (pointer:fine){html body.music .deck{position:relative;box-sizing:border-box;overflow:hidden;height:var(--deck,auto);transition:height .36s cubic-bezier(.3,.85,.3,1),padding .36s cubic-bezier(.3,.85,.3,1)}html body.music .deck>*{transition:opacity .2s}html body.music.tuck .deck{height:12px;padding-top:0;padding-bottom:0}html body.music.tuck .deck>*{opacity:0}
+.deck::before{content:"";position:absolute;left:0;bottom:3px;height:4px;width:calc(var(--p,0)*100%);background:var(--gold);border-radius:0 4px 4px 0;opacity:0;transition:opacity .2s}.tuck .deck::before{opacity:1}}
+@media(prefers-reduced-motion:reduce){html body.music .deck{transition:none}}
+.playhead{fill:#0d8a5e;opacity:.8;pointer-events:none}#sheet .cur{transition:none}
+/* a low screen shows the whole library page at once */
+@media(min-width:861px) and (max-height:820px){.welcome{padding:1vh 0 2vh}.orb{width:clamp(170px,34vh,300px)}.welcome h1{font-size:clamp(30px,6.4vh,52px);margin-bottom:8px}.welcome p{margin-bottom:12px;font-size:15.5px}#library{padding-bottom:10px}}
