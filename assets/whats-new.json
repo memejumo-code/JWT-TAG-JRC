@@ -2,6 +2,13 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26b",
+      "title": "A tidier left menu",
+      "items": [
+        "The left menu is in sections. Tap a section to open it, and the one before closes. The letters keep their full size, also in full screen."
+      ]
+    },
+    {
       "id": "2026-12-26a",
       "title": "Play bar, desks and the way back",
       "items": [
