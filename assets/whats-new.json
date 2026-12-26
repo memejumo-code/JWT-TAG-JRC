@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26g",
+      "title": "The Workshop and the Song Room",
+      "items": [
+        "Training is now a workshop: a house where each role has its own room. The more you practise, the brighter your window.",
+        "Play the piano, bass, guitar and drums on the screen, or sing and see your own voice. It works without internet.",
+        "More than 100 films from good teachers, sorted from easy to hard. Keep notes, and add films from your own phone.",
+        "For the Music Director: the Song Room. Put chords on the words, shape the song like hills, and hear it with a band.",
+        "Assist finds chords, makes them richer or simpler, and lifts the last chorus. You always decide what stays."
+      ]
+    },
+    {
       "id": "2026-12-26f",
       "title": "Search JWT, and an easier projector desk",
       "items": [
