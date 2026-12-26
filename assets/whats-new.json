@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26m",
+      "title": "Better sound on phones",
+      "items": [
+        "In the Workshop the singers, the bass, the guitar and the drums are clearer on a phone speaker.",
+        "If a call or another app takes the sound, JWT Hub opens it again when you press Play."
+      ]
+    },
+    {
       "id": "2026-12-26l",
       "title": "With or without internet, by itself",
       "items": [
