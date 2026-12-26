@@ -1,7 +1,7 @@
 /* Packages for the projector and the Bible library: Bibles and hymn books that are downloaded once and then work without internet,
    songs written on this computer, and songs brought in from files of other programs. */
 (()=>{
- const base=new URL("../../downloads/packs/",document.currentScript.src).href;
+ const base=new URL("../packs/",document.currentScript.src).href;
  const LIST=[
   {id:"NENO",kind:"bible",file:"bible-neno.jwtpack",name:"Neno: Biblia Takatifu",say:"Kiswahili Bible, all 66 books",size:"1.3 MB",by:"Biblica, licence CC BY-SA 4.0"},
   {id:"WEB",kind:"bible",file:"bible-web.jwtpack",name:"World English Bible",say:"English Bible, all 66 books",size:"1.2 MB",by:"Public domain"},
