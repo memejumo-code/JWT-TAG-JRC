@@ -1,7 +1,7 @@
 /* Full screen for the whole app. A browser leaves full screen when a page opens, so while it is on, the next page opens inside this one
    and nothing is left. A page in full screen never scrolls: it is made to fit, and a long one is turned like the pages of a book. */
 (()=>{
- if(window.opener||window.JWTAndroid)return;
+ if(window.opener||window.JWTAndroid||document.documentElement.classList.contains("screen-mode"))return;
  const inside=(()=>{try{return parent!==self&&!!parent.JWTShell}catch{return false}})();if(!inside&&parent!==self)return;
  const base=new URL("../../",document.currentScript?.src||location.href).href,root=document.documentElement,here=location.pathname.split("/").pop()||"index.html";
  /* what keeps sounding or listening is stopped when its page is left */
@@ -30,7 +30,7 @@
   document.addEventListener("fullscreenchange",()=>{dispatchEvent(new Event("jwt:full"));views.forEach(v=>v.f?.contentWindow?.dispatchEvent(new Event("jwt:full")))})}
  const shell=inside?parent.JWTShell:window.JWTShell;
  window.navigation?.addEventListener("navigate",e=>{if(!e.cancelable||e.destination.sameDocument||e.hashChange||e.downloadRequest!=null||e.formData||["reload","traverse"].includes(e.navigationType))return;const u=e.destination.url;if(!inside&&root.classList.contains("jwt-shelled")&&!window.JWTLeaving){e.preventDefault();return}if(u.split("#")[0]===location.href.split("#")[0]&&!inside)return;
-  const ours=u.startsWith(base)&&!/\/(app-signin|projector|projector-login)\.html/.test(u);if(shell.full()&&ours){e.preventDefault();shell.go(u)}else if(inside&&/^https?:/.test(u)){e.preventDefault();parent.JWTLeaving=true;top.location.href=u}});
+  const ours=u.startsWith(base)&&!/\/(app-signin|projector-login)\.html/.test(u);if(shell.full()&&ours){e.preventDefault();shell.go(u)}else if(inside&&/^https?:/.test(u)){e.preventDefault();parent.JWTLeaving=true;top.location.href=u}});
 
  /* ---------- a page that never scrolls ---------- */
  if(/^(login|register|app-signin|projector|projector-login)\.html$/.test(here))return;

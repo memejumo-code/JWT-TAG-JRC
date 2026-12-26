@@ -61,7 +61,7 @@
 
  /* ---------- full screen, on a computer or tablet. A browser leaves it when a page opens, so the first tap or key on the next page brings it back ---------- */
  const FULL="jwt_full",wants=v=>{try{if(v===undefined)return sessionStorage.getItem(FULL)==="1";v?sessionStorage.setItem(FULL,"1"):sessionStorage.removeItem(FULL)}catch{return false}};
- function full(){if(!document.fullscreenEnabled||window.JWTAndroid||window.opener||Math.min(screen.width,screen.height)<=600||["login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html"].includes(here)||document.documentElement.classList.contains("screen-mode"))return;
+ function full(){if(!document.fullscreenEnabled||window.JWTAndroid||window.opener||Math.min(screen.width,screen.height)<=600||["login.html","register.html","app-signin.html","projector-login.html"].includes(here)||document.documentElement.classList.contains("screen-mode"))return;
   const root=document.documentElement,host=()=>shell()?.host||document,on=()=>!!host().fullscreenElement,b=btn("button","full","Full screen","jn-full"),theme=document.querySelector(".topbar [data-atmosphere],.bar [data-atmosphere]"),paint=()=>{const t=on()?"Leave full screen":"Full screen";b.innerHTML=ico(on()?"collapse":"full");b.title=t;b.setAttribute("aria-label",t)};
   if(theme){b.className=theme.matches(".rnd")?"jn rnd jn-full":"icon-btn jn-full";theme.before(b)}else{const n=document.querySelector(".jwt-nav");if(!n)return;(n.querySelector("#appLock,.jn-out")?.before(b),b.isConnected)||n.append(b)}
   const enter=()=>host().documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{});let shown=on();paint();addEventListener("jwt:full",paint);
