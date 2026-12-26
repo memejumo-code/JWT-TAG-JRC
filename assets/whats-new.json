@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26n",
+      "title": "New tools, and fewer pages",
+      "items": [
+        "Read a song in large words, change its key, and let the page move by itself.",
+        "In the Workshop: ear training for everyone, and Record in the singers' room.",
+        "One Tuner and key finder in place of two older pages.",
+        "Share a service order on WhatsApp, and invite people with one link or a printed poster.",
+        "Pages that did the same work are joined. Old links still open the right page."
+      ]
+    },
+    {
       "id": "2026-12-26m",
       "title": "Better sound on phones",
       "items": [
@@ -15,6 +26,15 @@
       "items": [
         "The link Use without internet is gone, because there is nothing to choose. JWT Hub changes over by itself.",
         "When the internet goes, a short note says so and you continue. When it returns, JWT Hub sends what was waiting."
+      ]
+    },
+    {
+      "id": "2026-12-26k",
+      "title": "JWT Hub for Android, with app lock",
+      "items": [
+        "Open JWT Hub with your fingerprint or a PIN of 4 numbers, without signing in every time.",
+        "Find it in the menu under your picture, or on My dashboard: tap App lock.",
+        "If you have JWT Worship on your phone, remove it first, then install JWT Hub and sign in once."
       ]
     },
     {
@@ -198,8 +218,9 @@
     },
     {
       "id": "2026-12-25b",
-      "title": "You stay signed in",
+      "title": "App lock, and you stay signed in",
       "items": [
+        "Android app: open JWT with your fingerprint or a PIN of 4 numbers instead of signing in again. Open the menu and tap App lock.",
         "Weak internet, or a page meant for another role, no longer signs you out."
       ]
     },
