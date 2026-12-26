@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:rules": "firebase emulators:exec --project jwt-tag-jrc-rules-tests --only firestore \"node --test tests/firestore.rules.test.mjs tests/song-proposals.rules.test.mjs\"",
+    "test:rules": "firebase emulators:exec --project jwt-tag-jrc-rules-tests --only firestore \"RULES=firestore.rules.next node --test tests/changes.rules.test.mjs tests/roles.rules.test.mjs tests/practice.rules.test.mjs tests/song-proposals.rules.test.mjs tests/firestore.rules.test.mjs\"",
     "test:projector-functions": "firebase emulators:exec --project jwt-tag-jrc-functions-tests --only auth,firestore,functions \"node --test tests/projector.functions.test.mjs\"",
     "provision:super-admin": "node scripts/provision-super-admin.mjs",
     "test:teacher-functions": "firebase emulators:exec --project jwt-tag-jrc-functions-tests --only auth,firestore,functions \"node --test tests/teacher.functions.test.mjs\"",
