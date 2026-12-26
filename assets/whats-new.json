@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26j",
+      "title": "JWT is now JWT Hub",
+      "items": [
+        "The app has a new name: JWT Hub, the one place where the Jerusalem Worship Team meets, prepares and serves.",
+        "Your account, songs and practice stay as they are."
+      ]
+    },
+    {
       "id": "2026-12-26i",
       "title": "JWT on your computer",
       "items": [
