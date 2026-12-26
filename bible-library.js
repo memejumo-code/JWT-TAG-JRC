@@ -2,7 +2,8 @@
 "use strict";
 const DB_NAME = "jwt_bible_library_v1";
 const STORE = "translations";
-const TRANSLATION_ID = "WEB";
+let TRANSLATION_ID = localStorage.getItem("jwt_bible_pick")||"NENO";
+const bookName=code=>installed?.books[code]?.name||BOOKS.find(b=>b[0]===code)?.[1]||code;
 const BOOKS = [
 ["GEN","Genesis"],["EXO","Exodus"],["LEV","Leviticus"],["NUM","Numbers"],["DEU","Deuteronomy"],
 ["JOS","Joshua"],["JDG","Judges"],["RUT","Ruth"],["1SA","1 Samuel"],["2SA","2 Samuel"],
@@ -133,7 +134,7 @@ function parseUsfmBook(text) {
 function populateBooks() {
  const select=$("book");
  select.innerHTML="";
- BOOKS.forEach(([code,name])=>select.add(new Option(name,code)));
+ BOOKS.forEach(([code])=>select.add(new Option(bookName(code),code)));
 }
 function chapterNumbers(book) {
  return Object.keys(installed.books[book]?.chapters||{}).map(Number).sort((a,b)=>a-b);
@@ -154,7 +155,7 @@ function renderPassage() {
  const book=$("book").value,chapter=Number($("chapter").value);
  const rows=getVerseRows(book,chapter),from=Number($("verseStart").value)||1,to=Number($("verseEnd").value)||0;
  const selected=rows.filter(v=>v.number>=from&&(!to||v.number<=to));
- const name=BOOKS.find(b=>b[0]===book)?.[1]||book;
+ const name=bookName(book);
  $("passageReference").textContent=name+" "+chapter+(to?":"+from+"–"+to:":"+from+" onward");
  $("passagePreview").innerHTML=selected.length?selected.map(v=>'<p class="verse"><sup>'+v.number+'</sup> '+escapeHtml(v.text)+'</p>').join(""):'No verses found for this selection. Check the chapter and verse range.';
  $("projectButton").disabled=!selected.length||!channel;
@@ -180,13 +181,11 @@ async function importZip(file) {
   const checksum=await crypto.subtle.digest("SHA-256",buffer);
   const hash=[...new Uint8Array(checksum)].map(b=>b.toString(16).padStart(2,"0")).join("");
   const totalVerses=Object.values(books).reduce((n,b)=>n+Object.values(b.chapters).reduce((m,c)=>m+Object.keys(c).length,0),0);
-  const record={id:TRANSLATION_ID,name:"World English Bible Updated",abbreviation:"WEB",language:"en",canon:"Protestant 66 books",source:"eBible.org · engwebp USFM archive",sourceUrl:"https://www.ebible.org/details.php?id=engwebp",copyright:"Public domain; World English Bible is a trademark. Do not alter the text while retaining the WEB name.",checksum:hash,archiveBytes:buffer.byteLength,installedAt:Date.now(),bookCount:present,verseCount:totalVerses,books};
+  TRANSLATION_ID="WEB";
+  const record={id:"WEB",name:"World English Bible Updated",abbreviation:"WEB",language:"en",canon:"Protestant 66 books",source:"eBible.org · engwebp USFM archive",sourceUrl:"https://www.ebible.org/details.php?id=engwebp",copyright:"Public domain; World English Bible is a trademark. Do not alter the text while retaining the WEB name.",checksum:hash,archiveBytes:buffer.byteLength,installedAt:Date.now(),bookCount:present,verseCount:totalVerses,books};
   await savePackage(record);
   installed=record;
-  $("downloadPanel").hidden=true;
-  $("readerPanel").hidden=false;
-  populateBooks();
-  populateChapters();
+  dispatchEvent(new Event("jwt:bible"));
   status("WEB installed offline · "+present+" books · "+totalVerses.toLocaleString()+" verses · SHA-256 recorded.");
   $("connectionStatus").textContent="WEB installed · offline ready";
   $("removeButton").disabled=false;
@@ -201,19 +200,19 @@ function sendToProjector() {
  const rows=getVerseRows(book,chapter),from=Number($("verseStart").value)||1,to=Number($("verseEnd").value)||0;
  const selected=rows.filter(v=>v.number>=from&&(!to||v.number<=to));
  if(!selected.length)return;
- const name=BOOKS.find(b=>b[0]===book)?.[1]||book;
+ const name=bookName(book);
  const reference=name+" "+chapter+":"+selected[0].number+(selected.length>1?"–"+selected[selected.length-1].number:"");
- channel.postMessage({ready:true,kind:"bible",title:"HOLY BIBLE · WORLD ENGLISH BIBLE",section:reference,lines:selected.map(v=>({text:v.number+". "+v.text,chords:[]})),chordNotes:"",fontSize:42,theme:localStorage.getItem("jwt_theme")||"emerald",blank:false,preset:"emerald",mediaId:null,dim:35,brightness:100,loop:true,muted:true,backgroundOnly:false,hiddenControls:false,programmeProgress:0});
+ channel.postMessage({ready:true,kind:"bible",title:(installed.name||"Holy Bible"),section:reference,lines:selected.map(v=>({text:v.number+". "+v.text,chords:[]})),chordNotes:"",fontSize:42,theme:localStorage.getItem("jwt_theme")||"emerald",blank:false,preset:"emerald",mediaId:null,dim:35,brightness:100,loop:true,muted:true,backgroundOnly:false,hiddenControls:false,programmeProgress:0});
  status("Sent "+reference+" to the open JWT projector screen.");
 }
 async function searchText() {
  if(!installed)return;
  const term=$("searchText").value.trim().toLocaleLowerCase();
  if(!term)return;
- status("Searching the installed WEB text…");
+ status("Searching…");
  const matches=[];
- for(const [code,name] of BOOKS){
-  const book=installed.books[code];if(!book)continue;
+ for(const [code] of BOOKS){
+  const book=installed.books[code],name=bookName(code);if(!book)continue;
   for(const [chapter,verses] of Object.entries(book.chapters)){
    for(const [verse,text] of Object.entries(verses)){
     if(text.toLocaleLowerCase().includes(term))matches.push({code,name,chapter,verse,text});
@@ -240,21 +239,18 @@ async function init() {
  $("searchButton").addEventListener("click",searchText);
  $("searchText").addEventListener("keydown",e=>{if(e.key==="Enter")searchText();});
  $("removeButton").addEventListener("click",async()=>{
-  if(!confirm("Remove the installed WEB Bible package from this device?"))return;
-  await removePackage();installed=null;$("readerPanel").hidden=true;$("downloadPanel").hidden=false;
-  $("removeButton").disabled=true;$("connectionStatus").textContent="Bible package not installed";
-  status("WEB package removed from this device.");
+  if(!confirm("Remove this Bible from this device?"))return;
+  await removePackage();await show();status("Removed from this device.");
  });
- try {
-  installed=await readPackage();
-  if(installed){
-   $("downloadPanel").hidden=true;$("readerPanel").hidden=false;
-   populateBooks();populateChapters();
-   $("connectionStatus").textContent="WEB installed · offline ready";
-   $("removeButton").disabled=false;
-   status("Existing WEB package ready offline · "+installed.bookCount+" books.");
-  }
- } catch(error){status("Browser storage is unavailable. Use a current Chrome browser with site storage enabled.");}
+ /* one tap downloads, and a choice between the Bibles that are on this device */
+ async function show(){const have=(await JWTPacks.have()).bibles;document.querySelectorAll("[data-pack]").forEach(b=>{b.hidden=have.includes(b.dataset.pack)});if(!have.includes(TRANSLATION_ID)&&have.length)TRANSLATION_ID=have[0];installed=have.length?await readPackage():null;
+  $("version").innerHTML=(await Promise.all(have.map(id=>JWTPacks.bible(id)))).filter(Boolean).map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml(r.name)+"</option>").join("");$("version").value=TRANSLATION_ID;$("version").hidden=have.length<2;
+  $("readerPanel").hidden=!installed;$("downloadPanel").hidden=!!installed;$("removeButton").disabled=!installed;$("connectionStatus").textContent=installed?(installed.short||installed.abbreviation||installed.id)+" ready, also without internet":"No Bible on this device yet";
+  if(installed){populateBooks();populateChapters();$("passageStatus").title=installed.licence||installed.copyright||""}}
+ $("version").addEventListener("change",e=>{const at=[$("book").value,$("chapter").value];TRANSLATION_ID=e.target.value;try{localStorage.setItem("jwt_bible_pick",TRANSLATION_ID)}catch{}show().then(()=>{$("book").value=at[0];populateChapters();$("chapter").value=at[1];renderPassage()})});
+ document.querySelectorAll("[data-pack]").forEach(b=>b.addEventListener("click",async()=>{const t=b.textContent;b.disabled=true;try{await JWTPacks.get(b.dataset.pack,p=>b.textContent=Math.round(p*100)+"%");TRANSLATION_ID=b.dataset.pack;await show();$("readerPanel").scrollIntoView({block:"start",behavior:"smooth"})}catch{b.textContent="Try again";setTimeout(()=>b.textContent=t,2500)}b.disabled=false}));
+ addEventListener("jwt:bible",show);
+ try{await show()}catch(error){status("Browser storage is unavailable. Use a current Chrome browser with site storage enabled.")}
  if(!channel){$("projectButton").disabled=true;$("projectorNotice").textContent="Projector hand-off requires a browser that supports BroadcastChannel.";}
 }
 init();

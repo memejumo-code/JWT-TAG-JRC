@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v45';
+const CACHE = 'jwt-app-shell-v46';
 const ASSETS = [
   './',
   './index.html',
@@ -51,6 +51,8 @@ const ASSETS = [
   './assets/css/jwt-home.css',
   './assets/js/jwt-home.js',
   './assets/js/jwt-roles.js',
+  './assets/js/jwt-packs.js',
+  './assets/css/jwt-desk.css',
   './assets/js/jwt-lead.js',
   './assets/css/jwt-lead.css',
   './assets/js/jwt-training-data.js',
@@ -90,10 +92,8 @@ const ASSETS = [
   './assets/js/jwt-bell.js',
   './assets/js/jwt-cover-flow.js',
   './assets/css/jwt-design-system.css',
-  './assets/css/computer-studio.css',
   './assets/css/jwt-musician-studio.css',
   './assets/css/jwt-backup.css',
-  './assets/js/computer-studio.js',
   './music-director/computer-studio.html',
   './assets/css/jwt-music.css',
   './assets/css/jwt-projector.css',
@@ -185,6 +185,8 @@ self.addEventListener('fetch', event => {
 
   // The update list must always come from the website.
   if (url.pathname.endsWith('/app-update.txt')) return;
+  // Packages are kept by the pages that open them, not a second time here.
+  if (isAppAsset && url.pathname.includes('/downloads/')) return;
 
   // Files of one build belong together. What is saved is shown at once and is not asked for again;
   // a new build brings its own complete set when it is installed.

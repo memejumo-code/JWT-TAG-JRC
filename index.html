@@ -29,7 +29,6 @@
 </section>
 <section data-for="music_director admin super_admin" hidden><h2>Lead the ministry</h2>
 <a class="door" href="music-director/studio.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#studio"/></svg><span><b>Musician's Studio</b><small>Arrangements, tools and rehearsal notes</small></span><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#arrow"/></svg></a>
-<a class="door" href="music-director/computer-studio.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#screen"/></svg><span><b>Computer Studio</b><small>Build slides and run the projector</small></span><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#arrow"/></svg></a>
 <a class="door" href="music-director/projector.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#project"/></svg><span><b>Projector desk</b><small>Service order, preview, live screen and stage display</small></span><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#arrow"/></svg></a>
 <a class="door" href="music-director/ministry.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#members"/></svg><span><b>Ministry administration</b><small>Teams, leaders and applications</small></span><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#arrow"/></svg></a>
 <a class="door" href="music-director/development-monitor.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#monitor"/></svg><span><b>Member development</b><small>Who practised and who needs follow up</small></span><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#arrow"/></svg></a>
@@ -127,13 +126,13 @@ const approved=next.status!=='draft',list=(next.songIds||[]).map(id=>songs.find(
 const day=new Date(next.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 set('nextWhen',next.date===today?'Today':day);set('nextTitle',next.title);
 set('nextNote',(next.theme?next.theme+'. ':'')+(approved?'Approved and ready to present.':'Still a draft. Approve it before the service.'));
-if(approved){go('nextAction','Open projector',()=>{show('operator');$('operatorProgramme').value=next.id;renderOperator();});go('nextSecond','View programme',()=>show('planner'));}
+if(approved){go('nextAction','Open projector',()=>{location.href='music-director/projector.html#service='+encodeURIComponent(next.id)});go('nextSecond','View programme',()=>show('planner'));}
 else{go('nextAction','Review and approve',()=>show('planner'));go('nextSecond','Edit songs',()=>{show('planner');editProgramme(next.id);});}
 set('runTitle','Song order');set('runSub',list.length+(list.length===1?' song':' songs'));
 $('runList').innerHTML=list.map(s=>'<li><b>'+esc(s.title)+'</b><span>'+esc([s.key,s.bpm?s.bpm+' BPM':''].filter(Boolean).join(', ')||'Key not set')+'</span></li>').join('');
 }
 showDataHealth();
-function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);if(id==='home')renderHome();if(id==='songs')renderSongs();if(id==='planner')renderProgrammes();if(id==='operator')fillProgrammes();if(id==='backup'){renderRecoverySnapshots();renderBackupHistory();renderQuarantine()}}
+function show(id){if(id==='operator'){location.href='music-director/projector.html';return}document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);if(id==='home')renderHome();if(id==='songs')renderSongs();if(id==='planner')renderProgrammes();if(id==='operator')fillProgrammes();if(id==='backup'){renderRecoverySnapshots();renderBackupHistory();renderQuarantine()}}
 function editSong(s=null){$('songForm').classList.remove('hidden');$('formHeading').textContent=s?'Edit song':'Add song';$('editId').value=s?.id||'';$('title').value=s?.title||'';$('language').value=s?.language||'Kiswahili';$('category').value=s?.category||'Worship';$('key').value=s?.key||'';$('bpm').value=s?.bpm||'';$('lyrics').value=s?.lyrics||'';$('chords').value=chordText(s);window.scrollTo(0,0)}
 function chordText(s){if(!Array.isArray(s?.chords))return s?.chords||'';const rows=new Map();[...s.chords].sort((a,b)=>a.line-b.line||a.pos-b.pos).forEach(c=>rows.set(c.line,[...(rows.get(c.line)||[]),c.name]));return[...rows.values()].map(r=>r.join('  ')).join('\n')}
 function closeSongForm(){$('songForm').classList.add('hidden')}

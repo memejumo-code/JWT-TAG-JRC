@@ -27,12 +27,13 @@ button,.linkbtn{border:0;border-radius:10px;padding:11px 15px;background:var(--a
 <main>
 <header class="top"><div class="brand">JERUSALEM WORSHIP TEAM · JWT</div><div class="status" id="connectionStatus">Bible package not installed</div></header>
 <h1>Bible Library</h1>
-<p class="sub">A bilingual scripture workspace for study and church projection. Install the public-domain WEB text once on the projector computer to read and project it without an internet connection.</p>
+<p class="sub">A bilingual scripture workspace for study and church projection. Download a Bible once, then read it and show it on the projector without internet.</p>
 <div class="grid">
 <section class="panel">
 <h2>Translation catalogue</h2>
 <div class="versions">
-<div class="version"><strong>WEB</strong><small>World English Bible · English</small><span class="pill">Public domain · 66-book edition</span></div>
+<div class="version"><strong>NENO</strong><small>Neno: Biblia Takatifu · Kiswahili</small><span class="pill">Free licence · Biblica, CC BY-SA 4.0</span><button type="button" data-pack="NENO">Download, 1.3 MB</button></div>
+<div class="version"><strong>WEB</strong><small>World English Bible · English</small><span class="pill">Public domain · 66-book edition</span><button type="button" data-pack="WEB">Download, 1.2 MB</button></div>
 <div class="version"><strong>NIV</strong><small>New International Version · English</small><span class="pill lock">Licence required</span></div>
 <div class="version"><strong>NKJV</strong><small>New King James Version · English</small><span class="pill lock">Licence required</span></div>
 <div class="version"><strong>SUV</strong><small>Swahili Union Version · Kiswahili</small><span class="pill lock">Licence required</span></div>
@@ -51,7 +52,7 @@ button,.linkbtn{border:0;border-radius:10px;padding:11px 15px;background:var(--a
 </section>
 </div>
 <section class="panel" id="readerPanel" hidden style="margin-top:16px">
-<div class="reader-head"><h2>Offline WEB Reader</h2><button class="secondary" id="removeButton" disabled>Remove from this device</button></div>
+<div class="reader-head"><h2>Read</h2><select id="version" aria-label="Bible" style="width:auto"></select><button class="secondary" id="removeButton" disabled>Remove from this device</button></div>
 <div class="reader-controls">
 <div><label for="book">Book</label><select id="book"></select></div>
 <div><label for="chapter">Chapter</label><select id="chapter"></select></div>
@@ -61,11 +62,11 @@ button,.linkbtn{border:0;border-radius:10px;padding:11px 15px;background:var(--a
 <div class="reader-head" style="margin-top:16px"><h2 id="passageReference">Selected passage</h2><span class="note" id="passageStatus"></span></div>
 <div class="preview" id="passagePreview">Select a passage.</div>
 <div class="actions"><button id="projectButton" disabled>Send passage to projector</button><span class="note" id="projectorNotice">Open the projector screen first, then send the selected passage here.</span></div>
-<label for="searchText">Search the installed WEB Bible</label>
+<label for="searchText">Search this Bible</label>
 <div class="actions" style="margin-top:4px"><input id="searchText" type="search" placeholder="Search a word or phrase"><button id="searchButton">Search</button></div>
 <div id="searchResults" style="margin-top:10px"></div>
 </section>
 </main>
-<script src="./bible-library.js"></script>
+<script src="assets/js/jwt-packs.js"></script><script src="./bible-library.js"></script>
 </body>
 </html>
