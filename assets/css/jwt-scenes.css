@@ -185,6 +185,14 @@ html body.help #topics .help-group{margin:0 0 12px}html body.help .help-head{mar
 main:has(>#ministryWorkspace)>.grid a.tile :is(p,small,span:not(:first-child)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-self:start;height:auto!important;max-height:3.1em;flex:none!important}
 .wrap:has(.readout)>header{display:none!important}html body.jwt-skin main:has(>#ministryWorkspace)>#songs{padding-block:14px!important}#songs .status{padding:6px 12px!important}
 }
+/* light mode: same look, less work for a small phone */
+.lite *,.lite *::before,.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.08s!important}.lite :is(img,canvas,video){filter:none!important}
+@media(max-width:760px){a,button,summary,label,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}}
+/* the members' bar at the bottom of a phone */
+.me-bar{display:none}
+@media(max-width:760px){.me-bar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgb(var(--deep));border-top:1px solid var(--line)}.me-bar a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;border-radius:15px;color:var(--muted);font:600 12.5px/1 var(--ui,Inter,sans-serif);text-decoration:none}.me-bar .ico{width:23px;height:23px;color:inherit}html body .me-bar a:not(#_){color:var(--muted)}html body .me-bar a[aria-current]:not(#_){color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}.me-bar a:active{background:var(--hover)}html body.has-bar{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}.jwt-fit .me-bar{display:none}}
+.off-line{position:fixed;z-index:45;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0!important;padding:10px 18px!important;border-radius:99px;background:var(--ink);color:rgb(var(--deep))!important;font:600 13.5px/1.3 var(--ui,Inter,sans-serif);white-space:nowrap;box-shadow:0 8px 26px rgba(0,0,0,.35);pointer-events:none;animation:off-in .3s}@keyframes off-in{from{opacity:0;translate:0 10px}}
+
 /* ---------- full screen: nothing scrolls ---------- */
 .jwt-shelled>body>:not(.jwt-layer){display:none!important}
 .jwt-fit,.jwt-fit body{overflow:hidden!important}.jwt-fit .fit-off{display:none!important}.jwt-fit .fit-in{overflow:auto!important}.jwt-fit footer:not(.deck){display:none!important}
