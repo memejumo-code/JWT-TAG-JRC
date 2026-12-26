@@ -2,6 +2,18 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26c",
+      "title": "New homes, training and use without internet",
+      "items": [
+        "Your home page now follows your role in the team, with its own look, tools and lessons.",
+        "The Music Director and the Super Admin each have their own home.",
+        "Training is open to everyone, with 50 short lessons sorted by role.",
+        "JWT works without internet. Open Use without internet in the menu to get your device ready.",
+        "Song proposals can be written without internet, also from a song file on your device.",
+        "Pages open faster, and small phones get a lighter version."
+      ]
+    },
+    {
       "id": "2026-12-26b",
       "title": "A tidier left menu",
       "items": [
