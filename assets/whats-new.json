@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26a",
+      "title": "Play bar, desks and the way back",
+      "items": [
+        "Play along: the play bar slips away while the music plays. Bring the pointer to the bottom and it lifts the piano.",
+        "Notation: a line follows the music on the staff and turns to the next line by itself.",
+        "Back returns to the section and place you left.",
+        "Arrangement desks: players stand in order, one at a time, and you can bring a song in without leaving the page.",
+        "New song works on a locked library, and Appointments now has Admins."
+      ]
+    },
+    {
       "id": "2026-12-25n",
       "title": "Full screen fills the screen",
       "items": [
