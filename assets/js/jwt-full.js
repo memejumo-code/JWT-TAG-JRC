@@ -6,7 +6,12 @@
  const base=new URL("../../",document.currentScript?.src||location.href).href,root=document.documentElement,here=location.pathname.split("/").pop()||"index.html";
  /* what keeps sounding or listening is stopped when its page is left */
  const sounds=new Set,mics=new Set;for(const n of["AudioContext","webkitAudioContext"]){const C=window[n];if(C)window[n]=class extends C{constructor(...a){super(...a);sounds.add(this)}}}
- const gum=navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);if(gum)navigator.mediaDevices.getUserMedia=async c=>{const s=await gum(c);mics.add(s);return s};
+ const gum=navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);if(gum){
+  /* A phone gives a quiet voice when its volume help is off, some give none at all, and a chosen microphone may be gone. So: volume help on, listen for a moment, and if there is only silence open it the plain way */
+  const alive=async s=>{const C=window.AudioContext||window.webkitAudioContext;let c;try{c=new C();await Promise.race([c.resume(),new Promise(r=>setTimeout(r,300))]);if(c.state!=="running")return true;const a=c.createAnalyser(),b=new Float32Array(1024);a.fftSize=1024;c.createMediaStreamSource(s).connect(a);for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,50));a.getFloatTimeDomainData(b);if(b.some(v=>v!==0))return true}return false}catch{return true}finally{sounds.delete(c);c?.close().catch(()=>{})}};
+  navigator.mediaDevices.getUserMedia=async c=>{if(!c?.audio||c.video){const s=await gum(c);mics.add(s);return s}
+   let id="";try{id=localStorage.jwt_mic||""}catch{}const o=typeof c.audio==="object"?c.audio:{},first={...o,autoGainControl:true,...(id?{deviceId:{ideal:id}}:{})};let s;try{s=await gum({audio:first})}catch(e){if(e?.name==="NotAllowedError"||e?.name==="SecurityError"||e?.name==="NotFoundError")throw e;s=await gum({audio:true})}
+   if(!await alive(s)){s.getTracks().forEach(t=>t.stop());s=await gum({audio:id?{deviceId:{ideal:id}}:true})}mics.add(s);return s}}
 
  let slept=[];window.JWTPageRest=()=>{document.querySelectorAll("audio,video").forEach(m=>m.pause());slept=[...sounds].filter(c=>c.state==="running");slept.forEach(c=>c.suspend().catch(()=>{}));mics.forEach(s=>s.getTracks().forEach(t=>t.stop()));mics.clear()};
  window.JWTPageWake=()=>{slept.forEach(c=>c.state==="suspended"&&c.resume().catch(()=>{}));slept=[];dispatchEvent(new Event("resize"))};
