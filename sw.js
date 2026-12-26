@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v52';
+const CACHE = 'jwt-app-shell-v53';
 const ASSETS = [
   './',
   './index.html',
@@ -113,6 +113,7 @@ const ASSETS = [
   './assets/js/jwt-workshop-data.js',
   './assets/js/jwt-workshop-styles.js',
   './assets/js/jwt-find.js',
+  './assets/js/jwt-install.js',
   './assets/vendor/vexflow.js',
   './assets/vendor/vexflow-leland.js',
   './assets/vendor/vexflow-petaluma.js',
