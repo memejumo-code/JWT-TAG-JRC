@@ -2,6 +2,15 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-26o",
+      "title": "The microphone hears you better",
+      "items": [
+        "Song key: the first answer comes after about 3 seconds, also for a quiet voice. You may sing, or play an instrument.",
+        "A green bar shows how loud you are. If there is more than one microphone, you can choose.",
+        "The microphone is louder in the tuner, the Practice room, the Workshop and Arrangement desks."
+      ]
+    },
+    {
       "id": "2026-12-26n",
       "title": "New tools, and fewer pages",
       "items": [
