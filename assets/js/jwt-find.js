@@ -65,7 +65,7 @@ const PLACES=[
 ["Pictures behind the words","background video picha",'image',P,"proj",tb("media")],
 ["Hymns and Bibles to download","tenzi nyimbo hymnal package kitabu",'download',P,"proj",tb("packs")],
 ["Announcement or countdown","message tangazo timer minutes",'clock',P,"proj",{...tb("text"),more:1}],
-["Size and look of the words","font letters colour herufi kubwa",'type',P,"proj",{...tb("look"),more:1}],
+["Fonts and size of the words","font letters colour bigger size look herufi kubwa maandishi",'type',P,"proj",tb("look")],
 ["Remote control","md remote phone",'remote',MD+"remote-control.html","lead"]
 ].map(([t,w,i,h,f,d])=>({t,w,i,h,f,d,k:"Go to"}));
 /* ---- what was asked for on the last page is pressed when this page is ready ---- */

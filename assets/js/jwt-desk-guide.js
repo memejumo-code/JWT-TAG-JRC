@@ -32,6 +32,8 @@ const G={
   ["#clearText","No words leaves only the picture."],
   ["#clearBg","No picture leaves only the words."],
   ["#logo","Logo shows the JWT name, good before and after the service."],
+  ["#stopShow","Stop takes the words off when you finish. It can also close the screen."],
+  ["#openFonts","Fonts opens the letters and their size."],
   [".up-next","What comes when you press Next slide."]]},
  songs:{name:"Songs",open:tab("songs"),steps:[
   ["#songSearch","Type a title, a hymn number, or any line of the song."],
@@ -65,9 +67,10 @@ const G={
   ["#cdMin","For a countdown, write the minutes and press Make countdown."],
   ["#alertText","A short message over the song, for example about a car. It goes away after 20 seconds."],
   ["#stageText","A message that only the singers see, on the stage display."]]},
- look:{name:"Look",open:tab("look"),steps:[
-  [".quick-looks","Begin with a ready look. It changes the letters and their place."],
-  ["#fontSize","Make the words larger if people at the back cannot read."],
+ look:{name:"Fonts and size",open:tab("look"),steps:[
+  [".size","The small A makes the words smaller, the large A makes them larger. The screen changes at once."],
+  ["#fontList","Tap a font. The words on the screen change to it."],
+  [".quick-looks","A ready look sets the font, the size and the place together."],
   ["#perSlide","Fewer lines on a slide are easier to read."],
   ["#dim","Darken the picture if the words are hard to see."]]},
  remote:{name:"Remote",open:tab("remote"),steps:[
@@ -81,7 +84,7 @@ const G={
   ["#winShow","If it does not appear, open it in a window, drag the window to the other screen and tap it once."]]}};
 /* ---- simple view ---- */
 const more=document.createElement("button");more.type="button";more.id="moreTools";
-const paintMore=()=>{const s=keep("jwt_desk_more")!=="1";con.classList.toggle("simple",s);more.textContent=s?"More tools":"Fewer tools";more.setAttribute("aria-expanded",String(!s));if(s&&["text","look","remote"].includes(cur()))tab("songs")()};
+const paintMore=()=>{const s=keep("jwt_desk_more")!=="1";con.classList.toggle("simple",s);more.textContent=s?"More tools":"Fewer tools";more.setAttribute("aria-expanded",String(!s));if(s&&["text","remote"].includes(cur()))tab("songs")()};
 more.onclick=()=>{keep("jwt_desk_more",con.classList.contains("simple")?"1":"0");paintMore()};
 /* ---- the card that points ---- */
 let g=null,at=0,on=null,L=[];
@@ -106,7 +109,7 @@ addEventListener("resize",place);addEventListener("scroll",place,true);setInterv
 const how=(k,say)=>{const b=document.createElement("button");b.type="button";b.className="how";b.textContent="How?";b.setAttribute("aria-label",say);b.onclick=()=>start(typeof k==="function"?k():k);return b};
 $(".schedule .col-head h2").after(how("schedule","How to use the service order"));$("#previewTitle").after(how("slides","How to use the slides"));$(".out .col-head h2").after(how("out","How to use the screen buttons"));$("#writer .col-head h2").after(how("writer","How to write a song"));$("#connectBox .col-head h2").after(how("connect","How to connect the screen"));
 const nav=$(".resources nav"),H=how(cur,"How to use this section");H.classList.add("tabhow");$("#keysOpen").before(H,more);
-const list=document.createElement("dialog");list.id="guideBox";list.innerHTML='<form method="dialog"><div class="col-head"><h2>Show me how</h2><button class="btn small" value="no">Close</button></div><p class="fine">Choose what you want to do. JWT points at each button in turn.</p><div class="g-list">'+Object.keys(G).map(k=>'<button value="'+k+'"'+(k==="start"?' class="first"':"")+(["text","look","remote"].includes(k)?' data-full':"")+">"+G[k].name+"</button>").join("")+"</div></form>";document.body.append(list);
+const list=document.createElement("dialog");list.id="guideBox";list.innerHTML='<form method="dialog"><div class="col-head"><h2>Show me how</h2><button class="btn small" value="no">Close</button></div><p class="fine">Choose what you want to do. JWT points at each button in turn.</p><div class="g-list">'+Object.keys(G).map(k=>'<button value="'+k+'"'+(k==="start"?' class="first"':"")+(["text","remote"].includes(k)?' data-full':"")+">"+G[k].name+"</button>").join("")+"</div></form>";document.body.append(list);
 list.addEventListener("close",()=>{const k=list.returnValue;list.returnValue="";if(!G[k])return;window.JWTDeskGuide(k)});
 const gb=document.createElement("button");gb.type="button";gb.className="btn";gb.id="guideOpen";gb.textContent="Show me how";gb.onclick=()=>{stop();list.returnValue="";list.showModal()};$("#connect").before(gb);
 paintMore();window.JWTDeskGuide=k=>{if(["text","look","remote"].includes(k)&&con.classList.contains("simple"))more.click();if(k==="writer"&&$("#writer").hidden)$("#writeSong").click();start(k)};
