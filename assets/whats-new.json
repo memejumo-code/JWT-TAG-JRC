@@ -2,6 +2,18 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27i",
+      "title": "Overseers, levels and a menu for every member",
+      "items": [
+        "Overseers see the services, the leaders, all members, attendance in numbers and a monthly report. They see no money.",
+        "They have a room with the Music Director, the Chairperson and the lead teacher, and can encourage the whole team.",
+        "Every member can ask for prayer in My service, under Team. The overseers read it.",
+        "Under Levels the Chairperson and the Music Director choose the teachers, the leaders and the media team. The Super Admin confirms each choice.",
+        "Every member has a small menu on the left. On a phone press the menu button on your home page.",
+        "About JWT Hub shows one instruction on each page."
+      ]
+    },
+    {
       "id": "2026-12-27h",
       "title": "Full screen by itself, and JWT on iPhone",
       "items": [
