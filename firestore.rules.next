@@ -33,6 +33,17 @@ service cloud.firestore {
         && userProfile().role in ['admin', 'music_director', 'super_admin'];
     }
 
+    // A teacher whom the leaders appointed and who is not suspended.
+    function isTeacher() {
+      return activeMember()
+        && exists(/databases/$(database)/documents/jwtTeachers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/jwtTeachers/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function teaches() {
+      return isAdmin() || isTeacher();
+    }
+
     function canReadSongs() {
       return activeMember();
     }
@@ -163,7 +174,7 @@ service cloud.firestore {
 
     // TEACHER APPOINTMENTS follow the same way: the Super Admin, or a confirmed request.
     match /jwtTeachers/{personId} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (activeMember() && request.auth.uid == personId);
       allow create, update: if isSuperAdmin()
         || (request.resource.data.get('lastRequest', '') != ''
           && confirmsRequest(request.resource.data.lastRequest, personId)
@@ -194,6 +205,20 @@ service cloud.firestore {
       allow update: if activeMember()
         && request.auth.uid == personId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
+      // An appointed teacher writes in the own name, about services, songs and classes.
+      allow create: if isTeacher()
+        && request.resource.data.keys().hasOnly(['title', 'message', 'kind', 'href', 'by', 'read', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 900
+        && request.resource.data.kind in ['service', 'song', 'rehearsal', 'me']
+        && request.resource.data.href is string
+        && request.resource.data.href.matches('[a-zA-Z0-9/-]+[.]html(#[a-zA-Z0-9_=-]*)?')
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
     }
 
     // SONG LIBRARY
@@ -237,14 +262,19 @@ service cloud.firestore {
 
     match /songProposals/{proposalId} {
       allow read: if activeMember()
-        && (resource.data.memberUid == request.auth.uid || reviewsSongs());
+        && (resource.data.memberUid == request.auth.uid || reviewsSongs() || teaches());
 
       // A member can only create a waiting proposal in their own name.
       allow create: if activeMember()
         && request.resource.data.keys().hasOnly([
           'memberUid', 'memberName', 'songId', 'title', 'artist', 'language', 'key',
-          'link', 'lyrics', 'reason', 'serviceDate', 'status', 'createdAt'
+          'link', 'lyrics', 'reason', 'serviceDate', 'status', 'createdAt', 'dayId', 'part'
         ])
+        && (request.resource.data.get('dayId', '') == ''
+          || (request.resource.data.dayId.matches('[a-zA-Z0-9_-]{1,64}')
+            && request.auth.uid in get(/databases/$(database)/documents/worshipDays/$(request.resource.data.dayId)).data.leaderUids))
+        && request.resource.data.get('part', '') is string
+        && request.resource.data.get('part', '').size() <= 40
         && request.resource.data.keys().hasAll([
           'memberUid', 'memberName', 'songId', 'title', 'link', 'lyrics', 'reason',
           'serviceDate', 'status', 'createdAt'
@@ -278,7 +308,8 @@ service cloud.firestore {
 
       // A decision never changes the song or who proposed it. Teachers cannot
       // decide on their own song. A song must be approved before it is added.
-      allow update: if reviewsSongs()
+      allow update: if resource.data.get('dayId', '') == ''
+        && reviewsSongs()
         && (leadsSongs() || resource.data.memberUid != request.auth.uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewNote', 'reviewedBy', 'reviewedByName', 'reviewedAt',
@@ -298,6 +329,36 @@ service cloud.firestore {
           (resource.data.status == 'pending' && request.resource.data.status in ['approved', 'declined'])
           || (resource.data.status == 'approved' && request.resource.data.status in ['added', 'declined'])
           || (resource.data.status in ['added', 'declined'] && request.resource.data.status == 'approved')
+        );
+
+      // A song for a worship day needs two people: first a teacher, then the Music Director.
+      // Nobody decides on their own song, and one person cannot give both answers.
+      allow update: if resource.data.get('dayId', '') != ''
+        && teaches()
+        && resource.data.memberUid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewNote', 'reviewedBy', 'reviewedByName', 'reviewedAt',
+          'checkedBy', 'checkedByName', 'serviceTitle', 'serviceOn'
+        ])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedByName is string
+        && request.resource.data.reviewedByName.size() <= 80
+        && request.resource.data.reviewedAt == request.time
+        && request.resource.data.get('reviewNote', '') is string
+        && request.resource.data.get('reviewNote', '').size() <= 500
+        && (
+          (resource.data.status == 'pending' && request.resource.data.status == 'checked'
+            && request.resource.data.checkedBy == request.auth.uid
+            && request.resource.data.checkedByName is string
+            && request.resource.data.checkedByName.size() <= 80)
+          || (request.resource.data.get('checkedBy', '') == resource.data.get('checkedBy', '')
+            && (
+              (resource.data.status == 'checked' && request.resource.data.status == 'approved'
+                && isAdmin() && resource.data.checkedBy != request.auth.uid)
+              || (resource.data.status in ['pending', 'checked'] && request.resource.data.status == 'declined')
+              || (resource.data.status == 'approved' && request.resource.data.status in ['added', 'declined'] && isAdmin())
+              || (resource.data.status == 'added' && request.resource.data.status == 'approved' && isAdmin())
+            ))
         );
 
       // A member may withdraw a proposal while it is still waiting.
@@ -478,9 +539,157 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
+    // WORSHIP DAYS. Teachers plan them, every active member reads them, and a leader answers only for themselves.
+    match /worshipDays/{dayId} {
+      allow read: if activeMember();
+      allow create, update: if teaches()
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.kind is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 400
+        && request.resource.data.slots is list
+        && request.resource.data.slots.size() <= 12
+        && request.resource.data.leaderUids is list
+        && request.resource.data.leaderUids.size() <= 20;
+      allow update: if activeMember()
+        && request.auth.uid in resource.data.leaderUids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers'])
+        && request.resource.data.answers.diff(resource.data.answers).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.answers[request.auth.uid].keys().hasOnly(['a', 'note', 'at'])
+        && request.resource.data.answers[request.auth.uid].a in ['yes', 'no']
+        && request.resource.data.answers[request.auth.uid].note.size() <= 160;
+      allow delete: if teaches();
+
+      // Who knows the songs. The person writes it, the teachers read it.
+      match /ready/{personId} {
+        allow read: if teaches() || (activeMember() && request.auth.uid == personId);
+        allow create, update: if activeMember()
+          && request.auth.uid == personId
+          && request.resource.data.keys().hasOnly(['name', 'songs', 'at'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.songs is map
+          && request.resource.data.songs.size() <= 40
+          && request.resource.data.at == request.time;
+      }
+    }
+
+    // STEPS TO LEAD WORSHIP. A teacher suggests. The Music Director and one more teacher must both
+    // agree. Nobody answers twice, and nobody decides about themselves.
+    match /leaderSteps/{personId} {
+      function before() {
+        return resource == null ? 1 : resource.data.step;
+      }
+      function asked() {
+        return resource == null ? null : resource.data.ask;
+      }
+      function next() {
+        return request.resource.data;
+      }
+      function newVoice() {
+        return request.auth.uid != asked().by && request.auth.uid != asked().md && request.auth.uid != asked().co;
+      }
+
+      allow read: if teaches() || (activeMember() && request.auth.uid == personId);
+      allow create, update: if teaches()
+        && request.auth.uid != personId
+        && next().keys().hasOnly(['name', 'step', 'ask', 'by', 'at'])
+        && next().by == request.auth.uid
+        && next().at == request.time
+        && next().step is int && next().step >= 1 && next().step <= 4
+        && (
+          // suggest
+          (asked() == null && next().ask != null && next().step == before()
+            && next().ask.to == before() + 1 && next().ask.to <= 4
+            && next().ask.by == request.auth.uid && next().ask.co == ''
+            && (next().ask.md == '' || (isAdmin() && next().ask.md == request.auth.uid)))
+          // the first of the two answers
+          || (asked() != null && next().ask != null && next().step == before() && newVoice()
+            && next().ask.to == asked().to && next().ask.by == asked().by
+            && asked().md == '' && asked().co == ''
+            && ((isAdmin() && next().ask.md == request.auth.uid && next().ask.co == '')
+              || (next().ask.co == request.auth.uid && next().ask.md == '')))
+          // the second answer moves the person
+          || (asked() != null && next().ask == null && next().step == asked().to && newVoice()
+            && ((isAdmin() && asked().md == '' && asked().co != '') || (asked().co == '' && asked().md != '')))
+          // not yet, or taken back
+          || (asked() != null && next().ask == null && next().step == before())
+          // the Music Director puts someone back
+          || (isAdmin() && next().ask == null && next().step < before())
+        );
+      allow delete: if isSuperAdmin();
+    }
+
+    // THE CARD OF A STUDENT. Only that person and the teachers read it.
+    match /studentCards/{personId} {
+      allow read: if teaches() || (activeMember() && request.auth.uid == personId);
+      allow create, update: if teaches()
+        && request.resource.data.keys().hasOnly(['name', 'well', 'next', 'by', 'byName', 'at'])
+        && request.resource.data.well is string && request.resource.data.well.size() <= 500
+        && request.resource.data.next is string && request.resource.data.next.size() <= 500
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if teaches();
+    }
+
+    // GROUPS, LESSONS AND ATTENDANCE
+    match /classGroups/{groupId} {
+      allow read: if teaches() || (activeMember() && request.auth.uid in resource.data.uids);
+      allow create, update: if teaches()
+        && request.resource.data.keys().hasOnly(['name', 'uids', 'by', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.uids is list && request.resource.data.uids.size() <= 60;
+      allow delete: if teaches();
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if teaches() || (activeMember() && request.auth.uid in resource.data.uids);
+      allow create, update: if teaches()
+        && request.resource.data.keys().hasOnly(['title', 'href', 'due', 'note', 'uids', 'by', 'byName', 'at'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 100
+        && request.resource.data.note is string && request.resource.data.note.size() <= 800
+        && request.resource.data.href is string
+        && request.resource.data.href.matches('([a-zA-Z0-9/-]+[.]html(#[a-zA-Z0-9_=/-]*)?)?')
+        && request.resource.data.uids is list && request.resource.data.uids.size() <= 60
+        && request.resource.data.by == request.auth.uid;
+      allow delete: if teaches();
+
+      match /answers/{personId} {
+        allow read: if teaches() || (activeMember() && request.auth.uid == personId);
+        allow create, update: if activeMember()
+          && request.auth.uid == personId
+          && request.auth.uid in get(/databases/$(database)/documents/lessons/$(lessonId)).data.uids
+          && request.resource.data.keys().hasOnly(['name', 'note', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.note is string && request.resource.data.note.size() <= 500
+          && request.resource.data.at == request.time;
+        allow update: if teaches()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'replyBy'])
+          && request.resource.data.reply is string && request.resource.data.reply.size() <= 500;
+      }
+    }
+
+    match /attendance/{day} {
+      allow read: if teaches();
+      allow create, update: if teaches()
+        && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['date', 'marks', 'by', 'at'])
+        && request.resource.data.date == day
+        && request.resource.data.marks is map
+        && request.resource.data.by == request.auth.uid;
+    }
+
+    // The names of the team, for the teachers. A leader's device writes it. No email stands in it.
+    match /settings/team {
+      allow read: if teaches();
+    }
+
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /{collection}/{document=**} {
-      allow read, write: if !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse']) && isAdmin();
+      allow read, write: if !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps']) && isAdmin();
     }
   }
 }

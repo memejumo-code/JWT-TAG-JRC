@@ -443,9 +443,44 @@ service cloud.firestore {
       }
     }
 
+    // MESSAGES FOR THE WHOLE TEAM. Every active member reads them. Leaders write them in their own name.
+    match /notices/{noticeId} {
+      allow read: if activeMember();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'href', 'by', 'byName', 'at'])
+        && request.resource.data.kind in ['song', 'service', 'rehearsal', 'notice']
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 400
+        && request.resource.data.href is string
+        && request.resource.data.href.matches('([a-zA-Z0-9/-]+[.]html(#[a-zA-Z0-9_=-]*)?)?')
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.byName is string
+        && request.resource.data.byName.size() <= 80
+        && request.resource.data.at == request.time;
+      allow delete: if isSuperAdmin() || (isAdmin() && resource.data.by == request.auth.uid);
+    }
+
+    // WHICH VERSION A PERSON USES. The person's own device writes it. Only the person and a Super Admin read it.
+    match /appUse/{personId} {
+      allow read: if isSuperAdmin() || (activeMember() && request.auth.uid == personId);
+      allow create, update: if activeMember()
+        && request.auth.uid == personId
+        && request.resource.data.keys().hasOnly(['name', 'devices', 'welcome', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.get('devices', {}) is map
+        && request.resource.data.get('devices', {}).keys().hasOnly(['app', 'installed', 'phone', 'computer'])
+        && request.resource.data.get('welcome', 0) is int
+        && request.resource.data.at == request.time;
+      allow delete: if isSuperAdmin();
+    }
+
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /{collection}/{document=**} {
-      allow read, write: if !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive']) && isAdmin();
+      allow read, write: if !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse']) && isAdmin();
     }
   }
 }
