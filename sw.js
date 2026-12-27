@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v67';
+const CACHE = 'jwt-app-shell-v68';
 const ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,8 @@ const ASSETS = [
   './messages.html',
   './my-service.html',
   './leaders.html',
+  './overseers.html',
+  './assets/js/jwt-overseers.js',
   './media.html',
   './assets/js/jwt-leaders.js',
   './assets/js/jwt-media.js',
@@ -42,6 +44,7 @@ const ASSETS = [
   './assets/js/jwt-messages.js',
   './assets/js/jwt-welcome.js',
   './assets/js/jwt-about-text.js',
+  './assets/js/jwt-about.js',
   './assets/js/jwt-versions.js',
   './assets/whats-new.json',
   './assets/js/jwt-help.js',
@@ -70,7 +73,7 @@ const ASSETS = [
   './assets/fonts/inter.woff2',
   './assets/js/jwt-theme.js',
   './assets/js/jwt-access.js',
-  './assets/js/jwt-nav.js',
+  './assets/js/jwt-nav.js','./assets/js/jwt-rail.js',
   './assets/js/jwt-lyrics.js',
   './assets/js/jwt-parts.js',
   './assets/js/jwt-app-map.js',
