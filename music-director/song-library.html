@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-s1KO0KzRuk+4nW81zcDpcXuN73q1L34A3eXJtfwgaYY=' 'sha256-V++vYrppvWSi/d/N2kdVTKVqUB9CJrZvOTxJe9ccWEY=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-s1KO0KzRuk+4nW81zcDpcXuN73q1L34A3eXJtfwgaYY=' 'sha256-XtBJ5r4lzHEkQGRBTP2CQfNJ4Oyl7v+QFGqcsgTQRoc=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123c32">
 <title>JWT Song Library</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
@@ -1202,7 +1202,7 @@ window.jwtLibraryExportSongSyncConflicts=()=>{
 async function flushSongOutbox(){
   if(syncRunning||!navigator.onLine||!currentUser||!isAdmin)return;
   const pending=readOutbox();if(!pending.length)return;syncRunning=true;
-  let synced=0,conflictCount=0;const remaining=[],conflicts=readSongConflicts();
+  let synced=0,conflictCount=0;const newSongs=[],changedSongs=[];const remaining=[],conflicts=readSongConflicts();
   try{
     for(const song of pending){
       if(song._conflict===true){remaining.push(song);conflictCount++;continue;}
@@ -1211,9 +1211,9 @@ async function flushSongOutbox(){
         delete payload._baseKnown;delete payload._baseUpdatedAtMillis;delete payload._conflict;
         payload.status=payload.status||"approved";payload.createdBy=payload.createdBy||currentUser.uid;payload.updatedAt=serverTimestamp();
         const songRef=doc(db,"songs",String(song.id)),auditRef=doc(collection(db,"auditLogs"));
-        let conflictReason=null,serverMillis=null,action=null;
+        let conflictReason=null,serverMillis=null,action=null,before=null;
         await runTransaction(db,async tx=>{
-          const existing=await tx.get(songRef),existsNow=existing.exists();
+          const existing=await tx.get(songRef),existsNow=existing.exists();before=existsNow?existing.data():null;
           serverMillis=existsNow?window.jwtSongTimestampMillis?.(existing.data()?.updatedAt):null;
           const matches=song._baseExists===true
             ? song._baseKnown===true&&serverMillis!==null&&serverMillis===song._baseUpdatedAtMillis
@@ -1239,9 +1239,11 @@ async function flushSongOutbox(){
           conflictCount++;continue;
         }
         synced++;
+        if(payload.status==="approved"){if(before?.status!=="approved")newSongs.push({id:song.id,...payload});else{const what=[["key","key"],["lyrics","words"],["chords","chords"],["bpm","speed"]].filter(([k])=>k in payload&&String(payload[k]??"").trim()!==String(before[k]??"").trim()).map(x=>x[1]);if(what.length)changedSongs.push({id:song.id,what,...payload});}}
       }catch(error){console.warn("JWT queued song sync remains pending:",error);remaining.push(song);}
     }
     writeOutbox(remaining);writeSongConflicts(conflicts);syncStatusUntil=Date.now()+15000;
+    if(newSongs.length||changedSongs.length)import("../assets/js/jwt-notice.js").then(n=>n.tellSongs(newSongs,changedSongs)).catch(error=>console.warn("Team message not sent:",error));
     cloudStatus(conflictCount?synced+" song(s) synchronised; "+conflictCount+" conflict(s) preserved locally. Export the conflict file for review."
       :remaining.length?synced+" song(s) synchronised; "+remaining.length+" remain queued."
       :synced+" queued song(s) synchronised with the cloud.");
@@ -1286,7 +1288,7 @@ cloudButton.addEventListener("click", async () => {
   migrationInProgress = true;
   let uploaded = 0;
   let skipped = 0;
-  const verified = [];
+  const verified = [], added = [];
   try {
     for (const song of localSongs) {
       if (!song || song.id === undefined || song.id === null) {
@@ -1319,9 +1321,10 @@ cloudButton.addEventListener("click", async () => {
       });
       batch.set(songRef, payload);
       await batch.commit();
-      uploaded++;
+      uploaded++;if (payload.status === "approved") added.push({ id: song.id, ...payload });
       verified.push("UPLOADED · " + (song.title || "(no title)") + " · ID " + song.id);
     }
+    if (added.length) import("../assets/js/jwt-notice.js").then(n => n.tellSongs(added, [])).catch(() => {});
     console.info("JWT migration server verification:", verified);
     cloudStatus("Migration complete: " + uploaded + " uploaded; " + skipped + " skipped. Open browser console for each song's server ID/title verification. Local songs were preserved.");
   } catch (error) {
