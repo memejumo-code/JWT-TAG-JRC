@@ -35,3 +35,6 @@ html body .jf-open.jf-open.jf-open{width:auto!important;display:inline-flex!impo
 @media(max-width:999px){.rail{width:min(300px,84vw);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));transform:translateX(-102%);visibility:hidden;z-index:2147480200;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility .24s;background:rgba(var(--deep,8 22 17),.97)}.rail span{opacity:1}html body .rail.rail a{height:46px;font-size:16px}.jwt-nav:has(.rail-btn) .jn-who{display:none!important}.rail-open .rail{transform:none;visibility:visible}.rail-open .rail-veil{display:block;position:fixed;inset:0;z-index:2147480100;background:#0009}}
 @media(prefers-reduced-motion:reduce){.rail,.rail span{transition:none}}
 @media print{.rail{display:none!important}html.has-rail{padding:0}}
+/* a slow start says what it is doing, instead of an empty page */
+html:has(>body.jwt-auth-pending)::after{content:"Opening JWT Hub";position:fixed;inset:0;z-index:9;display:grid;place-items:center;font:500 19px/1.4 var(--ui,Inter,system-ui,sans-serif);color:#e8c37b;opacity:0;animation:jwtOpening .5s 1s forwards;pointer-events:none}
+@keyframes jwtOpening{to{opacity:1}}
