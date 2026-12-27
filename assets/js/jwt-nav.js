@@ -83,6 +83,10 @@
   if(wants()&&!on()){const again=e=>{if(/^(Escape|f|F|Tab|Shift|Control|Alt|Meta)$/.test(e.key||"")||e.target.closest?.(".jn-full"))return;off();if(wants()&&!on())enter()},off=()=>{removeEventListener("pointerup",again,true);removeEventListener("keydown",again,true)};addEventListener("pointerup",again,true);addEventListener("keydown",again,true)}}
 
  {const f=document.createElement("script");f.src=base+"assets/js/jwt-find.js";f.async=false;document.head.append(f)}
+ /* known members see their page as soon as it is drawn; nobody waits on an empty page */
+ const first=()=>{if(here==="index.html"&&!me){let s="1";try{s=sessionStorage.jwt_gate;sessionStorage.jwt_gate="1"}catch{}if(!s)return void location.replace(base+"login.html")}if(lead())document.body.dataset.lead="1";early();
+  if(document.body.classList.contains("jwt-auth-pending"))setTimeout(()=>{if(!document.body.classList.contains("jwt-auth-pending"))return;const d=document.createElement("div"),w=window.JWTLang?.now==="sw";d.className="jwt-wait";d.innerHTML='<button type="button">'+(w?"Jaribu tena":"Try again")+'</button><a href="'+base+'login.html">'+(w?"Ingia":"Sign in")+"</a>";d.firstChild.onclick=()=>location.reload();document.documentElement.append(d);new MutationObserver((m,o)=>{if(!document.body.classList.contains("jwt-auth-pending")){d.remove();o.disconnect()}}).observe(document.body,{attributes:true,attributeFilter:["class"]})},12000)};
+ document.readyState==="loading"?document.addEventListener("readystatechange",first,{once:true}):first();
  const go=()=>{early();bar();full()};document.readyState==="loading"?addEventListener("DOMContentLoaded",go,{once:true}):go();
 })();
 /* In the computer view on a phone everything is small, so the way back to the phone view is a large button that is always there */

@@ -33,11 +33,12 @@ const W={
  "members.html"(){const S=[...document.querySelectorAll("main>section.panel")];S.forEach((e,i)=>e.dataset.part=i);tabs(S[0],[["new",T("Waiting","Wanaosubiri"),["[data-part='0']","[data-part='1']"],["#requests"]],["all",T("Active members","Wanachama hai"),["[data-part='2']"],["#p="]]]);pager($("#pendingList"));pager($("#activeList"))},
  "teacher-management.html"(){pager($("#members"));pager($("#admins"))},
  "studio.html"(){tabs($(".hero"),[["today",T("Today","Leo"),[".hero",".md-member-alert"]],["tools",T("All tools","Zana zote"),["#home>.shelf"]]])},
+ "teacher-workspace.html"(){["people","roll","songs","know","lessons","groups","later"].forEach(i=>pager(document.getElementById(i)))},"leaders.html"(){["roll","book","tasks","meets","media"].forEach(i=>pager(document.getElementById(i)))},
  "audit.html"(){pager($("#records"))},"song-library.html"(){pager($("#list"))},"guide.html"(){pager($("#topics"),{each:()=>innerWidth>760})},
  "song-proposals.html"(){["listReview","listReady","alerts","listDone","listMine"].forEach(i=>pager(document.getElementById(i)))},
  "offline.html"(){tabs($("main>.lead"),[["now",T("This device","Kifaa hiki"),["main>.lead","main>.ready"]],["what",T("What works where","Nini kinafanya kazi wapi"),["main>.tt","main>table"]]])},
  "member-dashboard.html"(){B.classList.add("paged");pager($("#songList"));$("#homePages")?.addEventListener("click",()=>dispatchEvent(new Event("jwt:pages")))},
  "index.html"(){if(!$("#home"))return;const wait=setInterval(()=>{if(!$(".today"))return;clearInterval(wait);tabs($(".today"),[["today",T("Today","Leo"),[".today",".today>header","#tdWait",".td-main","#tdNext","#tdNew","#tdLog"]],["team",T("The team","Timu"),[".today",".td-main",".td-stage","#tdCard"]],["doors",T("All pages","Kurasa zote"),["#home>.shelf"]]])},60);setTimeout(()=>clearInterval(wait),2e4)}};
 if(file==="song-book.html")pager($("#list"));W[file]?.()};
-document.readyState==="loading"?addEventListener("DOMContentLoaded",start):start();
+document.readyState==="loading"?document.addEventListener("readystatechange",start,{once:true}):start();
 })();
