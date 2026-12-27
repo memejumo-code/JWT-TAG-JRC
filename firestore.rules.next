@@ -80,6 +80,20 @@ service cloud.firestore {
       return activeMember() && (userProfile().get('memberTypes', []).hasAny(['projector_operator', 'sound_engineer', 'media']) || mediaLeader());
     }
 
+    // THE OVERSEERS, such as the pastor or a church elder. They look, encourage and pray, and change nothing.
+    function overseer() {
+      return activeMember() && exists(/databases/$(database)/documents/overseers/$(request.auth.uid));
+    }
+
+    function leadTeacher() {
+      return hasOffices() && offices().get('leadT', '-') == request.auth.uid;
+    }
+
+    // Who sits in the overseers' room.
+    function inRoom() {
+      return isAdmin() || chairs() || leadTeacher() || overseer();
+    }
+
     function canReadSongs() {
       return activeMember();
     }
@@ -249,7 +263,7 @@ service cloud.firestore {
         && request.auth.uid == personId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
       // Teachers, the leaders and the media leader write in their own name.
-      allow create: if (isTeacher() || officer() || mediaLeader())
+      allow create: if (isTeacher() || officer() || mediaLeader() || overseer())
         && request.resource.data.keys().hasOnly(['title', 'message', 'kind', 'href', 'by', 'read', 'createdAt'])
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
@@ -550,10 +564,10 @@ service cloud.firestore {
     // MESSAGES FOR THE WHOLE TEAM. Every active member reads them. Leaders write them in their own name.
     match /notices/{noticeId} {
       allow read: if activeMember();
-      allow create, update: if (isAdmin() || officer() || (costumes() && request.resource.data.kind == 'wear'))
+      allow create, update: if (isAdmin() || officer() || (costumes() && request.resource.data.kind == 'wear') || (overseer() && request.resource.data.kind == 'word'))
         && (resource == null || isAdmin() || resource.data.by == request.auth.uid)
         && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'href', 'by', 'byName', 'at'])
-        && request.resource.data.kind in ['song', 'service', 'rehearsal', 'notice', 'wear']
+        && request.resource.data.kind in ['song', 'service', 'rehearsal', 'notice', 'wear', 'word']
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 80
@@ -565,7 +579,7 @@ service cloud.firestore {
         && request.resource.data.byName is string
         && request.resource.data.byName.size() <= 80
         && request.resource.data.at == request.time;
-      allow delete: if isSuperAdmin() || ((isAdmin() || officer() || costumes()) && resource.data.by == request.auth.uid);
+      allow delete: if isSuperAdmin() || ((isAdmin() || officer() || costumes() || overseer()) && resource.data.by == request.auth.uid);
     }
 
     // WHICH VERSION A PERSON USES. The person's own device writes it. Only the person and a Super Admin read it.
@@ -741,7 +755,7 @@ service cloud.firestore {
 
     // The names of the team, for the teachers. A leader's device writes it. No email stands in it.
     match /settings/team {
-      allow read: if teaches() || officer() || mediaLeader();
+      allow read: if teaches() || officer() || mediaLeader() || overseer();
       allow update: if chairs() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people']);
     }
 
@@ -755,7 +769,30 @@ service cloud.firestore {
             ['cp2', 'cp3', 'sec', 'tre', 'media', 'costume', 'names', 'care', 'away', 'by', 'at'])
           && request.resource.data.names.get('cp1', '') == resource.data.names.get('cp1', '')
           && (offices().cp1 == request.auth.uid
-            || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['cp2', 'away'])));
+            || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['cp2', 'away'])))
+        // the lead teacher needs both: the Music Director and the Chairperson
+        || ((isAdmin() || chairs())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leadT', 'leadAsk', 'names', 'by', 'at'])
+          && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly(['leadT'])
+          && (
+            // one of them suggests
+            (request.resource.data.get('leadT', '') == resource.data.get('leadT', '')
+              && request.resource.data.names.get('leadT', '') == resource.data.names.get('leadT', '')
+              && request.resource.data.leadAsk != null
+              && request.resource.data.leadAsk.by == request.auth.uid
+              && ((request.resource.data.leadAsk.side == 'md' && isAdmin()) || (request.resource.data.leadAsk.side == 'cp' && chairs())))
+            // the other one agrees
+            || (resource.data.get('leadAsk', null) != null
+              && request.resource.data.leadAsk == null
+              && resource.data.leadAsk.by != request.auth.uid
+              && request.resource.data.leadT == resource.data.leadAsk.uid
+              && ((resource.data.leadAsk.side == 'md' && chairs()) || (resource.data.leadAsk.side == 'cp' && isAdmin())))
+            // not now, or taken back
+            || (resource.data.get('leadAsk', null) != null
+              && request.resource.data.leadAsk == null
+              && request.resource.data.get('leadT', '') == resource.data.get('leadT', '')
+              && request.resource.data.names.get('leadT', '') == resource.data.names.get('leadT', ''))
+          ));
     }
 
     // A leader suggests a helper, for example for costumes. The Chairperson answers.
@@ -890,13 +927,100 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Who the overseers are. The Chairperson or the Music Director writes the name, phone and email.
+    // The number of an account opens the overseers' page for that person.
+    match /overseers/{personId} {
+      allow get: if isAdmin() || officer() || (activeMember() && (request.auth.uid == personId || inRoom()));
+      allow list: if inRoom() || officer();
+      allow create, update: if (isAdmin() || chairs())
+        && request.auth.uid != personId
+        && request.resource.data.keys().hasOnly(['name', 'title', 'phone', 'email', 'account', 'serves', 'by', 'byName', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.title is string && request.resource.data.title.size() <= 60
+        && request.resource.data.phone is string && request.resource.data.phone.matches('[0-9+ ()-]{0,24}')
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.account is bool && request.resource.data.serves is bool
+        && request.resource.data.by == request.auth.uid;
+      allow delete: if isAdmin() || chairs();
+    }
+
+    // The overseers' room. A message is written once, in the own name.
+    match /overseerRoom/{messageId} {
+      allow read: if inRoom();
+      allow create: if inRoom()
+        && request.resource.data.keys().hasOnly(['text', 'by', 'byName', 'as', 'at'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1500
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
+        && request.resource.data.as is string && request.resource.data.as.size() <= 40
+        && request.resource.data.at == request.time;
+      allow delete: if inRoom() && resource.data.by == request.auth.uid;
+    }
+
+    // Please talk with me: from an overseer to one person. Only these two read it.
+    match /talks/{talkId} {
+      allow read: if activeMember() && request.auth.uid in [resource.data.by, resource.data.to];
+      allow create: if overseer()
+        && request.resource.data.keys().hasOnly(['to', 'toName', 'text', 'by', 'byName', 'done', 'at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 300
+        && request.resource.data.done == false
+        && request.resource.data.at == request.time;
+      allow update: if activeMember()
+        && request.auth.uid in [resource.data.by, resource.data.to]
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+        && request.resource.data.done is bool;
+      allow delete: if activeMember() && resource.data.by == request.auth.uid;
+    }
+
+    // Prayer. A member writes it, and only the overseers and that member read it.
+    match /prayers/{prayerId} {
+      allow read: if overseer() || (activeMember() && resource.data.uid == request.auth.uid);
+      allow create: if activeMember()
+        && request.resource.data.keys().hasOnly(['text', 'uid', 'name', 'prayed', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 600
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.prayed == []
+        && request.resource.data.at == request.time;
+      allow update: if overseer()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prayed'])
+        && request.resource.data.prayed.toSet().difference(resource.data.prayed.toSet()).hasOnly([request.auth.uid])
+        && request.resource.data.prayed.hasAll(resource.data.prayed);
+      allow delete: if activeMember() && resource.data.uid == request.auth.uid;
+    }
+
+    // The monthly report of the Chairperson, without money. And attendance in numbers, without names.
+    match /reports/{month} {
+      allow read: if inRoom() || officer();
+      allow create, update: if chairs()
+        && month.matches('[0-9]{4}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['good', 'hard', 'plan', 'numbers', 'by', 'byName', 'at'])
+        && request.resource.data.good is string && request.resource.data.good.size() <= 1500
+        && request.resource.data.hard is string && request.resource.data.hard.size() <= 1500
+        && request.resource.data.plan is string && request.resource.data.plan.size() <= 1500
+        && request.resource.data.numbers is map && request.resource.data.numbers.size() <= 10
+        && request.resource.data.by == request.auth.uid;
+      allow delete: if chairs();
+    }
+
+    match /attendanceTotals/{day} {
+      allow read: if overseer() || officer() || teaches();
+      allow create, update: if (teaches() || officer())
+        && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['date', 'p', 'l', 'a'])
+        && request.resource.data.date == day
+        && request.resource.data.p is int && request.resource.data.l is int && request.resource.data.a is int;
+    }
+
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /settings/{name} {
       allow read, write: if !(name in ['offices', 'dues']) && isAdmin();
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports']) && isAdmin();
     }
   }
 }
