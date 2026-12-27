@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v74';
+const CACHE = 'jwt-app-shell-v75';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './assets/js/jwt-song-key.js',
   './assets/js/jwt-praise-data.js',
   './assets/js/jwt-stage.js',
+  './assets/js/jwt-office-look.js',
   './assets/js/jwt-pages.js',
   './assets/js/jwt-today.js',
   './assets/js/jwt-sunday.js',
@@ -204,10 +205,18 @@ const ASSETS = [
 const EXTRA = 'jwt-extra-v1';
 const extra = async request => (await caches.open(EXTRA)).match(request);
 // The database library, kept across versions so JWT opens without internet right after an update.
-const SDK = ['app', 'app-check', 'auth', 'firestore', 'functions'].map(name => `https://www.gstatic.com/firebasejs/10.14.1/firebase-${name}.js`);
+// JWT brings its own copy, so a slow answer from Google never keeps a page empty.
+const GOOGLE = 'https://www.gstatic.com/firebasejs/10.14.1/', OWN = './assets/vendor/firebase-10.14.1/', SDK = ['app', 'app-check', 'auth', 'firestore', 'functions'].map(name => `firebase-${name}.js`);
+const ownSdk = async (cache, file) => {
+  const response = await fetch(OWN + file);
+  if (!response.ok) throw new Error('No copy of ' + file);
+  const copy = new Response(await response.blob(), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Access-Control-Allow-Origin': '*' } });
+  await cache.put(GOOGLE + file, copy.clone());
+  return copy;
+};
 const keepSdk = async () => {
   const cache = await caches.open(EXTRA);
-  await Promise.allSettled(SDK.map(async url => await cache.match(url) || cache.add(url)));
+  await Promise.allSettled(SDK.map(async file => await cache.match(GOOGLE + file) || ownSdk(cache, file)));
 };
 const saved = async (...args) => (await caches.open(CACHE)).match(...args);
 
@@ -257,6 +266,10 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const exact = await saved(request) || await extra(request) || (request.mode === 'navigate' || url.search ? await cachedAppPage(request.url) : undefined);
     if (exact) return exact;
+    if (isFirebaseSdk && SDK.includes(url.pathname.split('/').pop()) && url.href.startsWith(GOOGLE)) {
+      const own = await ownSdk(await caches.open(EXTRA), url.pathname.split('/').pop()).catch(() => null);
+      if (own) return own;
+    }
     try {
       const response = await fetch(request);
       if (response && response.ok && response.status === 200) {
