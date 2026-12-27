@@ -1,0 +1,4 @@
+-keep class org.tagjrc.jwtworship.** { *; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class androidx.credentials.playservices.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
