@@ -19,7 +19,7 @@ describe("support chats and help on the screen", () => {
   const view = (by, person) => setDoc(doc(as(by), "supportLive", person, "view", "now"), { sid: "s1", z: "0{}", at: serverTimestamp() });
   before(async () => { env = await initializeTestEnvironment({ projectId: "jwt-support", firestore: { rules: readFileSync(process.env.RULES || "firestore.rules.live", "utf8") } }); });
   after(async () => env.cleanup());
-  beforeEach(async () => { await env.clearFirestore(); await env.withSecurityRulesDisabled(async c => { for (const [id, role, status] of people) await setDoc(doc(c.firestore(), "users", id), { displayName: id, role, status, memberTypes: [] }); }); });
+  beforeEach(async () => { await env.clearFirestore(); await env.withSecurityRulesDisabled(async c => { const f = c.firestore(); for (const [id, role, status] of people) await setDoc(doc(f, "users", id), { displayName: id, role, status, memberTypes: [] }); }); });
 
   test("a member writes, the Super Admin reads and answers", async () => {
     await ok(send("ann", "ann", "Hello", first("ann"))); await ok(send("ann", "ann", "Again"));
@@ -48,7 +48,7 @@ describe("support chats and help on the screen", () => {
     await ok(live("ann", "ann", "off")); await no(see("boss")); await no(press("boss", "ann")); await ok(deleteDoc(doc(as("ann"), "supportLive", "ann", "view", "now")));
   });
   test("sharing that was forgotten ends by itself", async () => {
-    await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "supportLive", "ann"), { sid: "s1", state: "on", page: "x", at: Timestamp.fromMillis(Date.now() - 36 * 60000) }); await setDoc(doc(c.firestore(), "supportLive", "ann", "view", "now"), { sid: "s1", z: "0", at: Timestamp.now() }); });
+    await env.withSecurityRulesDisabled(async c => { const f = c.firestore(); await setDoc(doc(f, "supportLive", "ann"), { sid: "s1", state: "on", page: "x", at: Timestamp.fromMillis(Date.now() - 36 * 60000) }); await setDoc(doc(f, "supportLive", "ann", "view", "now"), { sid: "s1", z: "0", at: Timestamp.now() }); });
     await no(getDoc(doc(as("boss"), "supportLive", "ann", "view", "now"))); await no(press("boss", "ann"));
   });
   test("asking to see the screen", async () => {
