@@ -2,6 +2,15 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27d",
+      "title": "Contact the Super Admin",
+      "items": [
+        "Tap the speech bubble at the top of a page, or Contact Super Admin in the menu, and write your question. Only you and the Super Admin can read it.",
+        "Get help on my screen: after you agree, the Super Admin sees your JWT page and shows you where to press, or presses for you. Stop at any time.",
+        "For the Super Admin: Support has all chats, and a way to write to any member first."
+      ]
+    },
+    {
       "id": "2026-12-27c",
       "title": "JWT opens without internet",
       "items": [
