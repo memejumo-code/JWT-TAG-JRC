@@ -33,6 +33,8 @@ const PLACES=[
 ["Tuner","tune guitar bass strings tuni pitch note",'pitch',"tuner.html#tune","all"],
 ["My range","lowest highest note voice sauti part",'voice',"tuner.html#range","all"],
 ["Invite people to JWT Hub","share link qr poster join register alika shiriki whatsapp",'members',"join.html","all"],
+["Contact Super Admin","help support chat question problem ask screen share msaada wasiliana tatizo swali uliza","chat","support.html","member"],
+["Contact Super Admin","help support chat question problem ask screen share msaada wasiliana tatizo swali","chat","support.html","lead"],
 ["My points","score reward alama",'points',"points.html","all"],
 ["Bible library","biblia scripture verse andiko neno",'bible',"bible-library.html","all"],
 ["Song library","songs nyimbo words lyrics maneno",'music',I+"#songs","lead",pg("songs")],
