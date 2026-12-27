@@ -374,6 +374,8 @@ service cloud.firestore {
       return d == ''
         || !wasUsed(p.title)
         || letIn(p.title, d)
+        || d == useOf(p.title).lastOn
+        || d == useOf(p.title).get('prevOn', '')
         || (rested(p.title, d, 28) && hasPlace(p.title, d));
     }
 
@@ -433,7 +435,7 @@ service cloud.firestore {
 
     // When the app stops a song, the leaders and the teachers hear it from here.
     match /repeatAlerts/{alertId} {
-      allow read: if teaches() || (activeMember() && resource.data.memberUid == request.auth.uid);
+      allow read: if teaches() || reviewsSongs() || (activeMember() && resource.data.memberUid == request.auth.uid);
       allow create: if activeMember()
         && alertId == request.auth.uid + '_' + request.resource.data.date + '_' + plain(request.resource.data.title)
         && request.resource.data.keys().hasOnly(['title', 'date', 'kind', 'lastOn', 'reason', 'memberUid', 'memberName', 'status', 'at'])
@@ -545,11 +547,13 @@ service cloud.firestore {
         && request.resource.data.get('serviceOn', '') is string
         && request.resource.data.get('serviceOn', '').size() <= 10
         && (
-          (resource.data.status == 'pending' && request.resource.data.status == 'approved' && mayServe(resource.data, resource.data.serviceDate))
+          (resource.data.status in ['pending', 'checked'] && request.resource.data.status == 'approved' && mayServe(resource.data, resource.data.serviceDate))
           || (resource.data.status in ['pending', 'checked'] && request.resource.data.status == 'declined')
           || (resource.data.status == 'approved' && request.resource.data.status == 'added' && mayServe(resource.data, request.resource.data.get('serviceOn', '')))
           || (resource.data.status == 'approved' && request.resource.data.status == 'declined')
-          || (resource.data.status in ['added', 'declined'] && request.resource.data.status == 'approved')
+          || (resource.data.status == 'added' && request.resource.data.status == 'approved')
+          || (resource.data.status == 'declined' && request.resource.data.status == 'approved'
+            && !comesEarly(resource.data) && mayServe(resource.data, resource.data.serviceDate))
         );
 
       // A song for a worship day needs two people: first a teacher, then the Music Director.
@@ -1192,11 +1196,11 @@ service cloud.firestore {
 
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /settings/{name} {
-      allow read, write: if !(name in ['offices', 'dues']) && isAdmin();
+      allow read, write: if !(name in ['offices', 'dues', 'songRules']) && isAdmin();
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
     }
   }
 }
