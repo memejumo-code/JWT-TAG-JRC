@@ -311,29 +311,20 @@ service cloud.firestore {
     }
 
     function useOf(title) {
-      return get(/databases/$(database)/documents/songUse/$(plain(title))).data;
-    }
-
-    function wasUsed(title) {
-      return exists(/databases/$(database)/documents/songUse/$(plain(title)))
-        && useOf(title).lastOn != '';
+      return /databases/$(database)/documents/songUse/$(plain(title));
     }
 
     function dayOf(d) {
-      return timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2]));
+      return timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10]));
     }
 
     function apart(a, b, days) {
       return b == '' || duration.abs(dayOf(a) - dayOf(b)) >= duration.value(days, 'd');
     }
 
-    function rested(title, d, days) {
-      return apart(d, useOf(title).lastOn, days) && apart(d, useOf(title).get('prevOn', ''), days);
-    }
-
     // The Music Director or the Super Admin may let a song in once, for one day, with a reason.
-    function letIn(title, d) {
-      return useOf(title).get('pass', {}).get('on', '') == d;
+    function letIn(u, d) {
+      return u.get('pass', {}).get('on', '') == d;
     }
 
     function repeatsAllowed() {
@@ -342,41 +333,53 @@ service cloud.firestore {
     }
 
     // One service has only one song that was used before.
-    function placeFree(title, d) {
+    function placeFree(key, d) {
       return !exists(/databases/$(database)/documents/repeatSlots/$(d))
-        || plain(title) in get(/databases/$(database)/documents/repeatSlots/$(d)).data.keys
+        || key in get(/databases/$(database)/documents/repeatSlots/$(d)).data.keys
         || get(/databases/$(database)/documents/repeatSlots/$(d)).data.keys.size() < repeatsAllowed();
     }
 
-    function hasPlace(title, d) {
+    function hasPlace(key, d) {
       return existsAfter(/databases/$(database)/documents/repeatSlots/$(d))
-        && plain(title) in getAfter(/databases/$(database)/documents/repeatSlots/$(d)).data.keys;
+        && key in getAfter(/databases/$(database)/documents/repeatSlots/$(d)).data.keys;
     }
 
     function mayBring(p) {
-      return !wasUsed(p.title)
+      return !exists(useOf(p.title)) || mayBringAgain(p, get(useOf(p.title)).data);
+    }
+
+    function mayBringAgain(p, u) {
+      return u.lastOn == ''
         || (p.serviceDate != ''
           && p.reason.trim().size() >= 5
-          && (letIn(p.title, p.serviceDate)
-            || (rested(p.title, p.serviceDate, 28) && placeFree(p.title, p.serviceDate))));
+          && (letIn(u, p.serviceDate)
+            || (apart(p.serviceDate, u.lastOn, 28)
+              && apart(p.serviceDate, u.get('prevOn', ''), 28)
+              && placeFree(plain(p.title), p.serviceDate))));
     }
 
     // Four weeks: two people must agree.
     function comesEarly(p) {
-      return p.serviceDate != ''
-        && wasUsed(p.title)
-        && !letIn(p.title, p.serviceDate)
-        && !rested(p.title, p.serviceDate, 35);
+      return p.serviceDate != '' && exists(useOf(p.title)) && early(p, get(useOf(p.title)).data);
     }
 
-    // Asked when a song gets its yes, and when it goes into a service.
-    function mayServe(p, d) {
-      return d == ''
-        || !wasUsed(p.title)
-        || letIn(p.title, d)
-        || d == useOf(p.title).lastOn
-        || d == useOf(p.title).get('prevOn', '')
-        || (rested(p.title, d, 28) && hasPlace(p.title, d));
+    function early(p, u) {
+      return u.lastOn != ''
+        && !letIn(u, p.serviceDate)
+        && !(apart(p.serviceDate, u.lastOn, 35) && apart(p.serviceDate, u.get('prevOn', ''), 35));
+    }
+
+    // Asked when a song gets its yes, and when it goes into a service. One person alone: 35 days. Two people: 28 days.
+    function mayServe(p, d, days) {
+      return d == '' || !exists(useOf(p.title)) || serves(p, d, days, get(useOf(p.title)).data);
+    }
+
+    function serves(p, d, days, u) {
+      return u.lastOn == ''
+        || letIn(u, d)
+        || d == u.lastOn
+        || d == u.get('prevOn', '')
+        || (apart(d, u.lastOn, days) && apart(d, u.get('prevOn', ''), days) && hasPlace(plain(p.title), d));
     }
 
     match /songUse/{songKey} {
@@ -529,8 +532,9 @@ service cloud.firestore {
       // A decision never changes the song or who proposed it. Teachers cannot
       // decide on their own song. A song must be approved before it is added.
       allow update: if resource.data.get('dayId', '') == ''
+        && request.resource.data.status in ['approved', 'added', 'declined']
+        && (resource.data.status != 'checked' || request.resource.data.status == 'declined')
         && reviewsSongs()
-        && !(resource.data.status in ['pending', 'checked'] && comesEarly(resource.data) && request.resource.data.status != 'declined')
         && (leadsSongs() || resource.data.memberUid != request.auth.uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewNote', 'reviewedBy', 'reviewedByName', 'reviewedAt',
@@ -547,20 +551,18 @@ service cloud.firestore {
         && request.resource.data.get('serviceOn', '') is string
         && request.resource.data.get('serviceOn', '').size() <= 10
         && (
-          (resource.data.status in ['pending', 'checked'] && request.resource.data.status == 'approved' && mayServe(resource.data, resource.data.serviceDate))
-          || (resource.data.status in ['pending', 'checked'] && request.resource.data.status == 'declined')
-          || (resource.data.status == 'approved' && request.resource.data.status == 'added' && mayServe(resource.data, request.resource.data.get('serviceOn', '')))
-          || (resource.data.status == 'approved' && request.resource.data.status == 'declined')
+          (resource.data.status in ['pending', 'declined'] && request.resource.data.status == 'approved' && mayServe(resource.data, resource.data.serviceDate, 35))
+          || (resource.data.status in ['pending', 'checked', 'approved'] && request.resource.data.status == 'declined')
+          || (resource.data.status == 'approved' && request.resource.data.status == 'added' && mayServe(resource.data, request.resource.data.get('serviceOn', ''), 28))
           || (resource.data.status == 'added' && request.resource.data.status == 'approved')
-          || (resource.data.status == 'declined' && request.resource.data.status == 'approved'
-            && !comesEarly(resource.data) && mayServe(resource.data, resource.data.serviceDate))
         );
 
       // A song for a worship day needs two people: first a teacher, then the Music Director.
       // Nobody decides on their own song, and one person cannot give both answers.
       // A song that comes back after only four weeks goes the same way.
       allow update: if (resource.data.get('dayId', '') != ''
-          || (resource.data.status in ['pending', 'checked'] && comesEarly(resource.data)))
+          || (resource.data.status == 'checked' && request.resource.data.status == 'approved')
+          || (resource.data.status == 'pending' && request.resource.data.status == 'checked' && comesEarly(resource.data)))
         && (teaches() || reviewsSongs())
         && resource.data.memberUid != request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -582,7 +584,7 @@ service cloud.firestore {
             && (
               (resource.data.status == 'checked' && request.resource.data.status == 'approved'
                 && isAdmin() && resource.data.checkedBy != request.auth.uid
-                && mayServe(resource.data, resource.data.serviceDate))
+                && mayServe(resource.data, resource.data.serviceDate, 28))
               || (resource.data.status in ['pending', 'checked'] && request.resource.data.status == 'declined')
               || (resource.data.status == 'approved' && request.resource.data.status in ['added', 'declined'] && isAdmin())
               || (resource.data.status == 'added' && request.resource.data.status == 'approved' && isAdmin())
@@ -590,11 +592,11 @@ service cloud.firestore {
         );
 
       // A member may take a waiting song back. It stays in the record as taken back.
-      allow update: if activeMember()
-        && resource.data.memberUid == request.auth.uid
+      allow update: if request.resource.data.status == 'withdrawn'
         && resource.data.status == 'pending'
+        && activeMember()
+        && resource.data.memberUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'withdrawnAt'])
-        && request.resource.data.status == 'withdrawn'
         && request.resource.data.withdrawnAt == request.time;
 
       // A proposed song is never deleted. Only the Super Admin has that right.
