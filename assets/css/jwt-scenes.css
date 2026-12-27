@@ -212,3 +212,6 @@ html body .fit-tight.fit-tight button,html body .fit-tight.fit-tight a{min-heigh
 @media(min-width:1000px){html body.snug main:not(#_){padding-top:4px!important;padding-bottom:8px!important}.snug main h1{margin-top:4px!important;margin-bottom:6px!important}.snug main :is(.panel,.card,.glass,section){margin-top:8px!important;margin-bottom:8px!important;padding-top:12px!important;padding-bottom:12px!important}.snug main p{margin-top:6px!important;margin-bottom:8px!important}}
 .jwt-fit .desk-top{position:fixed!important;z-index:5;top:9px;left:50%;transform:translateX(-50%);margin:0!important;padding:0!important}.jwt-fit .desk-top h1{display:none!important}
 .jwt-skin .status:empty{display:none!important}
+
+/* a page with a list that grows: in full screen the list itself moves */
+html.jwt-fit body.flow.flow{height:100dvh;display:flex!important;flex-direction:column;padding-bottom:0!important}html.jwt-fit body.flow>main:not(#_){flex:1;min-height:0;width:100%;box-sizing:border-box;overflow:auto;scrollbar-width:thin;padding-bottom:40px!important}

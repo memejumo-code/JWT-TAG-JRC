@@ -38,3 +38,7 @@ html body .jf-open.jf-open.jf-open{width:auto!important;display:inline-flex!impo
 /* a slow start says what it is doing, instead of an empty page */
 html:has(>body.jwt-auth-pending)::after{content:"Opening JWT Hub";position:fixed;inset:0;z-index:9;display:grid;place-items:center;font:500 19px/1.4 var(--ui,Inter,system-ui,sans-serif);color:#e8c37b;opacity:0;animation:jwtOpening .5s 1s forwards;pointer-events:none}
 @keyframes jwtOpening{to{opacity:1}}
+
+/* language */
+.lang-pick{display:flex;gap:4px;width:max-content;max-width:100%;margin:16px auto 0;padding:4px;border:1px solid var(--line,#ffffff33);border-radius:14px}html body .lang-pick.lang-pick button{width:auto;min-height:42px;margin:0;padding:0 18px;border:0!important;border-radius:10px;background:none;color:inherit;font-size:15px;font-weight:600;box-shadow:none}html[data-l=en] body .lang-pick.lang-pick [data-lang=en],html[data-l=sw] body .lang-pick.lang-pick [data-lang=sw]{background:var(--gold,#e8c37b)!important;color:var(--on-gold,#10231d)!important}
+.lang-pick.left{margin:0 0 14px}.mrail .lang-pick{flex:none;margin:12px 0 0}@media(min-width:1000px){.mrail:not(.wide,:has(:focus-visible)) .lang-pick{display:none}}

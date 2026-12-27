@@ -12,3 +12,5 @@
 html body.help .help-bar [hidden],html body.help #tabs [hidden]{display:none!important}
 .song-card summary{gap:10px;list-style:none}.song-card summary::-webkit-details-marker{display:none}.song-card summary::after{content:"";width:8px;height:8px;margin-bottom:4px;border:solid var(--gold);border-width:0 2px 2px 0;rotate:45deg}.song-card details[open] summary::after{rotate:225deg;margin-bottom:-4px}
 .help [aria-pressed=true]>.tally{background:#17241e;color:var(--gold)}
+
+.sr-hint{margin:12px 0!important;padding:12px 15px;border-radius:14px;font-size:15px;line-height:1.5;background:rgba(255,255,255,.1)}.sr-hint.stop{background:#7a2f1f;color:#fff}.sr-hint.ask{background:#6d5410;color:#fff}.sr-hint.good{background:#1d5a42;color:#fff}.sr-hint[hidden]{display:none!important}.state.withdrawn::before{background:#b9b9b9}html body.help .bk-gone{margin-left:auto;color:#ffb3a4!important}
