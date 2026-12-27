@@ -37,7 +37,7 @@ describe("requests to change people", () => {
     await ok(setDoc(doc(db, "jwtTeachers", "ben"), { status: "active" }, { merge: true })); await ok(setDoc(doc(db, "jwtTeacherPublic", "ben"), { status: "active", isTeacher: true }, { merge: true }));
   });
   test("leaders cannot change people by themselves", async () => {
-    for (const by of ["md", "adm"]) { const db = as(by); await no(updateDoc(doc(db, "users", "new"), { status: "active" })); await no(updateDoc(doc(db, "users", "ann"), { memberTypes: ["teacher"] })); await no(updateDoc(doc(db, "users", "ann"), { status: "inactive" })); await no(deleteDoc(doc(db, "users", "ann"))); await no(updateDoc(doc(db, "users", by), { role: "super_admin" })); await no(setDoc(doc(db, "jwtTeachers", by), { status: "active" })); await no(setDoc(doc(db, "jwtTeachers", "ann"), { status: "boss" })); await ok(setDoc(doc(db, "jwtTeachers", "ann"), { status: "active" })); await ok(setDoc(doc(db, "jwtTeacherPublic", "ann"), { status: "active", isTeacher: true })); }
+    for (const by of ["md", "adm"]) { const db = as(by); await no(updateDoc(doc(db, "users", "new"), { status: "active" })); await no(updateDoc(doc(db, "users", "ann"), { memberTypes: ["teacher"] })); await no(updateDoc(doc(db, "users", "ann"), { status: "inactive" })); await no(deleteDoc(doc(db, "users", "ann"))); await no(updateDoc(doc(db, "users", by), { role: "super_admin" })); await no(setDoc(doc(db, "jwtTeachers", "ann"), { status: "active" })); await no(setDoc(doc(db, "jwtTeacherPublic", "ann"), { status: "active", isTeacher: true })); }
   });
   test("leaders ask, see and take back requests", async () => {
     const db = as("md"); let r;
@@ -72,7 +72,7 @@ describe("requests to change people", () => {
     await seed("a", ask("md", "ann", "roles", { memberTypes: ["vocalist"] }, { createdAt: old() })); await no(answer("adm", "a", "ann", "roles", { memberTypes: ["teacher"] })); await no(answer("adm", "a", "ann", "roles", { memberTypes: ["vocalist"], status: "inactive" })); await no(answer("adm", "a", "ben", "roles", { memberTypes: ["vocalist"] })); await no(answer("adm", "a", "ann", "roles", { memberTypes: ["vocalist"] }, { link: false }));
     await seed("b", ask("md", "ann", "level", { role: "music_director" }, { createdAt: old() })); await no(answer("adm", "b", "ann", "level", { role: "music_director" }));
     await seed("c", ask("md", "adm", "remove", { status: "inactive" }, { createdAt: old() })); await no(answer("adm", "c", "adm", "remove", { status: "inactive" })); await no(answer("md2", "c", "adm", "remove", { status: "inactive" }));
-    await seed("d", ask("md", "adm", "teacher", { teacher: "active" }, { createdAt: old() })); await no(answer("adm", "d", "adm", "teacher", { teacher: "active" }));
+    await seed("d", ask("md", "ann", "teacher", { teacher: "suspended" }, { createdAt: old() })); await no(answer("adm", "d", "ann", "teacher", { teacher: "active" }));
   });
   test("members correct their own name and read their own news", async () => {
     await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "notifications", "ann", "items", "n"), { title: "t", message: "m", read: false, createdAt: old() }));
