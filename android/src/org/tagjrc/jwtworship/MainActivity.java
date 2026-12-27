@@ -60,6 +60,8 @@ import java.util.Map;
  */
 public class MainActivity extends Activity {
   static final String HOST = "memejumo-code.github.io", ROOT = "/JWT-TAG-JRC/", HOME = "https://" + HOST + ROOT + "index.html";
+  /** Where the app fetches updates and opens pages in a browser. HOST above is only the name of the storage inside the app: it stays, so members keep their sign in and saved work. */
+  static final String NET = "https://jwthub.pages.dev/";
   static final String SDK_HOST = "www.gstatic.com", SDK_ROOT = "/firebasejs/10.14.1/";
   static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3;
 
@@ -95,7 +97,7 @@ public class MainActivity extends Activity {
     root = new FrameLayout(this);
     root.setBackgroundColor(Color.parseColor("#041D17"));
     setContentView(root);
-    try { updates = new Updates(new File(getFilesDir(), "pages"), "https://" + HOST + ROOT, getAssets().open("app/packed.txt")); }
+    try { updates = new Updates(new File(getFilesDir(), "pages"), NET, getAssets().open("app/packed.txt")); }
     catch (IOException e) { updates = null; } /* the packed pages still open */
     web = make(this);
     root.addView(web, full());
@@ -135,7 +137,7 @@ public class MainActivity extends Activity {
     s.setTextZoom(100);
     s.setBuiltInZoomControls(true); /* two fingers enlarge the computer view */
     s.setDisplayZoomControls(false);
-    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/1.8");
+    s.setUserAgentString(s.getUserAgentString() + " JWTWorship/2.0");
     CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); /* App Check runs in a Google frame */
     v.addJavascriptInterface(new Bridge(), "JWTAndroid");
     v.setWebViewClient(new Pages());
@@ -313,6 +315,7 @@ public class MainActivity extends Activity {
   }
 
   @Override public void onBackPressed() {
+    if (asking) { stopAsking.cancel(); asking = false; waiting(false); page("JWTGoogleClosed"); return; }
     if (locked) { moveTaskToBack(true); return; }
     if (lockWeb != null) { lockHide(); return; }
     if (custom != null) { leaveFull(); return; }
@@ -484,13 +487,46 @@ public class MainActivity extends Activity {
   volatile String google = "";
   volatile long googleAt;
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); fromGoogle(i); }
+  boolean asking;
+  android.os.CancellationSignal stopAsking;
+  View wait;
+  void waiting(boolean on) {
+    if (wait != null) { root.removeView(wait); wait = null; }
+    if (!on) return;
+    android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+    box.setOrientation(android.widget.LinearLayout.VERTICAL); box.setGravity(android.view.Gravity.CENTER);
+    box.setBackgroundColor(Color.parseColor("#D9041D17")); box.setClickable(true);
+    box.addView(new android.widget.ProgressBar(this));
+    android.widget.TextView t = new android.widget.TextView(this);
+    t.setText("Loading your Google accounts"); t.setTextColor(Color.parseColor("#F5F0E5")); t.setTextSize(17);
+    t.setPadding(40, 40, 40, 0); t.setGravity(android.view.Gravity.CENTER);
+    box.addView(t);
+    wait = box; root.addView(box, full());
+  }
+  void page(String call) { web.evaluateJavascript("window." + call + "&&" + call + "()", null); }
+  /** The account window of the phone opens over the app. A phone without it uses the browser as before. */
   void askGoogle() {
+    if (asking) return;
+    asking = true; waiting(true);
+    byte[] b = new byte[16];
+    new java.security.SecureRandom().nextBytes(b);
+    StringBuilder nonce = new StringBuilder();
+    for (byte x : b) nonce.append(String.format("%02x", x));
+    stopAsking = new android.os.CancellationSignal();
+    SignIn.ask(this, nonce.toString(), stopAsking, new SignIn.Reply() {
+      void end() { asking = false; if (!isFinishing() && !isDestroyed()) waiting(false); }
+      @Override public void token(String t) { end(); google = t; googleAt = System.currentTimeMillis(); page("JWTGoogle"); }
+      @Override public void closed() { end(); page("JWTGoogleClosed"); }
+      @Override public void cannot(String why) { android.util.Log.w("JWT", "Google window: " + why); end(); page("JWTGoogleBrowser"); askBrowser(); }
+    });
+  }
+  void askBrowser() {
     byte[] b = new byte[16];
     new java.security.SecureRandom().nextBytes(b);
     StringBuilder key = new StringBuilder();
     for (byte x : b) key.append(String.format("%02x", x));
     getPreferences(MODE_PRIVATE).edit().putString("key", key.toString()).putLong("asked", System.currentTimeMillis()).apply();
-    outside(Uri.parse("https://" + HOST + ROOT + "app-signin.html#" + key));
+    outside(Uri.parse(NET + "app-signin.html#" + key));
   }
   /** Accepts a sign in only when it carries the one time number this app made in the last 15 minutes. */
   void fromGoogle(Intent i) {
@@ -531,7 +567,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "1.9.0"; }
+    @JavascriptInterface public String version() { return "2.0.0"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -539,13 +575,14 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 7; }
+    @JavascriptInterface public int code() { return 8; }
+    @JavascriptInterface public boolean googleInside() { return true; }
     @JavascriptInterface public String build() { return updates == null ? "" : updates.build(); }
     @JavascriptInterface public String badBuild() { return updates == null ? "" : updates.bad(); }
     @JavascriptInterface public void checkUpdate() { update(false); }
     @JavascriptInterface public void applyUpdate() { update(true); }
     @JavascriptInterface public void updateOk() { if (updates != null) updates.good(); }
-    @JavascriptInterface public void getApp() { runOnUiThread(new Runnable() { @Override public void run() { outside(Uri.parse("https://" + HOST + ROOT + "downloads/JWT-Worship.apk")); } }); }
+    @JavascriptInterface public void getApp() { runOnUiThread(new Runnable() { @Override public void run() { outside(Uri.parse(NET + "downloads/JWT-Worship.apk")); } }); }
     /** The share window of the phone, for a service order or the invitation. */
     @JavascriptInterface public void share(final String title, final String text) {
       runOnUiThread(new Runnable() { @Override public void run() {
