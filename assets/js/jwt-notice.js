@@ -1,6 +1,6 @@
 /* Messages that arrive like an SMS: a card at the top, a sound and a short vibration, on every page and for every member.
    notices/{id} are for the whole team. notifications/{person}/items are for one person. */
-import { collection, doc, setDoc, addDoc, getDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, doc, setDoc, addDoc, getDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { playBell } from "./jwt-bell.js";
 export const root = new URL("../../", import.meta.url).href;
 const here = location.href.split(/[?#]/)[0].slice(root.length) || "index.html";
@@ -36,6 +36,7 @@ async function outside(m) {
 
 /* ---------- listening ---------- */
 const framed = (() => { try { return parent !== self; } catch { return true; } })();
+const LEADS = ["admin", "music_director", "super_admin"];
 let me = null, db = null, team = [], mine = [];
 const ms = t => t?.toMillis?.() || Date.now(), watchers = new Set();
 export const watch = f => { watchers.add(f); f(team, mine); return () => watchers.delete(f); };
@@ -62,7 +63,25 @@ export async function start(database, who) {
     mine.filter(x => x.kind === "update" && x.read !== true && ok && x.news && ok >= x.news).forEach(x => { x.read = true; readOne(x.id); });
     arrive(mine.filter(x => x.read !== true).map(x => ({ id: "m" + x.id, kind: x.kind === "update" ? "update" : KIND[x.kind] ? x.kind : "me", title: x.title || "JWT news", text: x.message || "", when: ms(x.createdAt), stay: x.kind === "update" ? 25000 : 0, still: !!document.getElementById("jwtBell"), act: x.kind === "update" ? "Update now" : "Open", url: link(x.href), read: () => readOne(x.id), go: () => x.kind === "update" ? window.JWTCheckUpdate?.() : location.href = link(x.href) || root + "messages.html" }))); count();
   }, () => {});
-  report(); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) location.href = e.data.jwtGo; }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
+  shareTeam().catch(() => {}); duty(); report(); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) location.href = e.data.jwtGo; }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
+}
+
+/* ---------- the days I lead, answers to the days I planned, and songs that wait for a teacher ---------- */
+async function duty() {
+  const boss = LEADS.includes(me.role), now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), far = d => Math.round((new Date(d + "T12:00") - new Date(now + "T12:00")) / 864e5), nice = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), to = (id, kind, title, text, href, when) => ({ id, kind, title, text, when, url: root + href, go: () => { location.href = root + href; } });
+  if (["teacher-workspace.html", "my-service.html"].includes(here)) return; const KN = { swahili: "Swahili service", international: "International service", crusade: "Open air crusade", convention: "Convention", marriage: "Marriage", appreciation: "Appreciation", special: "Special service", youth: "Youth service", prayer: "Prayer meeting" };
+  onSnapshot(query(collection(db, "worshipDays"), where("date", ">=", now), orderBy("date"), limit(30)), s => { const L = []; s.docs.forEach(x => { const d = x.data(), n = far(d.date), name = d.title || KN[d.kind] || "Service", mine = (d.slots || []).filter(p => p.uids.includes(me.uid)).map(p => p.part).join(", "), a = d.answers?.[me.uid]?.a;
+    if (d.leaderUids?.includes(me.uid) && a !== "no" && n <= 3) L.push(to("r" + (n <= 1 ? 1 : 3) + x.id + d.date, "service", n === 0 ? "You lead worship today" : n === 1 ? "You lead worship tomorrow" : "You lead worship on " + nice(d.date), name + (d.time ? ", " + d.time : "") + ". Your part: " + mine + "." + (a ? "" : " Please answer: I can, or I cannot.") + (d.songs?.length ? "" : " Bring your songs."), "my-service.html#mine", Date.now()));
+    if (d.by === me.uid) Object.entries(d.answers || {}).forEach(([u, v]) => { if (u !== me.uid) { const who = (d.slots || []).map(p => p.names[p.uids.indexOf(u)]).find(Boolean) || "A leader"; L.push(to("a" + x.id + u + v.a, "service", who + (v.a === "yes" ? " can lead" : " cannot lead"), name + ", " + nice(d.date) + (v.note ? ". " + v.note : "") + (v.a === "no" ? ". Choose another person." : "."), "teacher-workspace.html#days", v.at)); } }); }); arrive(L); }, () => {});
+  if (!boss && !await getDoc(doc(db, "jwtTeachers", me.uid)).then(s => s.data()?.status === "active", () => false)) return;
+  onSnapshot(query(collection(db, "songProposals"), where("status", "==", "pending"), limit(60)), s => arrive(s.docs.filter(x => x.data().dayId && x.data().memberUid !== me.uid).map(x => { const p = x.data(); return to("p" + x.id, "song", p.memberName + " brought a song", p.title + (p.part ? ", " + p.part : "") + (p.serviceDate ? ", " + nice(p.serviceDate) : "") + ". A teacher answers first.", "teacher-workspace.html#songs", ms(p.createdAt)); })), () => {});
+}
+/* teachers may not read the accounts, so a leader's device gives them the names and the roles only */
+export async function shareTeam(now) {
+  if (!LEADS.includes(me?.role) || !navigator.onLine || !now && Date.now() - (get("jwt_team_at") || 0) < 36e5) return;
+  const [U, T] = await Promise.all([getDocs(query(collection(db, "users"), where("status", "==", "active"))), getDocs(query(collection(db, "jwtTeacherPublic"), where("isTeacher", "==", true)))]), people = {}, leads = [];
+  U.docs.forEach(d => { const u = d.data(); if (u.deviceType !== "projector") people[d.id] = { n: String(u.displayName || "JWT member").slice(0, 80), t: Array.isArray(u.memberTypes) ? u.memberTypes : [] }; if (LEADS.includes(u.role)) leads.push(d.id); });
+  await setDoc(doc(db, "settings", "team"), { people, leads, teachers: T.docs.map(d => d.id), by: me.uid, at: serverTimestamp() }); put("jwt_team_at", Date.now());
 }
 
 /* ---------- telling the team ---------- */

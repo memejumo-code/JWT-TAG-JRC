@@ -4,7 +4,7 @@ import{auth,db,myProfile}from"../../firebase-config.js";
 import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{collection,doc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const STATE={pending:"Waiting for approval",approved:"Approved, waiting to be added to a service",added:"In the service",declined:"Not this time"};
+const STATE={pending:"Waiting for approval",checked:"A teacher agreed. The Music Director answers next",approved:"Approved, waiting to be added to a service",added:"In the service",declined:"Not this time"};
 let me=null,name="",lead=false,reviewer=false,kind="library",library=[],mine=[],all=[],assigned={teacherUids:[],teacherNames:[]},adding=null,stopAll=null,tab="";
 const day=d=>{const t=/^\d{4}-\d\d-\d\d$/.test(d||"")?new Date(d+"T00:00:00"):null;return t?t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):""};
 const when=t=>t?.toDate?t.toDate().toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"just now";
@@ -27,6 +27,7 @@ function card(p,view){
  const link=/^https:\/\//.test(p.link||"")?'<a class="btn" href="'+esc(p.link)+'">Listen</a>':"";
  let b="";
  if(view==="mine"){if(p.status==="pending")b='<button type="button" data-do="withdraw">Withdraw</button>'}
+ else if(p.dayId&&["pending","checked"].includes(p.status))b='<a class="btn" href="teacher-workspace.html#songs">Answer on the Teachers page</a>';
  else if(!may)h+='<p class="muted">This is your own song, so someone else must decide.</p>';
  else if(p.status==="pending"){h+='<label for="n-'+esc(p.id)+'">Note to the member</label><input id="n-'+esc(p.id)+'" data-note maxlength="500" autocomplete="off">';b='<button type="button" class="primary" data-do="approved">Approve</button><button type="button" data-do="declined">Not this time</button>'}
  else if(p.status==="approved")b='<button type="button" class="primary" data-do="add">Add to a service</button><button type="button" data-do="declined">Not this time</button>';
@@ -40,7 +41,7 @@ const none=t=>'<p class="box muted">'+esc(t)+"</p>",list=(h,a,view,empty)=>{
 const time=p=>p.createdAt?.toMillis?.()??Date.now();
 function paint(){
  list($("listMine"),[...mine].sort((a,b)=>time(b)-time(a)),"mine","You have not proposed a song yet.");
- const by=(...s)=>all.filter(p=>s.includes(p.status)),w=by("pending").sort((a,b)=>(a.serviceDate||"9").localeCompare(b.serviceDate||"9")||time(a)-time(b)),r=by("approved").sort((a,b)=>(a.serviceDate||"9").localeCompare(b.serviceDate||"9"));
+ const by=(...s)=>all.filter(p=>s.includes(p.status)),w=by("pending","checked").sort((a,b)=>(a.serviceDate||"9").localeCompare(b.serviceDate||"9")||time(a)-time(b)),r=by("approved").sort((a,b)=>(a.serviceDate||"9").localeCompare(b.serviceDate||"9"));
  list($("listReview"),w,"review","No songs are waiting for you.");list($("listReady"),r,"review","No approved songs are waiting to be added.");list($("listDone"),by("added","declined").sort((a,b)=>time(b)-time(a)).slice(0,60),"review","Nothing has been decided yet.");
  const n={pending:w.length,approved:r.length,mine:mine.filter(p=>p.status==="pending").length};$$("[data-n]").forEach(b=>b.textContent=n[b.dataset.n]||"")}
 
