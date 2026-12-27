@@ -30,7 +30,7 @@ export function month(el, o) {
   el.onclick = e => { const a = e.target.closest("[data-m]"), b = e.target.closest("[data-day]"); if (a) { const [y, n] = m.split("-").map(Number); m = iso(new Date(y, n - 1 + Number(a.dataset.m), 1, 12)).slice(0, 7); draw(); o.moved?.(m); } if (b) { picked = b.dataset.day; draw(); el.querySelector(`[data-day="${picked}"]`)?.focus({ preventScroll: true }); o.pick(picked); } };
   draw(); return { set: L => { days = L; draw(); }, day: () => picked, month: () => m, go: s => { picked = s; m = s.slice(0, 7); draw(); } };
 }
-const ANS = { yes: ["Can lead", "yes"], no: ["Cannot", "no"] };
+const ANS = { yes: ["Yes, can", "yes"], no: ["Cannot", "no"] };
 /* one service, with its leaders and songs */
 export function card(d, me, foot = "") {
   return `<article class="t-card" data-id="${esc(d.id)}"><header><span class="t-date"><b>${day(d.date, { day: "numeric" })}</b>${day(d.date, { month: "short" })}</span><div><h3>${esc(title(d))}</h3><p>${day(d.date, { weekday: "long" })}${d.time ? ", " + esc(d.time) : ""}${d.place ? ", " + esc(d.place) : ""}</p></div></header>${(d.slots || []).map(s => `<div class="t-slot"><b>${esc(s.part)}</b><ul>${s.uids.map((u, i) => { const a = d.answers?.[u], [t, c] = ANS[a?.a] || ["Not answered", "wait"]; return `<li class="${c}${u === me ? " me" : ""}">${esc(u === me ? "You" : s.names[i])}<small>${t}</small></li>`; }).join("") || '<li class="wait">Nobody yet</li>'}</ul></div>`).join("")}${d.note ? `<p class="t-note">${esc(d.note)}</p>` : ""}${d.songs?.length ? `<div class="t-songs"><b>Songs</b><ol>${d.songs.map(s => `<li>${esc(s.title)}${s.key ? `, key ${esc(s.key)}` : ""}<small>${esc(s.part || "")}</small></li>`).join("")}</ol></div>` : ""}${foot ? `<footer>${foot}</footer>` : ""}</article>`;
@@ -39,3 +39,8 @@ export const none = t => `<p class="t-none">${t}</p>`;
 /* one message for one person. Leaders and appointed teachers may write these */
 export const note = (db, uid, me, o) => save(addDoc(collection(db, "notifications", uid, "items"), { title: o.title.slice(0, 80), message: o.text.slice(0, 900), kind: o.kind || "service", href: o.href || "my-service.html", by: me.uid, read: false, createdAt: serverTimestamp() }));
 export const merge = (db, path, v) => save(setDoc(doc(db, ...path), v, { merge: true }));
+/* the leaders of the team, and the work of the media team */
+export const OFFICES = { cp1: "Chairperson (CP 1)", cp2: "Assistant (CP 2)", cp3: "Assistant (CP 3)", sec: "Secretary", tre: "Treasurer", media: "Media leader", costume: "Costumes helper" };
+export const MEDIA = { projector_operator: "Projector", sound_engineer: "Sound", media: "Camera and live" };
+export const money = n => Number(n || 0).toLocaleString("en-GB") + " TZS";
+export const picker = (team, uids) => `<ul class="t-pickers">${team.map(p => `<li><label><input type="checkbox" name="u" value="${esc(p.uid)}"${uids.includes(p.uid) ? " checked" : ""}><span>${esc(p.name)}</span></label></li>`).join("")}</ul>`, picked = s => [...s.querySelectorAll("[name=u]:checked")].map(i => i.value).slice(0, 100);
