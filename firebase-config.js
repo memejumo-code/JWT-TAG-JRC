@@ -9,11 +9,16 @@ import {
   indexedDBLocalPersistence,
   browserLocalPersistence,
   browserSessionPersistence,
-  GoogleAuthProvider
+  GoogleAuthProvider,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore,
   initializeFirestore,
+  doc,
+  getDoc,
+  getDocFromCache,
+  enableNetwork,
+  disableNetwork,
   persistentLocalCache,
   persistentMultipleTabManager
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -29,9 +34,22 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 
+// Is there really internet? A phone or computer may be on Wi-Fi without data, so the website itself is asked.
+// "yes", "no", or "slow" when it did not answer in time.
+const ask = () => fetch(new URL("app-update.txt", import.meta.url), { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout?.(4000) }).then(r => r.ok ? "yes" : "no", e => e?.name === "TimeoutError" ? "slow" : "no");
+let net = ask();
+const none = () => net.then(a => a === "no" ? true : new Promise(() => {}));
+
 // Firebase App Check: reCAPTCHA Enterprise site key for JWT Hosting domains.
+// Its script cannot load without internet, and the sign in would wait for it, so then it answers at once.
+class Check extends ReCaptchaEnterpriseProvider {
+  getToken() {
+    if (!navigator.onLine) return Promise.reject(new Error("No internet"));
+    return Promise.race([super.getToken(), none().then(() => { throw new Error("No internet"); }), new Promise((_, no) => setTimeout(no, 10000, new Error("The check took too long")))]);
+  }
+}
 export const appCheck = initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider("6Lf-8U4uAAAAABhm6lGPBH4gjJCk9GA3VdorKTUk"),
+  provider: new Check("6Lf-8U4uAAAAABhm6lGPBH4gjJCk9GA3VdorKTUk"),
   isTokenAutoRefreshEnabled: true
 });
 
@@ -47,3 +65,41 @@ export const db = initializeFirestore(app, {
     tabManager: persistentMultipleTabManager()
   })
 });
+
+// Without internet the database is told at once, so pages use what is saved here and never wait for the server.
+const hasCopy = () => { try { return Object.keys(localStorage).some(k => k.startsWith("jwt_profile:")); } catch { return false; } };
+const away = () => disableNetwork(db).catch(() => {}), back = () => enableNetwork(db).catch(() => {});
+let again = 0;
+const look = first => { if (first !== true) net = ask(); net.then(a => {
+  clearTimeout(again);
+  if (a === "no" && (hasCopy() || !navigator.onLine)) { away(); again = setTimeout(() => look(), 15000); } else if (a === "yes") back();
+}); };
+if (!navigator.onLine) away();
+look(true);
+addEventListener("offline", away);
+addEventListener("online", () => look());
+
+// The membership of the person who is signed in. A copy stays on this device, so a member who signed in once
+// can open JWT without internet. It is removed at sign out, and checked again whenever there is internet.
+const COPY = "jwt_profile:";
+const keep = (uid, data) => { try { localStorage.setItem(COPY + uid, JSON.stringify(data, (k, v) => v && typeof v === "object" && "seconds" in v && "nanoseconds" in v ? undefined : v)); } catch {} };
+const kept = uid => { try { const p = JSON.parse(localStorage.getItem(COPY + uid)); return p ? { id: uid, exists: () => true, data: () => ({ ...p }) } : null; } catch { return null; } };
+export async function myProfile(user) {
+  const ref = doc(db, "users", user.uid), copy = kept(user.uid);
+  if (!navigator.onLine) {
+    const s = await getDocFromCache(ref).catch(() => null);
+    if (s?.exists()) return s;
+    if (copy) return copy;
+  }
+  const fresh = getDoc(ref).then(s => {
+    if (!s.metadata.fromCache) { if (s.exists()) keep(user.uid, s.data()); else try { localStorage.removeItem(COPY + user.uid); } catch {} }
+    return s;
+  });
+  if (!copy) return fresh;
+  return Promise.race([
+    fresh.catch(e => { if (e?.code === "unavailable") return copy; throw e; }),
+    none().then(() => copy),
+    new Promise(done => setTimeout(done, 4000, copy))
+  ]);
+}
+onAuthStateChanged(auth, user => { if (!user) try { Object.keys(localStorage).filter(k => k.startsWith(COPY)).forEach(k => localStorage.removeItem(k)); } catch {} });

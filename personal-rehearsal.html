@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-o7MIySi5l5v6m6BZwqnGK5GZW3cHLfPwfsoA1VYfeyk=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-l9bn8+FnZdZDF+6Q/BeQymFOZyBij+9XxR/wCy3d6E0=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123C32"><title>JWT · Personal Rehearsal</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#123C32;--bg2:#205848;--gold:#D4AF62;--text:#F5F0E5;--muted:rgba(255,255,255,.74);--glass:rgba(255,255,255,.10);--line:rgba(255,255,255,.18)}
@@ -18,7 +18,7 @@ main{max-width:950px;margin:auto;padding:20px 16px 48px}.top{display:flex;justif
 <section class="panel"><h2>Privacy and recording</h2><p class="muted">Practice session history is private to your account. Voice recording and deliberate sharing with a teacher will be added as a separate feature with explicit consent and secure file access. Do not upload private recordings through public links.</p></section>
 </main>
 <script type="module">
-import {auth,db}from"./firebase-config.js";import {accessFailed} from "./assets/js/jwt-access.js";
+import {auth,db,myProfile}from"./firebase-config.js";import {accessFailed} from "./assets/js/jwt-access.js";
 import{onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{collection,query,where,onSnapshot,getDocs,getDoc,doc,orderBy,limit,addDoc,updateDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id);
@@ -60,7 +60,7 @@ addEventListener("online",()=>setTimeout(settle,1500));
 onAuthStateChanged(auth,async u=>{
  if(!u){location.replace("login.html");return;}user=u;
  try{
-  const profileSnap=await (await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")).getDoc((await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")).doc(db,"users",u.uid));
+  const profileSnap=await myProfile(u);
   if(!profileSnap.exists()||profileSnap.data().status!=="active")throw Error("An active JWT membership is required.");
   const profile=profileSnap.data();
   const assignedPart=String(profile.practicePart||"").trim();
