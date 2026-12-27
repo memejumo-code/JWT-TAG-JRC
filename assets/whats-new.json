@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27h",
+      "title": "Full screen by itself, and JWT on iPhone",
+      "items": [
+        "On a computer JWT fills the screen at your first press. Press F to leave it, and F again to come back.",
+        "On an iPhone or iPad, the sign in page shows how to put JWT on the Home Screen with its own icon."
+      ]
+    },
+    {
       "id": "2026-12-27g",
       "title": "Pages for the leaders and the media team",
       "items": [
