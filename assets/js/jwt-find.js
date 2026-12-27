@@ -58,6 +58,7 @@ const PLACES=[
 ["Teacher workspace","assess mark mwalimu tathmini",'teacher',"teacher-workspace.html","teach"],
 ["Team leader workspace","kiongozi timu",'leader',"ministry-leader.html","lead"],
 ["Projector desk","screen slides present skrini maneno easyworship propresenter",'project',P,"proj"],
+["Connect a TV without a cable","wireless tv wifi bluetooth cast chromecast google home mirror runinga bila waya",'screen',"guide.html#connecttv","proj"],
 ["Connect the projector","hdmi extend second screen tv cable unganisha",'screen',P,"proj",{press:"#connect"}],
 ["Write a song for the screen","lyrics slides andika",'edit',P,"proj",{press:"#writeSong"}],
 ["Bible verses on the screen","scripture biblia andiko slides",'bible',P,"proj",tb("bible")],
