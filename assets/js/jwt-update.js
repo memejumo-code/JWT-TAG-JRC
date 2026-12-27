@@ -38,7 +38,8 @@
  async function go(l){
   busy(true);note("Updating…");
   if(A){const b=card.querySelector(".jwt-update-bar");b.hidden=false;A.applyUpdate();return}
-  try{const r=await navigator.serviceWorker?.getRegistration();if(r){const next=new Promise(f=>navigator.serviceWorker.addEventListener("controllerchange",f,{once:true}));await r.update();if(r.installing||r.waiting)await Promise.race([next,new Promise(f=>setTimeout(f,25e3))])}
+  try{const r=await navigator.serviceWorker?.getRegistration();if(r){const next=new Promise(f=>navigator.serviceWorker.addEventListener("controllerchange",()=>f(1),{once:true})),b=card.querySelector(".jwt-update-bar"),see=e=>{const p=e.data?.jwtUpdate;if(p>=0&&b){b.hidden=false;b.querySelector("i").style.width=p+"%"}};navigator.serviceWorker.addEventListener("message",see);await r.update();
+   if(r.installing||r.waiting){const w=r.installing||r.waiting,bad=new Promise(f=>w.addEventListener("statechange",()=>w.state==="redundant"&&f(0))),ok=await Promise.race([next,bad,new Promise(f=>setTimeout(f,3e5,0))]);navigator.serviceWorker.removeEventListener("message",see);if(!ok){busy(false);if(b)b.hidden=true;note("The internet is weak, so not everything has arrived. What came is kept. Press Update now again to go on.");return}}}
    seen(l);set("jwt_build",l.build);location.reload()}catch{busy(false);note("The update did not finish. Check your internet and try again.")}}
  window.JWTUpdateReply=(what,text)=>{
   if(what==="list"){try{offer(read(text))}catch(e){if(byHand)fail(e.message)}byHand=false}
@@ -53,5 +54,9 @@
  window.JWTCheckUpdate=()=>check(true);
  document.readyState==="loading"?addEventListener("DOMContentLoaded",tell):tell();window.JWTShowWaiting=tell;setTimeout(tell,1500);setTimeout(tell,6000);
  const due=()=>{if(document.hidden||quiet()||card)return;if(Date.now()-Number(get("jwt_checked")||0)>EVERY||sessionStorage.jwt_open!=="1"){try{sessionStorage.jwt_open="1"}catch{}check()}};
- setTimeout(due,3500);addEventListener("visibilitychange",()=>setTimeout(due,1500));setInterval(due,3e5);
+ /* the version that really runs, asked from the store itself */
+ const real=()=>new Promise(f=>{const c=!A&&navigator.serviceWorker?.controller;if(!c)return f();const m=new MessageChannel();m.port1.onmessage=e=>{const b=/-([0-9a-f]{12})$/.exec(e.data||"")?.[1];if(b&&b!==get("jwt_build")){set("jwt_build",b);tell()}f()};c.postMessage("jwtWhich",[m.port2]);setTimeout(f,1500)});
+ real();setTimeout(due,3500);
+ /* while an update waits, the rest of it is fetched quietly */
+ if(!A)setInterval(()=>{if(!document.hidden&&navigator.onLine&&window.JWTWaiting)navigator.serviceWorker?.getRegistration().then(r=>r&&!r.installing&&r.update()).catch(()=>{})},9e4);addEventListener("visibilitychange",()=>setTimeout(due,1500));setInterval(due,3e5);
 })();
