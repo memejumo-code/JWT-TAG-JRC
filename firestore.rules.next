@@ -89,9 +89,13 @@ service cloud.firestore {
       return hasOffices() && offices().get('leadT', '-') == request.auth.uid;
     }
 
-    // Who sits in the overseers' room.
+    // Who sits in the overseers' room and writes there. The Super Admin only looks in.
+    function sitsInRoom() {
+      return (isAdmin() && !isSuperAdmin()) || chairs() || leadTeacher() || overseer();
+    }
+
     function inRoom() {
-      return isAdmin() || chairs() || leadTeacher() || overseer();
+      return isSuperAdmin() || sitsInRoom();
     }
 
     function canReadSongs() {
@@ -947,7 +951,7 @@ service cloud.firestore {
     // The overseers' room. A message is written once, in the own name.
     match /overseerRoom/{messageId} {
       allow read: if inRoom();
-      allow create: if inRoom()
+      allow create: if sitsInRoom()
         && request.resource.data.keys().hasOnly(['text', 'by', 'byName', 'as', 'at'])
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1500
         && request.resource.data.by == request.auth.uid
@@ -957,9 +961,9 @@ service cloud.firestore {
       allow delete: if inRoom() && resource.data.by == request.auth.uid;
     }
 
-    // Please talk with me: from an overseer to one person. Only these two read it.
+    // Please talk with me: from an overseer to one person. Only these two and the Super Admin read it.
     match /talks/{talkId} {
-      allow read: if activeMember() && request.auth.uid in [resource.data.by, resource.data.to];
+      allow read: if isSuperAdmin() || (activeMember() && request.auth.uid in [resource.data.by, resource.data.to]);
       allow create: if overseer()
         && request.resource.data.keys().hasOnly(['to', 'toName', 'text', 'by', 'byName', 'done', 'at'])
         && request.resource.data.by == request.auth.uid
@@ -974,9 +978,9 @@ service cloud.firestore {
       allow delete: if activeMember() && resource.data.by == request.auth.uid;
     }
 
-    // Prayer. A member writes it, and only the overseers and that member read it.
+    // Prayer. A member writes it, and only the overseers, that member and the Super Admin read it.
     match /prayers/{prayerId} {
-      allow read: if overseer() || (activeMember() && resource.data.uid == request.auth.uid);
+      allow read: if overseer() || isSuperAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
       allow create: if activeMember()
         && request.resource.data.keys().hasOnly(['text', 'uid', 'name', 'prayed', 'at'])
         && request.resource.data.uid == request.auth.uid
