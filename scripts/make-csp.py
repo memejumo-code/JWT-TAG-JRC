@@ -22,6 +22,7 @@ def policy(hashes):
 TAG = re.compile(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">')
 bad = []
 for f in sorted(glob.glob(os.path.join(root, "*.html")) + glob.glob(os.path.join(root, "music-director", "*.html"))):
+    if re.fullmatch(r"google[0-9a-f]+\.html", os.path.basename(f)): continue  # proof of ownership for Google, must stay as it is
     old = open(f, encoding="utf-8", newline="").read()
     s = TAG.sub("", old)
     inline = [m.group(2) for m in re.finditer(r"<script(?![^>]*\bsrc\s*=)([^>]*)>(.*?)</script>", s, re.S | re.I)]

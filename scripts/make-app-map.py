@@ -7,7 +7,7 @@ SKIP = {"JWT_Key_Detector.html", "app-signin.html", "music-director/JWT-Song-Lib
 out = {}
 for p in sorted([*root.glob("*.html"), *root.glob("music-director/*.html")]):
     name = p.relative_to(root).as_posix()
-    if name in SKIP: continue
+    if name in SKIP or name.startswith("google"): continue
     s = p.read_text("utf-8")
     title = html.unescape(re.search(r"<title>(.*?)</title>", s, re.S).group(1)) if "<title>" in s else name
     s = re.sub(r"<(script|style|svg|template)\b.*?</\1>", " ", s, flags=re.S | re.I)
