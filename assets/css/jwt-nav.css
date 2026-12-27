@@ -35,9 +35,9 @@ html body .jf-open.jf-open.jf-open{width:auto!important;display:inline-flex!impo
 @media(max-width:999px){.mrail{width:min(300px,84vw);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));transform:translateX(-102%);visibility:hidden;z-index:2147480200;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility .24s;background:rgba(var(--deep,8 22 17),.97)}.mrail span{opacity:1}html body .mrail.mrail a{height:46px;font-size:16px}.jwt-nav:has(.rail-btn) .jn-who{display:none!important}.rail-open .mrail{transform:none;visibility:visible}.rail-open .rail-veil{display:block;position:fixed;inset:0;z-index:2147480100;background:#0009}}
 @media(prefers-reduced-motion:reduce){.mrail,.mrail span{transition:none}}
 @media print{.mrail{display:none!important}html.has-rail{padding:0}}
-/* a slow start says what it is doing, instead of an empty page */
-html:has(>body.jwt-auth-pending)::after{content:"Opening JWT Hub";position:fixed;inset:0;z-index:9;display:grid;place-items:center;font:500 19px/1.4 var(--ui,Inter,system-ui,sans-serif);color:#e8c37b;opacity:0;animation:jwtOpening .5s 1s forwards;pointer-events:none}
-@keyframes jwtOpening{to{opacity:1}}
+/* a page opens without any words; only a very slow start shows a thin moving line */
+html:has(>body.jwt-auth-pending)::after{content:"";position:fixed;left:0;top:0;z-index:9;width:34vw;height:3px;border-radius:3px;background:#e8c37b;opacity:0;animation:jwtOpening 1.6s 3s ease-in-out infinite;pointer-events:none}
+@keyframes jwtOpening{0%{opacity:1;transform:translateX(-34vw)}to{opacity:1;transform:translateX(100vw)}}
 
 /* language */
 .lang-pick{display:flex;gap:4px;width:max-content;max-width:100%;margin:16px auto 0;padding:4px;border:1px solid var(--line,#ffffff33);border-radius:14px}html body .lang-pick.lang-pick button{width:auto;min-height:42px;margin:0;padding:0 18px;border:0!important;border-radius:10px;background:none;color:inherit;font-size:15px;font-weight:600;box-shadow:none}html[data-l=en] body .lang-pick.lang-pick [data-lang=en],html[data-l=sw] body .lang-pick.lang-pick [data-lang=sw]{background:var(--gold,#e8c37b)!important;color:var(--on-gold,#10231d)!important}
