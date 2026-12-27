@@ -68,7 +68,10 @@ export const db = initializeFirestore(app, {
 
 // Without internet the database is told at once, so pages use what is saved here and never wait for the server.
 const hasCopy = () => { try { return Object.keys(localStorage).some(k => k.startsWith("jwt_profile:")); } catch { return false; } };
-const away = () => disableNetwork(db).catch(() => {}), back = () => enableNetwork(db).catch(() => {});
+// It is told to go online only after it was told to stay offline. Told while it is already online, it asks for everything
+// a second time, and Google's server refuses what is still open ("Target ID already exists"): the page stayed empty.
+let resting = false;
+const away = () => { if (!resting) { resting = true; disableNetwork(db).catch(() => {}); } }, back = () => { if (resting) { resting = false; enableNetwork(db).catch(() => {}); } };
 let again = 0;
 const look = first => { if (first !== true) net = ask(); net.then(a => {
   clearTimeout(again);
@@ -91,13 +94,13 @@ export async function myProfile(user) {
     if (s?.exists()) return s;
     if (copy) return copy;
   }
-  const fresh = getDoc(ref).then(s => {
+  const fresh = getDoc(ref).catch(e => { if (e?.code === "already-exists") return new Promise(done => setTimeout(done, 300)).then(() => getDoc(ref)); throw e; }).then(s => {
     if (!s.metadata.fromCache) { if (s.exists()) keep(user.uid, s.data()); else try { localStorage.removeItem(COPY + user.uid); } catch {} }
     return s;
   });
   if (!copy) return fresh;
   return Promise.race([
-    fresh.catch(e => { if (e?.code === "unavailable") return copy; throw e; }),
+    fresh.catch(e => { if (e?.code === "unavailable" || e?.code === "already-exists") return copy; throw e; }),
     none().then(() => copy),
     new Promise(done => setTimeout(done, 4000, copy))
   ]);
