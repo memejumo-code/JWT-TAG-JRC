@@ -1,7 +1,7 @@
 /* The first start: what JWT Hub is, what it does now, the rules and privacy. Each person reads it once. */
 import { ABOUT, WELCOME } from "./jwt-about-text.js";
 import { root, setWelcome, getUse, sms } from "./jwt-notice.js";
-const HOME = ["index.html", "member-dashboard.html", "super-admin.html", "music-director/studio.html"], here = location.href.split(/[?#]/)[0].slice(root.length) || "index.html", KEY = u => "jwt_welcome:" + u;
+const HOME = ["index.html", "member-dashboard.html", "super-admin.html", "overseers.html", "music-director/studio.html"], here = location.href.split(/[?#]/)[0].slice(root.length) || "index.html", KEY = u => "jwt_welcome:" + u;
 const any = () => { try { localStorage.setItem("jwt_welcome_any", "1"); } catch {} };
 const get = k => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 export async function offer(db, me) {

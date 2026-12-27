@@ -44,3 +44,5 @@ export const OFFICES = { cp1: "Chairperson (CP 1)", cp2: "Assistant (CP 2)", cp3
 export const MEDIA = { projector_operator: "Projector", sound_engineer: "Sound", media: "Camera and live" };
 export const money = n => Number(n || 0).toLocaleString("en-GB") + " TZS";
 export const picker = (team, uids) => `<ul class="t-pickers">${team.map(p => `<li><label><input type="checkbox" name="u" value="${esc(p.uid)}"${uids.includes(p.uid) ? " checked" : ""}><span>${esc(p.name)}</span></label></li>`).join("")}</ul>`, picked = s => [...s.querySelectorAll("[name=u]:checked")].map(i => i.value).slice(0, 100);
+/* the overseers see attendance in numbers only, without names */
+export const total = (db, d, marks) => { const n = k => Object.values(marks).filter(x => x === k).length; return save(setDoc(doc(db, "attendanceTotals", d), { date: d, p: n("p"), l: n("l"), a: n("a") })).catch(() => {}); };

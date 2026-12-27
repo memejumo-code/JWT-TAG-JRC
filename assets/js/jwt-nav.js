@@ -7,6 +7,7 @@
  const lead=()=>!!me&&LEAD.includes(me.key);
 
  /* a member's home is the member page. The planner and other parts of the first page still open by their own links */
+ if(here==="member-dashboard.html"&&get("jwt_overseer")==="only"&&!location.hash&&!/[?&]/.test(location.search))location.replace(base+"overseers.html");
  const member=()=>!!me&&!lead();if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html");
  addEventListener("jwt:member",()=>setTimeout(()=>{if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html")}));
  /* ---------- phone view or computer view ---------- */
@@ -19,7 +20,9 @@
   if(!window.JWTMember)window.JWTMember=me;document.querySelectorAll("[data-for]").forEach(e=>{const r=e.dataset.for.split(" ");e.hidden=!(r.includes(me.key)||r.includes("member")&&!lead())});
   const l=document.getElementById("jwtAccountLabel")||document.getElementById("accountLabel");if(l)l.textContent=me.name+", "+me.role;b.classList.remove("jwt-auth-pending");dispatchEvent(new Event("jwt:member"))};
  addEventListener("jwt:member",()=>{const m=window.JWTMember;if(!m||m===me)return;me={...m,key:String(m.role||"member").toLowerCase().replace(/ /g,"_")};set("jwt_me",JSON.stringify(me))});
- window.JWTForgetMember=()=>set("jwt_me",null);
+ const FLAGS=["jwt_office","jwt_media","jwt_overseer","jwt_room"];window.JWTForgetMember=()=>{set("jwt_me",null);FLAGS.forEach(k=>set(k,null))};
+ /* the next person on this device starts without the pages of the last one */
+ addEventListener("click",e=>{if(e.target.closest?.("#signOut,#jwtSignOut"))setTimeout(()=>{if(!e.defaultPrevented)FLAGS.forEach(k=>set(k,null))})});
 
  /* ---------- back and home ---------- */
  const NONE=["index.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html","music-director/song-room.html"];
@@ -54,6 +57,8 @@
  /* what is needed without internet is kept by itself, when the page is quiet */
  const ready=()=>{if(window.opener||!get("jwt_me")||["login.html","register.html","app-signin.html","projector-login.html"].includes(here)||document.documentElement.classList.contains("screen-mode")||(()=>{try{return parent!==self}catch{return true}})())return;const go=()=>window.JWTOffline?.auto?.();if(window.JWTOffline)return go();const s=document.createElement("script");s.src=base+"assets/js/jwt-offline.js";s.onload=go;document.head.append(s)};
  const soon=()=>setTimeout(ready,9000);document.readyState==="complete"?soon():addEventListener("load",soon);addEventListener("online",()=>setTimeout(ready,4000));
+ /* the small menu on the left of the members' pages */
+ {const s=document.createElement("script");s.src=base+"assets/js/jwt-rail.js";document.head.append(s)}
  /* where you were on each page */
  const place=()=>{const s=document.createElement("script");s.src=base+"assets/js/jwt-place.js";document.head.append(s)};if(document.readyState==="complete")place();else addEventListener("load",place);
  /* on a computer the theme button stands beside the others at the top, so it covers nothing and needs no empty space below the page */

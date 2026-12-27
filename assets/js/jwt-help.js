@@ -118,7 +118,7 @@ async function end(why) {
   await Promise.allSettled([setDoc(liveDoc(), { sid: s.sid, state: "off", page: here, at: serverTimestamp() }), deleteDoc(viewDoc()), write((why === "alone" ? "Nobody joined, so sharing ended by itself." : "Screen help ended after " + min + (min === 1 ? " minute." : " minutes.")) + (did.length ? " Pressed for me: " + did.join(", ") + "." : ""), { sharing: false })]);
 }
 function paintBar() {
-  if (!live) return; if (!bar) { bar = own(document.createElement("div")); bar.className = "help-bar"; bar.setAttribute("role", "status"); bar.innerHTML = '<i></i><span></span><button type="button">Stop</button>'; bar.querySelector("button").onclick = () => end("me"); document.body.append(bar); }
+  if (!live) return; if (!bar) { bar = own(document.createElement("div")); bar.className = "helpme-bar"; bar.setAttribute("role", "status"); bar.innerHTML = '<i></i><span></span><button type="button">Stop</button>'; bar.querySelector("button").onclick = () => end("me"); document.body.append(bar); }
   bar.querySelector("span").textContent = boss.at ? boss.name + " sees this page" : "Waiting for the Super Admin"; bar.classList.toggle("on", !!boss.at);
 }
 async function tick() {

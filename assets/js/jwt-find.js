@@ -4,7 +4,7 @@ const base=new URL("../../",document.currentScript.src).href,here=location.href.
 if(["login.html","register.html","app-signin.html","projector-login.html"].includes(here)||document.documentElement.classList.contains("screen-mode")||/[?&](screen|stage)=1/.test(location.search)||window.opener||window.JWTFind)return;
 const read=(k,d,s=localStorage)=>{try{return JSON.parse(s.getItem(k))??d}catch{return d}},keep=(k,v,s=localStorage)=>{try{s.setItem(k,JSON.stringify(v))}catch{}};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),ico=n=>'<svg class="ico" aria-hidden="true"><use href="'+base+"assets/icons/jwt-icons.svg#"+n+'"/></svg>',flat=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const who=()=>{const m=read("jwt_me",{})||{},lead=["admin","music_director","super_admin"].includes(m.key),teams=(m.teams||[]).map(t=>flat(t).replace(/ /g,"_"));return{lead,boss:m.key==="super_admin",proj:lead||teams.some(t=>/projector|media/.test(t)),office:m.key==="super_admin"||!!localStorage.jwt_office,media:lead||!!localStorage.jwt_media,teach:lead||m.teacher||teams.some(t=>/teacher/.test(t)),name:m.name}};
+const who=()=>{const m=read("jwt_me",{})||{},lead=["admin","music_director","super_admin"].includes(m.key),teams=(m.teams||[]).map(t=>flat(t).replace(/ /g,"_"));return{lead,boss:m.key==="super_admin",proj:lead||teams.some(t=>/projector|media/.test(t)),office:m.key==="super_admin"||!!localStorage.jwt_office,media:lead||!!localStorage.jwt_media,room:lead||!!localStorage.jwt_room||!!localStorage.jwt_overseer,teach:lead||m.teacher||teams.some(t=>/teacher/.test(t)),name:m.name}};
 const MD="music-director/",S=MD+"studio.html",M=MD+"music-studio.html",P=MD+"projector.html",I="index.html";
 /* title, extra words, picture, page, for whom, what to press there */
 const sec=n=>({press:'[data-section="'+n+'"]'}),pg=n=>({press:'[data-page="'+n+'"]'}),tb=n=>({press:'[data-tab="'+n+'"]'});
@@ -70,8 +70,11 @@ const PLACES=[
 ["Leaders","chairperson cp secretary treasurer mwenyekiti katibu mhazini viongozi","leader","leaders.html","office"],
 ["Meetings and minutes","kikao mkutano agenda tasks","notes","leaders.html#meet","office"],
 ["Money","contribution michango hazina fedha treasurer expense","points","leaders.html#money","office"],
+["Levels","assign appoint choose teacher secretary treasurer assistant admin chairperson media ngazi teua chagua mwalimu","leader","leaders.html#offices","levels"],
 ["Media","projector sound camera live stream pictures duty","project","media.html","media"],
 ["Announcements for the screen","tangazo announcement","image","media.html#words","media"],
+["Overseers","pastor elder mchungaji mzee wa kanisa room report prayer","shield","overseers.html","room"],
+["Ask for prayer","prayer request maombi niombee","heart","my-service.html#team","all"],
 ["Our leaders and my contributions","chairperson secretary treasurer michango viongozi task","leader","my-service.html#team","all"],
 ["My class","lessons steps card teacher darasa somo","score","my-service.html#class","all"],
 ["Team leader workspace","kiongozi timu",'leader',"ministry-leader.html","lead"],
@@ -98,7 +101,7 @@ function press(d){const end=Date.now()+12000;let more=false;(function go(){if(do
 /* ---- everything that can be found ---- */
 let all=null,box=null,rows=[],at=0;
 const script=(n,g)=>window[g]?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=base+"assets/js/"+n;s.onload=s.onerror=r;document.head.append(s)});
-async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach||f==="office"&&w.office||f==="media"&&w.media;
+async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach||f==="office"&&w.office||f==="levels"&&(w.lead||w.office)||f==="media"&&w.media||f==="room"&&w.room;
  let L=PLACES.filter(x=>ok(x.f)).map(x=>x.h==="@home"?{...x,h:w.lead?"index.html":"member-dashboard.html"}:x);if(!w.lead)L=L.map(x=>x.t==="My dashboard"?null:x).filter(Boolean);
  all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide"),script("jwt-training-data.js","JWTTraining"),script("jwt-workshop-data.js","JWTWorkshop")]);
  const may={all:1,member:1,md:w.lead,leader:w.lead,teacher:w.teach,projector:w.proj};
