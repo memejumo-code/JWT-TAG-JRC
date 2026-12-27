@@ -1,35 +1,37 @@
-name: Build JWT Worship APK
+name: Build Android app (unsigned)
 
-# Packs the whole app with android/build.sh. The finished APK is under Artifacts on the run page.
-# For a build that updates the installed app, add two repository secrets:
-#   JWT_KEYSTORE_BASE64  the signing key file, base64 encoded
-#   JWT_KEYSTORE_PASS    its password
-# Without them the APK is signed with a throwaway test key and cannot update an installed copy.
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "android/**"
-      - ".github/workflows/build-android.yml"
+    branches: [integration/jwt-unified-platform]
+    paths: ['android/gradle-app/**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Android build tools
-        run: sudo apt-get update -q && sudo apt-get install -y -q openjdk-17-jdk-headless aapt apksigner zipalign dalvik-exchange libandroid-23-java
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
       - name: Build
-        env:
-          KEY64: ${{ secrets.JWT_KEYSTORE_BASE64 }}
-          JWT_KEYSTORE_PASS: ${{ secrets.JWT_KEYSTORE_PASS }}
         run: |
-          if [ -n "$KEY64" ]; then echo "$KEY64" | base64 -d > "$RUNNER_TEMP/jwt.jks"; export JWT_KEYSTORE="$RUNNER_TEMP/jwt.jks"; fi
-          bash android/build.sh "$PWD/android/out"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: JWT-Worship-APK
-          path: android/out/JWT-Worship.apk
+          set -euo pipefail
+          bash android/gradle-app/prepare.sh
+          cd android/gradle-app
+          gradle --no-daemon assembleRelease
+          ls -la build/outputs/apk/release
+      - name: Hand over the unsigned app
+        run: |
+          set -euo pipefail
+          mkdir /tmp/out && cp android/gradle-app/build/outputs/apk/release/*unsigned.apk /tmp/out/unsigned.apk
+          git rev-parse HEAD > /tmp/out/source.txt
+          cd /tmp/out && sha256sum unsigned.apk > unsigned.sha256
+          git init -q -b build/android-unsigned
+          git -c user.name=github-actions -c user.email=actions@github.com add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Unsigned Android app"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build/android-unsigned
