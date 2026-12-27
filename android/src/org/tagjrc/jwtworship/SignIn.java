@@ -34,7 +34,7 @@ class SignIn {
         @Override public void onResult(GetCredentialResponse x) {
           Credential c = x.getCredential();
           try {
-            if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) { r.token(GoogleIdTokenCredential.createFrom(c.getData()).getIdToken()); return; }
+            if (c instanceof CustomCredential && c.getType().startsWith("com.google.android.libraries.identity.googleid.")) { r.token(GoogleIdTokenCredential.createFrom(c.getData()).getIdToken()); return; }
           } catch (RuntimeException e) { /* told below */ }
           r.cannot("answer");
         }
