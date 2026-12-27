@@ -2,6 +2,26 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27a",
+      "title": "The Projector desk is steady",
+      "items": [
+        "The desk no longer goes wild when it is open in two places. Both now show the same slide.",
+        "If the desk is reloaded or closed, the words stay on the screen, and the desk carries on from the same slide.",
+        "At the last slide, press Next twice to go on to the next song of the order.",
+        "A phone that shows the slides itself now has larger words."
+      ]
+    },
+    {
+      "id": "2026-12-26p",
+      "title": "Connect a TV without a cable",
+      "items": [
+        "For leaders and the projector team: the Projector desk now shows how to send the slides from an Android phone to a TV over Wi-Fi.",
+        "Find it under Connect the screen, in the user guide, or search for TV.",
+        "Hymns and Bibles on the desk can now open a zip with many songs at once.",
+        "JWT is safer: only its own code may run on a page, and a changed backup file cannot give commands."
+      ]
+    },
+    {
       "id": "2026-12-26o",
       "title": "The microphone hears you better",
       "items": [
