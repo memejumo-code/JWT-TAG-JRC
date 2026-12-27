@@ -341,9 +341,111 @@ service cloud.firestore {
             && request.time < resource.data.startedAt + duration.value(4, 'h'));
     }
 
+    // SUPPORT CHATS. Only the member and a Super Admin read them, not the Music Director.
+    match /supportChats/{personId} {
+      function oneOfUs() {
+        return isSuperAdmin() || (activeMember() && request.auth.uid == personId);
+      }
+
+      allow read: if oneOfUs();
+      allow create, update: if oneOfUs()
+        && request.resource.data.keys().hasOnly(['name', 'lastText', 'lastBy', 'lastAt', 'newForAdmin', 'newForMember', 'sharing'])
+        && request.resource.data.keys().hasAll(['name', 'lastText', 'lastBy', 'lastAt', 'newForAdmin', 'newForMember', 'sharing'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.lastText is string
+        && request.resource.data.lastText.size() <= 160
+        && request.resource.data.newForAdmin is bool
+        && request.resource.data.newForMember is bool
+        && request.resource.data.sharing is bool
+        && (request.auth.uid == personId || request.resource.data.sharing == false || (resource != null && resource.data.sharing == true))
+        && ((request.resource.data.lastBy == request.auth.uid && request.resource.data.lastAt == request.time)
+          || (resource != null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['newForAdmin', 'newForMember'])));
+      allow delete: if isSuperAdmin();
+
+      // A message is written once, in the writer's own name.
+      match /messages/{messageId} {
+        allow read: if oneOfUs();
+        allow create: if oneOfUs()
+          && request.resource.data.keys().hasOnly(['by', 'byName', 'text', 'page', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.byName is string
+          && request.resource.data.byName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.get('page', '') is string
+          && request.resource.data.get('page', '').size() <= 120
+          && request.resource.data.at == request.time;
+        allow delete: if isSuperAdmin();
+      }
+    }
+
+    // HELP ON THE SCREEN. It exists only while the member has it switched on. The Super Admin
+    // can ask, look and point, but only the member can switch it on, and the member can end it.
+    match /supportLive/{personId} {
+      function own() {
+        return activeMember() && request.auth.uid == personId;
+      }
+      function shared() {
+        return get(/databases/$(database)/documents/supportLive/$(personId)).data;
+      }
+
+      allow read: if own() || isSuperAdmin();
+      allow create, update: if own()
+        && request.resource.data.keys().hasOnly(['sid', 'state', 'page', 'at'])
+        && request.resource.data.sid is string
+        && request.resource.data.sid.size() <= 40
+        && request.resource.data.state in ['on', 'off']
+        && request.resource.data.page is string
+        && request.resource.data.page.size() <= 120
+        && request.resource.data.at == request.time;
+      allow delete: if own() || isSuperAdmin();
+
+      match /view/now {
+        allow read: if own() || (isSuperAdmin() && shared().state == 'on' && request.time < shared().at + duration.value(35, 'm'));
+        allow create, update: if own()
+          && request.resource.data.keys().hasOnly(['sid', 'z', 'at'])
+          && request.resource.data.z is string
+          && request.resource.data.z.size() < 900000
+          && request.resource.data.at == request.time;
+        allow delete: if own() || isSuperAdmin();
+      }
+
+      match /boss/now {
+        allow read: if own() || isSuperAdmin();
+        allow create, update: if isSuperAdmin()
+          && request.resource.data.keys().hasOnly(['ask', 'name', 'sid', 'at'])
+          && request.resource.data.ask is bool
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.sid is string
+          && request.resource.data.sid.size() <= 40
+          && request.resource.data.at == request.time;
+        allow delete: if own() || isSuperAdmin();
+      }
+
+      match /press/{pressId} {
+        allow read, delete: if own() || isSuperAdmin();
+        allow create: if isSuperAdmin()
+          && shared().state == 'on'
+          && request.time < shared().at + duration.value(35, 'm')
+          && request.resource.data.sid == shared().sid
+          && request.resource.data.keys().hasOnly(['sid', 'kind', 'h', 'y', 'to', 'n', 'at'])
+          && request.resource.data.kind in ['point', 'press', 'scroll', 'back', 'go']
+          && request.resource.data.h is number
+          && request.resource.data.y is number
+          && request.resource.data.n is number
+          && request.resource.data.to is string
+          && request.resource.data.to.size() <= 80
+          && request.resource.data.at == request.time;
+      }
+    }
+
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /{collection}/{document=**} {
-      allow read, write: if !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs']) && isAdmin();
+      allow read, write: if !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive']) && isAdmin();
     }
   }
 }
