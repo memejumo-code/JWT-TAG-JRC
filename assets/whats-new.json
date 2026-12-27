@@ -2,6 +2,16 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27c",
+      "title": "JWT opens without internet",
+      "items": [
+        "Sign in one time with internet. After that JWT opens at once on that device without it. Before, it waited and then stopped.",
+        "Do not sign out if you will be without internet, because a new sign in needs it. JWT now warns you.",
+        "If nobody has signed in on a computer and there is no internet, the sign in page offers the Projector desk, the Workshop, the Bible and more.",
+        "The Super Admin can now also open the leader's part of General rehearsal and the MD remote."
+      ]
+    },
+    {
       "id": "2026-12-27b",
       "title": "Fonts, size and Stop on the Projector desk",
       "items": [
