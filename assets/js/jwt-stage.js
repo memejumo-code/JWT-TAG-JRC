@@ -1,0 +1,21 @@
+/* The team on the stage: every active person has a seat with their part, and the seats that are free can be seen. For the leaders. */
+import { esc } from "./jwt-days.js";
+export const PARTS = [["singers", "Singers", "Singer", ["vocalist"], 6, 348], ["keys", "Keyboards", "Keyboard", ["keyboardist"], 2, 42], ["guitars", "Guitars", "Guitar", ["lead_guitarist", "rhythm_guitarist"], 2, 24], ["drums", "Drums", "Drums", ["drummer"], 1, 8], ["bass", "Bass", "Bass", ["bassist"], 1, 262], ["screen", "Projector", "Projector", ["projector_operator", "media", "sound_engineer"], 2, 208]];
+const LEADS = ["admin", "music_director", "super_admin"], types = u => Array.isArray(u.memberTypes) ? u.memberTypes : [], ini = n => String(n || "?").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+export const initials = ini;
+export function seats(users, want = {}) {
+  const on = users.filter(u => u.status === "active" && u.deviceType !== "projector"), by = (a, b) => String(a.displayName || "").localeCompare(String(b.displayName || ""));
+  const G = PARTS.map(([k, name, one, T, n]) => { const L = on.filter(u => types(u).some(t => T.includes(t))).sort(by), w = want[k] ?? n; return { k, name, one, people: L, free: Math.max(0, w - L.length), want: w }; });
+  return { G, lead: on.filter(u => LEADS.includes(u.role) || types(u).includes("worship_leader")).sort((a, b) => LEADS.includes(b.role) - LEADS.includes(a.role) || by(a, b)), free: G.reduce((n, g) => n + g.free, 0) };
+}
+/* where the seats stand, in a drawing 800 wide and 470 high */
+const ARC = { singers: [372, 322, 398, 190, 350], keys: [250, 214, 410, 167, 189], guitars: [250, 214, 410, 205, 240], drums: [250, 214, 410, 256, 284], bass: [250, 214, 410, 300, 324], screen: [250, 214, 410, 345, 373], lead: [118, 84, 430, 205, 335] };
+const LABEL = { singers: [400, 118], keys: [222, 430], guitars: [268, 306], drums: [400, 246], bass: [532, 306], screen: [578, 430] };
+export function draw(box, S, picked) {
+  const spot = ([rx, ry, cy, a, b], n, i) => { const t = (n === 1 ? (a + b) / 2 : a + (b - a) * i / (n - 1)) * Math.PI / 180; return [400 + rx * Math.cos(t), cy + ry * Math.sin(t)]; };
+  const size = (k, n) => { const [rx, , , a, b] = ARC[k], len = rx * Math.abs(b - a) * Math.PI / 180; return Math.max(22, Math.min(48, n > 1 ? len / (n - 1) * .93 : 48)); };
+  const seat = (g, k, u, i, n) => { const [x, y] = spot(ARC[k], n, i), z = size(k, n), id = u ? k + ":" + u.id : k + ":free"; return `<button type="button" class="st-seat p-${k}${u ? "" : " free"}" data-seat="${esc(id)}" aria-pressed="${picked === id}" style="left:${(x / 8).toFixed(2)}%;top:${(y / 4.7).toFixed(2)}%;--z:${z.toFixed(0)}px" aria-label="${esc(u ? (u.displayName || "No name") + ", " + g.name : "Free seat, " + g.name)}">${u ? esc(ini(u.displayName || u.email)) : "+"}</button>`; };
+  const MAX = { singers: 26, lead: 7 }, cut = (L, n) => L.slice(0, n);
+  box.innerHTML = `<div class="st-arc"><svg viewBox="0 0 800 470" aria-hidden="true"><path d="M28 398A372 322 0 0 1 772 398"/><path d="M150 410A250 214 0 0 1 650 410"/></svg>${S.G.map(g => { const P = cut(g.people, MAX[g.k] || 6), n = P.length + g.free; return P.map((u, i) => seat(g, g.k, u, i, n)).join("") + Array.from({ length: g.free }, (_, i) => seat(g, g.k, null, P.length + i, n)).join("") + `<button type="button" class="st-name p-${g.k}" data-part="${g.k}" style="left:${LABEL[g.k][0] / 8}%;top:${(LABEL[g.k][1] / 4.7).toFixed(2)}%">${g.name}${g.people.length > P.length ? " " + g.people.length : ""}</button>`; }).join("")}${cut(S.lead, 7).map((u, i, L) => seat({ name: "Leads" }, "lead", u, i, L.length)).join("")}</div>
+  <div class="st-rows">${S.G.map(g => `<div><button type="button" class="st-name p-${g.k}" data-part="${g.k}">${g.name}</button><span>${g.people.map(u => `<button type="button" class="st-seat p-${g.k}" data-seat="${g.k}:${esc(u.id)}" aria-pressed="${picked === g.k + ":" + u.id}" aria-label="${esc(u.displayName || "No name")}">${esc(ini(u.displayName || u.email))}</button>`).join("")}${`<button type="button" class="st-seat free p-${g.k}" data-seat="${g.k}:free" aria-pressed="${picked === g.k + ":free"}" aria-label="Free seat">+</button>`.repeat(g.free)}</span></div>`).join("")}</div>`;
+}
