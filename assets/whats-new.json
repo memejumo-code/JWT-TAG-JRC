@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27e",
+      "title": "Messages that arrive like an SMS",
+      "items": [
+        "New songs, a changed key, services and rehearsals now drop from the top of every page with a sound, for every member. All of them stay under the bell.",
+        "Leaders can write to the whole team on the Messages page.",
+        "The person who proposed a song hears the answer at once.",
+        "A short welcome explains what JWT Hub is, the rules of the team and your privacy.",
+        "For the Super Admin: see who has not updated JWT, and send a reminder that says what is new."
+      ]
+    },
+    {
       "id": "2026-12-27d",
       "title": "Contact the Super Admin",
       "items": [
