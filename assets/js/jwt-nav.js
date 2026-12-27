@@ -63,15 +63,19 @@
  addEventListener("pageshow",()=>document.documentElement.classList.remove("jwt-going"));
 
  /* ---------- full screen, on a computer or tablet. A browser leaves it when a page opens, so the first tap or key on the next page brings it back ---------- */
- const FULL="jwt_full",wants=v=>{try{if(v===undefined)return sessionStorage.getItem(FULL)==="1";v?sessionStorage.setItem(FULL,"1"):sessionStorage.removeItem(FULL)}catch{return false}};
+ /* a computer starts in full screen by itself, at the first press, because a browser allows it only then. F or Escape leaves it until JWT is opened again */
+ const FULL="jwt_full",desktop=()=>matchMedia("(hover:hover) and (pointer:fine)").matches&&here!=="music-director/projector.html",wants=v=>{try{if(v===undefined){const s=sessionStorage.getItem(FULL);return s===null?desktop():s==="1"}sessionStorage.setItem(FULL,v?"1":"0")}catch{return false}};
  function full(){if(!document.fullscreenEnabled||window.JWTAndroid||window.opener||Math.min(screen.width,screen.height)<=600||["login.html","register.html","app-signin.html","projector-login.html"].includes(here)||document.documentElement.classList.contains("screen-mode"))return;
-  const root=document.documentElement,host=()=>shell()?.host||document,on=()=>!!host().fullscreenElement,b=btn("button","full","Full screen","jn-full"),theme=document.querySelector(".topbar [data-atmosphere],.bar [data-atmosphere]"),paint=()=>{const t=on()?"Leave full screen":"Full screen";b.innerHTML=ico(on()?"collapse":"full");b.title=t;b.setAttribute("aria-label",t)};
+  const root=document.documentElement,host=()=>shell()?.host||document,on=()=>!!host().fullscreenElement,b=btn("button","full","Full screen","jn-full"),theme=document.querySelector(".topbar [data-atmosphere],.bar [data-atmosphere]"),paint=()=>{const t=on()?"Leave full screen (F)":"Full screen (F)";b.innerHTML=ico(on()?"collapse":"full");b.title=t;b.setAttribute("aria-label",t)};
   if(theme){b.className=theme.matches(".rnd")?"jn rnd jn-full":"icon-btn jn-full";theme.before(b)}else{const n=document.querySelector(".jwt-nav");if(!n)return;(n.querySelector("#appLock,.jn-out")?.before(b),b.isConnected)||n.append(b)}
   const enter=()=>host().documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{});let shown=on();paint();addEventListener("jwt:full",paint);
-  b.onclick=()=>{if(on()){wants(false);host().exitFullscreen()}else{wants(true);enter()}};
+  const turn=()=>{if(on()){wants(false);host().exitFullscreen()}else{wants(true);enter()}};b.onclick=turn;
+  /* the key F, but never while someone writes */
+  addEventListener("keydown",e=>{if((e.key==="f"||e.key==="F")&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]),textarea,select,[contenteditable]:not([contenteditable=false])")){e.preventDefault();e.stopImmediatePropagation();turn()}},true);
+  const hint=()=>{try{if(!on()||sessionStorage.jwt_full_told)return;sessionStorage.jwt_full_told="1"}catch{return}const p=document.createElement("p");p.setAttribute("role","status");p.textContent="Press F to leave full screen";p.style.cssText="position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:2147480400;margin:0;padding:12px 20px;border-radius:14px;background:#f7f3e9;color:#14241d;font:600 15.5px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 40px #000a";document.body.append(p);setTimeout(()=>p.remove(),4500)};document.addEventListener("fullscreenchange",()=>setTimeout(hint,700));
   /* Escape means the person wants it off; leaving because another page opens does not */
   document.addEventListener("fullscreenchange",()=>{if(shown&&!document.fullscreenElement)setTimeout(()=>{if(!document.fullscreenElement)wants(false)},400);shown=on();paint()});
-  if(wants()&&!on()){const again=e=>{if(e.key==="Escape"||e.target.closest?.(".jn-full"))return;off();if(wants()&&!on())enter()},off=()=>{removeEventListener("pointerup",again,true);removeEventListener("keydown",again,true)};addEventListener("pointerup",again,true);addEventListener("keydown",again,true)}}
+  if(wants()&&!on()){const again=e=>{if(/^(Escape|f|F|Tab|Shift|Control|Alt|Meta)$/.test(e.key||"")||e.target.closest?.(".jn-full"))return;off();if(wants()&&!on())enter()},off=()=>{removeEventListener("pointerup",again,true);removeEventListener("keydown",again,true)};addEventListener("pointerup",again,true);addEventListener("keydown",again,true)}}
 
  {const f=document.createElement("script");f.src=base+"assets/js/jwt-find.js";f.async=false;document.head.append(f)}
  const go=()=>{early();bar();full()};document.readyState==="loading"?addEventListener("DOMContentLoaded",go,{once:true}):go();
