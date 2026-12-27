@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27k",
+      "title": "No more empty page at the start",
+      "items": [
+        "Sometimes JWT opened with an empty green page, or said that it could not connect although the internet was working. This is repaired.",
+        "When the start is slow, JWT now says that it is opening."
+      ]
+    },
+    {
       "id": "2026-12-27j",
       "title": "JWT Hub has its own address",
       "items": [
