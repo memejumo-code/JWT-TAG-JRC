@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v66';
+const CACHE = 'jwt-app-shell-v67';
 const ASSETS = [
   './',
   './index.html',
