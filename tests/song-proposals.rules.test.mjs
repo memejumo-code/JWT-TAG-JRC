@@ -3,8 +3,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 
-/* The same promises must hold in the rules that are live now and in the newer set. */
-for (const [label, file] of [["live", "firestore.rules.live"], ["proposed", "firestore.rules.proposed"]]) describe(label + " rules: song proposals", () => {
+for (const [label, file] of [["current", process.env.RULES || "firestore.rules.live"]]) describe(label + " rules: song proposals", () => {
   let env;
   const as = uid => env.authenticatedContext(uid, { email: uid + "@example.com" }).firestore();
   const song = (uid, more = {}) => ({ memberUid: uid, memberName: uid, songId: "", title: "Bwana U Sehemu Yangu", artist: "", language: "Kiswahili", key: "G", link: "", lyrics: "", reason: "", serviceDate: "2026-12-27", status: "pending", createdAt: serverTimestamp(), ...more });
@@ -65,10 +64,17 @@ for (const [label, file] of [["live", "firestore.rules.live"], ["proposed", "fir
     await assertFails(updateDoc(at("teacher", "p"), say("teacher", "added")));
     await assertFails(updateDoc(at("teacher", "no"), say("teacher", "added")));
   });
-  test("only a waiting proposal can be withdrawn, and only by its owner", async () => {
-    await assertFails(deleteDoc(at("ben", "p")));
-    await assertFails(deleteDoc(at("ann", "ok")));
-    await assertSucceeds(deleteDoc(at("ann", "p")));
+  test("a waiting song can be taken back by its owner, and stays in the record", async () => {
+    const back = u => ({ status: "withdrawn", withdrawnAt: serverTimestamp() });
+    await assertFails(updateDoc(at("ben", "p"), back()));
+    await assertFails(updateDoc(at("ann", "ok"), back()));
+    await assertFails(updateDoc(at("ann", "p"), { ...back(), title: "Other" }));
+    await assertSucceeds(updateDoc(at("ann", "p"), back()));
+  });
+  test("nobody but the Super Admin deletes a proposed song", async () => {
+    for (const u of ["ann", "ben", "teacher", "admin"]) for (const id of ["p", "ok", "in", "no"]) await assertFails(deleteDoc(at(u, id)));
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "users", "boss"), { displayName: "boss", role: "super_admin", status: "active", memberTypes: [] }));
+    await assertSucceeds(deleteDoc(at("boss", "p")));
   });
   test("only the lead chooses who may approve", async () => {
     const v = uid => ({ teacherUids: [uid], teacherNames: [uid], updatedAt: serverTimestamp(), updatedBy: uid });
