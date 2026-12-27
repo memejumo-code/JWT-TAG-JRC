@@ -2,6 +2,13 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27l",
+      "title": "The leaders' pages are visible again on a computer",
+      "items": [
+        "Since the new left menu, the home page and the desks of the leaders could open as an empty green page on a computer. This is repaired."
+      ]
+    },
+    {
       "id": "2026-12-27k",
       "title": "No more empty page at the start",
       "items": [
