@@ -2,6 +2,18 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27m",
+      "title": "Song Book, song rules and Kiswahili",
+      "items": [
+        "Song Book is in the menu: the songs of the team and 100 old hymns. Search by name, first line or number, read the words, find a song online, and suggest it for a service.",
+        "A song rests after a service. After 5 Sundays it is free. At 4 Sundays a teacher and the Music Director must both agree. Before that the app stops it and tells them.",
+        "One service has one repeated song. For a repeated song you must write why. For a new song you may leave it empty.",
+        "The Music Director or the Super Admin can let a song in once, with a reason that the teachers see.",
+        "A proposed song is never deleted. If you take it back, it stays in the record.",
+        "JWT now speaks Kiswahili too. Choose it at the sign in, in the menu, or under More on your home page."
+      ]
+    },
+    {
       "id": "2026-12-27l",
       "title": "The leaders' pages are visible again on a computer",
       "items": [
