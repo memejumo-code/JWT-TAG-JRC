@@ -140,13 +140,6 @@ service cloud.firestore {
           && request.resource.data.displayName is string
           && request.resource.data.displayName.size() > 0
           && request.resource.data.displayName.size() <= 80)
-        // The Chairperson and the Music Director give and take the media roles, and nothing else.
-        || ((chairs() || isAdmin())
-          && resource.data.status == 'active'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberTypes'])
-          && request.resource.data.memberTypes is list
-          && request.resource.data.memberTypes.toSet().difference(['projector_operator', 'sound_engineer', 'media'].toSet())
-            == resource.data.get('memberTypes', []).toSet().difference(['projector_operator', 'sound_engineer', 'media'].toSet()))
         || (resource.data.get('role', 'member') == 'member'
           && request.resource.data.get('role', 'member') == 'member'
           && request.resource.data.get('lastRequest', '') is string
@@ -233,22 +226,10 @@ service cloud.firestore {
           || request.resource.data.status == 'cancelled' && isAdmin() && resource.data.byUid == request.auth.uid);
     }
 
-    // TEACHER APPOINTMENTS. The Music Director or the Chairperson appoints a member, never themselves.
-    function namesTeacher(personId) {
-      return (isAdmin() || chairs())
-        && request.auth.uid != personId
-        && request.resource.data.status in ['active', 'suspended', 'removed'];
-    }
-
-    match /jwtTeacherHistory/{personId}/events/{eventId} {
-      allow create: if (isAdmin() || chairs())
-        && request.auth.uid != personId
-        && request.resource.data.actorUid == request.auth.uid;
-    }
-
+    // TEACHER APPOINTMENTS follow the same way: the Super Admin, or a confirmed request.
     match /jwtTeachers/{personId} {
-      allow read: if isAdmin() || chairs() || (activeMember() && request.auth.uid == personId);
-      allow create, update: if isSuperAdmin() || namesTeacher(personId)
+      allow read: if isAdmin() || (activeMember() && request.auth.uid == personId);
+      allow create, update: if isSuperAdmin()
         || (request.resource.data.get('lastRequest', '') != ''
           && confirmsRequest(request.resource.data.lastRequest, personId)
           && request.resource.data.status == requestBefore(request.resource.data.lastRequest).change.get('teacher', ''));
@@ -256,8 +237,8 @@ service cloud.firestore {
     }
 
     match /jwtTeacherPublic/{personId} {
-      allow read: if isAdmin() || chairs();
-      allow create, update: if isSuperAdmin() || namesTeacher(personId)
+      allow read: if isAdmin();
+      allow create, update: if isSuperAdmin()
         || (request.resource.data.get('lastRequest', '') != ''
           && confirmsRequest(request.resource.data.lastRequest, personId)
           && request.resource.data.status == requestBefore(request.resource.data.lastRequest).change.get('teacher', ''));
@@ -267,7 +248,7 @@ service cloud.firestore {
     // THE ACTIVITY RECORD. Leaders read it and add to it in their own name. Nobody changes it.
     match /auditLogs/{entryId} {
       allow read: if isAdmin();
-      allow create: if (isAdmin() || chairs())
+      allow create: if isAdmin()
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.createdAt == request.time;
     }
@@ -772,31 +753,17 @@ service cloud.firestore {
     // The names of the team, for the teachers. A leader's device writes it. No email stands in it.
     match /settings/team {
       allow read: if teaches() || officer() || mediaLeader() || overseer();
-      allow update: if chairs() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people', 'teachers']);
     }
 
-    // THE LEVELS AND OFFICES. Every member may know the leaders. The Super Admin names the
-    // Chairperson. The Chairperson or the Music Director names the others. The Music Director
-    // takes no office for themselves, because the officers see the money.
-    function notMine(key) {
-      return request.resource.data.get(key, '') != request.auth.uid
-        || resource.data.get(key, '') == request.auth.uid;
-    }
+    // THE LEVELS AND OFFICES. Every member may know the leaders. The Chairperson or the Music
+    // Director chooses a person in officeAsks, and only the Super Admin puts it here.
     match /settings/offices {
       allow read: if activeMember();
       allow create: if isSuperAdmin();
       allow update: if isSuperAdmin()
-        || ((chairs() || isAdmin())
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
-            ['cp2', 'cp3', 'sec', 'tre', 'media', 'costume', 'teach', 'names', 'care', 'away', 'by', 'at'])
-          && request.resource.data.names.get('cp1', '') == resource.data.names.get('cp1', '')
-          && request.resource.data.names.get('leadT', '') == resource.data.names.get('leadT', '')
-          && request.resource.data.get('teach', []) is list
-          && request.resource.data.get('teach', []).size() <= 30
-          && (resource.data.get('cp1', '-') == request.auth.uid
-            || (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['away'])
-              && (isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['cp2']))))
-          && (chairs() || (notMine('cp2') && notMine('cp3') && notMine('sec') && notMine('tre'))))
+        // CP 1 says when the first assistant answers
+        || (activeMember() && resource.data.get('cp1', '-') == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['away', 'by', 'at']))
         // the lead teacher needs both: the Music Director and the Chairperson
         || ((isAdmin() || chairs())
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leadT', 'leadAsk', 'names', 'by', 'at'])
@@ -822,17 +789,21 @@ service cloud.firestore {
           ));
     }
 
-    // A leader suggests a helper, for example for costumes. The Chairperson answers.
+    // The Chairperson or the Music Director chooses a person for a level, and any leader may
+    // suggest the costumes helper. It waits here until the Super Admin confirms.
     match /officeAsks/{askId} {
       allow read: if officer() || isAdmin();
-      allow create: if officer()
+      allow create: if (chairs() || isAdmin() || (officer() && request.resource.data.job == 'costume'))
+        && request.resource.data.keys().hasOnly(['job', 'uid', 'name', 'note', 'on', 'place', 'was', 'care', 'by', 'byName', 'status', 'at'])
+        && request.resource.data.job in ['cp2', 'cp3', 'sec', 'tre', 'media', 'costume', 'teacher', 'projector_operator', 'sound_engineer', 'camera']
+        && request.resource.data.uid is string && request.resource.data.uid.size() <= 128
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
         && request.resource.data.by == request.auth.uid
-        && request.resource.data.status == 'waiting'
-        && request.resource.data.keys().hasOnly(['job', 'uid', 'name', 'note', 'by', 'byName', 'status', 'at']);
-      allow update: if (chairs() || isAdmin())
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answerBy'])
-        && request.resource.data.status in ['yes', 'no'];
-      allow delete: if isSuperAdmin() || resource.data.by == request.auth.uid;
+        && request.resource.data.status == 'waiting';
+      allow update: if isSuperAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answerBy']);
+      allow delete: if isSuperAdmin() || (activeMember() && resource.data.by == request.auth.uid && resource.data.status == 'waiting');
     }
 
     // MEETINGS AND TASKS
