@@ -64,9 +64,10 @@ export function mountBell(db, uid, who = {}) {
   let known = null, unread = 0;
   /* app updates are counted with the notifications and stand at the top of the list */
   const update = document.createElement("div"); tools.after(update);
-  const total = () => { const w = window.JWTWaiting, n = unread + waits + (w?.count || 0); badge.hidden = !n; badge.textContent = n; button.setAttribute("aria-label", n ? "Notifications: " + (unread + waits) + " unread, app updates waiting: " + (w?.count || 0) : "Notifications");
-    update.replaceChildren(); if (!w) return; const row = document.createElement("button"), t = document.createElement("strong"), s = document.createElement("span"); row.type = "button"; row.className = "bell-item unread"; t.textContent = w.count === 1 ? "1 app update is ready" : w.count + " app updates are ready"; s.textContent = w.titles.join(". ") + ". Tap to update."; row.append(t, s); row.onclick = () => { close(); w.open(); }; update.append(row); };
-  addEventListener("jwt:waiting", total); total();
+  const total = () => { const w = window.JWTWaiting, team = window.JWTTeamNews, n = unread + waits + (team?.count || 0) + (w?.count || 0); badge.hidden = !n; badge.textContent = n; button.setAttribute("aria-label", n ? "Notifications: " + (unread + waits + (team?.count || 0)) + " unread, app updates waiting: " + (w?.count || 0) : "Notifications");
+    update.replaceChildren(); { const a = document.createElement("a"), t = document.createElement("strong"), s = document.createElement("span"), c = team?.count || 0; a.className = "bell-item" + (c ? " unread" : ""); a.href = new URL("../../messages.html", import.meta.url).href; t.textContent = c ? (c === 1 ? "1 new team message" : c + " new team messages") : "Team messages"; s.textContent = c ? team.titles.slice(0, 3).join(". ") : "Read them all, or write to the whole team."; a.append(t, s); update.append(a); }
+    if (!w) return; const row = document.createElement("button"), t = document.createElement("strong"), s = document.createElement("span"); row.type = "button"; row.className = "bell-item unread"; t.textContent = w.count === 1 ? "1 app update is ready" : w.count + " app updates are ready"; s.textContent = w.titles.join(". ") + ". Tap to update."; row.append(t, s); row.onclick = () => { close(); w.open(); }; update.append(row); };
+  addEventListener("jwt:waiting", total); addEventListener("jwt:msgs", total); total();
   button.addEventListener("click", () => {
     if (!panel.hidden) return close();
     panel.hidden = false;

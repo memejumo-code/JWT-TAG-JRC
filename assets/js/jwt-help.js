@@ -19,20 +19,20 @@ export function send(person, name, text, by, byName, boss, more = {}) {
   return b.commit();
 }
 
-let me = null, chat = null, box = null, stopList = null, live = null, boss = { at: 0, name: "" }, bar = null;
+let notice = null, me = null, chat = null, box = null, stopList = null, live = null, boss = { at: 0, name: "" }, bar = null;
 const css = document.createElement("link"); css.rel = "stylesheet"; css.href = root + "assets/css/jwt-help-me.css"; document.head.append(css);
 const own = e => { e.dataset.nohelp = ""; return e; };
 
 /* ---------- who I am, and what waits for me ---------- */
-const ready = (async () => {
+export const ready = (async () => {
   await auth.authStateReady?.(); const u = auth.currentUser; if (!u) return null;
   const s = await myProfile(u).catch(() => null), p = s?.exists() ? s.data() : null; if (p?.status !== "active") return null;
-  me = { uid: u.uid, name: p.displayName || u.displayName || u.email || "JWT member", boss: String(p.role).toLowerCase() === "super_admin" };
-  me.boss ? watchAll() : watchMine(); return me;
+  me = { uid: u.uid, name: p.displayName || u.displayName || u.email || "JWT member", role: String(p.role || "member").toLowerCase(), boss: String(p.role).toLowerCase() === "super_admin" };
+  import("./jwt-notice.js").then(n => { notice = n; n.start(db, me); }).catch(() => {}); me.boss ? watchAll() : watchMine(); return me;
 })();
 const dot = n => { document.querySelectorAll("[data-help-dot]").forEach(e => { e.hidden = !n; e.textContent = n || ""; }); dispatchEvent(new CustomEvent("jwt:help", { detail: n })); };
 function toast(title, text, go) {
-  document.querySelector(".help-toast")?.remove(); const t = own(document.createElement("button")); t.type = "button"; t.className = "help-toast"; t.innerHTML = ico("chat") + `<span><b>${esc(title)}</b><small>${esc(text)}</small></span>`;
+  if (notice) return notice.sms({ kind: "chat", title, text, go, stay: 15000 }); document.querySelector(".help-toast")?.remove(); const t = own(document.createElement("button")); t.type = "button"; t.className = "help-toast"; t.innerHTML = ico("chat") + `<span><b>${esc(title)}</b><small>${esc(text)}</small></span>`;
   t.onclick = () => { t.remove(); go(); }; document.body.append(t); setTimeout(() => t.remove(), 9000);
 }
 function watchAll() {

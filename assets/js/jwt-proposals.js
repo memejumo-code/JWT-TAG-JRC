@@ -52,7 +52,10 @@ $("app").addEventListener("click",async e=>{const b=e.target.closest("[data-do]"
  try{await decide(p,{status:k,...(note?{reviewNote:note.value.trim()}:{}),...(p.status==="added"?{serviceTitle:"",serviceOn:""}:{})});
   say(k==="approved"?(p.status==="added"?p.title+" is back under Ready to add. Remove it from the service in the planner too.":p.title+" is approved. Add it to a service under Ready to add."):p.title+" was marked not this time.")}
  catch(x){b.disabled=false;say(why(x),true)}});
-const decide=(p,v)=>updateDoc(doc(db,"songProposals",p.id),{...v,reviewedBy:me.uid,reviewedByName:name,reviewedAt:serverTimestamp()});
+const decide=async(p,v)=>{await updateDoc(doc(db,"songProposals",p.id),{...v,reviewedBy:me.uid,reviewedByName:name,reviewedAt:serverTimestamp()});
+ /* the person who proposed it hears the answer */
+ const T={approved:["Your song was approved",p.title+" waits to be added to a service."],added:["Your song is in a service",p.title+" is in "+(v.serviceTitle||"a service")+(v.serviceOn?", "+day(v.serviceOn):"")+"."],declined:["Not this time",p.title+" was not chosen now."]}[v.status];
+ if(T&&p.memberUid&&p.memberUid!==me.uid)import("./jwt-notice.js").then(n=>n.toOne(p.memberUid,{kind:"song",title:T[0],text:T[1]+(v.reviewNote?"\n"+v.reviewNote:""),href:"song-proposals.html#mine"})).catch(()=>{})};
 
 /* add an approved song to a service saved on this device */
 const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch{return[]}};
