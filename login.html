@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ak5JaMb9BOoXpW2F2ta6N6GheBHQvofhDZXCdjcOFOM=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-rv+eI+LnuSG9I0eAdNBoDyI2EJhzM7mPiIdJAow0fYY=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123d32">
 <title>JWT · Secure Sign In</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
@@ -157,7 +157,7 @@ $("loginForm").addEventListener("submit", async event=>{
   }
 });
 $("googleBtn").addEventListener("click", async ()=>{
-  if(phone){ message("Choose your Google account in the browser, then tap Open JWT Hub."); phone.googleSignIn(); return; }
+  if(phone){ if(phone.googleInside) message("Loading your Google accounts…"); else window.JWTGoogleBrowser(); phone.googleSignIn(); return; }
   message("Opening Google…");
   location.href = "app-signin.html#login";
 });
@@ -168,8 +168,10 @@ async function useGoogle(token){
   try{ await signInWithCredential(auth, GoogleAuthProvider.credential(token)); }
   catch(error){ message(error.code === "auth/invalid-credential" ? "Google sign in did not finish. Tap Continue with Google again." : explain(error)); }
 }
-/* In the Android app Google opens in the browser and the result comes back here. */
+/* In the Android app the account window of the phone opens over JWT. Older apps and phones without it use the browser. */
 if(phone){
+  window.JWTGoogleBrowser = () => message("Choose your Google account in the browser, then tap Open JWT Hub.");
+  window.JWTGoogleClosed = () => message("No account was chosen. Tap Continue with Google to try again.");
   window.JWTGoogle = () => useGoogle(phone.takeGoogle());
   window.JWTGoogle();
 }else useGoogle(fromGoogle());
