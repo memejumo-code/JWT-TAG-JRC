@@ -2,6 +2,15 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27j",
+      "title": "JWT Hub has its own address",
+      "items": [
+        "JWT Hub now opens at jwthub.pages.dev. The invitation, the poster and the QR code use it.",
+        "The old address still opens. In a browser you sign in once again at the new one. The Android app stays signed in.",
+        "Work that you saved only on this device in a browser stays at the old address. Save it as a file there first if you need it."
+      ]
+    },
+    {
       "id": "2026-12-27i",
       "title": "Overseers, levels and a menu for every member",
       "items": [
