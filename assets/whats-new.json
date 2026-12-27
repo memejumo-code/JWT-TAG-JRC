@@ -2,6 +2,16 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27b",
+      "title": "Fonts, size and Stop on the Projector desk",
+      "items": [
+        "Fonts is now beside Songs, Bible and Pictures. Choose from 13 fonts and see the change on the screen at once.",
+        "Make the words smaller or larger with the two A buttons, from 24 to 120.",
+        "You can also set the space between lines, extra bold, the colour and the place.",
+        "Stop is beside Next slide. It takes the words off when you finish, or closes the screen too."
+      ]
+    },
+    {
       "id": "2026-12-27a",
       "title": "The Projector desk is steady",
       "items": [
