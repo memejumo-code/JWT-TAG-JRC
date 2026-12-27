@@ -963,7 +963,9 @@ service cloud.firestore {
 
     // Please talk with me: from an overseer to one person. Only these two and the Super Admin read it.
     match /talks/{talkId} {
-      allow read: if isSuperAdmin() || (activeMember() && request.auth.uid in [resource.data.by, resource.data.to]);
+      allow read: if isSuperAdmin()
+        || (activeMember() && resource.data.to == request.auth.uid)
+        || (activeMember() && resource.data.by == request.auth.uid);
       allow create: if overseer()
         && request.resource.data.keys().hasOnly(['to', 'toName', 'text', 'by', 'byName', 'done', 'at'])
         && request.resource.data.by == request.auth.uid
