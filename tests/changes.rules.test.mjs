@@ -72,7 +72,7 @@ describe("requests to change people", () => {
     await seed("a", ask("md", "ann", "roles", { memberTypes: ["vocalist"] }, { createdAt: old() })); await no(answer("adm", "a", "ann", "roles", { memberTypes: ["teacher"] })); await no(answer("adm", "a", "ann", "roles", { memberTypes: ["vocalist"], status: "inactive" })); await no(answer("adm", "a", "ben", "roles", { memberTypes: ["vocalist"] })); await no(answer("adm", "a", "ann", "roles", { memberTypes: ["vocalist"] }, { link: false }));
     await seed("b", ask("md", "ann", "level", { role: "music_director" }, { createdAt: old() })); await no(answer("adm", "b", "ann", "level", { role: "music_director" }));
     await seed("c", ask("md", "adm", "remove", { status: "inactive" }, { createdAt: old() })); await no(answer("adm", "c", "adm", "remove", { status: "inactive" })); await no(answer("md2", "c", "adm", "remove", { status: "inactive" }));
-    await seed("d", ask("md", "ann", "teacher", { teacher: "suspended" }, { createdAt: old() })); await no(answer("adm", "d", "ann", "teacher", { teacher: "active" }));
+    await seed("d", ask("md", "adm", "teacher", { teacher: "active" }, { createdAt: old() })); await no(answer("adm", "d", "adm", "teacher", { teacher: "active" }));
   });
   test("members correct their own name and read their own news", async () => {
     await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "notifications", "ann", "items", "n"), { title: "t", message: "m", read: false, createdAt: old() }));
