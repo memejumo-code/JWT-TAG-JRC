@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v75';
+const CACHE = 'jwt-app-shell-v76';
 const ASSETS = [
   './',
   './index.html',
@@ -221,13 +221,35 @@ const keepSdk = async () => {
 const saved = async (...args) => (await caches.open(CACHE)).match(...args);
 
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: 'no-cache' }))))
-      .then(keepSdk)
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(collect().then(keepSdk).then(() => self.skipWaiting()));
 });
+
+// A new version is gathered file by file. A file that did not change is taken from the version before, a file that
+// already arrived is kept, and a file that failed is asked for again. So a weak connection finishes too, in several goes if it must.
+const LIST = './app-update.txt', wait = ms => new Promise(done => setTimeout(done, ms));
+const sums = text => new Map(String(text || '').split('\n').map(row => row.split('\t')).filter(c => c[0] === 'file').map(c => [c[3], c[1]]));
+async function collect() {
+  const cache = await caches.open(CACHE), names = (await caches.keys()).filter(n => n.startsWith('jwt-app-shell-') && n !== CACHE);
+  const text = await fetch(LIST + '?for=' + CACHE, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => ''), now = sums(text), before = [];
+  for (const name of names) { const store = await caches.open(name), list = await store.match(LIST); if (list) before.push([store, sums(await list.text())]); }
+  let done = 0, told = 0; const queue = [...ASSETS], failed = [];
+  const tell = async () => { const part = Math.round(done / ASSETS.length * 100); if (part < told + 4 && part < 100) return; told = part; (await self.clients.matchAll({ includeUncontrolled: true })).forEach(c => c.postMessage({ jwtUpdate: part })); };
+  const take = async path => {
+    if (await cache.match(path)) return;
+    const name = path.slice(2), sum = now.get(name);
+    if (sum) for (const [store, old] of before) if (old.get(name) === sum) { const same = await store.match(path); if (same) return cache.put(path, same); }
+    for (let go = 0; ; go++) try {
+      const stop = new AbortController(), clock = setTimeout(() => stop.abort(), 60000);
+      try { const response = await fetch(new Request(path, { cache: 'no-cache' }), { signal: stop.signal }); if (!response.ok) throw new Error(response.status + ' ' + path); const body = await response.blob(); await cache.put(path, new Response(body, { headers: response.headers })); } finally { clearTimeout(clock); }
+      return;
+    } catch (error) { if (go >= 3) throw error; await wait(1500 * (go + 1)); }
+  };
+  await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) { const path = queue.shift(); try { await take(path); done++; tell(); } catch { failed.push(path); } } }));
+  if (failed.length) throw new Error('Not here yet: ' + failed.length + ' files');
+  if (text) await cache.put(LIST, new Response(text, { headers: { 'Content-Type': 'text/plain' } }));
+}
+// The page asks which version it really runs.
+self.addEventListener('message', event => { if (event.data === 'jwtWhich') event.ports[0]?.postMessage(CACHE); });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
