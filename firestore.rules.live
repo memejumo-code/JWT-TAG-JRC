@@ -302,6 +302,174 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/settings/songProposals).data.teacherUids);
     }
 
+    // THE SAME SONG AGAIN
+    // songUse remembers on which days a song was in a service. A song rests before it comes back:
+    // less than 4 weeks is closed, 4 weeks needs a teacher and the Music Director, 5 weeks needs a reason.
+    // The name of the song is made plain here, so the app cannot leave this out.
+    function plain(title) {
+      return 's_' + title.lower().replace('[^a-z0-9]+', '-').replace('^-|-$', '');
+    }
+
+    function useOf(title) {
+      return /databases/$(database)/documents/songUse/$(plain(title));
+    }
+
+    function dayOf(d) {
+      return timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10]));
+    }
+
+    function apart(a, b, days) {
+      return b == '' || duration.abs(dayOf(a) - dayOf(b)) >= duration.value(days, 'd');
+    }
+
+    // The Music Director or the Super Admin may let a song in once, for one day, with a reason.
+    function letIn(u, d) {
+      return u.get('pass', {}).get('on', '') == d;
+    }
+
+    function repeatsAllowed() {
+      return exists(/databases/$(database)/documents/settings/songRules)
+        ? get(/databases/$(database)/documents/settings/songRules).data.repeats : 1;
+    }
+
+    // One service has only one song that was used before.
+    function placeFree(key, d) {
+      return !exists(/databases/$(database)/documents/repeatSlots/$(d))
+        || key in get(/databases/$(database)/documents/repeatSlots/$(d)).data.keys
+        || get(/databases/$(database)/documents/repeatSlots/$(d)).data.keys.size() < repeatsAllowed();
+    }
+
+    function hasPlace(key, d) {
+      return existsAfter(/databases/$(database)/documents/repeatSlots/$(d))
+        && key in getAfter(/databases/$(database)/documents/repeatSlots/$(d)).data.keys;
+    }
+
+    function mayBring(p) {
+      return !exists(useOf(p.title)) || mayBringAgain(p, get(useOf(p.title)).data);
+    }
+
+    function mayBringAgain(p, u) {
+      return u.lastOn == ''
+        || (p.serviceDate != ''
+          && p.reason.trim().size() >= 5
+          && (letIn(u, p.serviceDate)
+            || (apart(p.serviceDate, u.lastOn, 28)
+              && apart(p.serviceDate, u.get('prevOn', ''), 28)
+              && placeFree(plain(p.title), p.serviceDate))));
+    }
+
+    // Four weeks: two people must agree.
+    function comesEarly(p) {
+      return p.serviceDate != '' && exists(useOf(p.title)) && early(p, get(useOf(p.title)).data);
+    }
+
+    function early(p, u) {
+      return u.lastOn != ''
+        && !letIn(u, p.serviceDate)
+        && !(apart(p.serviceDate, u.lastOn, 35) && apart(p.serviceDate, u.get('prevOn', ''), 35));
+    }
+
+    // Asked when a song gets its yes, and when it goes into a service. One person alone: 35 days. Two people: 28 days.
+    function mayServe(p, d, days) {
+      return d == '' || !exists(useOf(p.title)) || serves(p, d, days, get(useOf(p.title)).data);
+    }
+
+    function serves(p, d, days, u) {
+      return u.lastOn == ''
+        || letIn(u, d)
+        || d == u.lastOn
+        || d == u.get('prevOn', '')
+        || (apart(d, u.lastOn, days) && apart(d, u.get('prevOn', ''), days) && hasPlace(plain(p.title), d));
+    }
+
+    match /songUse/{songKey} {
+      allow read: if activeMember();
+      allow create, update: if (teaches() || reviewsSongs())
+        && request.resource.data.keys().hasOnly(['title', 'lastOn', 'prevOn', 'days', 'pass', 'by', 'at'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 160
+        && songKey == plain(request.resource.data.title)
+        && request.resource.data.lastOn is string
+        && request.resource.data.lastOn.matches('([0-9]{4}-[0-9]{2}-[0-9]{2})?')
+        && request.resource.data.prevOn is string
+        && request.resource.data.prevOn.matches('([0-9]{4}-[0-9]{2}-[0-9]{2})?')
+        && request.resource.data.days is list
+        && request.resource.data.days.size() <= 40
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && (request.resource.data.get('pass', {}) == (resource == null ? {} : resource.data.get('pass', {}))
+          || (isAdmin()
+            && request.resource.data.pass.keys().hasOnly(['on', 'why', 'by', 'byName'])
+            && request.resource.data.pass.on.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && request.resource.data.pass.why is string
+            && request.resource.data.pass.why.trim().size() >= 5
+            && request.resource.data.pass.why.size() <= 300
+            && request.resource.data.pass.by == request.auth.uid
+            && request.resource.data.pass.byName is string
+            && request.resource.data.pass.byName.size() <= 80));
+      allow delete: if isSuperAdmin();
+    }
+
+    match /repeatSlots/{serviceDay} {
+      allow read: if activeMember();
+      allow create, update: if (teaches() || reviewsSongs())
+        && serviceDay.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['keys', 'titles', 'by', 'at'])
+        && request.resource.data.keys is list
+        && request.resource.data.keys.size() <= repeatsAllowed()
+        && request.resource.data.titles is list
+        && request.resource.data.titles.size() == request.resource.data.keys.size()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if isSuperAdmin();
+    }
+
+    match /settings/songRules {
+      allow read: if activeMember();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['repeats', 'by', 'at'])
+        && request.resource.data.repeats is int
+        && request.resource.data.repeats >= 1
+        && request.resource.data.repeats <= 20
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+
+    // When the app stops a song, the leaders and the teachers hear it from here.
+    match /repeatAlerts/{alertId} {
+      allow read: if teaches() || reviewsSongs() || (activeMember() && resource.data.memberUid == request.auth.uid);
+      allow create: if activeMember()
+        && alertId == request.auth.uid + '_' + request.resource.data.date + '_' + plain(request.resource.data.title)
+        && request.resource.data.keys().hasOnly(['title', 'date', 'kind', 'lastOn', 'reason', 'memberUid', 'memberName', 'status', 'at'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.kind in ['rest', 'place']
+        && request.resource.data.lastOn is string
+        && request.resource.data.lastOn.size() <= 10
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.memberUid == request.auth.uid
+        && request.resource.data.memberName is string
+        && request.resource.data.memberName.size() <= 80
+        && request.resource.data.status == 'blocked'
+        && request.resource.data.at == request.time;
+      allow update: if isAdmin()
+        && resource.data.status == 'blocked'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answer', 'answeredBy', 'answeredByName', 'answeredAt'])
+        && request.resource.data.status in ['allowed', 'refused']
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() <= 300
+        && (request.resource.data.status == 'refused' || request.resource.data.answer.trim().size() >= 5)
+        && request.resource.data.answeredBy == request.auth.uid
+        && request.resource.data.answeredByName is string
+        && request.resource.data.answeredByName.size() <= 80
+        && request.resource.data.answeredAt == request.time;
+      allow delete: if isSuperAdmin();
+    }
+
     match /settings/songProposals {
       allow read: if activeMember();
       allow create, update: if leadsSongs()
@@ -358,11 +526,14 @@ service cloud.firestore {
         && request.resource.data.serviceDate is string
         && request.resource.data.serviceDate.matches('([0-9]{4}-[0-9]{2}-[0-9]{2})?')
         && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && mayBring(request.resource.data);
 
       // A decision never changes the song or who proposed it. Teachers cannot
       // decide on their own song. A song must be approved before it is added.
       allow update: if resource.data.get('dayId', '') == ''
+        && request.resource.data.status in ['approved', 'added', 'declined']
+        && (resource.data.status != 'checked' || request.resource.data.status == 'declined')
         && reviewsSongs()
         && (leadsSongs() || resource.data.memberUid != request.auth.uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -380,15 +551,19 @@ service cloud.firestore {
         && request.resource.data.get('serviceOn', '') is string
         && request.resource.data.get('serviceOn', '').size() <= 10
         && (
-          (resource.data.status == 'pending' && request.resource.data.status in ['approved', 'declined'])
-          || (resource.data.status == 'approved' && request.resource.data.status in ['added', 'declined'])
-          || (resource.data.status in ['added', 'declined'] && request.resource.data.status == 'approved')
+          (resource.data.status in ['pending', 'declined'] && request.resource.data.status == 'approved' && mayServe(resource.data, resource.data.serviceDate, 35))
+          || (resource.data.status in ['pending', 'checked', 'approved'] && request.resource.data.status == 'declined')
+          || (resource.data.status == 'approved' && request.resource.data.status == 'added' && mayServe(resource.data, request.resource.data.get('serviceOn', ''), 28))
+          || (resource.data.status == 'added' && request.resource.data.status == 'approved')
         );
 
       // A song for a worship day needs two people: first a teacher, then the Music Director.
       // Nobody decides on their own song, and one person cannot give both answers.
-      allow update: if resource.data.get('dayId', '') != ''
-        && teaches()
+      // A song that comes back after only four weeks goes the same way.
+      allow update: if (resource.data.get('dayId', '') != ''
+          || (resource.data.status == 'checked' && request.resource.data.status == 'approved')
+          || (resource.data.status == 'pending' && request.resource.data.status == 'checked' && comesEarly(resource.data)))
+        && (teaches() || reviewsSongs())
         && resource.data.memberUid != request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewNote', 'reviewedBy', 'reviewedByName', 'reviewedAt',
@@ -408,17 +583,24 @@ service cloud.firestore {
           || (request.resource.data.get('checkedBy', '') == resource.data.get('checkedBy', '')
             && (
               (resource.data.status == 'checked' && request.resource.data.status == 'approved'
-                && isAdmin() && resource.data.checkedBy != request.auth.uid)
+                && isAdmin() && resource.data.checkedBy != request.auth.uid
+                && mayServe(resource.data, resource.data.serviceDate, 28))
               || (resource.data.status in ['pending', 'checked'] && request.resource.data.status == 'declined')
               || (resource.data.status == 'approved' && request.resource.data.status in ['added', 'declined'] && isAdmin())
               || (resource.data.status == 'added' && request.resource.data.status == 'approved' && isAdmin())
             ))
         );
 
-      // A member may withdraw a proposal while it is still waiting.
-      allow delete: if activeMember()
+      // A member may take a waiting song back. It stays in the record as taken back.
+      allow update: if request.resource.data.status == 'withdrawn'
+        && resource.data.status == 'pending'
+        && activeMember()
         && resource.data.memberUid == request.auth.uid
-        && resource.data.status == 'pending';
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'withdrawnAt'])
+        && request.resource.data.withdrawnAt == request.time;
+
+      // A proposed song is never deleted. Only the Super Admin has that right.
+      allow delete: if isSuperAdmin();
     }
 
     // PERSONAL PRACTICE. Each member keeps their own sessions, and nobody else reads them.
@@ -1016,11 +1198,11 @@ service cloud.firestore {
 
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /settings/{name} {
-      allow read, write: if !(name in ['offices', 'dues']) && isAdmin();
+      allow read, write: if !(name in ['offices', 'dues', 'songRules']) && isAdmin();
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
     }
   }
 }
