@@ -1,6 +1,6 @@
 /* Song proposals: members propose, an assigned teacher or the Music Director approves,
    and only then can the song be added to a service. The database rules enforce the same steps. */
-import{auth,db}from"../../firebase-config.js";
+import{auth,db,myProfile}from"../../firebase-config.js";
 import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{collection,doc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -113,7 +113,7 @@ function access(){
  paint()}
 
 onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
- try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().status!=="active")throw Error("Your JWT membership is not active.");
+ try{const s=await myProfile(user);if(!s.exists()||s.data().status!=="active")throw Error("Your JWT membership is not active.");
   me=user;const p=s.data();name=String(p.displayName||user.displayName||user.email||"JWT member").slice(0,80);lead=["music_director","admin","super_admin"].includes(String(p.role||"").toLowerCase());$("who").textContent=name;
   const a=await getDoc(doc(db,"settings","songProposals")).catch(()=>null);if(a?.exists())assigned={teacherUids:a.data().teacherUids||[],teacherNames:a.data().teacherNames||[]};
   access();$("app").hidden=false;document.body.classList.remove("jwt-auth-pending");

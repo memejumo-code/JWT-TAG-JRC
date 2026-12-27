@@ -2,8 +2,8 @@
    The projected image stays plain: only the chosen background and the words. */
 "use strict";
 /* Firebase is only for the phone remote. The desk and every screen keep working without internet. */
-let onAuthStateChanged,collection,doc,getDoc,onSnapshot,orderBy,query,where,auth,db,createPairingCodeCall,acknowledgeCommandCall,getProjectorProgrammeCall;
-async function loadCloud(){const v="https://www.gstatic.com/firebasejs/10.14.1/";const[a,f,n,c]=await Promise.all([import(v+"firebase-auth.js"),import(v+"firebase-firestore.js"),import(v+"firebase-functions.js"),import("../../firebase-config.js")]);({onAuthStateChanged}=a);({collection,doc,getDoc,onSnapshot,orderBy,query,where}=f);({auth,db}=c);const fn=n.getFunctions(undefined,"africa-south1");createPairingCodeCall=n.httpsCallable(fn,"createProjectorPairingCode");acknowledgeCommandCall=n.httpsCallable(fn,"acknowledgeProjectorCommand");getProjectorProgrammeCall=n.httpsCallable(fn,"getProjectorProgramme")}
+let onAuthStateChanged,collection,doc,getDoc,onSnapshot,orderBy,query,where,auth,db,createPairingCodeCall,acknowledgeCommandCall,getProjectorProgrammeCall,myProfile;
+async function loadCloud(){const v="https://www.gstatic.com/firebasejs/10.14.1/";const[a,f,n,c]=await Promise.all([import(v+"firebase-auth.js"),import(v+"firebase-firestore.js"),import(v+"firebase-functions.js"),import("../../firebase-config.js")]);({onAuthStateChanged}=a);({collection,doc,getDoc,onSnapshot,orderBy,query,where}=f);({auth,db,myProfile}=c);const fn=n.getFunctions(undefined,"africa-south1");createPairingCodeCall=n.httpsCallable(fn,"createProjectorPairingCode");acknowledgeCommandCall=n.httpsCallable(fn,"acknowledgeProjectorCommand");getProjectorProgrammeCall=n.httpsCallable(fn,"getProjectorProgramme")}
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
 const screenMode=Q.get("screen")==="1",stageMode=Q.get("stage")==="1",monitorMode=Q.get("monitor")||"",castMode=Q.get("cast")==="1";
 const channel=("BroadcastChannel" in window)?new BroadcastChannel("jwt_projector_v1"):null;
@@ -394,7 +394,7 @@ $("pairingCodeButton").onclick=generatePairingCode;
 onAuthStateChanged(auth,async user=>{
 mayEdit=false;paintEdit();stopRemoteListeners();$("pairingCodeButton").disabled=true;$("pairingCodeDisplay").textContent="";$("pairingExpiry").textContent="";
 if(!user){setRemoteStatus("Not signed in. Sign in with the authorised projector device account.");return;}
-try{const profileSnap=await getDoc(doc(db,"users",user.uid));const profile=profileSnap.data();
+try{const profileSnap=await myProfile(user);const profile=profileSnap.data();
 /* the desk belongs to the leaders and the projector team; a computer where nobody is signed in still works */
 if(profile?.status==="active"&&String(profile.role||"member")==="member"&&profile.deviceType!=="projector"&&!(profile.memberTypes||[]).some(t=>["projector_operator","media"].includes(t))){location.replace("../member-dashboard.html");return}
 mayEdit=profile?.status==="active"&&["music_director","admin","super_admin"].includes(String(profile?.role||"").toLowerCase());paintEdit();

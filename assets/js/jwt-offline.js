@@ -18,7 +18,7 @@
   try{if(!/firefox/i.test(navigator.userAgent))await navigator.storage?.persist?.()}catch{}
   const c=await caches.open(KEEP),t=document.documentElement.dataset.theme;if(t)for(const u of["assets/img/scenes/"+t+(small?"-m":"")+".webp"].map(x=>base+x))try{if(!await caches.match(u))await c.add(u)}catch{}
   /* the approved songs, and who you are */
-  try{const{auth,db}=await import(base+"firebase-config.js");await auth.authStateReady?.();const u=auth.currentUser;if(u){const F=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");await Promise.all([F.getDoc(F.doc(db,"users",u.uid)),F.getDocs(F.query(F.collection(db,"songs"),F.where("status","==","approved")))])}}catch{}
+  try{const{auth,db,myProfile}=await import(base+"firebase-config.js");await auth.authStateReady?.();const u=auth.currentUser;if(u){const F=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");await Promise.all([myProfile(u),F.getDocs(F.query(F.collection(db,"songs"),F.where("status","==","approved")))])}}catch{}
   if(!dear){await need("jwt-packs.js","JWTPacks");const P=window.JWTPacks,did=get("jwt_auto_packs")||[],h=await P?.have?.();const lead=["admin","music_director","super_admin"].includes(me.key),proj=lead||(me.teams||[]).some(x=>/projector|media/i.test(x));if(h)for(const id of["NENO","WEB",...(proj?["hymns-en"]:[])]){if(did.includes(id))continue;try{if(!h.bibles.includes(id)&&!h.packs.some(p=>p.id===id))await P.get(id);did.push(id);put("jwt_auto_packs",did)}catch{break}}}
   put("jwt_offline_at",Date.now())}
  window.JWTOffline={drop,state,prepare,auto,KEEP};

@@ -30,10 +30,10 @@
  const keep=v=>{Object.assign(kept,v);put("jwt_home",kept)};
  addEventListener("pageshow",e=>{if(e.persisted)draw()});
 
- (async()=>{const[{auth,db},{onAuthStateChanged,signOut},F]=await Promise.all([import("../../firebase-config.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")]);const{collection,query,where,onSnapshot,doc,getDoc,getDocs,updateDoc,orderBy,limit,serverTimestamp}=F;
+ (async()=>{const[{auth,db,myProfile},{onAuthStateChanged,signOut},F]=await Promise.all([import("../../firebase-config.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")]);const{collection,query,where,onSnapshot,doc,getDoc,getDocs,updateDoc,orderBy,limit,serverTimestamp}=F;
   $("signOut").addEventListener("click",async()=>{window.JWTForgetMember?.();try{localStorage.removeItem("jwt_home")}catch{}await signOut(auth);location.replace("login.html")});
   onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
-   try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().status!=="active")throw Error("JWT membership is not active.");const p=s.data(),role=String(p.role||"member").toLowerCase(),name=p.displayName||user.displayName||user.email||"JWT member";
+   try{const s=await myProfile(user);if(!s.exists()||s.data().status!=="active")throw Error("JWT membership is not active.");const p=s.data(),role=String(p.role||"member").toLowerCase(),name=p.displayName||user.displayName||user.email||"JWT member";
     if(LEAD.includes(role)&&!preview&&!(part&&p.memberTypes?.length)){location.replace("index.html");return}
     if(kept.uid!==user.uid){for(const k in kept)delete kept[k];keep({uid:user.uid});songs=[];list()}
     if(!preview){window.JWTMember={name,role,photo:p.photoURL||user.photoURL||"",teams:Array.isArray(p.memberTypes)?p.memberTypes:[],part:p.practicePart||""};dispatchEvent(new Event("jwt:member"))}
