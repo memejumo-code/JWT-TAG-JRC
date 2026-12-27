@@ -1,0 +1,30 @@
+/* The desk of Music Studio in the new look: knobs for speed, key and volume, a switch for the sound, a level meter, and the recordings beside the song. The older controls stay underneath and do the work. */
+(()=>{
+if(!window.JWTLook?.isNew||!document.body.classList.contains("music"))return;
+const $=i=>document.getElementById(i),T=(e,s)=>window.JWTLang?.now==="sw"?s:e,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),C=document.querySelector(".deck .controls"),D=window.JWTMix;if(!C||!D)return;
+const pt=(a,r)=>[23+r*Math.sin(a*Math.PI/180),23-r*Math.cos(a*Math.PI/180)].map(n=>n.toFixed(2)),arc=(a,b,r)=>{if(b<a)[a,b]=[b,a];return`M${pt(a,r)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${pt(b,r)}`};
+/* a knob over a list of steps: drag up or down, turn the wheel, or use the arrow keys. Two clicks put it back */
+function knob(name,{steps,at,home,text,set,from=0}){
+ const k=document.createElement("div");k.className="mx-knob";k.tabIndex=0;k.setAttribute("role","slider");k.setAttribute("aria-label",name);k.title=name+". "+T("Drag up or down","Buruta juu au chini");k.innerHTML=`<svg viewBox="0 0 46 46" aria-hidden="true"><path class="t" d="${arc(-135,135,20)}"/><path class="v"/><circle class="k" cx="23" cy="23" r="14.5"/><line class="h"/></svg><b></b><span>${name}</span>`;
+ const put=()=>{const S=steps(),n=S.length-1,i=Math.max(0,at()),a=-135+270*(n?i/n:0),z=-135+270*from;k.querySelector(".v").setAttribute("d",Math.abs(a-z)<1?"M0 0":arc(z,a,20));const h=k.querySelector(".h"),[x1,y1]=pt(a,6),[x2,y2]=pt(a,12);Object.entries({x1,y1,x2,y2}).forEach(([q,v])=>h.setAttribute(q,v));k.querySelector("b").textContent=text(i);k.setAttribute("aria-valuemin",0);k.setAttribute("aria-valuemax",n);k.setAttribute("aria-valuenow",i);k.setAttribute("aria-valuetext",text(i))};
+ const to=i=>{const n=steps().length-1;i=Math.max(0,Math.min(n,Math.round(i)));if(i!==at()){set(i);put()}};let y=0,b=0,w=0;
+ k.onpointerdown=e=>{e.preventDefault();k.focus();k.setPointerCapture(e.pointerId);y=e.clientY-e.clientX;b=at()};k.onpointermove=e=>{if(k.hasPointerCapture(e.pointerId))to(b+(y-(e.clientY-e.clientX))/Math.max(5,150/steps().length))};
+ k.addEventListener("wheel",e=>{e.preventDefault();w+=e.deltaY;if(Math.abs(w)>=40){to(at()-Math.sign(w));w=0}},{passive:false});k.ondblclick=()=>to(home());
+ k.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopPropagation();to(at()+d)}else if(e.key==="Home"||e.key==="End"){e.preventDefault();to(e.key==="Home"?0:1e4)}};k.put=put;put();return k}
+const sel=(s,name,o)=>knob(name,{steps:()=>[...s.options],at:()=>s.selectedIndex,home:()=>[...s.options].findIndex(x=>x.value===o.home),text:i=>o.text(s.options[i]),set:i=>{s.selectedIndex=i;s.dispatchEvent(new Event("change"))},from:o.from});
+let vol=100;try{vol=Number(localStorage.jwt_music_vol??100)}catch{}D.volume(vol/100);
+const V=Array.from({length:21},(_,i)=>i*5),kv=knob(T("Volume","Sauti"),{steps:()=>V,at:()=>V.indexOf(vol),home:()=>20,text:i=>V[i]+"",set:i=>{vol=V[i];D.volume(vol/100);try{localStorage.jwt_music_vol=vol}catch{}}}),
+ ks=sel($("speed"),T("Speed","Kasi"),{home:"1",from:4/5,text:o=>o?Math.round(o.value*100)+"%":""}),kk=sel($("shift"),T("Key","Ufunguo"),{home:"0",from:.5,text:o=>o?(Number(o.value)>0?"+":"")+o.value:"0"});
+const box=document.createElement("div");box.className="mx-knobs";box.append(kv,ks,kk);
+const F=$("focus"),seg=document.createElement("div");seg.className="mx-seg";seg.setAttribute("role","group");seg.setAttribute("aria-label",T("Sound","Sauti"));const N={full:T("All","Zote"),novoice:T("No voice","Bila sauti"),voice:T("Voice","Sauti"),bass:T("Bass","Besi")};seg.innerHTML=[...F.options].map(o=>`<button type="button" data-f="${o.value}" title="${esc(o.textContent)}">${N[o.value]||o.textContent}</button>`).join("");seg.onclick=e=>{const b=e.target.closest("[data-f]");if(b){F.value=b.dataset.f;F.dispatchEvent(new Event("change"));say()}};
+const m=document.createElement("div");m.className="mx-meter";m.setAttribute("aria-hidden","true");
+/* three groups: time and level, playing, tools */
+const G=(c,...x)=>{const d=document.createElement("div");d.className=c;d.append(...x.filter(Boolean));return d},minis=[...C.querySelectorAll(".mini")];
+if(matchMedia("(min-width:861px)").matches)C.append(G("mx-left",$("time"),m),G("mx-mid",$("back10"),$("play"),$("fwd10"),$("loop")),box,seg,...minis,G("mx-right",$("parts"),$("click"),$("tapSync")));
+/* the recordings, beside the song */
+const L=document.createElement("nav");L.className="mx-list";L.setAttribute("aria-label",T("Recordings","Rekodi"));L.innerHTML=`<h2>${T("Recordings","Rekodi")}</h2><div></div><button type="button" class="mx-new"><b>${T("Upload songs","Pakia nyimbo")}</b></button>`;const S=document.querySelector(".stagebox");S.prepend(L);S.classList.add("has-list");L.onclick=e=>{if(e.target.closest(".mx-new"))return $("openFile").click();const b=e.target.closest("[data-id]");if(b&&b.getAttribute("aria-current")!=="true")document.querySelector(`#tracks .track[data-id="${CSS.escape(b.dataset.id)}"] [data-act=open]`)?.click()};
+function list(){const now=D.id();L.querySelector("div").innerHTML=D.tracks().map(t=>`<button type="button" data-id="${esc(t.id)}" aria-current="${t.id===now}"><b>${esc(t.title)}</b><small>${esc(t.key)}</small></button>`).join("")}
+function say(){seg.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.f===F.value));b.disabled=F.disabled});[kv,ks,kk].forEach(k=>k.put());kv.setAttribute("aria-disabled",String(!D.audio()))}
+new MutationObserver(()=>{list();say()}).observe($("tracks"),{childList:true});new MutationObserver(()=>{list();say()}).observe($("title"),{childList:true,characterData:true,subtree:true});new MutationObserver(say).observe($("shift"),{childList:true});[$("speed"),$("shift"),F].forEach(s=>s.addEventListener("change",say));list();say();
+let l=0;(function run(){requestAnimationFrame(run);if(!m.offsetWidth)return;const v=D.level()*vol/100;l=v>l?v:l*.9;m.style.setProperty("--l",Math.round(l*100)+"%")})();
+})();
