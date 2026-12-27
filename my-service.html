@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="assets/css/jwt-skin.css"><script src="assets/js/jwt-theme.js"></script><link rel="stylesheet" href="assets/css/jwt-teach.css"><script src="assets/js/jwt-share.js" defer></script></head>
 <body class="jwt-auth-pending jwt-skin teach" data-atmosphere-button>
 <main class="t-wrap"><header class="top"><div class="brand">JWT My service</div></header><h1>My service</h1>
-<div id="tabs" role="group" aria-label="Parts of this page"><button type="button" data-tab="days" aria-pressed="false">Calendar</button><button type="button" data-tab="mine" aria-pressed="false">My days<i id="mineCount"></i></button><button type="button" data-tab="class" aria-pressed="false">My class<i id="classCount"></i></button></div>
+<div id="tabs" role="group" aria-label="Parts of this page"><button type="button" data-tab="days" aria-pressed="false">Calendar</button><button type="button" data-tab="mine" aria-pressed="false">My days<i id="mineCount"></i></button><button type="button" data-tab="class" aria-pressed="false">My class<i id="classCount"></i></button><button type="button" data-tab="team" aria-pressed="false">Team<i id="teamCount"></i></button></div>
 <section data-page="days"><div class="t-cols"><div class="t-panel" id="month"></div><div class="t-panel"><h2 id="dayTitle">Next services</h2><div id="day"></div></div></div></section>
 <section data-page="mine" hidden><div class="t-cols"><div class="t-panel"><h2>Days I lead</h2><div id="duty"></div></div><div class="t-panel"><h2>Do I know the songs?</h2><div id="know"></div></div></div></section>
 <section data-page="class" hidden><div class="t-cols"><div class="t-panel" id="step"></div><div class="t-panel"><h2>My lessons</h2><div id="lessons"></div></div></div></section>
+<section data-page="team" hidden><div class="t-cols"><div><div class="t-panel"><h2>Tasks for me</h2><ul class="t-list" id="tasks"></ul></div><div class="t-panel"><h2>My contributions</h2><div id="gave"></div></div></div><div class="t-panel"><h2>Our leaders</h2><ul class="t-list" id="leaders"></ul></div></div></section>
 </main><script type="module" src="assets/js/jwt-my-service.js"></script></body></html>
