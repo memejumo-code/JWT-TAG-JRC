@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-27f",
+      "title": "Teachers: plan worship leaders, songs and students",
+      "items": [
+        "A new Teachers page: a calendar where teachers choose the worship leaders of each day and section. Each leader gets a message and answers I can or I cannot.",
+        "Leaders bring their songs. First a teacher agrees, then the Music Director approves.",
+        "My service, for every member: the calendar, the days you lead, and your class with steps and lessons.",
+        "Teachers see who knows the songs, mark attendance, make groups and give lessons.",
+        "A teacher who is not an admin can now open the Teachers page. Before, it stayed closed."
+      ]
+    },
+    {
       "id": "2026-12-27e",
       "title": "Messages that arrive like an SMS",
       "items": [
