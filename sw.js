@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v63';
+const CACHE = 'jwt-app-shell-v64';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,15 @@ const ASSETS = [
   './tuner.html',
   './join.html',
   './support.html',
+  './messages.html',
+  './about.html',
+  './assets/css/jwt-notice.css',
+  './assets/js/jwt-notice.js',
+  './assets/js/jwt-messages.js',
+  './assets/js/jwt-welcome.js',
+  './assets/js/jwt-about-text.js',
+  './assets/js/jwt-versions.js',
+  './assets/whats-new.json',
   './assets/js/jwt-help.js',
   './assets/js/jwt-support.js',
   './assets/css/jwt-help-me.css',
@@ -233,5 +242,18 @@ self.addEventListener('fetch', event => {
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
     }
+  })());
+});
+
+// A tap on a message that the phone or computer itself showed.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const to = event.notification.data && event.notification.data.url;
+  if (!to || !to.startsWith(self.registration.scope)) return;
+  event.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window' }))[0];
+    if (!open) return self.clients.openWindow(to);
+    await open.focus();
+    open.postMessage({ jwtGo: to });
   })());
 });
