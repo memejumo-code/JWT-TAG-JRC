@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { initializeTestEnvironment, assertSucceeds as ok, assertFails as no } from "@firebase/rules-unit-testing";
-import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 
 // The writes are the same as in assets/js/jwt-leaders.js and assets/js/jwt-media.js.
 describe("the leaders and the media team", () => {
@@ -18,6 +18,14 @@ describe("the leaders and the media team", () => {
   test("the Super Admin names the Chairperson, and the Chairperson the others", async () => {
     await ok(updateDoc(off("boss"), { cp1: "ann", "names.cp1": "Ann" })); await ok(updateDoc(off("boss"), { cp1: "cha", "names.cp1": "Cha" })); await ok(updateDoc(off("cha"), { cp3: "ann", "names.cp3": "Ann" })); await ok(updateDoc(off("cha"), { away: true })); await no(updateDoc(off("cha"), { cp1: "ann" })); await no(updateDoc(off("cha"), { "names.cp1": "Other" }));
     for (const x of ["sec", "tre", "ann", "md"]) await no(updateDoc(off(x), { sec: x })); await ok(getDoc(off("ann")));
+  });
+  test("the Music Director names the leaders, but takes no office and never the Chairperson", async () => {
+    const o = v => updateDoc(off("md"), v); for (const k of ["cp2", "cp3", "sec", "tre", "media", "costume"]) await ok(o({ [k]: "ann", ["names." + k]: "Ann" })); for (const k of ["cp2", "cp3", "sec", "tre"]) await no(o({ [k]: "md" })); await no(o({ cp1: "ann" })); await no(o({ "names.cp1": "x" })); await no(o({ away: true })); await no(getDocs(collection(as("md"), "money"))); await ok(updateDoc(off("cha"), { sec: "cha" })); for (const x of ["sec", "ann", "pro"]) await no(updateDoc(off(x), { teach: [] }));
+    const u = v => updateDoc(doc(as("md"), "users", "ann"), v); await ok(u({ memberTypes: arrayUnion("media") })); await no(u({ memberTypes: arrayUnion("teacher") })); await no(u({ role: "music_director" }));
+  });
+  test("teachers are appointed by the Chairperson or the Music Director", async () => {
+    const put = (by, uid, on) => { const f = as(by), w = writeBatch(f), st = on ? "active" : "removed", at = serverTimestamp(); w.set(doc(f, "jwtTeachers", uid), { status: st, reason: "", updatedAt: at, updatedBy: by, ...(on ? { appointedAt: at, appointedBy: by } : {}) }, { merge: true }); w.set(doc(f, "jwtTeacherPublic", uid), { displayName: uid, status: st, isTeacher: on }, { merge: true }); w.set(doc(collection(f, "jwtTeacherHistory", uid, "events")), { operation: on ? "appoint" : "remove", resultingStatus: st, reason: "", actorUid: by, occurredAt: at, createdAt: at }); w.set(doc(collection(f, "auditLogs")), { actorUid: by, action: "LEVEL_CHANGED", target: "users/" + uid, details: { name: uid, byName: by, words: "Teacher" }, createdAt: at }); w.update(doc(f, "settings", "team"), { teachers: on ? arrayUnion(uid) : arrayRemove(uid) }); w.update(doc(f, "settings", "offices"), { teach: on ? [{ u: uid, n: uid }] : [], by, at }); return w.commit(); };
+    for (const x of ["cha", "md", "boss"]) { await ok(put(x, "ann", true)); await ok(put(x, "ann", false)); } for (const x of ["sec", "tre", "asi", "mel", "ann"]) await no(put(x, "pro", true)); await no(put("cha", "cha", true)); await no(put("md", "md", true)); await ok(updateDoc(off("cha"), { away: true })); await ok(put("asi", "pro", true));
   });
   test("the assistant stands in only while the Chairperson is away", async () => { await no(updateDoc(off("asi"), { sec: "ann" })); await updateDoc(off("cha"), { away: true }); await ok(updateDoc(off("asi"), { sec: "ann" })); await no(updateDoc(off("asi"), { away: false })); await no(updateDoc(off("asi"), { cp1: "asi" })); });
   test("the Chairperson gives media roles only", async () => {

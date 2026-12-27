@@ -37,7 +37,7 @@ describe("requests to change people", () => {
     await ok(setDoc(doc(db, "jwtTeachers", "ben"), { status: "active" }, { merge: true })); await ok(setDoc(doc(db, "jwtTeacherPublic", "ben"), { status: "active", isTeacher: true }, { merge: true }));
   });
   test("leaders cannot change people by themselves", async () => {
-    for (const by of ["md", "adm"]) { const db = as(by); await no(updateDoc(doc(db, "users", "new"), { status: "active" })); await no(updateDoc(doc(db, "users", "ann"), { memberTypes: ["teacher"] })); await no(updateDoc(doc(db, "users", "ann"), { status: "inactive" })); await no(deleteDoc(doc(db, "users", "ann"))); await no(updateDoc(doc(db, "users", by), { role: "super_admin" })); await no(setDoc(doc(db, "jwtTeachers", "ann"), { status: "active" })); await no(setDoc(doc(db, "jwtTeacherPublic", "ann"), { status: "active", isTeacher: true })); }
+    for (const by of ["md", "adm"]) { const db = as(by); await no(updateDoc(doc(db, "users", "new"), { status: "active" })); await no(updateDoc(doc(db, "users", "ann"), { memberTypes: ["teacher"] })); await no(updateDoc(doc(db, "users", "ann"), { status: "inactive" })); await no(deleteDoc(doc(db, "users", "ann"))); await no(updateDoc(doc(db, "users", by), { role: "super_admin" })); await no(setDoc(doc(db, "jwtTeachers", by), { status: "active" })); await no(setDoc(doc(db, "jwtTeachers", "ann"), { status: "boss" })); await ok(setDoc(doc(db, "jwtTeachers", "ann"), { status: "active" })); await ok(setDoc(doc(db, "jwtTeacherPublic", "ann"), { status: "active", isTeacher: true })); }
   });
   test("leaders ask, see and take back requests", async () => {
     const db = as("md"); let r;
