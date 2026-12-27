@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-s1KO0KzRuk+4nW81zcDpcXuN73q1L34A3eXJtfwgaYY=' 'sha256-0H3zeSVLcYMhI1l5RVKbOC0uM6HmFpLNV3q4bPfbv0w=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-s1KO0KzRuk+4nW81zcDpcXuN73q1L34A3eXJtfwgaYY=' 'sha256-V++vYrppvWSi/d/N2kdVTKVqUB9CJrZvOTxJe9ccWEY=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123c32">
 <title>JWT Song Library</title><link rel="icon" href="../assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="../assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="../assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
@@ -1029,7 +1029,7 @@ window.scrollTo(0,0);
 </script>
 
 <script type="module">
-import { auth, db } from "../firebase-config.js";import {accessFailed} from "../assets/js/jwt-access.js";
+import {auth, db,myProfile} from "../firebase-config.js";import {accessFailed} from "../assets/js/jwt-access.js";
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("../sw.js").catch(error => {
@@ -1340,7 +1340,7 @@ onAuthStateChanged(auth, async user => {
   }
   currentUser = user;
   try {
-    const profileSnap = await getDoc(doc(db, "users", user.uid));
+    const profileSnap = await myProfile(user);
     if (!profileSnap.exists() || profileSnap.data().status !== "active") {
       throw new Error("Your JWT account is not active.");
     }
