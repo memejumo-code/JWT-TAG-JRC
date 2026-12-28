@@ -11,14 +11,19 @@ export const KIND = { song: ["music", "Music"], service: ["plan", "Service"], re
 /* only pages of JWT itself may be opened from a message */
 export const link = h => /^(music-director\/)?[a-z0-9-]+\.html(#[\w=-]*)?$/i.test(h || "") ? root + h : "";
 
+/* in the app and in full screen the pages lie over the page that stays, so another page is opened over it too */
+export const jump = u => { const s = window.JWTShell; s?.full?.() || document.documentElement.classList.contains("jwt-shelled") ? s.go(u) : location.href = u; };
+const inside = (() => { try { return parent !== self; } catch { return true; } })();
+
 /* ---------- the card that arrives ---------- */
 const css = document.createElement("link"); css.rel = "stylesheet"; css.href = root + "assets/css/jwt-notice.css"; document.head.append(css);
 let line = [], on = null, timer = 0;
 /* never over words that are being shown, or a full screen view */
-const quiet = () => document.documentElement.classList.contains("only-on") || document.fullscreenElement && here.includes("projector") || document.getElementById("present")?.classList.contains("hidden") === false;
-export function sms(m) { line.push(m); if (line.length > 3) line = [{ kind: "notice", title: line.length + " new messages", text: line.map(x => x.title).join(", "), go: () => { location.href = root + "messages.html"; } }]; next(); }
+const front = () => { const f = [...document.querySelectorAll(".jwt-layer")].find(e => e.style.display !== "none" && e.style.visibility === "visible"); try { return f?.contentDocument?.documentElement || document.documentElement; } catch { return document.documentElement; } };
+export const quiet = () => front().classList.contains("only-on") || document.fullscreenElement && here.includes("projector") || document.getElementById("present")?.classList.contains("hidden") === false;
+export function sms(m) { line.push(m); if (line.length > 3) line = [{ kind: "notice", title: line.length + " new messages", text: line.map(x => x.title).join(", "), go: () => { jump(root + "messages.html"); } }]; next(); }
 function next() {
-  if (on || !line.length) return; if (document.hidden || window.JWTResting || quiet()) { clearTimeout(timer); timer = setTimeout(next, 4000); return; }
+  if (on || !line.length) return; if (document.hidden || inside && window.JWTResting || quiet()) { clearTimeout(timer); timer = setTimeout(next, 4000); return; }
   const m = line.shift(), [i, name] = KIND[m.kind] || KIND.notice; on = document.createElement("section"); on.className = "sms k-" + (m.kind || "notice"); on.dataset.nohelp = ""; on.setAttribute("role", "status");
   on.innerHTML = `<button type="button" class="sms-main"><span class="sms-face">${ico(i)}</span><span class="sms-say"><small>JWT Hub, ${esc(name)}</small><b>${esc(m.title)}</b><span>${esc(m.text)}</span></span></button><div class="sms-do">${m.go ? `<button type="button" data-go>${esc(m.act || "Open")}</button>` : ""}<button type="button" data-no>${m.go ? "Later" : "OK"}</button></div>`;
   const off = () => { if (!on) return; const e = on; on = null; clearTimeout(timer); e.classList.add("out"); setTimeout(() => e.remove(), 260); setTimeout(next, 500); }, go = () => { m.read?.(); off(); m.go?.(); };
@@ -28,11 +33,11 @@ function next() {
   timer = setTimeout(off, m.stay || 11000);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) next(); });
-addEventListener("jwt:wake", () => setTimeout(next, 300)); addEventListener("jwt:rest", () => { document.querySelector(".sms")?.remove(); on = null; clearTimeout(timer); });
+addEventListener("jwt:wake", () => setTimeout(next, 300)); addEventListener("jwt:rest", () => { if (!inside) return; document.querySelector(".sms")?.remove(); on = null; clearTimeout(timer); });
 /* JWT is open but behind another window: the computer or phone itself shows it, when the person allowed that */
-async function outside(m) {
+export async function outside(m) {
   if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted") return false;
-  try { const r = await navigator.serviceWorker?.getRegistration(), o = { body: m.text, icon: root + "assets/icons/app/icon-192.png", badge: root + "assets/icons/app/monochrome-512.png", tag: m.id, data: { url: m.url || root + "messages.html" } }; if (r) await r.showNotification(m.title, o); else new Notification(m.title, o); return true; } catch { return false; }
+  try { const r = await navigator.serviceWorker?.getRegistration(), o = { body: m.text, icon: root + "assets/icons/app/icon-192.png", badge: root + "assets/icons/app/monochrome-512.png", tag: m.id, ...(m.call ? { requireInteraction: true, renotify: true, vibrate: [400, 200, 400, 200, 400] } : {}), data: { url: m.url || root + "messages.html" } }; if (r) await r.showNotification(m.title, o); else new Notification(m.title, o); return true; } catch { return false; }
 }
 
 /* ---------- listening ---------- */
@@ -57,19 +62,19 @@ function arrive(list, now) {
 }
 export async function start(database, who) {
   if (me) return; me = who; db = database; if (framed || here === "music-director/projector.html") return; if (!get("jwt_msg_seen")) put("jwt_msg_seen", Date.now() - 2 * 864e5);
-  onSnapshot(query(collection(db, "notices"), orderBy("at", "desc"), limit(40)), s => { if (s.metadata.hasPendingWrites) return; team = s.docs.map(d => ({ id: d.id, ...d.data() })); arrive(team.filter(x => x.by !== me.uid).map(x => ({ id: "t" + x.id, kind: x.kind, title: x.title, text: x.text, when: ms(x.at), url: link(x.href), go: link(x.href) ? () => { location.href = link(x.href); } : () => { location.href = root + "messages.html"; } }))); count(); }, () => {});
+  onSnapshot(query(collection(db, "notices"), orderBy("at", "desc"), limit(40)), s => { if (s.metadata.hasPendingWrites) return; team = s.docs.map(d => ({ id: d.id, ...d.data() })); arrive(team.filter(x => x.by !== me.uid).map(x => ({ id: "t" + x.id, kind: x.kind, title: x.title, text: x.text, when: ms(x.at), url: link(x.href), go: link(x.href) ? () => { jump(link(x.href)); } : () => { jump(root + "messages.html"); } }))); count(); }, () => {});
   onSnapshot(query(collection(db, "notifications", me.uid, "items"), orderBy("createdAt", "desc"), limit(30)), async s => {
     mine = s.docs.map(d => ({ id: d.id, ...d.data() })); const ok = await current();
     /* a reminder to update is finished as soon as this device has that version */
     mine.filter(x => x.kind === "update" && x.read !== true && ok && x.news && ok >= x.news).forEach(x => { x.read = true; readOne(x.id); });
-    arrive(mine.filter(x => x.read !== true).map(x => ({ id: "m" + x.id, kind: x.kind === "update" ? "update" : KIND[x.kind] ? x.kind : "me", title: x.title || "JWT news", text: x.message || "", when: ms(x.createdAt), stay: x.kind === "update" ? 25000 : 0, still: !!document.getElementById("jwtBell"), act: x.kind === "update" ? "Update now" : "Open", url: link(x.href), read: () => readOne(x.id), go: () => x.kind === "update" ? window.JWTCheckUpdate?.() : location.href = link(x.href) || root + "messages.html" }))); count();
+    arrive(mine.filter(x => x.read !== true).map(x => ({ id: "m" + x.id, kind: x.kind === "update" ? "update" : KIND[x.kind] ? x.kind : "me", title: x.title || "JWT news", text: x.message || "", when: ms(x.createdAt), stay: x.kind === "update" ? 25000 : 0, still: !!document.getElementById("jwtBell"), act: x.kind === "update" ? "Update now" : "Open", url: link(x.href), read: () => readOne(x.id), go: () => x.kind === "update" ? window.JWTCheckUpdate?.() : jump(link(x.href) || root + "messages.html") }))); count();
   }, () => {});
-  shareTeam().catch(() => {}); duty(); report(); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) location.href = e.data.jwtGo; }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
+  shareTeam().catch(() => {}); duty(); report(); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) jump(e.data.jwtGo); }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
 }
 
 /* ---------- the days I lead, answers to the days I planned, and songs that wait for a teacher ---------- */
 async function duty() {
-  const boss = LEADS.includes(me.role), now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), far = d => Math.round((new Date(d + "T12:00") - new Date(now + "T12:00")) / 864e5), nice = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), to = (id, kind, title, text, href, when) => ({ id, kind, title, text, when, url: root + href, go: () => { location.href = root + href; } });
+  const boss = LEADS.includes(me.role), now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), far = d => Math.round((new Date(d + "T12:00") - new Date(now + "T12:00")) / 864e5), nice = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), to = (id, kind, title, text, href, when) => ({ id, kind, title, text, when, url: root + href, go: () => { jump(root + href); } });
   if (["teacher-workspace.html", "my-service.html"].includes(here)) return; const KN = { swahili: "Swahili service", international: "International service", crusade: "Open air crusade", convention: "Convention", marriage: "Marriage", appreciation: "Appreciation", special: "Special service", youth: "Youth service", prayer: "Prayer meeting" };
   onSnapshot(query(collection(db, "worshipDays"), where("date", ">=", now), orderBy("date"), limit(30)), s => { const L = []; s.docs.forEach(x => { const d = x.data(), n = far(d.date), name = d.title || KN[d.kind] || "Service", mine = (d.slots || []).filter(p => p.uids.includes(me.uid)).map(p => p.part).join(", "), a = d.answers?.[me.uid]?.a;
     if (d.leaderUids?.includes(me.uid) && a !== "no" && n <= 3) L.push(to("r" + (n <= 1 ? 1 : 3) + x.id + d.date, "service", n === 0 ? "You lead worship today" : n === 1 ? "You lead worship tomorrow" : "You lead worship on " + nice(d.date), name + (d.time ? ", " + d.time : "") + ". Your part: " + mine + "." + (a ? "" : " Please answer: I can, or I cannot.") + (d.songs?.length ? "" : " Bring your songs."), "my-service.html#mine", Date.now()));

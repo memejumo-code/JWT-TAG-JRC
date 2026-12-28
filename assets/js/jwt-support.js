@@ -31,10 +31,16 @@ function list() {
   const n = chats.filter(c => c.newForAdmin).length; document.title = (n ? "(" + n + ") " : "") + "JWT | Support";
 }
 $("find").oninput = list;
+/* the ring also reaches a computer or phone where JWT is behind another window, when the browser may show it */
+if ("Notification" in window && Notification.permission === "default" && !window.JWTAndroid) { const b = document.createElement("button"); b.type = "button"; b.id = "ringOut"; b.textContent = "Ring also when JWT is behind another window"; b.onclick = async () => { const r = await Notification.requestPermission(); b.textContent = r === "granted" ? "Allowed. It rings now, as long as JWT is open." : "Not allowed. You can change it in the settings of the browser."; setTimeout(() => b.remove(), 6000); }; $("find").before(b); }
 function head() { if (!who) return; const c = chats.find(x => x.id === who), p = people.find(x => x.id === who); $("cName").textContent = nameOf(who); $("cRole").textContent = p ? [String(p.role || "member").replace(/_/g, " "), ...(p.memberTypes || [])].join(", ").replace(/_/g, " ") : ""; paintLive(c); }
+/* Help now was pressed on the ringing card: the screen opens by itself */
+const joins = id => { try { if (JSON.parse(localStorage.getItem("jwt_join") || "null") !== id) return false; localStorage.removeItem("jwt_join"); return true; } catch { return false; } };
+addEventListener("jwt:join", () => setTimeout(() => { if (who && joins(who)) { want = who; if (on()) { want = ""; enter(); } } }, 60));
 function open(id) {
   if (id === who) return; leave(); who = id; document.body.classList.add("in-chat"); $("chat").hidden = false; $("empty").hidden = true; $("msgs").innerHTML = ""; stopMsgs?.(); stopLive?.(); live = null; head(); list();
   if (chats.find(x => x.id === id)?.newForAdmin) seen();
+  if (joins(id)) want = id;
   stopMsgs = onSnapshot(query(collection(db, "supportChats", id, "messages"), orderBy("at"), limitToLast(100)), q => { $("msgs").innerHTML = bubbles(q.docs, me.uid) || '<li class="help-note">No messages yet.</li>'; $("msgs").scrollTop = 1e6; }, () => {});
   stopLive = onSnapshot(doc(db, "supportLive", id), s => { const was = live?.state; live = s.exists() ? s.data() : null; paintLive(); if (live?.state === "on" && want === id) { want = ""; enter(); } if (live?.state !== "on" && was === "on" && !$("view").hidden) { leave(); note("The member stopped sharing."); } }, () => {});
 }
@@ -51,7 +57,7 @@ $("see").onclick = () => { if (on()) return enter(); want = who; setDoc(doc(db, 
 /* ---------- the member's page ---------- */
 const F = $("frame"), D = () => F.contentDocument; let ping = 0, stopView = null, V = null, headWas = "", mode = "point", n = Date.now(), got = 0;
 function enter() {
-  if (!$("view").hidden || !who) return; $("view").hidden = false; document.documentElement.classList.add("no-scroll"); V = null; headWas = ""; got = 0; $("vName").textContent = nameOf(who); $("vSay").textContent = "Opening the member's page"; setMode("point");
+  if (!$("view").hidden || !who) return; $("view").hidden = false; document.documentElement.classList.add("no-scroll"); dispatchEvent(new CustomEvent("jwt:called", { detail: live?.sid })); V = null; headWas = ""; got = 0; $("vName").textContent = nameOf(who); $("vSay").textContent = "Opening the member's page"; setMode("point");
   const here = () => setDoc(doc(db, "supportLive", who, "boss", "now"), { ask: false, name: me.name.slice(0, 80), sid: live.sid, at: serverTimestamp() }).catch(() => {}); here(); ping = setInterval(() => { here(); if (got && Date.now() - got > 40000) $("vSay").textContent = "The member's device is quiet. The internet may be weak, or JWT is not on the screen."; }, 20000);
   stopView = onSnapshot(doc(db, "supportLive", who, "view", "now"), async s => { const v = s.data(); if (!v || v.sid !== live?.sid) return; try { show(JSON.parse(await unpack(v.z))); got = Date.now(); } catch (e) { console.warn(e); } }, () => {});
 }

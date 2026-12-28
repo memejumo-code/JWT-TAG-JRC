@@ -10,7 +10,9 @@ let audio = null;
 const unlock = () => { audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); };
 ["pointerdown", "keydown"].forEach(e => addEventListener(e, unlock, { once: true, passive: true }));
 export function playBell(kind = pref("jwt_bell_sound", "bell"), volume = Number(pref("jwt_bell_volume", "70")) / 100) {
-  if (kind === "off" || !audio || audio.state !== "running" || !volume) return false;
+  if (kind === "off" || !volume) return false;
+  /* a tap on a page that lies over this one does not reach this page, so the sound is opened here when it is needed */
+  if (!audio || audio.state !== "running") { try { unlock(); } catch { return false; } if (audio.state !== "running") { const a = audio; let done = false; a.resume?.().then(() => { if (!done && a.state === "running") { done = true; playBell(kind, volume); } }).catch(() => {}); setTimeout(() => { done = true; }, 1500); return false; } }
   const t0 = audio.currentTime + .02, out = audio.createGain(), room = audio.createDelay(.5), back = audio.createGain();
   out.gain.value = volume * .55; room.delayTime.value = .17; back.gain.value = .24;
   out.connect(audio.destination); out.connect(room); room.connect(back); back.connect(room); back.connect(audio.destination);

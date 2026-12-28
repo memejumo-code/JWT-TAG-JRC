@@ -2,7 +2,7 @@
    The person agrees first, sees a clear sign while it is on, and can stop at once.
    Only the JWT page is shown, never the rest of the phone, and passwords are never sent. */
 import { auth, db, myProfile } from "../../firebase-config.js";
-import { collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, query, where, orderBy, limitToLast, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getDoc, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, query, where, orderBy, limitToLast, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const root = new URL("../../", import.meta.url).href, here = location.href.split(/[?#]/)[0].slice(root.length) || "index.html";
 const ico = n => `<svg class="ico" aria-hidden="true"><use href="${root}assets/icons/jwt-icons.svg#${n}"/></svg>`;
@@ -34,14 +34,36 @@ export const ready = (async () => {
 })();
 const dot = n => { document.querySelectorAll("[data-help-dot]").forEach(e => { e.hidden = !n; e.textContent = n || ""; }); dispatchEvent(new CustomEvent("jwt:help", { detail: n })); };
 function toast(title, text, go) {
+  if (document.hidden && notice) notice.outside({ id: "chat", title, text, url: root + (me?.boss ? "support.html" : "messages.html") });
   if (notice) return notice.sms({ kind: "chat", title, text, go, stay: 15000 }); document.querySelector(".help-toast")?.remove(); const t = own(document.createElement("button")); t.type = "button"; t.className = "help-toast"; t.innerHTML = ico("chat") + `<span><b>${esc(title)}</b><small>${esc(text)}</small></span>`;
   t.onclick = () => { t.remove(); go(); }; document.body.append(t); setTimeout(() => t.remove(), 9000);
 }
+const jump = u => { const s = window.JWTShell; s?.full?.() || document.documentElement.classList.contains("jwt-shelled") ? s.go(u) : location.href = u; };
+/* A member asks for help on the screen: it rings like a telephone on every page of the Super Admin, until it is answered, put off, or the member stops */
+function watchCalls() {
+  let calls = [], card = null, rung = 0, first = 0, shown = "", title = "", outsideAt = 0; const DONE = "jwt_call_done", done = () => get(DONE) || [], over = c => done().includes(c.sid) || Date.now() - c.at > WAIT;
+  const put_ = sid => { put(DONE, [...done(), sid].slice(-30)); paint(); }, off = () => { card?.remove(); card = null; shown = ""; if (title) { document.title = title; title = ""; } };
+  const paint = async () => {
+    const L = calls.filter(c => !over(c)), c = L[0]; if (!c) return off();
+    if (document.hidden && notice && Date.now() - outsideAt > 60000) { outsideAt = Date.now(); notice.outside({ id: "call" + c.sid, call: true, title: c.name + " needs help on the screen", text: "Open JWT and press Help now.", url: root + "support.html#" + c.id }); }
+    if (notice?.quiet?.() && here !== "support.html") { card?.remove(); card = null; shown = ""; return; }
+    if (shown !== c.sid) { off(); shown = c.sid; first = Date.now(); rung = 0; title = document.title; document.title = "Help: " + c.name;
+      card = own(document.createElement("section")); card.className = "help-call"; card.setAttribute("role", "alertdialog"); card.setAttribute("aria-label", "A member asks for help"); card.innerHTML = `<div class="hc-top"><span class="hc-face">${ico("screen")}</span><div><b>${esc(c.name)}</b><p>${L_("needs help on the screen", "anahitaji msaada kwenye skrini")}</p><small></small></div></div><div class="hc-do"><button type="button" class="yes">${L_("Help now", "Msaidie sasa")}</button><button type="button" class="no">${L_("Not now", "Si sasa")}</button></div>`;
+      card.querySelector(".yes").onclick = () => { put("jwt_join", c.id); put_(c.sid); if (here === "support.html") { location.hash = "#" + c.id; dispatchEvent(new Event("jwt:join")); } else jump(root + "support.html#" + c.id); }; card.querySelector(".no").onclick = () => put_(c.sid); document.body.append(card); }
+    const m = Math.floor((Date.now() - c.at) / 60000); card.querySelector("small").textContent = (m < 1 ? L_("Asks now", "Anaomba sasa") : L_("Waiting for " + m + (m === 1 ? " minute" : " minutes"), "Anasubiri dakika " + m)) + (L.length > 1 ? ". " + L_(L.length - 1 + " more", "Na wengine " + (L.length - 1)) : "");
+    if (Date.now() - rung > (Date.now() - first < 120000 ? 6000 : 30000)) { rung = Date.now(); import("./jwt-bell.js").then(b => b.playBell()).catch(() => {}); try { if (localStorage.getItem("jwt_bell_sound") !== "off" && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([300, 150, 300]); } catch {} }
+  };
+  onSnapshot(query(collection(db, "supportChats"), where("sharing", "==", true)), async s => {
+    const L = await Promise.all(s.docs.map(async d => { const v = (await getDoc(doc(db, "supportLive", d.id)).catch(() => null))?.data(); return v?.state === "on" ? { id: d.id, name: d.data().name || "A member", sid: v.sid, at: v.at?.toMillis?.() || Date.now() } : null; })); calls = L.filter(Boolean).sort((a, b) => a.at - b.at); paint();
+  }, () => {});
+  setInterval(() => { if (calls.length || card) paint(); }, 2000); addEventListener("jwt:called", e => put_(e.detail)); document.addEventListener("visibilitychange", paint);
+}
+const L_ = (e, s) => window.JWTLang?.now === "sw" ? s : e;
 function watchAll() {
-  if (here === "support.html") return; let known = null;
+  watchCalls(); if (here === "support.html") return; let known = null;
   onSnapshot(query(collection(db, "supportChats"), where("newForAdmin", "==", true)), s => {
     dot(s.size); const L = s.docs.map(d => [d.id + (d.data().lastAt?.toMillis?.() || ""), d]), n = known && L.find(([k]) => !known.has(k)); known = new Set(L.map(([k]) => k));
-    if (n) toast(n[1].data().name + (n[1].data().sharing ? " asks for help on the screen" : " wrote to you"), n[1].data().lastText, () => { location.href = root + "support.html#" + n[1].id; });
+    if (n && !n[1].data().sharing) toast(n[1].data().name + " wrote to you", n[1].data().lastText, () => jump(root + "support.html#" + n[1].id));
   }, () => {});
 }
 function watchMine() {
@@ -79,7 +101,7 @@ function build() {
 const L = (e, s) => window.JWTLang?.now === "sw" ? s : e; let tab = "bot", askBot = null, stopReach = null;
 /* the helper answers by itself, the other side is the chat with the Super Admin */
 function to(k, text) {
-  if (k === "boss" && me?.boss) { close(); const u = root + "support.html"; window.JWTShell?.full?.() ? window.JWTShell.go(u) : location.href = u; return; }
+  if (k === "boss" && me?.boss) { close(); jump(root + "support.html"); return; }
   tab = k; box.dataset.tab = k; box.querySelectorAll("[data-to]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.to === k))); const T = box.querySelector("textarea"); T.placeholder = k === "bot" ? L("Ask how something works", "Andika swali lako") : L("Write to the Super Admin", "Mwandikie Msimamizi Mkuu"); T.setAttribute("aria-label", T.placeholder);
   if (text) { T.value = text; T.dispatchEvent(new Event("input")); } if (matchMedia("(pointer:fine)").matches || text) T.focus();
   if (k === "bot") { if (!askBot) import("./jwt-helper.js").then(m => { askBot = m.mount(box.querySelector("#helpBot"), me, q => to("boss", q)); }).catch(() => to("boss")); } else { if (chat?.newForMember) seen(); reach(); const l = box.querySelector("#helpBoss"); l.scrollTop = 1e6; }
@@ -125,7 +147,7 @@ function join(s) {
   live = s; dirty = true; lastSum = ""; paintBar(); paintShare();
   const o = new MutationObserver(L => { if (L.some(m => !(m.target.closest?.("[data-nohelp]") || m.target.parentElement?.closest("[data-nohelp]")))) dirty = true; }); o.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
   const d = () => { dirty = true; }; for (const e of ["scroll", "input", "change", "resize"]) addEventListener(e, d, { capture: true, passive: true });
-  const t = setInterval(tick, 700);
+  const t = setInterval(tick, 700), w = setTimeout(paintBar, 41000);
   const p = onSnapshot(query(collection(db, "supportLive", me.uid, "press"), where("sid", "==", s.sid)), q => q.docChanges().filter(c => c.type === "added").map(c => c.doc).sort((a, b) => a.data().n - b.data().n).forEach(async x => { deleteDoc(x.ref).catch(() => {}); if (Date.now() - live?.from >= 0) carry(x.data()); }), () => {});
   stops = [() => o.disconnect(), () => clearInterval(t), p, () => { for (const e of ["scroll", "input", "change", "resize"]) removeEventListener(e, d, { capture: true }); }];
 }
@@ -134,9 +156,12 @@ async function end(why) {
   const min = Math.max(1, Math.round((Date.now() - s.from) / 60000)), did = get("jwt_did") || []; put("jwt_did", null);
   await Promise.allSettled([setDoc(liveDoc(), { sid: s.sid, state: "off", page: here, at: serverTimestamp() }), deleteDoc(viewDoc()), write((why === "alone" ? "Nobody joined, so sharing ended by itself." : "Screen help ended after " + min + (min === 1 ? " minute." : " minutes.")) + (did.length ? " Pressed for me: " + did.join(", ") + "." : ""), { sharing: false })]);
 }
+let phone;
 function paintBar() {
   if (!live) return; if (!bar) { bar = own(document.createElement("div")); bar.className = "helpme-bar"; bar.setAttribute("role", "status"); bar.innerHTML = '<i></i><span></span><button type="button">Stop</button>'; bar.querySelector("button").onclick = () => end("me"); document.body.append(bar); }
   bar.querySelector("span").textContent = boss.at ? boss.name + " sees this page" : "Waiting for the Super Admin"; bar.classList.toggle("on", !!boss.at);
+  /* nobody answers: then a telephone call is quicker, when the Super Admin has written the number */
+  const long = !boss.at && Date.now() - live.from > 40000, a = bar.querySelector("a"); if (!long) a?.remove(); else if (!a && phone !== null) { if (phone === undefined) { phone = null; getDoc(doc(db, "settings", "offices")).then(s => { phone = String(s.data()?.contact?.phone || "").replace(/[^\d+]/g, "") || null; if (phone) paintBar(); }).catch(() => {}); } else { const e = document.createElement("a"); e.href = "tel:" + phone; e.textContent = L_("Call", "Piga simu"); bar.querySelector("button").before(e); } }
 }
 async function tick() {
   if (!live) return; const now = Date.now();
