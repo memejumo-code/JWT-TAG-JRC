@@ -24,9 +24,8 @@ const PLACES=[
 ["Service Day","live service today sunday words key next song ibada leo siku ya ibada jumapili maneno","live","service-day.html","all"],
 ["Programme book","run sheet times order service songs chords cues print format frame chord sheet two columns muundo fremu kodi ratiba kitabu cha ibada muda","print","service-book.html","all"], ["Paste a whole programme","paste run sheet message whatsapp arrange programme bandika ratiba panga","queue","session.html#paste","lead"], ["Session for the service","arrangement voices order prepare md project programme ratiba mpangilio andaa ibada","queue","session.html","lead"],
 ["Song Book","hymns tenzi nyimbo kitabu cha nyimbo worship praise lyrics maneno words add import upload zip pdf word file ongeza faili",'music',"song-book.html","all"],
-["Propose a song","suggest pendekeza wimbo service",'plus',"song-proposals.html","all"],
-["My song proposals","sent waiting answer mapendekezo yangu",'queue',"song-proposals.html#mine","all"],
-["Song proposals to approve","review waiting approve idhinisha",'queue',"song-proposals.html","teach",tb("review")],
+["My sent songs","proposals sent waiting answer mapendekezo yangu",'queue',"song-proposals.html#mine","all"],
+["Service Songs to approve","review waiting approve idhinisha",'queue',"song-proposals.html","teach",tb("review")],
 ["Music Studio","listen key chords upload recording sikiliza",'wave',M,"all"],
 ["Practice room","zoezi metronome warm up scales practise mazoezi",'rehearse',M+"#practice","all"],
 ["Metronome","tempo bpm click beat kipimo mapigo",'metronome',M+"#practice","all"],
@@ -71,7 +70,7 @@ const PLACES=[
 ["Leaders","chairperson cp secretary treasurer mwenyekiti katibu mhazini viongozi","leader","leaders.html","office"],
 ["Meetings and minutes","kikao mkutano agenda tasks","notes","leaders.html#meet","office"],
 ["Treasurer's book","money contribution michango hazina fedha mhazini treasurer expense offering sadaka fine faini event tukio report","purse","treasury.html","office"],
-["Songs for a service","batch list whole service opening praise special hymns closing orodha nyimbo ibada tenzi sifa","plan","song-proposals.html#service","all"],
+["Service Songs","propose suggest pendekeza wimbo song proposals batch list whole service opening praise special hymns closing orodha nyimbo ibada tenzi sifa","plan","song-proposals.html#service","all"],
 ["What we wear","sare uniform clothes costume mavazi nguo colour rangi dress suit kitenge","wear","outfits.html","all"],
 ["Levels","assign appoint choose teacher secretary treasurer assistant admin chairperson media ngazi teua chagua mwalimu","leader","leaders.html#offices","levels"],
 ["Media","projector sound camera live stream pictures duty","project","media.html","media"],
@@ -116,7 +115,7 @@ async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f=
  all.forEach(x=>{x.a=flat(x.t);x.b=flat(x.w)})}
 const rank=(x,q,T)=>{if(x.a===q)return 0;if(x.a.startsWith(q))return 1;if((" "+x.a).includes(" "+q))return 2;const A=" "+x.a+" "+x.b;if(!T.every(t=>A.includes(" "+t)||t.length>3&&A.includes(t)))return 99;return T.every(t=>(" "+x.a).includes(" "+t))?3:x.k==="Go to"?4:x.b.includes(q)?5:6};
 function draw(){const q=flat(box.querySelector("input").value),out=box.querySelector(".jf-list");let G=[];
- if(!q){const R=read("jwt_find_last",[]).map(t=>all.find(x=>x.t===t)).filter(Boolean).slice(0,4),w=who(),F=(w.boss?["Requests to answer","Give roles to people","Plan a service","Projector desk","Song library","The Workshop, training"]:w.lead?["Plan a service","Official Song Library","Members and roles","Song Room","Projector desk","The Workshop, training"]:w.proj?["Projector desk","Connect the projector","Hymns and Bibles to download","Song library","The Workshop, training","User guide"]:["Song library","Practice room","Propose a song","Music Studio","The Workshop, training","User guide"]).map(t=>all.find(x=>x.t===t)).filter(x=>x&&!R.includes(x));G=[["Last opened",R],["Often used",F.slice(0,R.length?5:6)]]}
+ if(!q){const R=read("jwt_find_last",[]).map(t=>all.find(x=>x.t===t)).filter(Boolean).slice(0,4),w=who(),F=(w.boss?["Requests to answer","Give roles to people","Plan a service","Projector desk","Song library","The Workshop, training"]:w.lead?["Plan a service","Official Song Library","Members and roles","Song Room","Projector desk","The Workshop, training"]:w.proj?["Projector desk","Connect the projector","Hymns and Bibles to download","Song library","The Workshop, training","User guide"]:["Song library","Practice room","Service Songs","Music Studio","The Workshop, training","User guide"]).map(t=>all.find(x=>x.t===t)).filter(x=>x&&!R.includes(x));G=[["Last opened",R],["Often used",F.slice(0,R.length?5:6)]]}
  else{const T=q.split(" "),L=all.map(x=>[rank(x,q,T),x]).filter(x=>x[0]<99).sort((a,b)=>a[0]-b[0]);G=[["Go to",6],["Songs",5],["How to",5],["Lessons",4],["Films",4]].map(([k,n])=>[k,L.filter(x=>x[1].k===k).slice(0,n).map(x=>x[1])]);const best=k=>L.find(x=>x[1].k===k)?.[0]??99;G.sort((a,b)=>best(a[0])-best(b[0]))}
  rows=G.flatMap(g=>g[1]);at=0;out.innerHTML=G.filter(g=>g[1].length).map(([k,L])=>"<h3>"+k+"</h3>"+L.map(x=>'<a role="option" href="'+esc(x.h?base+x.h:"#")+'" data-n="'+rows.indexOf(x)+'">'+ico(x.i)+"<span>"+esc(x.t)+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</span></a>").join("")).join("")||'<p>Nothing with these words. Try one word, in English or Kiswahili, or <a href="'+base+'assistant.html">ask the assistant</a>.</p>';mark()}
 const mark=()=>{box.querySelectorAll("[data-n]").forEach(a=>a.setAttribute("aria-selected",String(+a.dataset.n===at)));box.querySelector('[data-n="'+at+'"]')?.scrollIntoView({block:"nearest"})};

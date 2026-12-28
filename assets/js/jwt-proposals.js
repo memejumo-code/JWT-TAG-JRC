@@ -4,17 +4,16 @@ import{auth,db,myProfile}from"../../firebase-config.js";
 import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{collection,doc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,addDoc,setDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import*as R from"./jwt-song-rules.js";
-import{picker}from"./jwt-song-pick.js";
 import{serviceList,partName,ORDER}from"./jwt-service-list.js";
 const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE={pending:"Waiting for approval",checked:"A teacher agreed. The Music Director answers next",approved:"Approved, waiting to be added to a service",added:"In the service",declined:"Not this time",withdrawn:"Taken back by the member"};
-let boss=false,alerts=[],me=null,name="",lead=false,reviewer=false,kind="library",library=[],mine=[],all=[],assigned={teacherUids:[],teacherNames:[]},adding=null,stopAll=null,tab="";
+let boss=false,alerts=[],me=null,name="",lead=false,reviewer=false,library=[],mine=[],all=[],assigned={teacherUids:[],teacherNames:[]},adding=null,stopAll=null,tab="";
 const day=d=>{const t=/^\d{4}-\d\d-\d\d$/.test(d||"")?new Date(d+"T00:00:00"):null;return t?t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):""};
 const when=t=>t?.toDate?t.toDate().toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"just now";
 const say=(t,keep)=>{const s=$("say");s.textContent=t;s.hidden=!t;clearTimeout(say.t);if(t&&!keep)say.t=setTimeout(()=>s.hidden=true,9000)};
 const why=e=>e?.code==="permission-denied"?"JWT did not allow this. Ask the Music Director to check your access.":e?.code==="unavailable"?"There is no internet. Try again when you are connected.":"This did not work: "+(e?.message||"unknown error");
 function open(t){tab=t;$$("[data-page]").forEach(s=>s.hidden=s.dataset.page!==t);$$("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===t)));if(t==="who")people();if(t==="service")whole()}
-let service=null;const whole=()=>{if(me&&!service)service=serviceList($("wholeService"),{me:{uid:me.uid,name},library:()=>library,mine:()=>mine,done:()=>open("mine")})};addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(me&&["service","mine","propose"].includes(t))open(t)});
+let service=null;const whole=()=>{if(me&&!service)service=serviceList($("wholeService"),{me:{uid:me.uid,name},library:()=>library,mine:()=>mine,done:()=>open("mine")})};addEventListener("hashchange",()=>{const t=location.hash.slice(1).replace("propose","service");if(me&&["service","mine"].includes(t))open(t)});
 $("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){say("");open(b.dataset.tab)}};
 
 /* one song */
@@ -45,14 +44,14 @@ function card(p,view,row){
  if(boss&&view!=="mine")b+='<button type="button" class="bk-gone" data-do="gone">Delete for ever</button>';
  return h+((row&&view==="mine"?"":link)||b?'<div class="help-row">'+b+(row&&view==="mine"?"":link)+"</div>":"")+(row?"</li>":"</article>")}
 /* songs that one person sent for one service stand together, one part on each card */
-const heap=(a,view)=>{const G=new Map,out=[];a.forEach(p=>{if(!p.part||!p.serviceDate)return out.push(p);const k=p.memberUid+p.serviceDate;if(!G.has(k)){const g={g:[]};G.set(k,g);out.push(g)}G.get(k).g.push(p)});return out.flatMap(x=>!x.g?[card(x,view)]:x.g.length===1?[card(x.g[0],view)]:[...new Set(x.g.map(p=>p.part))].sort((m,n)=>(ORDER.indexOf(m)+99)%99-(ORDER.indexOf(n)+99)%99).map(t=>{const L=x.g.filter(p=>p.part===t),p=L[0];return'<article class="box song-card sl-group"><h2>'+esc(partName(t))+'</h2><p class="by muted">'+(view==="mine"?"Your songs for ":esc(p.memberName)+", for ")+esc(day(p.serviceDate))+". "+L.length+(L.length===1?" song":" songs")+'</p><ol class="sl-rows'+(view==="mine"?" own":"")+'">'+L.map(q=>card(q,view,true)).join("")+"</ol></article>"}))};
+const heap=(a,view)=>{const G=new Map,out=[];a.forEach(p=>{if(!p.part)return out.push(p);const k=p.memberUid+p.serviceDate;if(!G.has(k)){const g={g:[]};G.set(k,g);out.push(g)}G.get(k).g.push(p)});return out.flatMap(x=>!x.g?[card(x,view)]:x.g.length===1?[card(x.g[0],view)]:[...new Set(x.g.map(p=>p.part))].sort((m,n)=>(ORDER.indexOf(m)+99)%99-(ORDER.indexOf(n)+99)%99).map(t=>{const L=x.g.filter(p=>p.part===t),p=L[0];return'<article class="box song-card sl-group"><h2>'+esc(partName(t))+'</h2><p class="by muted">'+(view==="mine"?"Your songs for ":esc(p.memberName)+", for ")+esc(p.serviceDate?day(p.serviceDate):"any service")+". "+L.length+(L.length===1?" song":" songs")+'</p><ol class="sl-rows'+(view==="mine"?" own":"")+'">'+L.map(q=>card(q,view,true)).join("")+"</ol></article>"}))};
 const none=t=>'<p class="box muted">'+esc(t)+"</p>",list=(h,a,view,empty)=>{
  /* keep a half written note when the list refreshes */
  const kept={},on=document.activeElement?.id;h.querySelectorAll("[data-note]").forEach(i=>kept[i.id]=i.value);const opened=[...h.querySelectorAll("details[open]")].map(d=>d.closest("[data-id]").dataset.id);
  h.innerHTML=a.length?heap(a,view).join(""):none(empty);h.querySelectorAll("[data-note]").forEach(i=>{if(kept[i.id])i.value=kept[i.id];if(i.id===on)i.focus()});opened.forEach(i=>h.querySelector('[data-id="'+CSS.escape(i)+'"] details')?.setAttribute("open",""))};
 const time=p=>p.createdAt?.toMillis?.()??Date.now();
 function paint(){
- list($("listMine"),[...mine].sort((a,b)=>time(b)-time(a)),"mine","You have not proposed a song yet.");
+ list($("listMine"),[...mine].sort((a,b)=>time(b)-time(a)),"mine","You have not sent a song yet.");
  const by=(...s)=>all.filter(p=>s.includes(p.status)),w=by("pending","checked").sort((a,b)=>(a.serviceDate||"9").localeCompare(b.serviceDate||"9")||time(a)-time(b)),r=by("approved").sort((a,b)=>(a.serviceDate||"9").localeCompare(b.serviceDate||"9"));
  list($("listReview"),w,"review","No songs are waiting for you.");list($("listReady"),r,"review","No approved songs are waiting to be added.");list($("listDone"),by("added","declined","withdrawn").sort((a,b)=>time(b)-time(a)).slice(0,60),"review","Nothing has been decided yet.");
  const n={pending:w.length,approved:r.length,mine:mine.filter(p=>p.status==="pending").length};$$("[data-n]").forEach(b=>b.textContent=n[b.dataset.n]||"")}
@@ -101,22 +100,7 @@ $("addForm").onsubmit=async e=>{e.preventDefault();const p=adding,btn=$("addGo")
  }catch(x){["jwt02_songs","jwt02_programmes"].forEach((k,i)=>before[i]===null?localStorage.removeItem(k):localStorage.setItem(k,before[i]));$("addNote").textContent=why(x)}
  finally{btn.disabled=false}};
 
-/* propose */
-$$("[data-kind]").forEach(b=>b.onclick=()=>{kind=b.dataset.kind;$$("[data-kind]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("fromLibrary").hidden=kind!=="library";$("newSong").hidden=kind==="library"});
-$("form").onsubmit=async e=>{e.preventDefault();const lib=kind==="library",s=pick.song,title=lib?s?.title||"":$("title").value.trim();
- if(!title){say(lib?"Choose a song first.":"Enter the song title.",true);(lib?document.querySelector("#fromLibrary input"):$("title")).focus();return}
- let link=lib?"":$("link").value.trim();if(link&&!/^https?:\/\//i.test(link))link="https://"+link;link=link.replace(/^http:/i,"https:");
- try{if(link)new URL(link)}catch{say("That link does not look right. Correct it or leave it empty.",true);$("link").focus();return}
- if(mine.some(p=>["pending","checked","approved"].includes(p.status)&&p.title.toLowerCase()===title.toLowerCase())){say("You have already proposed "+title+". See My songs.",true);return}
- $("send").disabled=true;
- try{const r=await R.bring({uid:me.uid,name},{songId:lib?s.songId||"":"",title,artist:lib?s.artist:$("artist").value.trim(),language:lib?s.language:$("language").value,key:lib?s.key:$("key").value,link:lib?(s.songId?"":s.link||""):link,lyrics:lib?(s.songId?"":s.lyrics||""):$("lyrics").value.trim(),reason:$("reason").value,serviceDate:$("date").value});
-  if(r.ask){say(r.say,true);$(r.ask).focus();return}if(r.stopped){say(r.say,true);return}
-  $("form").reset();pick.clear();$("picked").textContent="";stand();open("mine");say(r.say,r.waits)}
- catch(x){say(why(x),true)}finally{$("send").disabled=false}};
-const pick=picker($("fromLibrary"),{change:()=>stand(),date:()=>$("date").value});
-/* says at once how the chosen song stands on that day */
-const stand=()=>{const t=kind==="library"?pick.song?.title:$("title").value.trim(),c=R.hint($("stand"),t,$("date").value),must=c&&R.needsReason(c);$("whyL").textContent=must?"Why this song? (must be filled in)":"Why this song? (if you want)";$("reason").required=!!must;$("send").textContent=c&&R.stops(c)?"Ask the Music Director":"Send for approval"};
-["title","date"].forEach(i=>$(i).addEventListener("input",stand));$("date").addEventListener("input",()=>pick.again());$$("[data-kind]").forEach(b=>b.addEventListener("click",()=>setTimeout(stand)));R.watch(()=>{if(!me)return;stand();paint();if(lead)R.catchUp({uid:me.uid,name},[...read("jwt02_programmes").filter(g=>g.status==="approved"&&g.date).map(g=>({date:g.date,titles:(g.songIds||[]).map(i=>read("jwt02_songs").find(x=>String(x.id)===String(i))?.title).filter(Boolean)})),...all.filter(p=>p.status==="added"&&p.serviceOn).map(p=>({date:p.serviceOn,titles:[p.title]}))])});
+R.watch(()=>{if(!me)return;paint();if(lead)R.catchUp({uid:me.uid,name},[...read("jwt02_programmes").filter(g=>g.status==="approved"&&g.date).map(g=>({date:g.date,titles:(g.songIds||[]).map(i=>read("jwt02_songs").find(x=>String(x.id)===String(i))?.title).filter(Boolean)})),...all.filter(p=>p.status==="added"&&p.serviceOn).map(p=>({date:p.serviceOn,titles:[p.title]}))])});
 /* songs that the app stopped */
 function paintAlerts(){const h=$("alerts");if(!h)return;const L=[...alerts].sort((a,b)=>(a.status==="blocked"?0:1)-(b.status==="blocked"?0:1)||(b.at?.toMillis?.()||9e15)-(a.at?.toMillis?.()||9e15)).slice(0,20),n=alerts.filter(a=>a.status==="blocked").length;$$('[data-n="stopped"]').forEach(b=>b.textContent=n||"");
  h.innerHTML=L.map(a=>'<article class="box song-card" data-alert="'+esc(a.id)+'"><h2>'+esc(a.title)+'</h2><p class="by muted">'+esc(a.memberName)+" wanted it for "+esc(day(a.date))+(a.lastOn?". It was used on "+esc(day(a.lastOn)):"")+'</p><p class="sr-hint '+(a.status==="allowed"?"good":a.status==="blocked"?"stop":"note")+'">'+(a.status==="allowed"?"Let in by "+esc(a.answeredByName)+": "+esc(a.answer):a.status==="refused"?"It rests. "+esc(a.answeredByName)+(a.answer?": "+esc(a.answer):""):a.kind==="place"?"Stopped: that service already has a repeated song.":"Stopped: the song has not rested long enough.")+"</p>"+(a.reason?'<p class="why">'+esc(a.reason)+"</p>":"")+(a.status==="blocked"?lead?'<label for="w-'+esc(a.id)+'">Why do you let it in?</label><input id="w-'+esc(a.id)+'" data-w maxlength="300" autocomplete="off" placeholder="For example: it is Easter"><div class="help-row"><button type="button" class="primary" data-let="1">Let it in once</button><button type="button" data-let="0">Let it rest</button></div>':'<p class="muted">Only the Music Director or the Super Admin can let it in.</p>':"")+"</article>").join("")||none("No song was stopped.")}
@@ -134,12 +118,11 @@ $("whoForm").onsubmit=async e=>{e.preventDefault();const c=$$("#people input:che
 function access(){
  const was=reviewer;reviewer=lead||assigned.teacherUids.includes(me.uid);
  ["review","ready","done","stopped"].forEach(t=>document.querySelector('[data-tab="'+t+'"]').hidden=!reviewer);document.querySelector('[data-tab="who"]').hidden=!lead;$("toPlanner").hidden=!reviewer;
- $("lead").textContent=reviewer?"Approve the songs the team proposes, then add them to a service.":"Propose a song for a service. It is added only after it is approved.";
- $("goesTo").textContent="It goes to the Music Director"+(assigned.teacherNames.length?" and "+assigned.teacherNames.join(", "):"")+" for approval.";
+ $("lead").textContent=reviewer?"Approve the songs the team proposes, then add them to a service.":"Choose songs for a service. They are added only after they are approved.";
  if(reviewer&&!stopAll)stopAll=onSnapshot(query(collection(db,"songProposals"),orderBy("createdAt","desc"),limit(300)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));paint()},x=>{stopAll=null;say(why(x),true)});
  if(reviewer&&!access.a){access.a=1;onSnapshot(query(collection(db,"repeatAlerts"),orderBy("at","desc"),limit(60)),s=>{alerts=s.docs.map(d=>({id:d.id,...d.data()}));paintAlerts()},()=>{access.a=0})}
  if(!reviewer&&stopAll){stopAll();stopAll=null;all=[]}
- if(!tab||(was!==reviewer&&["review","ready","done","stopped"].includes(tab)&&!reviewer))open(reviewer?location.hash==="#stopped"?"stopped":location.hash==="#propose"?"propose":location.hash==="#service"?"service":"review":location.hash==="#mine"?"mine":location.hash==="#service"?"service":"propose");
+ if(!tab||(was!==reviewer&&["review","ready","done","stopped"].includes(tab)&&!reviewer))open(reviewer?location.hash==="#stopped"?"stopped":["#service","#propose"].includes(location.hash)?"service":"review":location.hash==="#mine"?"mine":"service");
  paint()}
 
 onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
@@ -149,8 +132,5 @@ onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");re
   access();$("app").hidden=false;document.body.classList.remove("jwt-auth-pending");
   onSnapshot(doc(db,"settings","songProposals"),d=>{if(!d.exists())return;const v=d.data();assigned={teacherUids:v.teacherUids||[],teacherNames:v.teacherNames||[]};access()},()=>{});
   onSnapshot(query(collection(db,"songProposals"),where("memberUid","==",user.uid)),{includeMetadataChanges:true},q=>{mine=q.docs.map(d=>({id:d.id,waits:d.metadata.hasPendingWrites,...d.data()}));paint()},x=>say(why(x),true));
-  onSnapshot(query(collection(db,"songs"),where("status","==","approved")),q=>{library=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(x.title||"").localeCompare(String(y.title||"")));pick.team(library);paint()},()=>{});
+  onSnapshot(query(collection(db,"songs"),where("status","==","approved")),q=>{library=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(x.title||"").localeCompare(String(y.title||"")));paint()},()=>{});
  }catch(x){$("who").textContent="Could not open this page: "+x.message;document.body.classList.remove("jwt-auth-pending")}});
-/* a song file from this device, or one that came by Bluetooth. It fills in the title and waits for Music Studio; the file itself is not sent */
-$("pickFile").onclick=()=>$("songFile").click();$("songFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;document.querySelector('[data-kind="new"]')?.click();const m=/^(.*?)\s+-\s+(.+)$/.exec(f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/^\d+[ .-]+/,"").trim()),t=m?m[2]:f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/^\d+[ .-]+/,"").trim();if(!$("title").value)$("title").value=t.slice(0,120);if(m&&!$("artist").value)$("artist").value=m[1].slice(0,120);
- try{await window.JWTOffline.drop.add(f);$("picked").innerHTML='The song is on this device. <a href="music-director/music-studio.html#drop">Open it in Music Studio</a> to find its key and chords. The file is not sent with the proposal, so add a link if others should hear it.'}catch{$("picked").textContent="The title is filled in, but this device has no room to keep the file."}};
