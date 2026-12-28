@@ -39,4 +39,11 @@ describe("the Treasurer's book and what the team wears", () => {
     await ok(setDoc(doc(as("cos"), "outfits", "cos"), o("cos", { women: { mode: "pic", link: "https://pin.it/abc" } }))); await no(setDoc(doc(as("cos"), "outfits", "cos"), o("cos", { women: { mode: "pic", link: "javascript:alert(1)" } })));
     const h = { a: "yes", name: "Ann", at: at() }; await ok(setDoc(doc(as("ann"), "outfits", "cos", "have", "ann"), h)); await no(setDoc(doc(as("ben"), "outfits", "cos", "have", "ann"), h)); await no(setDoc(doc(as("ann"), "outfits", "cos", "have", "ann"), { ...h, a: "no" })); await ok(getDocs(collection(as("cos"), "outfits", "cos", "have"))); await no(getDocs(collection(as("ben"), "outfits", "cos", "have"))); await ok(getDoc(doc(as("ann"), "outfits", "cos", "have", "ann")));
   });
+  test("the money report in totals is for the whole team, and only the Treasurer, the Chairperson and the Super Admin write it", async () => {
+    const r = (by, more = {}) => ({ start: 0, got: { offering: 5000 }, spent: { food: 1000 }, by, at: at(), ...more }), d = u => doc(as(u), "moneyReports", "2026-12");
+    await ok(setDoc(d("tre"), r("tre"))); await ok(setDoc(d("cha"), r("cha"))); await ok(setDoc(d("boss"), r("boss")));
+    for (const u of ["ann", "md", "sec", "cos"]) { await ok(getDoc(d(u))); await no(setDoc(d(u), r(u))); await no(deleteDoc(d(u))); }
+    await no(setDoc(d("tre"), r("ann"))); await no(setDoc(d("tre"), r("tre", { names: ["Ann"] }))); await no(setDoc(d("tre"), r("tre", { got: { Ann: 5 } }))); await no(setDoc(doc(as("tre"), "moneyReports", "all"), r("tre")));
+    await no(getDocs(collection(as("ann"), "money"))); await no(getDocs(collection(as("md"), "money")));
+  });
 });
