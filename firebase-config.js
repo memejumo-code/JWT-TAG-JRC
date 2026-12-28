@@ -42,9 +42,13 @@ const none = () => net.then(a => a === "no" ? true : new Promise(() => {}));
 
 // Firebase App Check: reCAPTCHA Enterprise site key for JWT Hosting domains.
 // Its script cannot load without internet, and the sign in would wait for it, so then it answers at once.
+// The script is heavy for a small phone. A pass is kept on the device for a while, so the script is fetched only when
+// a new pass is needed, not on every page.
 class Check extends ReCaptchaEnterpriseProvider {
+  initialize(app) { this.start = () => { this.start = null; super.initialize(app); }; }
   getToken() {
     if (!navigator.onLine) return Promise.reject(new Error("No internet"));
+    this.start?.();
     return Promise.race([super.getToken(), none().then(() => { throw new Error("No internet"); }), new Promise((_, no) => setTimeout(no, 10000, new Error("The check took too long")))]);
   }
 }
