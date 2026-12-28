@@ -65,9 +65,14 @@
  const UIS=[["auto","With the theme","Changes with the category"],["sanctuary","Sanctuary","Gold line, soft corners"],["glass","Glass","Clear cards"],["flow","Flow","Round and light"],["carved","Carved","Square, with a woven edge"],["stage","Stage","Lit outlines"],["paper","Paper","Solid and plain"]];
  const store=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
  window.JWTThemeGroups=CATS.map(c=>({id:c[0],title:c[1]}));/* jwt-lite: a phone with little memory or few cores, or one that saves data, gets the same pages without moving pictures, blur and heavy shadows */
- const LITE=(()=>{const n=navigator,small=Math.min(screen.width,screen.height)<=600;return small&&((n.deviceMemory||8)<=3||(n.hardwareConcurrency||8)<=4&&/Android/.test(n.userAgent)||n.connection?.saveData===true||/(^|-)(2g|3g)$/.test(n.connection?.effectiveType||""))})(),SMALL=Math.min(screen.width,screen.height)<=600;document.documentElement.classList.toggle("lite",LITE);
+ const LITE=(()=>{const n=navigator,small=Math.min(screen.width,screen.height)<=600,droid=/Android/.test(n.userAgent);return small&&(store("jwt_slow","")==="1"||droid&&((n.deviceMemory||4)<=4||(n.hardwareConcurrency||4)<=4)||n.connection?.saveData===true||/(^|-)(2g|3g)$/.test(n.connection?.effectiveType||""))})(),SMALL=Math.min(screen.width,screen.height)<=600;document.documentElement.classList.toggle("lite",LITE);
  const scene=()=>{if(SMALL&&root.dataset.theme)root.style.setProperty("--scene",`url(${base}img/scenes/${root.dataset.theme}-m.webp)`)};addEventListener("jwt:theme",scene);
- window.JWTMotion=()=>store("jwt_motion",LITE?"off":"on")!=="off";
+ /* on an Android phone the moving pictures wait until the member asks for them under Theme */
+ const DROID=SMALL&&/Android/.test(navigator.userAgent);window.JWTMotion=()=>store("jwt_motion",LITE||DROID?"off":"on")!=="off";
+ /* nothing of the moving pictures is loaded before they are wanted */
+ const moving=f=>{if(window.JWTMotion())return f();let done=0;addEventListener("click",()=>setTimeout(()=>{if(!done&&window.JWTMotion()){done=1;f()}},60))};
+ /* a phone that draws slowly gets the light pages from then on */
+ if(SMALL&&!LITE)addEventListener("load",()=>setTimeout(()=>{let n=0,a=0;const f=t=>{if(document.hidden)return;a=a||t;n++;if(t-a<1500)return requestAnimationFrame(f);if(n/((t-a)/1000)<38){keep("jwt_slow","1");document.documentElement.classList.add("lite")}};requestAnimationFrame(f)},3500));
  window.JWTThemes=THEMES.map(t=>({id:t[0],title:t[1],meta:t[2],cat:t[6],live:!!t[7],faith:t[6]==="faith",verse:VERSE[t[0]]}));
  window.JWTVerse=()=>VERSE[read()[0]];
  const LETTERS=[["auto","With the theme",""],["playfair","Playfair","JWT Editorial"],["cinzel","Cinzel","JWT Cinzel"],["cormorant","Cormorant","JWT Cormorant"],["fraunces","Fraunces","JWT Fraunces"],["marcellus","Marcellus","JWT Marcellus"],["lora","Lora","JWT Lora"],["bodoni","Bodoni","JWT Bodoni"],["josefin","Josefin","JWT Josefin"],["vibes","Great Vibes","JWT Vibes"]];
@@ -149,7 +154,7 @@
   const frame=now=>{later(frame,!img||document.hidden||!window.JWTMotion()?500:phone()?62:33);if(!img||document.hidden||window.JWTRest())return;last=now;if(!window.JWTMotion()){c.hidden=true;return}c.hidden=false;
    const box=innerWidth/innerHeight,ph=img.width/img.height,fx=forest?.84:focus;let sx=1,sy=1;if(box<ph)sx=box/ph;else sy=ph/box;
    const wl=forest?.61:.585,now_=now/1000;map=[sx,sy,(1-sx)*fx,(1-sy)*.5,wl];gl.uniform4f(uM,sx,sy,map[2],map[3]);gl.uniform1f(uA,img.width/img.height);gl.uniform3fv(uR,rings.map((v,i)=>i%3===2?(v<0?-1:now_-v):v));gl.uniform1f(uT,now/1000);gl.uniform1f(uW,forest?.61:.585);gl.drawArrays(gl.TRIANGLES,0,3)};
-  water=t=>{rings.fill(-1);const id=++token,i=new Image();img=null;gl.clear(gl.COLOR_BUFFER_BIT);if(t[6]!=="nature"&&t[6]!=="faith")return;i.onload=()=>{if(id!==token)return;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);img=i;forest=t[4];focus=t[6]==="faith"?.88:.78};i.src=base+"img/scenes/"+t[0]+".webp"};
+  water=t=>{rings.fill(-1);const id=++token,i=new Image();img=null;gl.clear(gl.COLOR_BUFFER_BIT);if(t[6]!=="nature"&&t[6]!=="faith")return;i.onload=()=>{if(id!==token)return;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);img=i;forest=t[4];focus=t[6]==="faith"?.88:.78};i.src=base+"img/scenes/"+t[0]+(SMALL?"-m":"")+".webp"};
   water(read());requestAnimationFrame(frame);
  }
  /* Christmas only: mistletoe hangs from the top of the page and the snow falls from under it */
@@ -178,7 +183,7 @@
    for(let i=0;i<P.length;i++){const p=P[i];p.l+=dt/p.d;if(p.l>=1){P[i]=born(k);continue}p.y+=p.v*dt;p.x+=Math.sin(now/1700+p.w)*9*dt;const a=Math.sin(p.l*Math.PI)*(.45+.35*Math.sin(now/260+p.w*3)*(k==="ember"?1:.35));x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle="rgba("+C[k]+","+Math.max(0,a)+")";x.shadowBlur=phone()?0:9;x.shadowColor="rgb("+C[k]+")";x.fill()}};requestAnimationFrame(frame);
  }
  {const n=document.createElement("link");n.rel="stylesheet";n.href=base+"css/jwt-nav.css";document.head.append(n);const j=document.createElement("script");j.src=base+"js/jwt-nav.js";j.async=false;document.head.append(j);const i=document.createElement("script");i.src=base+"js/jwt-install.js";i.async=false;document.head.append(i)}
- const ready=()=>{gallery();apply.done=false;apply();startWater();motes();
+ const ready=()=>{gallery();apply.done=false;apply();moving(startWater);moving(motes);
   if(!document.documentElement.classList.contains("screen-mode")){const v=document.createElement("script");v.src=base+"js/jwt-live.js";document.head.append(v);const t=document.createElement("script");t.src=base+"js/jwt-touch.js";document.head.append(t);const w=document.createElement("script");w.src=base+"js/jwt-full.js";document.head.append(w);const p=document.createElement("script");p.src=base+"js/jwt-phone.js";document.head.append(p);const l=document.createElement("link");l.rel="stylesheet";l.href=base+"css/jwt-phone.css";document.head.append(l);const u=document.createElement("script");u.src=base+"js/jwt-update.js";document.head.append(u);const k=document.createElement("link");k.rel="stylesheet";k.href=base+"css/jwt-update.css";document.head.append(k)}
   /* older pages change jwt_theme from their own controls */
   document.addEventListener("change",()=>setTimeout(apply));document.addEventListener("click",()=>setTimeout(apply));};
