@@ -197,7 +197,7 @@ main:has(>#ministryWorkspace)>.grid a.tile :is(p,small,span:not(:first-child)){d
 .off-line{position:fixed;z-index:45;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0!important;padding:10px 18px!important;border-radius:99px;background:var(--ink);color:rgb(var(--deep))!important;font:600 13.5px/1.3 var(--ui,Inter,sans-serif);white-space:nowrap;box-shadow:0 8px 26px rgba(0,0,0,.35);pointer-events:none;animation:off-in .3s}@keyframes off-in{from{opacity:0;translate:0 10px}}
 
 /* ---------- full screen: nothing scrolls ---------- */
-.jwt-shelled>body>:not(.jwt-layer,.help-box,.help-toast,.helpme-bar,.help-ask,.help-ring,.sms){display:none!important}
+.jwt-shelled>body>:not(.jwt-layer,.help-box,.help-toast,.helpme-bar,.help-ask,.help-ring,.help-call,.sms){display:none!important}
 .jwt-fit,.jwt-fit body{overflow:hidden!important}.jwt-fit .fit-off{display:none!important}.jwt-fit .fit-in{overflow:auto!important}.jwt-fit footer:not(.deck,.teach footer,.t-sheet footer,.tuner footer,#view footer,#reader footer){display:none!important}
 .jwt-fit main:not(#_){margin-bottom:0!important;padding-bottom:8px!important}.jwt-fit.fit-paged body:not(#_){padding-bottom:62px!important;box-sizing:border-box}
 .fit-bar{position:fixed;z-index:39;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:calc(100vw - 420px);padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--deep),.92);box-shadow:0 10px 34px rgba(0,0,0,.4)}
