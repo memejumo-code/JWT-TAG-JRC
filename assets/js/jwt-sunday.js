@@ -27,6 +27,6 @@ if (main && window.JWTLook?.isNew) {
     if (!o) return; const at = o.dataset.name.trim().toLowerCase(), s = songs.find(x => x.id === o.dataset.open) || songs.find(x => String(x.title).trim().toLowerCase() === at), day = d?.songs?.find(x => String(x.title).trim().toLowerCase() === at); if (!s) { location.href = "song-book.html"; return; } const k = day && songKey(day);
     window.JWTRead?.open(s, day && me ? { value: () => mine[d.id]?.[k], set: v => know(d, k, v).catch(x => say(why(x), true)) } : null); };
   draw(); addEventListener("jwt:member", draw);
-  me = await ready; if (me) { draw(); listen(db, today(), L => { days = L; put("jwt_sun", { days: L.slice(0, 3).map(({ at, ...x }) => x) }); const d = L[0]; stop?.(); if (d) stop = onSnapshot(doc(db, "worshipDays", d.id, "ready", me.uid), s => { mine[d.id] = s.data()?.songs || {}; draw(); }, () => {}); draw(); });
+  me = await ready; if (me) { draw(); listen(db, today(), L => { days = L; const d = L[0]; stop?.(); if (d) stop = onSnapshot(doc(db, "worshipDays", d.id, "ready", me.uid), s => { mine[d.id] = s.data()?.songs || {}; draw(); }, () => {}); draw(); });
     onSnapshot(query(collection(db, "songs"), where("status", "==", "approved")), s => { songs = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, () => {}); }
 }

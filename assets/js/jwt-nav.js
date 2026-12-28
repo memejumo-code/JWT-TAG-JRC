@@ -12,6 +12,9 @@
  addEventListener("jwt:member",()=>setTimeout(()=>{if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html")}));
  /* in the Simple look the quiet page is the home. A leader still reaches the desk by its own link, index.html#desk */
  const simple=!!window.JWTLook?.simple&&get("jwt_overseer")!=="only";if(simple&&["index.html","member-dashboard.html"].includes(here)&&!location.hash&&!location.search&&get("jwt_me"))location.replace(base+"simple.html");
+ /* on the day of a service the homes offer Service Day, or open it once when the member asked for that under Theme */
+ const HOMES=["index.html","member-dashboard.html","simple.html","media.html","my-service.html"].includes(here);if(HOMES&&get("jwt_me")&&!window.opener){let D=[];try{D=JSON.parse(get("jwt_sun")||"{}").days||[]}catch{}const n=new Date(),t=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);if(D.some(d=>d.date===t)){let was="1";try{was=sessionStorage.jwt_sday_seen}catch{}if(get("jwt_sday_auto")==="1"&&!was)location.replace(base+"service-day.html");
+  const put=()=>{if(document.querySelector(".sday-bar"))return;const a=document.createElement("a"),sw=window.JWTLang?.now==="sw";a.className="sday-bar";a.href=base+"service-day.html";a.innerHTML="<b>"+(sw?"Leo ni siku ya ibada":"Today is the service")+"</b><span>"+(sw?"Fungua Siku ya Ibada":"Open Service Day")+"</span>";(document.querySelector("main")||document.body).prepend(a)};document.readyState==="loading"?addEventListener("DOMContentLoaded",put):put()}}
  /* ---------- phone view or computer view ---------- */
  const VIEWS=["music-studio.html","personal-rehearsal.html","general-rehearsal.html","arrangement-desks.html"].includes(file),small=Math.min(screen.width,screen.height)<=600;
  const wide=()=>get("jwt_view")==="computer",meta=()=>document.querySelector('meta[name="viewport"]');
@@ -27,7 +30,7 @@
  addEventListener("click",e=>{if(e.target.closest?.("#signOut,#jwtSignOut"))setTimeout(()=>{if(!e.defaultPrevented)FLAGS.forEach(k=>set(k,null))})});
 
  /* ---------- back and home ---------- */
- const NONE=["index.html","simple.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html","music-director/song-room.html"];
+ const NONE=["index.html","simple.html","service-day.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html","music-director/song-room.html"];
  const up=()=>simple&&!lead()?"simple.html":["member-dashboard.html","guide.html","assistant.html","song-proposals.html","song-book.html","bible-library.html","super-admin.html","music-director/studio.html"].includes(here)?"index.html":md&&lead()?"music-director/studio.html":lead()?"index.html":"member-dashboard.html";
  const shell=()=>{try{return parent!==self&&parent.JWTShell||window.JWTShell}catch{return window.JWTShell}};
  const back=()=>{if(window.JWTPageBack?.())return;const s=shell();if(s&&(s.full()||s!==window.JWTShell||s.deep?.())){s.back(base+up());return}const r=document.referrer,home=u=>{try{sessionStorage.jwt_return=new URL(u).pathname}catch{}};home(base+up());if(history.length>1&&r.startsWith(base)&&!/(login|register|app-signin)\.html/.test(r)&&r.split(/[?#]/)[0]!==location.href.split(/[?#]/)[0]){home(r);history.back()}else location.href=base+up()};

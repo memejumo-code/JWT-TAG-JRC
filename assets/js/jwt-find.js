@@ -21,6 +21,8 @@ const PLACES=[
 ["JWT assistant","ask question uliza swali chat msaidizi",'alert',"assistant.html","all"],
 ["Install JWT on this computer","install computer desktop program windows mac setup sakinisha kompyuta icon","screen","offline.html","all"],
 ["What is saved on this device","offline download use without internet bila mtandao device ready",'download',"offline.html","all"],
+["Service Day","live service today sunday words key next song ibada leo siku ya ibada jumapili maneno","live","service-day.html","all"],
+["Session for the service","arrangement voices order prepare md project programme ratiba mpangilio andaa ibada","queue","session.html","lead"],
 ["Song Book","hymns tenzi nyimbo kitabu cha nyimbo worship praise lyrics maneno words",'music',"song-book.html","all"],
 ["Propose a song","suggest pendekeza wimbo service",'plus',"song-proposals.html","all"],
 ["My song proposals","sent waiting answer mapendekezo yangu",'queue',"song-proposals.html#mine","all"],
