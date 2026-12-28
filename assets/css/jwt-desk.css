@@ -91,3 +91,4 @@ html body .resources nav [data-tab=remote]:not(#_){display:none!important}
 @media(max-width:560px){.doc{grid-template-columns:84px minmax(0,1fr)}.doc-pic{height:50px;grid-row:1/3}.doc .btn{grid-row:2;justify-self:start}.doc .btn[data-open]{grid-column:2}.doc .btn[data-drop]{grid-column:2;justify-self:end}}
 
 #screen[data-kind=lesson] #screenContent{display:flex;flex-direction:column}#screen[data-kind=lesson] #screenSection{order:-1;margin:0 0 .45em;font-size:.78em;font-weight:700;color:#f3cf86;opacity:1}#screen[data-kind=lesson] #screenLyrics{line-height:1.22}#screen[data-kind=lesson] #screenLyrics .line+.line{margin-top:.28em}
+@media(min-width:701px){html body #tab-text .row:not(#_){display:grid!important;grid-template-columns:minmax(0,1fr)!important}html body #tab-text .btn:not(#_){white-space:normal;max-width:100%}}
