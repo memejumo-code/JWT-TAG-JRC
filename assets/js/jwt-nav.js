@@ -10,6 +10,8 @@
  if(here==="member-dashboard.html"&&get("jwt_overseer")==="only"&&!location.hash&&!/[?&]/.test(location.search))location.replace(base+"overseers.html");
  const member=()=>!!me&&!lead();if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html");
  addEventListener("jwt:member",()=>setTimeout(()=>{if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html")}));
+ /* in the Simple look the quiet page is the home. A leader still reaches the desk by its own link, index.html#desk */
+ const simple=!!window.JWTLook?.simple&&get("jwt_overseer")!=="only";if(simple&&["index.html","member-dashboard.html"].includes(here)&&!location.hash&&!location.search&&get("jwt_me"))location.replace(base+"simple.html");
  /* ---------- phone view or computer view ---------- */
  const VIEWS=["music-studio.html","personal-rehearsal.html","general-rehearsal.html","arrangement-desks.html"].includes(file),small=Math.min(screen.width,screen.height)<=600;
  const wide=()=>get("jwt_view")==="computer",meta=()=>document.querySelector('meta[name="viewport"]');
@@ -25,15 +27,15 @@
  addEventListener("click",e=>{if(e.target.closest?.("#signOut,#jwtSignOut"))setTimeout(()=>{if(!e.defaultPrevented)FLAGS.forEach(k=>set(k,null))})});
 
  /* ---------- back and home ---------- */
- const NONE=["index.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html","music-director/song-room.html"];
- const up=()=>["member-dashboard.html","guide.html","assistant.html","song-proposals.html","song-book.html","bible-library.html","super-admin.html","music-director/studio.html"].includes(here)?"index.html":md&&lead()?"music-director/studio.html":lead()?"index.html":"member-dashboard.html";
+ const NONE=["index.html","simple.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html","music-director/song-room.html"];
+ const up=()=>simple&&!lead()?"simple.html":["member-dashboard.html","guide.html","assistant.html","song-proposals.html","song-book.html","bible-library.html","super-admin.html","music-director/studio.html"].includes(here)?"index.html":md&&lead()?"music-director/studio.html":lead()?"index.html":"member-dashboard.html";
  const shell=()=>{try{return parent!==self&&parent.JWTShell||window.JWTShell}catch{return window.JWTShell}};
  const back=()=>{if(window.JWTPageBack?.())return;const s=shell();if(s&&(s.full()||s!==window.JWTShell||s.deep?.())){s.back(base+up());return}const r=document.referrer,home=u=>{try{sessionStorage.jwt_return=new URL(u).pathname}catch{}};home(base+up());if(history.length>1&&r.startsWith(base)&&!/(login|register|app-signin)\.html/.test(r)&&r.split(/[?#]/)[0]!==location.href.split(/[?#]/)[0]){home(r);history.back()}else location.href=base+up()};
  const ico=n=>'<svg class="ico" aria-hidden="true"><use href="'+base+"assets/icons/jwt-icons.svg#"+n+'"/></svg>';
  const btn=(tag,n,label,cls)=>{const e=document.createElement(tag);if(tag==="button")e.type="button";e.className="jn "+(cls||"");e.setAttribute("aria-label",label);e.title=label;e.innerHTML=ico(n);return e};
  function bar(){
   if(NONE.includes(here)||document.documentElement.classList.contains("screen-mode")||window.opener)return;
-  const studio=here==="music-director/studio.html",b=btn("button","back","Back"),h=btn("a","home","Home","jn-home");b.onclick=back;h.href=base+(member()?"member-dashboard.html":"index.html");
+  const studio=here==="music-director/studio.html",b=btn("button","back","Back"),h=btn("a","home","Home","jn-home");b.onclick=back;h.href=base+(simple?"simple.html":member()?"member-dashboard.html":"index.html");
   let v=null;if(VIEWS&&small){v=btn("button",wide()?"phone":"screen","","jn-view");const t=wide()?"Phone view":"Computer view";v.setAttribute("aria-label",t);v.title=t;v.insertAdjacentHTML("beforeend","<span>"+t+"</span>");v.onclick=()=>{set("jwt_view",wide()?"phone":"computer");location.reload()}}
   if(studio){const a=document.querySelector('.topbar a[href="../index.html"]');if(a){a.classList.add("jn-gold")}return}
   if(file==="music-studio.html"){const a=document.querySelector(".bar>a.rnd");b.classList.add("rnd");h.classList.add("rnd");a.replaceWith(b,h);if(v){v.classList.add("rnd");document.querySelector(".bar [data-atmosphere]").before(v)}return}
@@ -50,7 +52,7 @@
  }
 
  /* the members' bar at the bottom of a phone */
- const BAR=[["member-dashboard.html","home","Home"],["song-book.html","music","Songs"],["music-director/music-studio.html","wave","Studio"],["training.html","train","Training"],["personal-rehearsal.html","rehearse","Practise"]],NEW=[["member-dashboard.html","home","Home"],["song-book.html","music","Songs"],["personal-rehearsal.html","wave","Practise"],["my-service.html","plan","My service"],["training.html","train","Training"]],bottom=()=>{if(lead()||!me||document.querySelector(".me-bar")||window.opener||!["member-dashboard.html","song-book.html","my-service.html","song-proposals.html","training.html","personal-rehearsal.html","points.html","tuner.html","general-rehearsal.html","guide.html","bible-library.html","offline.html"].includes(here))return;const n=document.createElement("nav");n.className="me-bar";n.setAttribute("aria-label","Main pages");n.innerHTML=(window.JWTLook?.isNew?NEW:BAR).map(([h,i,t])=>`<a href="${base+h}"${h===here?' aria-current="page"':""}>${ico(i)}${t}</a>`).join("");document.body.append(n);document.body.classList.add("has-bar")};
+ const BAR=[["member-dashboard.html","home","Home"],["song-book.html","music","Songs"],["music-director/music-studio.html","wave","Studio"],["training.html","train","Training"],["personal-rehearsal.html","rehearse","Practise"]],NEW=[["member-dashboard.html","home","Home"],["song-book.html","music","Songs"],["personal-rehearsal.html","wave","Practise"],["my-service.html","plan","My service"],["training.html","train","Training"]],bottom=()=>{if(lead()||!me||document.querySelector(".me-bar")||window.opener||!["member-dashboard.html","song-book.html","my-service.html","song-proposals.html","training.html","personal-rehearsal.html","points.html","tuner.html","general-rehearsal.html","guide.html","bible-library.html","offline.html"].includes(here))return;const n=document.createElement("nav");n.className="me-bar";n.setAttribute("aria-label","Main pages");n.innerHTML=(simple?[["simple.html","home","Home"],["simple.html#songs","music","Songs"],["simple.html#news","bell","News"],["simple.html#teachers","teacher","Teachers"]]:window.JWTLook?.isNew?NEW:BAR).map(([h,i,t])=>`<a href="${base+h}"${h===here?' aria-current="page"':""}>${ico(i)}${t}</a>`).join("");document.body.append(n);document.body.classList.add("has-bar")};
  document.body?bottom():0;addEventListener("DOMContentLoaded",bottom);addEventListener("load",bottom);addEventListener("jwt:member",bottom);
  /* say it when there is no internet, once and quietly */
  const line=()=>{let e=document.querySelector(".off-line");if(navigator.onLine){e?.remove();return}if(!e&&document.body&&!window.opener){e=document.createElement("p");e.className="off-line";e.setAttribute("role","status");e.textContent="No internet. JWT still works.";document.body.append(e);setTimeout(()=>e.remove(),4500)}};addEventListener("offline",line);addEventListener("online",line);addEventListener("load",line);

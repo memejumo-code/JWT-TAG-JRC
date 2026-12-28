@@ -2,7 +2,7 @@
 (()=>{
 const D={
 /* new look */
-"Progress":"Maendeleo","Hear the key":"Sikia ufunguo","Move by itself":"Isogee yenyewe","Speed":"Kasi","New look":"Mwonekano mpya","Older look":"Mwonekano wa zamani","Look of the pages":"Mwonekano wa kurasa",
+"Progress":"Maendeleo","Hear the key":"Sikia ufunguo","Move by itself":"Isogee yenyewe","Speed":"Kasi","New look":"Mwonekano mpya","Older look":"Mwonekano wa zamani","Simple":"Rahisi","Use Simple":"Tumia Rahisi","Go back to the full look":"Rudi kwenye mwonekano kamili","You can change back here at any time.":"Unaweza kurudi hapa wakati wowote.","You use Simple now. The colour follows the theme that you choose.":"Unatumia Rahisi sasa. Rangi inafuata mandhari unayochagua.","For everyone who does not want many things. One quiet page: propose a song, see the next service and who serves, the songs, the news and your teachers.":"Kwa yeyote asiyetaka mambo mengi. Ukurasa mmoja tulivu: pendekeza wimbo, ona ibada inayofuata na nani anahudumu, nyimbo, habari na walimu wako.","Look of the pages":"Mwonekano wa kurasa",
 /* sign in and registration */
 "Secure sign in":"Ingia","Email address":"Barua pepe","Password":"Nenosiri","Sign in with email":"Ingia kwa barua pepe","Continue with Google":"Endelea na Google","New to JWT? Register for membership":"Mgeni JWT? Jiandikishe uanachama","Send password reset email":"Nitumie barua pepe ya kubadili nenosiri",
 "Sign in with your registered JWT account. New members must register and wait for Music Director approval.":"Ingia kwa akaunti yako ya JWT. Wanachama wapya wajiandikishe kwanza na wasubiri kukubaliwa na Mkurugenzi wa Muziki.",
