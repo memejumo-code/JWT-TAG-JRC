@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v94';
+const CACHE = 'jwt-app-shell-v95';
 const ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,8 @@ const ASSETS = [
   './song-proposals.html',
   './song-book.html',
   './assets/css/jwt-song-book.css',
+  './assets/js/jwt-song-files.js',
+  './assets/js/jwt-song-add.js',
   './assets/js/jwt-song-book.js',
   './assets/js/jwt-song-key.js',
   './assets/js/jwt-praise-data.js',
