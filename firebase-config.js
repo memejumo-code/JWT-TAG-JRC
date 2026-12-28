@@ -103,10 +103,27 @@ export async function myProfile(user) {
     return s;
   });
   if (!copy) return fresh;
+  // The page opens with the copy. When the server later says another role or status, the page opens once more with it.
+  fresh.then(s => { if (s.metadata.fromCache) return; const a = copy.data(), b = s.exists() ? s.data() : {}; if (a.role !== b.role || a.status !== b.status) location.reload(); }).catch(() => {});
   return Promise.race([
     fresh.catch(e => { if (e?.code === "unavailable" || e?.code === "already-exists") return copy; throw e; }),
     none().then(() => copy),
-    new Promise(done => setTimeout(done, 4000, copy))
+    new Promise(done => setTimeout(done, 300, copy))
   ]);
+}
+// The member this device remembers, so a page can show itself at once. Google confirms the person behind it;
+// is it somebody else, or nobody, the copy goes away and the page opens again. The database asks for the real sign in anyway.
+const drop = () => { try { Object.keys(localStorage).filter(k => k.startsWith(COPY)).forEach(k => localStorage.removeItem(k)); } catch {} };
+let sure = null;
+export function remembered() {
+  let id = ""; try { const K = Object.keys(localStorage).filter(k => k.startsWith(COPY)); if (K.length === 1) id = K[0].slice(COPY.length); } catch {}
+  const s = id && kept(id); if (!s || s.data().status !== "active") return null;
+  sure ||= auth.authStateReady().then(() => { const u = auth.currentUser; if (u?.uid !== id) { drop(); location.reload(); return; } return myProfile(u); }).catch(() => {});
+  const p = s.data(); return { user: { uid: id, email: p.email || "", displayName: p.displayName || "" }, profile: s };
+}
+// Calls back with the person and the membership: at once from the copy, or else after Google answered.
+export function onMember(f) {
+  const r = remembered(); if (r) { f(r.user, r.profile); return; }
+  onAuthStateChanged(auth, async user => { if (!user) return f(null); let s = null, bad = null; try { s = await myProfile(user); } catch (e) { bad = e; } f(user, s, bad); });
 }
 onAuthStateChanged(auth, user => { if (!user) try { Object.keys(localStorage).filter(k => k.startsWith(COPY)).forEach(k => localStorage.removeItem(k)); } catch {} });
