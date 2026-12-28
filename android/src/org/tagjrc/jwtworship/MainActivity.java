@@ -199,11 +199,27 @@ public class MainActivity extends Activity {
       if (v != web && (v.getUrl() == null || "about:blank".equals(v.getUrl()))) drop(v);
       return true;
     }
+    /* a phone that runs out of memory stops the pages. JWT opens them again and does not close */
+    @Override public boolean onRenderProcessGone(final WebView v, android.webkit.RenderProcessGoneDetail d) {
+      if (v == web) { root.removeView(v); v.destroy(); web = make(MainActivity.this); root.addView(web, 0, full()); if (locked) web.setVisibility(View.INVISIBLE); web.loadUrl(HOME); }
+      else drop(v);
+      return true;
+    }
     @Override public void onPageFinished(WebView v, String url) { CookieManager.getInstance().flush(); if (v == web) root.setBackgroundColor(Color.BLACK); }
   }
 
   /* ---------- dialogs, microphone, files, full screen, second window ---------- */
   class Chrome extends WebChromeClient {
+    /* a question of a page, without the address of the website above it */
+    boolean ask(String text, boolean two, final android.webkit.JsResult r) {
+      android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(MainActivity.this).setMessage(text)
+        .setPositiveButton("OK", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { r.confirm(); } })
+        .setOnCancelListener(new android.content.DialogInterface.OnCancelListener() { @Override public void onCancel(android.content.DialogInterface d) { r.cancel(); } });
+      if (two) b.setNegativeButton("Cancel", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { r.cancel(); } });
+      b.show(); return true;
+    }
+    @Override public boolean onJsAlert(WebView v, String url, String text, android.webkit.JsResult r) { return ask(text, false, r); }
+    @Override public boolean onJsConfirm(WebView v, String url, String text, android.webkit.JsResult r) { return ask(text, true, r); }
     @Override public void onPermissionRequest(final PermissionRequest r) {
       runOnUiThread(new Runnable() { @Override public void run() {
         boolean audio = false;
@@ -361,6 +377,11 @@ public class MainActivity extends Activity {
         return a != null ? a : new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
       }
       @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView w, String url) { return true; }
+      @Override public boolean onRenderProcessGone(WebView w, android.webkit.RenderProcessGoneDetail d) {
+        root.removeView(w); w.destroy();
+        if (lockWeb == w) { lockWeb = null; if (locked) lockNow(); }
+        return true;
+      }
     });
     lockWeb = v;
     root.addView(v, full());
@@ -567,7 +588,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.0.0"; }
+    @JavascriptInterface public String version() { return "2.0.2"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
