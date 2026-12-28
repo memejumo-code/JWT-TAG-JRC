@@ -67,6 +67,10 @@ const G={
   ["#cdMin","For a countdown, write the minutes and press Make countdown."],
   ["#alertText","A short message over the song, for example about a car. It goes away after 20 seconds."],
   ["#stageText","A message that only the singers see, on the stage display."]]},
+ docs:{name:"PowerPoint, PDF and Word",open:tab("docs"),steps:[
+  ["#docOpen","Press here and choose the file. You can also drop it on this desk."],
+  ["#docList","The file stays here. Press Open to put it in the order, then tap a slide to show it."],
+  ["#docSay","Moving parts inside PowerPoint do not move here. Each slide is shown complete."]]},
  look:{name:"Fonts and size",open:tab("look"),steps:[
   [".size","The small A makes the words smaller, the large A makes them larger. The screen changes at once."],
   ["#fontList","Tap a font. The words on the screen change to it."],

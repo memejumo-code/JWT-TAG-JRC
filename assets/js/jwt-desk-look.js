@@ -2,7 +2,7 @@
 (()=>{
 const c=document.getElementById("console"),q=new URLSearchParams(location.search);if(!c||!window.JWTLook?.isNew||q.get("screen")||q.get("stage"))return;c.classList.add("new-desk");
 const $=s=>document.querySelector(s),wide=matchMedia("(min-width:1081px)"),T=(e,s)=>window.JWTLang?.now==="sw"?s:e,ico=n=>`<svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#${n}"/></svg>`;
-const add=document.createElement("button");add.type="button";add.id="deskAdd";add.innerHTML=ico("plus")+T("Add song, Bible, picture","Ongeza wimbo, Biblia, picha");$(".schedule").append(add);
+const add=document.createElement("button");add.type="button";add.id="deskAdd";add.innerHTML=ico("plus")+T("Add song, Bible, file","Ongeza wimbo, Biblia, faili");$(".schedule").append(add);
 const shut=document.createElement("button");shut.type="button";shut.id="deskShut";shut.innerHTML=ico("close")+T("Close","Funga");$(".resources nav").append(shut);
 const open=v=>{c.classList.toggle("adding",v);add.setAttribute("aria-expanded",String(v))};
 add.onclick=()=>{open(true);if($('[data-tab][aria-pressed="true"]')?.dataset.tab==="songs")$("#songSearch").focus()};shut.onclick=()=>{open(false);add.focus()};

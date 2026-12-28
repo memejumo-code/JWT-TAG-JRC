@@ -31,7 +31,6 @@ const PLACES=[
 ["Practice room","zoezi metronome warm up scales practise mazoezi",'rehearse',M+"#practice","all"],
 ["Metronome","tempo bpm click beat kipimo mapigo",'metronome',M+"#practice","all"],
 ["Personal rehearsal","practise my part mazoezi binafsi timer",'rehearse',"personal-rehearsal.html","all"],
-["General rehearsal","team programme tasks mazoezi ya pamoja kazi",'live',"general-rehearsal.html","all"],
 ["My recordings","record voice sauti yangu rekodi hear myself",'voice',"training.html#room-voice/rec","all"],
 ["Ear training","listen intervals chords sikio masikio higher lower",'ear',"training.html#room-all/ear","all"],
 ["Tuner","tune guitar bass strings tuni pitch note",'pitch',"tuner.html#tune","all"],
@@ -42,7 +41,6 @@ const PLACES=[
 ["Who has not updated","version update reminder old app toleo sasisha","download","super-admin.html#versions","boss"],
 ["Contact Super Admin","help support chat question problem ask screen share msaada wasiliana tatizo swali uliza","chat","support.html","member"],
 ["Contact Super Admin","help support chat question problem ask screen share msaada wasiliana tatizo swali","chat","support.html","lead"],
-["My points","score reward alama",'points',"points.html","all"],
 ["Bible library","biblia scripture verse andiko neno",'bible',"bible-library.html","all"],
 ["Song library","songs nyimbo words lyrics maneno",'music',I+"#songs","lead",pg("songs")],
 ["Song library","songs nyimbo words lyrics maneno read",'music',MD+"song-library.html","member"],
@@ -60,7 +58,6 @@ const PLACES=[
 ["Appoint teachers","teacher appointments walimu mwalimu",'teacher',MD+"teacher-management.html","lead"],
 ["Appoint admins","admin appointments msimamizi",'shield',MD+"teacher-management.html","lead",tb("admins")],
 ["Teams and leaders","ministry administration viongozi timu",'leader',MD+"ministry.html","lead"],
-["Member development","who practised monitor maendeleo progress",'monitor',MD+"development-monitor.html","lead"],
 ["Activity record","audit who changed history kumbukumbu",'audit',MD+"audit.html","lead"],
 ["Requests to answer","permission approve ruhusa maombi",'shield',"super-admin.html#requests","boss"],
 ["Give roles to people","super admin platform console assign several majukumu",'members',"super-admin.html","boss"],
@@ -90,8 +87,8 @@ const PLACES=[
 ["Pictures behind the words","background video picha",'image',P,"proj",tb("media")],
 ["Hymns and Bibles to download","tenzi nyimbo hymnal package kitabu",'download',P,"proj",tb("packs")],
 ["Announcement or countdown","message tangazo timer minutes",'clock',P,"proj",{...tb("text"),more:1}],
-["Fonts and size of the words","font letters colour bigger size look herufi kubwa maandishi",'type',P,"proj",tb("look")],
-["Remote control","md remote phone",'remote',MD+"remote-control.html","lead"]
+["Open PowerPoint, PDF or Word","ppt pptx pdf docx word document bible study presentation somo mafundisho hati wasilisho","notes",P,"proj",tb("docs")],
+["Fonts and size of the words","font letters colour bigger size look herufi kubwa maandishi",'type',P,"proj",tb("look")]
 ].map(([t,w,i,h,f,d])=>({t,w,i,h,f,d,k:"Go to"}));
 /* ---- what was asked for on the last page is pressed when this page is ready ---- */
 function press(d){const end=Date.now()+12000;let more=false;(function go(){if(document.body.classList.contains("jwt-auth-pending")){if(Date.now()<end)setTimeout(go,200);return}

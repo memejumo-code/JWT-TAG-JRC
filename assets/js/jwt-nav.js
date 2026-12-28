@@ -10,6 +10,8 @@
  if(here==="member-dashboard.html"&&get("jwt_overseer")==="only"&&!location.hash&&!/[?&]/.test(location.search))location.replace(base+"overseers.html");
  const member=()=>!!me&&!lead();if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html");
  addEventListener("jwt:member",()=>setTimeout(()=>{if(here==="index.html"&&member()&&!location.hash)location.replace(base+"member-dashboard.html")}));
+ /* a leader's home is the desk. The own member page opens by My dashboard, #mine, and stays open */
+ if(here==="member-dashboard.html"&&!!me&&lead()&&!location.hash&&!location.search)location.replace(base+(window.JWTLook?.simple?"simple.html":"index.html"));
  /* in the Simple look the quiet page is the home. A leader still reaches the desk by its own link, index.html#desk */
  const simple=!!window.JWTLook?.simple&&get("jwt_overseer")!=="only";if(simple&&["index.html","member-dashboard.html"].includes(here)&&!location.hash&&!location.search&&get("jwt_me"))location.replace(base+"simple.html");
  /* on the day of a service the homes offer Service Day, or open it once when the member asked for that under Theme */
@@ -21,7 +23,7 @@
  const fit=()=>{const m=meta();if(m&&VIEWS&&small)m.content=wide()?"width=1024,initial-scale="+((matchMedia("(orientation:landscape)").matches?Math.max:Math.min)(screen.width,screen.height)/1024).toFixed(3):"width=device-width,initial-scale=1,viewport-fit=cover";document.documentElement.classList.toggle("jwt-wide",VIEWS&&small&&wide())};fit();
 
  /* ---------- open at once for the member of this device; the rules of the database still guard every record ---------- */
- const early=()=>{const b=document.body;if(!me||!b.classList.contains("jwt-auth-pending"))return;const ok=here==="index.html"||here==="member-dashboard.html"&&!lead()||here==="music-director/studio.html"&&lead();if(!ok)return;
+ const early=()=>{const b=document.body;if(!me||!b.classList.contains("jwt-auth-pending"))return;const ok=here==="index.html"||here==="member-dashboard.html"&&(!lead()||location.hash)||here==="music-director/studio.html"&&lead();if(!ok)return;
   if(!window.JWTMember)window.JWTMember=me;document.querySelectorAll("[data-for]").forEach(e=>{const r=e.dataset.for.split(" ");e.hidden=!(r.includes(me.key)||r.includes("member")&&!lead())});
   const l=document.getElementById("jwtAccountLabel")||document.getElementById("accountLabel");if(l)l.textContent=me.name+", "+me.role;b.classList.remove("jwt-auth-pending");dispatchEvent(new Event("jwt:member"))};
  addEventListener("jwt:member",()=>{const m=window.JWTMember;if(!m||m===me)return;me={...m,key:String(m.role||"member").toLowerCase().replace(/ /g,"_")};set("jwt_me",JSON.stringify(me))});
@@ -30,6 +32,11 @@
  addEventListener("click",e=>{if(e.target.closest?.("#signOut,#jwtSignOut"))setTimeout(()=>{if(!e.defaultPrevented)FLAGS.forEach(k=>set(k,null))})});
 
  /* ---------- back and home ---------- */
+ /* the leaders' pages send a member home, in place of an empty page */
+ if(!!me&&!lead()&&["music-director/members.html","music-director/ministry.html","music-director/teacher-management.html","music-director/development-monitor.html"].includes(here))location.replace(base+"member-dashboard.html");
+ /* these pages wait for the server. Until then they say so, and show what does the same work now */
+ const SHUT={"general-rehearsal.html":["Team rehearsal","Teachers give lessons, and you find them in My class.","my-service.html#class","Open My class"],"points.html":["My points","Your practice time is on your own page, under Progress.","personal-rehearsal.html","Practise now"],"teacher-assessment.html":["Rehearsal work","Give lessons and read the answers under Teachers.","teacher-workspace.html","Open Teachers"],"music-director/development-monitor.html":["Member development","See who knows the songs and who needs help under Teachers.","teacher-workspace.html","Open Teachers"],"music-director/remote-control.html":["Projector remote","Lead the team moves every phone from song to song on Service Day.","service-day.html","Open Service Day"]}[here];
+ if(SHUT)addEventListener("DOMContentLoaded",()=>{const m=document.createElement("main");m.className="jwt-shut";m.innerHTML="<h1></h1><p>This page is not open yet.</p><p></p><a></a>";m.children[0].textContent=SHUT[0];m.children[2].textContent=SHUT[1];m.lastChild.textContent=SHUT[3];m.lastChild.href=base+SHUT[2];document.documentElement.classList.add("is-shut");document.body.append(m)});
  const NONE=["index.html","simple.html","service-day.html","login.html","register.html","app-signin.html","projector-login.html","music-director/projector.html","music-director/song-room.html"];
  const up=()=>simple&&!lead()?"simple.html":["member-dashboard.html","guide.html","assistant.html","song-proposals.html","song-book.html","bible-library.html","super-admin.html","music-director/studio.html"].includes(here)?"index.html":md&&lead()?"music-director/studio.html":lead()?"index.html":"member-dashboard.html";
  const shell=()=>{try{return parent!==self&&parent.JWTShell||window.JWTShell}catch{return window.JWTShell}};
