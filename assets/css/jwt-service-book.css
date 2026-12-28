@@ -1,0 +1,166 @@
+/* The programme book of a service. A white printed sheet by day, black on a dark stage. Made for a phone in the hand, a computer, and paper. */
+html:has(body.book){background:#dfe6e2!important}html:has(body.book.dark){background:#000!important}html body.book:not(#_)::before,html body.book:not(#_)::after{display:none!important}
+html body.book:not(#_){background:var(--desk)!important;margin:0;padding:0!important;color:var(--ink);font:400 17px/1.45 "JWT Text",system-ui,sans-serif;min-height:100dvh;--desk:#dfe6e2;--sheet:#fff;--ink:#12201a;--dim:#51605a;--rule:#cfd8d3;--chord:#07603c;--soft:#eef3f0;--cue:#ffefc2;--cueink:#3f2e00;--bar:#0d2b1e}
+html body.book.dark:not(#_){--desk:#000;--sheet:#0e1110;--ink:#fff;--dim:#b4bcb8;--rule:#303633;--chord:#ffd166;--soft:#1c201e;--cue:#33290c;--cueink:#ffe3a1;--bar:#0b0d0c}
+html body.book:not(#_) [hidden]{display:none!important}
+html body.book:not(#_) :is(button,a.bk-x){all:unset;box-sizing:border-box;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+html body.book:not(#_) :is(button,a):focus-visible{outline:3px solid var(--chord)!important;outline-offset:2px}
+html body.book:not(#_) .bk-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--bar);color:#fff}
+html body.book:not(#_) .bk-top :is(button,a){flex:none;min-width:44px;height:44px;border-radius:10px;text-align:center;font:650 16px/44px "JWT Text",sans-serif;color:#fff}
+html body.book:not(#_) .bk-top :focus-visible{outline-color:#fff!important}
+html body.book:not(#_) .bk-top .ico{width:21px;height:21px;vertical-align:-5px;color:#fff}
+html body.book:not(#_) .bk-name{flex:1;min-width:0}
+html body.book:not(#_) .bk-top h1{margin:0;font:650 17px/1.2 "JWT Text",sans-serif!important;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.book:not(#_) .bk-top p{margin:0;font-size:14px;line-height:1.25;color:#c9d6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.book:not(#_) .bk-tools{display:flex;gap:4px}
+html body.book:not(#_) #bigger{font-size:22px}
+html body.book:not(#_) #light{padding:0 10px}
+html body.book:not(#_) .bk-desk{display:block}
+html body.book:not(#_) #index{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none;background:var(--desk)}
+html body.book:not(#_) #index button{flex:none;display:flex;align-items:center;gap:7px;max-width:210px;min-height:44px;padding:0 13px;border-radius:10px;background:var(--sheet);color:var(--ink);font-size:15.5px}
+html body.book:not(#_) #index span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.book:not(#_) #index i{font-style:normal;color:var(--dim)}
+html body.book:not(#_) #index em{font-style:normal;font-weight:700;color:var(--chord)}
+html body.book:not(#_) #index [aria-current]{background:var(--bar);color:#fff}
+html body.book.dark:not(#_) #index [aria-current]{background:#fff;color:#000}
+html body.book:not(#_) #index [aria-current] :is(i,em){color:inherit}
+html body.book:not(#_) #main{display:block;margin:0;padding:0 0 96px;border:0;background:none!important;max-width:none}
+html body.book:not(#_) .bk-page{display:none;position:relative;box-sizing:border-box;margin:0;padding:18px 16px 26px;background:var(--sheet);color:var(--ink)}
+html body.book:not(#_) .bk-page.on{display:block}
+html body.book:not(#_) .bk-page :is(p,dl,dd,ol,h2,h4){margin:0;color:inherit}
+html body.book:not(#_) .bk-head h2{font:750 clamp(26px,7.2vw,38px)/1.12 "JWT Text",sans-serif!important;letter-spacing:-.018em;text-wrap:balance;overflow-wrap:anywhere}
+html body.book:not(#_) .bk-theme{margin-top:4px!important;font-size:18px;color:var(--dim)!important}
+html body.book:not(#_) .bk-in{margin-bottom:4px!important;font-size:16px;color:var(--dim)!important}
+html body.book:not(#_) .bk-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:14px!important;padding:0}
+html body.book:not(#_) .bk-facts dt{font-size:14.5px;color:var(--dim)}
+html body.book:not(#_) .bk-facts dd{font-weight:650;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+html body.book:not(#_) .bk-facts.big{display:flex;flex-wrap:wrap;gap:8px 26px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+html body.book:not(#_) .bk-facts.big dd{font-size:23px;font-weight:750;line-height:1.2}
+html body.book:not(#_) .bk-facts.big div:first-child dd{color:var(--chord)}
+html body.book:not(#_) .bk-run{display:block;margin:20px 0 0;border-top:2px solid var(--ink);background:none!important;border-radius:0}
+html body.book:not(#_) .bk-run thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+html body.book:not(#_) .bk-run tbody{display:block;position:relative;padding:13px 0 13px 70px;border-bottom:1px solid var(--rule)}
+html body.book:not(#_) .bk-run :is(th,td){padding:0;border:0;background:none!important;color:inherit;text-align:left;font-weight:400;vertical-align:top}
+html body.book:not(#_) .bk-run tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px;align-items:baseline;background:none!important}
+html body.book:not(#_) .c-t{position:absolute;left:0;top:13px}
+html body.book:not(#_) .c-t time{display:block;font:750 19px/1.25 "JWT Text",sans-serif;font-variant-numeric:tabular-nums}
+html body.book:not(#_) .c-t small{font-size:14.5px;color:var(--dim)}
+html body.book:not(#_) .bk-run .c-s{grid-column:1/-1;font-weight:700;font-size:18px;line-height:1.3}
+html body.book:not(#_) .c-n{grid-column:1}
+html body.book:not(#_) .c-n button{display:flex;gap:9px;align-items:center;min-height:44px;font-size:17px;line-height:1.3}
+html body.book:not(#_) .c-n i{flex:none;min-width:12px;font-style:normal;color:var(--dim)}
+html body.book:not(#_) .c-n button span{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+html body.book:not(#_) .bk-run .c-k{grid-column:2;grid-row:auto;font-weight:750;font-size:20px;color:var(--chord)}
+html body.book:not(#_) .bk-run .c-b{grid-column:3;min-width:30px;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+html body.book:not(#_) .c-l{grid-column:1/-1;order:2;font-size:15.5px;color:var(--dim)!important}
+html body.book:not(#_) .c-c{grid-column:1/-1;order:3;font-size:16px}
+html body.book:not(#_) .c-c:not(:empty){margin:5px 0 2px;padding:7px 11px!important;border-radius:8px;background:var(--cue)!important;color:var(--cueink)!important}
+html body.book:not(#_) .c-p{display:none}
+html body.book:not(#_) .bk-run :is(.c-l,.c-n):empty{display:none}
+html body.book:not(#_) .bk-run tr:has(.c-n:empty) :is(.c-k,.c-b):empty{display:none}
+html body.book:not(#_) .bk-end{margin-top:14px!important;color:var(--dim)!important}
+html body.book:not(#_) .bk-soft{color:var(--dim)!important}
+html body.book:not(#_) .bk-link{display:inline-block;padding:11px 0;color:var(--chord)!important;font-weight:650;text-underline-offset:4px}
+html body.book:not(#_) .bk-road{display:flex;flex-wrap:wrap;gap:6px 0;margin-top:14px!important;padding:0;list-style:none}
+html body.book:not(#_) .bk-road li{display:flex;align-items:center}
+html body.book:not(#_) .bk-road li+li::before{content:"";width:7px;height:7px;margin:0 9px 0 5px;border:solid var(--dim);border-width:2px 2px 0 0;transform:rotate(45deg)}
+html body.book:not(#_) .bk-road button{min-height:44px;padding:0 11px;border-radius:8px;background:var(--soft);font:650 16px/44px "JWT Text",sans-serif}
+html body.book:not(#_) .bk-road b{color:var(--chord)}
+html body.book:not(#_) .bk-note{margin-top:12px!important}
+html body.book:not(#_) .bk-cue{margin-top:14px!important;padding:11px 14px;border-radius:8px;background:var(--cue);color:var(--cueink)!important;font-size:17px}
+html body.book:not(#_) .bk-cue b{display:block;font-weight:750}
+html body.book:not(#_) .bk-cue.go{margin-top:26px!important}
+html body.book:not(#_) .bk-sec{margin:22px 0 0;scroll-margin:120px;break-inside:avoid}
+html body.book:not(#_) .bk-sec h4{font:750 18px/1.3 "JWT Text",sans-serif!important;padding-bottom:3px;border-bottom:1px solid var(--rule)}
+html body.book:not(#_) .bk-sec.hit h4{background:var(--cue);color:var(--cueink)}
+html body.book:not(#_) .bk-how{margin-top:5px!important;font-size:16px;color:var(--dim)!important}
+html body.book:not(#_) .bk-who{margin-top:3px!important;font-size:16px;color:var(--dim)!important}
+html body.book:not(#_) .bk-who b{color:var(--ink);font-weight:650}
+html body.book:not(#_) .bk-sec>p:not(.bk-how,.bk-who,.bk-soft){margin-top:5px;font-size:calc(20px*var(--fs,1));line-height:1.4;overflow-wrap:anywhere}
+html body.book:not(#_) .bk-sec>p.ch{display:flex;flex-wrap:wrap;line-height:1.22;margin-top:9px}
+html body.book:not(#_) .ch span{display:inline-flex;flex-direction:column;justify-content:flex-end;white-space:pre-wrap}
+html body.book:not(#_) .ch i{font-style:normal;font-weight:750;font-size:.88em;color:var(--chord);padding-right:.4em}
+html body.book:not(#_) .bk-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px;border-left:2px solid var(--ink)}
+html body.book:not(#_) .bk-bars span{min-height:44px;padding:9px 4px 9px 9px;border-right:2px solid var(--ink);font-weight:750;font-size:calc(18px*var(--fs,1));color:var(--chord);margin-bottom:6px;overflow-wrap:anywhere}
+html body.book:not(#_) .bk-song+.bk-song{margin-top:44px}
+html body.book:not(#_) .bk-no{display:none}
+html body.book:not(#_) .bk-foot{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bar)}
+html body.book:not(#_) .bk-foot button{min-height:58px;border-radius:12px;background:#ffffff1f;color:#fff;text-align:center}
+html body.book:not(#_) .bk-foot button:disabled{opacity:.35}
+html body.book:not(#_) .bk-foot .ico{width:24px;height:24px;vertical-align:middle;color:inherit}
+html body.book:not(#_) #next{background:#fff;color:#0d2b1e}
+html body.book:not(#_) #pageSay{padding:7px 14px;text-align:left}
+html body.book:not(#_) #pageSay :is(small,b){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.book:not(#_) #pageSay small{font-size:14px;color:#c9d6cf}
+html body.book.bare:not(#_) :is(.bk-foot,#index,#print){display:none}
+html body.book:not(#_) .bk-which{display:block;max-width:420px;margin:10px 0 2px;font-size:14.5px;color:var(--dim)}
+html body.book:not(#_) .bk-which select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:1.5px solid var(--dim);border-radius:10px;background:var(--sheet);color:var(--ink);font:600 16.5px "JWT Text",sans-serif}
+html body.book:not(#_) .bk-page,html body.book:not(#_) .bk-page *{animation:none!important;transition:none!important;transform:none}
+html body.book:not(#_) .bk-road li+li::before{transform:rotate(45deg)}
+html body.book:not(#_) .c-n small{display:none}
+html body.book:not(#_) .bk-more{display:none}
+@media(max-width:899px){
+html body.book:not(#_) .bk-top h1{font-size:16px!important;white-space:normal;text-align:left}
+html body.book:not(#_) .bk-top p{display:none!important}
+html body.book:not(#_) .c-n small{display:block;font-size:15.5px;line-height:1.3;color:var(--dim)}
+html body.book:not(#_) .song .c-n button+small{margin-top:-8px;padding:0 0 4px 21px}
+html body.book:not(#_) .bk-run .c-l{display:none}
+html body.book:not(#_) .bk-run tbody{padding-block:10px}
+html body.book:not(#_) .c-t{top:10px}
+html body.book:not(#_) .bk-run .c-c:not(:empty){margin-top:3px;padding:5px 10px!important;line-height:1.35}
+html body.book:not(#_) .bk-head:not(.all) .band{display:none}
+html body.book:not(#_) .bk-head:not(.all) .bk-more{display:inline-block;min-height:44px;margin-top:4px;font:650 16px/44px "JWT Text",sans-serif;color:var(--chord)}
+html body.book:not(#_) .bk-run{margin-top:10px}
+html body.book:not(#_) #print{display:none}
+}
+@media(min-width:900px){
+html body.book:not(#_) .bk-top{padding-inline:18px}
+html body.book:not(#_) .bk-top h1{font-size:19px}
+html body.book:not(#_) #print{padding:0 14px;background:#ffffff1f}
+html body.book:not(#_) #print .ico{margin-right:8px}
+html body.book:not(#_) #light{padding:0 14px}
+html body.book:not(#_) .bk-desk{display:grid;grid-template-columns:262px minmax(0,1fr);align-items:start}
+html body.book.bare:not(#_) .bk-desk{grid-template-columns:minmax(0,1fr)}
+html body.book:not(#_) #index{position:sticky;top:56px;flex-direction:column;gap:2px;height:calc(100dvh - 56px);box-sizing:border-box;padding:20px 12px;overflow:auto}
+html body.book:not(#_) #index button{max-width:none;min-height:46px;background:none;font-size:16.5px}
+html body.book:not(#_) #index button:hover{background:var(--sheet)}
+html body.book:not(#_) #index [aria-current]:hover{background:var(--bar)}
+html body.book.dark:not(#_) #index [aria-current]:hover{background:#fff}
+html body.book:not(#_) #index span{flex:1}
+html body.book:not(#_) #main{padding:20px 26px 40px 8px}
+html body.book:not(#_) .bk-page{max-width:1180px;margin:0 auto;padding:34px 42px 52px;border-radius:4px}
+html body.book:not(#_) .bk-head h2{font-size:36px}
+html body.book:not(#_) .bk-facts:not(.big){display:flex;flex-wrap:wrap;gap:12px 34px}
+html body.book:not(#_) .bk-run{display:table;width:100%;border-collapse:collapse;table-layout:fixed}
+html body.book:not(#_) .bk-run thead{position:static;clip-path:none;display:table-header-group}
+html body.book:not(#_) .bk-run thead th{padding:9px 12px 9px 0;font-size:15px;font-weight:600;color:var(--dim);border-bottom:1px solid var(--rule)}
+html body.book:not(#_) .bk-run tbody{display:table-row-group;border-bottom:1px solid var(--rule);padding:0}
+html body.book:not(#_) .bk-run tr{display:table-row}
+html body.book:not(#_) .bk-run tbody :is(td,th){display:table-cell!important;position:static;padding:10px 12px 10px 0;font-size:16.5px;line-height:1.35}
+html body.book:not(#_) .bk-run thead th:nth-child(1){width:74px}
+html body.book:not(#_) .bk-run thead th:nth-child(2){width:15%}
+html body.book:not(#_) .bk-run thead th:nth-child(3){width:20%}
+html body.book:not(#_) .bk-run thead th:nth-child(4){width:9%}
+html body.book:not(#_) .bk-run thead th:nth-child(5){width:56px}
+html body.book:not(#_) .bk-run thead th:nth-child(6){width:50px}
+html body.book:not(#_) .bk-run thead th:nth-child(8){width:50px}
+html body.book:not(#_) .bk-run :is(th,td):last-child{padding-right:0!important;text-align:right}
+html body.book:not(#_) .bk-run tr[data-to]{cursor:pointer}
+html body.book:not(#_) .bk-run tr.song:hover .c-n{background:var(--soft)!important}
+html body.book:not(#_) .c-n button{min-height:28px;font-size:16.5px;font-weight:600}
+html body.book:not(#_) .bk-run tbody .c-c:not(:empty){margin:0;border-radius:0;background:none!important;color:var(--ink)!important;padding:10px 12px 10px 0!important}
+html body.book:not(#_) .bk-run tbody .c-b{text-align:left;color:var(--ink)}
+html body.book:not(#_) .bk-run tbody .c-p{font-weight:650;color:var(--dim)}
+html body.book:not(#_) .bk-secs{columns:2;column-gap:44px;margin-top:22px}
+html body.book:not(#_) .bk-secs .bk-sec{margin:0 0 24px}
+html body.book:not(#_) .bk-page.two{column-gap:44px}
+html body.book:not(#_) .two.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+html body.book:not(#_) .two .bk-secs{columns:1}
+html body.book:not(#_) .two .bk-song+.bk-song{margin:0}
+html body.book:not(#_) .two .bk-no{grid-column:1/-1}
+html body.book:not(#_) .bk-foot{display:none}
+}
+@media print{@page{size:A4;margin:13mm}html,html body.book:not(#_){background:#fff!important}html body.book:not(#_){--desk:#fff;--sheet:#fff;--ink:#000;--dim:#444;--rule:#bbb;--chord:#07603c;--soft:#fff;--cue:#fff;--cueink:#000;font-size:10.5pt}html body.book:not(#_) :is(.bk-top,.bk-foot,#index,.bk-edit,.bk-which,.bk-more),html body.book:not(#_)~*,html body.book:not(#_)>:not(.bk-desk){display:none!important}html body.book:not(#_) .bk-desk{display:block}html body.book:not(#_) #main{padding:0}html body.book:not(#_) .bk-page{display:block!important;max-width:none;padding:0;break-after:page}html body.book:not(#_) .bk-page:last-child{break-after:auto}html body.book:not(#_) .bk-head h2{font-size:21pt!important}
+html body.book:not(#_) .bk-facts:not(.big){display:flex;flex-wrap:wrap;gap:6pt 20pt}html body.book:not(#_) .bk-facts :is(dt,dd){font-size:10pt}html body.book:not(#_) .bk-facts.big dd{font-size:14pt}html body.book:not(#_) .bk-run{display:table;width:100%;border-collapse:collapse;table-layout:fixed}html body.book:not(#_) .bk-run thead{position:static;clip-path:none;display:table-header-group}html body.book:not(#_) .bk-run thead th{font-size:8.5pt;padding:4pt 6pt 4pt 0;border-bottom:1px solid #000}html body.book:not(#_) .bk-run tbody{display:table-row-group;padding:0;border-bottom:1px solid #bbb;break-inside:avoid}html body.book:not(#_) .bk-run tr{display:table-row}html body.book:not(#_) .bk-run tbody :is(td,th):not(#_){display:table-cell!important;position:static;padding:5pt 6pt 5pt 0!important;margin:0;font-size:9.5pt;line-height:1.3;background:none!important;color:#000!important}html body.book:not(#_) .bk-run .c-t time{font-size:10.5pt}html body.book:not(#_) .bk-run .c-t small{font-size:8.5pt}html body.book:not(#_) .c-n button{min-height:0;font-size:9.5pt}
+html body.book:not(#_) .bk-run thead th:nth-child(1){width:40pt}html body.book:not(#_) .bk-run thead th:nth-child(2){width:16%}html body.book:not(#_) .bk-run thead th:nth-child(3){width:21%}html body.book:not(#_) .bk-run thead th:nth-child(4){width:10%}html body.book:not(#_) .bk-run thead th:nth-child(5){width:28pt}html body.book:not(#_) .bk-run thead th:nth-child(6){width:26pt}html body.book:not(#_) .bk-run thead th:nth-child(8){width:28pt}
+html body.book:not(#_) .bk-road button{min-height:0;padding:0;font-size:10.5pt;line-height:1.4}html body.book:not(#_) .bk-cue{border:1.2pt solid #000;font-size:10.5pt;break-inside:avoid}html body.book:not(#_) .bk-secs{columns:2;column-gap:22pt;margin-top:10pt}html body.book:not(#_) .bk-secs .bk-sec{margin:0 0 12pt}html body.book:not(#_) .bk-sec h4{font-size:11pt!important}html body.book:not(#_) .bk-sec>p:not(.bk-how,.bk-who,.bk-soft){font-size:11.5pt}html body.book:not(#_) :is(.bk-how,.bk-who){font-size:9.5pt}html body.book:not(#_) .bk-bars span{min-height:0;font-size:11pt;padding:4pt}html body.book:not(#_) .bk-run tbody .c-b:not(#_){text-align:left}html body.book:not(#_) .bk-song+.bk-song{break-before:page;margin:0}html body.book:not(#_) .bk-head .band.band{display:block}html body.book:not(#_) .c-n small.x,html body.book:not(#_) .bk-run .c-n small{display:none}html body.book:not(#_) .bk-no{display:block;margin-top:14pt;text-align:right;font-size:9pt}}
