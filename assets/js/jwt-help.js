@@ -28,7 +28,9 @@ export const ready = (async () => {
   await auth.authStateReady?.(); const u = auth.currentUser; if (!u) return null;
   const s = await myProfile(u).catch(() => null), p = s?.exists() ? s.data() : null; if (p?.status !== "active") return null;
   me = { uid: u.uid, name: p.displayName || u.displayName || u.email || "JWT member", role: String(p.role || "member").toLowerCase(), boss: String(p.role).toLowerCase() === "super_admin" };
-  import("./jwt-notice.js").then(n => { notice = n; n.start(db, me); }).catch(() => {}); me.boss ? watchAll() : watchMine(); return me;
+  /* inside the app one page stays and watches for messages. The pages it opens do not watch a second time, that would load a small phone */
+  let framed = false; try { framed = parent !== self && !!parent.JWTShell; } catch {} if (framed && /^(my-service|service-day|service-book|song-book|media)\.html$/.test(here)) return me;
+  import("./jwt-notice.js").then(n => { notice = n; n.start(db, me); }).catch(() => {}); if (!framed) me.boss ? watchAll() : watchMine(); return me;
 })();
 const dot = n => { document.querySelectorAll("[data-help-dot]").forEach(e => { e.hidden = !n; e.textContent = n || ""; }); dispatchEvent(new CustomEvent("jwt:help", { detail: n })); };
 function toast(title, text, go) {
