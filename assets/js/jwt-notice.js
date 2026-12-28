@@ -106,7 +106,7 @@ export async function shareTeam(now) {
 /* also rings the devices where JWT is closed */
 export const ringOut = (what, o) => import("./jwt-push.js").then(p => p.ring(what, o)).catch(() => 0);
 /* once: this device may ring when JWT is closed */
-async function mayRing() { const P = await import("./jwt-push.js"), s = P.state(); if (s === "on" || s === "ask") { const now = await P.start(false).catch(() => s); if (now === "on") return; } if (!["ask", "old"].includes(s) || get("jwt_ring_asked") || document.querySelector("dialog[open]")) return; put("jwt_ring_asked", Date.now()); const T = (e, w) => window.JWTLang?.now === "sw" ? w : e;
+async function mayRing() { const P = await import("./jwt-push.js"), s = P.state(); if (s === "on" || s === "ask") { const now = await P.start(false).catch(() => s); if (now === "on") return; } if (!(s === "ask" || s === "old" && P.APP_READY) || get("jwt_ring_asked") || document.querySelector("dialog[open]")) return; put("jwt_ring_asked", Date.now()); const T = (e, w) => window.JWTLang?.now === "sw" ? w : e;
   sms({ kind: "notice", still: true, stay: 40000, title: T("Let JWT ring when it is closed", "JWT ilie hata ikiwa imefungwa"), text: s === "old" ? T("It needs the new JWT app, one time.", "Inahitaji app mpya ya JWT, mara moja.") : T("Messages come like an SMS, also when JWT is not open.", "Ujumbe unakuja kama SMS, hata JWT ikiwa haijafunguliwa."), act: s === "old" ? T("Get it", "Ipate") : T("Allow", "Ruhusu"), go: () => s === "old" ? window.JWTAndroid.getApp() : P.start(true).catch(() => {}) }); }
 export const day = () => new Date().toISOString().slice(0, 10);
 const whoAmI = () => me || import("./jwt-help.js").then(m => m.ready).catch(() => null);
