@@ -35,7 +35,7 @@ if(A.lockOpen)addEventListener("DOMContentLoaded",()=>{
   const [yes,no]=c.querySelectorAll("button");yes.onclick=()=>{c.remove();A.lockOpen()};no.onclick=()=>c.remove();document.body.append(c)};
  let n=0;const t=setInterval(()=>{if(++n>60)clearInterval(t);if(document.body.classList.contains("jwt-auth-pending")||document.querySelector(".jwt-update"))return;clearInterval(t);offer()},1000)});
 /* back: close what is open, then return to Home, then leave the page */
-window.JWTBack=()=>{if(window.JWTPageBack?.())return true;if(window.JWTCloseTheme?.())return true;const d=[...document.querySelectorAll("dialog[open]")].pop();if(d){d.close();return true}
+window.JWTBack=()=>{if(document.documentElement.classList.contains("help-open")){document.querySelector(".help-box .help-x")?.click();return true}if(window.JWTPageBack?.())return true;if(window.JWTCloseTheme?.())return true;const d=[...document.querySelectorAll("dialog[open]")].pop();if(d){d.close();return true}
  const open=()=>document.querySelectorAll('#jwtBellPanel:not([hidden]),.drawer:not([inert]),.atmos.open,.jwt-sheet,[role="dialog"]:not([hidden]):not([inert])').length,was=open();
  if(was){(document.activeElement||document.body).dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));if(open()<was)return true}
  const p=document.querySelector(".side [data-page].active");if(p&&p.dataset.page!=="home"&&typeof window.show==="function"){window.show("home");return true}return false};

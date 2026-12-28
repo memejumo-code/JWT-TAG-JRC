@@ -77,6 +77,7 @@ function build() {
 const L = (e, s) => window.JWTLang?.now === "sw" ? s : e; let tab = "bot", askBot = null, stopReach = null;
 /* the helper answers by itself, the other side is the chat with the Super Admin */
 function to(k, text) {
+  if (k === "boss" && me?.boss) { close(); const u = root + "support.html"; window.JWTShell?.full?.() ? window.JWTShell.go(u) : location.href = u; return; }
   tab = k; box.dataset.tab = k; box.querySelectorAll("[data-to]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.to === k))); const T = box.querySelector("textarea"); T.placeholder = k === "bot" ? L("Ask how something works", "Andika swali lako") : L("Write to the Super Admin", "Mwandikie Msimamizi Mkuu"); T.setAttribute("aria-label", T.placeholder);
   if (text) { T.value = text; T.dispatchEvent(new Event("input")); } if (matchMedia("(pointer:fine)").matches || text) T.focus();
   if (k === "bot") { if (!askBot) import("./jwt-helper.js").then(m => { askBot = m.mount(box.querySelector("#helpBot"), me, q => to("boss", q)); }).catch(() => to("boss")); } else { if (chat?.newForMember) seen(); reach(); const l = box.querySelector("#helpBoss"); l.scrollTop = 1e6; }
@@ -87,8 +88,9 @@ function reach() { if (stopReach || !me) return; stopReach = onSnapshot(doc(db, 
 const write = (t, more) => send(me.uid, me.name, t, me.uid, me.name, false, { ...(chat ? {} : { newForMember: false, sharing: false }), ...more }).catch(e => say(e?.code === "permission-denied" ? "The message was not accepted. Sign in again and try once more." : "The message was not sent. Try again."));
 const say = t => { const L = box?.querySelector("#helpBoss"); if (!L) return; L.querySelector(".help-note")?.remove(); L.insertAdjacentHTML("beforeend", `<li class="help-note">${esc(t)}</li>`); L.scrollTop = 1e6; };
 export async function openHelp() {
-  const m = await ready; if (m?.boss) { location.href = root + "support.html"; return; }
+  const m = await ready; 
   if (!box) build(); box.hidden = false; document.documentElement.classList.add("help-open"); const L = box.querySelector("#helpBoss");
+  if (m?.boss) { box.dataset.boss = "1"; box.querySelector("[data-to=boss] span").textContent = window.JWTLang?.now === "sw" ? "Maswali ya wanachama" : "Members' questions"; to("bot"); return; }
   to(chat?.newForMember ? "boss" : tab);
   if (!m) { L.innerHTML = '<li class="help-note">Sign in to JWT first, then you can write to the Super Admin.</li>'; box.querySelector(".help-share").hidden = true; return; }
   paintShare();
@@ -114,7 +116,8 @@ const liveDoc = () => doc(db, "supportLive", me.uid), viewDoc = () => doc(db, "s
 async function begin() {
   const s = { uid: me.uid, sid: Math.random().toString(36).slice(2, 12), from: Date.now(), did: [] };
   try { await setDoc(liveDoc(), { sid: s.sid, state: "on", page: here, at: serverTimestamp() }); } catch { return say("Sharing could not begin. Check your internet and try again."); }
-  put(SHARE, s); boss = { at: 0, name: "" }; write("I share my JWT screen. Please help me.", { sharing: true }); join(s); if (box) close();
+  put(SHARE, s); boss = { at: 0, name: "" }; const sent = write("I share my JWT screen. Please help me.", { sharing: true }); if (box) close();
+  if (document.documentElement.classList.contains("jwt-shelled")) { await sent; window.JWTLeaving = true; location.reload(); return; } join(s);
 }
 function join(s) {
   live = s; dirty = true; lastSum = ""; paintBar(); paintShare();

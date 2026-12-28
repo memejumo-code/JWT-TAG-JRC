@@ -44,10 +44,11 @@
   const forget=()=>{early.splice(0).forEach(v=>v.f.remove());const o=own();views.forEach(v=>{if(v===o||v.gone)return;if(v.f){v.f.remove();v.f=null}v.gone=true})};if(APP){addEventListener("storage",e=>{if(["jwt_look","jwt_lang","jwt_me","jwt_view","jwt_motion","jwt_ui"].includes(e.key))forget()});window.JWTForgetPages=forget;
    {let mine=window.JWTUpdateReply;Object.defineProperty(window,"JWTUpdateReply",{configurable:true,get:()=>(...x)=>{const w=win(own());return(w===window?mine:w.JWTUpdateReply)?.(...x)},set:f=>{mine=f}})}
    addEventListener("jwt:lock",()=>views.forEach(v=>v.f?.contentWindow?.dispatchEvent(new Event("jwt:lock"))));
-   setTimeout(()=>{const mine=window.JWTBack;window.JWTBack=()=>{const w=win(own());if((w===window?mine:w.JWTBack)?.())return true;if(views.length>1){back(base+"index.html");return true}return false}})}
+   setTimeout(()=>{const mine=window.JWTBack;window.JWTBack=()=>{if(root.classList.contains("help-open"))return!!mine?.();const w=win(own());if((w===window?mine:w.JWTBack)?.())return true;if(views.length>1){back(base+"index.html");return true}return false}})}
   const back=up=>{const old=own(),to=views.at(-2);if(!leave(old))return;if(!to)return go(up);const p=spot(true,to.gone||to.f?to.url:views[0].url),drop=()=>{views.pop();old.f?.remove()};if(!to.gone){turn++;return swap(()=>{drop();wake(to)},true,p)}
    try{sessionStorage.jwt_return=new URL(to.url).pathname}catch{}load(to.url,f=>swap(()=>{drop();to.f=f;to.gone=false;wake(to)},true,p))};
-  window.JWTShell={full:()=>APP||!!document.fullscreenElement,front:w=>win(own())===w,go,back,deep:()=>views.length>1,host:document};
+  /* while the Super Admin helps on the screen, pages open plainly, so that the page that is seen is the page that is open */
+  const helped=()=>{try{return!!localStorage.jwt_share}catch{return false}};window.JWTShell={full:()=>APP&&!helped()||!!document.fullscreenElement,front:w=>win(own())===w,go,back,deep:()=>views.length>1,host:document};
   document.addEventListener("fullscreenchange",()=>{dispatchEvent(new Event("jwt:full"));views.forEach(v=>v.f?.contentWindow?.dispatchEvent(new Event("jwt:full")))})}
  const shell=inside?parent.JWTShell:window.JWTShell;
  const OUT=APP?/\/(login|register|app-signin|projector-login)\.html/:/\/(app-signin|projector-login)\.html/;
