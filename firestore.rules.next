@@ -254,8 +254,10 @@ service cloud.firestore {
     }
 
     // NEWS FOR ONE PERSON. The person reads it and marks it as read. Leaders write it.
+    // Only the person reads what was written to him: it can hold a fine or a contribution.
     match /notifications/{personId}/items/{itemId} {
       allow read: if activeMember() && request.auth.uid == personId;
+      allow create: if isAdmin();
       allow update: if activeMember()
         && request.auth.uid == personId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
@@ -1311,7 +1313,7 @@ service cloud.firestore {
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
     }
   }
 }
