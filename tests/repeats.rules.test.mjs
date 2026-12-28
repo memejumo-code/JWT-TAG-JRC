@@ -29,7 +29,7 @@ describe("the same song again", () => {
     await used("2027-02-07"); await no(bring("ann", { reason: "" })); await ok(bring("ann")); await no(yes("md")); await no(yes("tea")); await no(updateDoc(P("ann"), v("ann", "checked"))); await ok(updateDoc(P("tea"), v("tea", "checked"))); await no(yes("tea")); await no(yes("teb")); await no(updateDoc(P("md"), v("md", "approved"))); await ok(yes("md"));
     await bring("ben", {}, "p2"); await ok(updateDoc(P("md", "p2"), v("md", "checked"))); await no(yes("md", "approved", [K], D, {}, "p2")); await ok(yes("boss", "approved", [K], D, {}, "p2"));
   });
-  test("4 weeks: it can be refused by one person", async () => { await used("2027-02-07"); await bring("ann"); await ok(updateDoc(P("tea"), v("tea", "declined"))); });
+  test("4 weeks: it can be refused by one person", async () => { await used("2027-02-07"); await bring("ann"); await ok(updateDoc(P("tea"), v("tea", "declined"))); await no(yes("md")); });
   test("one repeated song in a service", async () => {
     await used("2026-12-06"); await used("2026-12-06", "", {}, "Neno Lako"); await bring("ann"); await bring("ben", { title: "Neno Lako" }, "p2"); await ok(yes("md")); await no(yes("md", "approved", [K, keyOf("Neno Lako")], D, {}, "p2")); await no(bring("ben", { title: "Neno Lako" }, "p3")); await ok(bring("ben", {}, "p4")); await ok(bring("ben", { title: "A new one", reason: "" }, "p5"));
     const set = (by, repeats) => setDoc(doc(as(by), "settings", "songRules"), { repeats, by, at: serverTimestamp() }); await no(set("tea", 2)); await no(set("md", 0)); await ok(set("md", 2)); await ok(bring("ben", { title: "Neno Lako" }, "p3")); await ok(yes("md", "approved", [K, keyOf("Neno Lako")], D, {}, "p2"));
