@@ -63,7 +63,9 @@ public class MainActivity extends Activity {
   /** Where the app fetches updates and opens pages in a browser. HOST above is only the name of the storage inside the app: it stays, so members keep their sign in and saved work. */
   static final String NET = "https://jwthub.pages.dev/";
   static final String SDK_HOST = "www.gstatic.com", SDK_ROOT = "/firebasejs/10.14.1/";
-  static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3;
+  static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3, ASK_RING = 4;
+  /** JWT is in front: the page shows a message itself, so the phone does not show it a second time. */
+  static volatile boolean front;
 
   FrameLayout root;
   WebView web;
@@ -109,6 +111,7 @@ public class MainActivity extends Activity {
     if (lock.forgot()) web.loadUrl("https://" + HOST + ROOT + "login.html");
     else if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     if (lock.on()) lockNow();
+    if (state == null) fromRing(getIntent(), true);
     fromGoogle(getIntent());
     tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
       @Override public void onInit(int s) { ttsReady = s == TextToSpeech.SUCCESS; }
@@ -349,9 +352,9 @@ public class MainActivity extends Activity {
 
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
   /* leaving the app starts the clock; coming back after the chosen time asks for the finger or PIN */
-  @Override protected void onStop() { super.onStop(); leftAt = SystemClock.elapsedRealtime(); finger.stop(); }
+  @Override protected void onStop() { super.onStop(); front = false; leftAt = SystemClock.elapsedRealtime(); finger.stop(); }
   @Override protected void onStart() {
-    super.onStart();
+    super.onStart(); front = true; Ring.clear(this);
     boolean away = leftAt > 0 && SystemClock.elapsedRealtime() - leftAt >= Math.max(1500L, lock.after() * 60000L);
     asked = false;
     if (away && lock.on() && !locked && picking == null) lockNow();
@@ -507,7 +510,16 @@ public class MainActivity extends Activity {
   /* ---------- Google sign in, done in the phone's browser because Google refuses it inside apps ---------- */
   volatile String google = "";
   volatile long googleAt;
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); fromGoogle(i); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); fromRing(i, false); fromGoogle(i); }
+  /** A tap on a message opens its page. Only pages of JWT itself, written in a short plain form. */
+  void fromRing(Intent i, boolean cold) {
+    String to = i == null ? null : i.getStringExtra("jwtPage");
+    if (to == null || lock.forgot() || !Ring.page(to)) return;
+    i.removeExtra("jwtPage");
+    final String url = "https://" + HOST + ROOT + to;
+    if (cold) { web.loadUrl(url); return; }
+    web.evaluateJavascript("(function(u){if(window.JWTShell&&JWTShell.go&&document.documentElement.classList.contains('jwt-shelled'))JWTShell.go(u);else location.href=u})(" + JSONObject.quote(url) + ")", null);
+  }
   boolean asking;
   android.os.CancellationSignal stopAsking;
   View wait;
@@ -588,7 +600,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.0.2"; }
+    @JavascriptInterface public String version() { return "2.1.0"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -596,7 +608,27 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 8; }
+    @JavascriptInterface public int code() { return 9; }
+    /** The microphone puts the phone into its telephone mode, soft and in the ear piece. Music belongs to the speaker. */
+    @JavascriptInterface public void loud() {
+      try { AudioManager m = (AudioManager) getSystemService(AUDIO_SERVICE); if (m.getMode() != AudioManager.MODE_NORMAL) m.setMode(AudioManager.MODE_NORMAL); } catch (RuntimeException e) { /* the phone does not allow it */ }
+    }
+    /* messages when JWT is closed: see Ring */
+    @JavascriptInterface public boolean pushAllowed() { return Ring.allowed(MainActivity.this); }
+    @JavascriptInterface public void pushAsk() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, ASK_RING); else pushSettings();
+      } });
+    }
+    @JavascriptInterface public void pushSettings() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        Intent i = Build.VERSION.SDK_INT >= 26 ? new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName()) : new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()));
+        try { startActivity(i); } catch (RuntimeException e) { toast("Open the settings of the phone, Apps, JWT Hub, Notifications."); }
+      } });
+    }
+    @JavascriptInterface public void pushStart(String key) { Ring.start(MainActivity.this, key); }
+    @JavascriptInterface public String pushInfo() { return Ring.info(MainActivity.this); }
+    @JavascriptInterface public void pushStop() { Ring.stop(MainActivity.this); }
     @JavascriptInterface public boolean googleInside() { return true; }
     @JavascriptInterface public String build() { return updates == null ? "" : updates.build(); }
     @JavascriptInterface public String badBuild() { return updates == null ? "" : updates.bad(); }
