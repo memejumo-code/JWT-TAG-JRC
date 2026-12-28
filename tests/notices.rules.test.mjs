@@ -34,6 +34,6 @@ describe("messages for the team, and versions", () => {
   });
   test("a reminder reaches one person, who marks it as read", async () => {
     const r = await ok(addDoc(collection(as("boss"), "notifications", "ann", "items"), { title: "Please update", message: "New", kind: "update", news: "2026-12-27e", read: false, createdAt: serverTimestamp() }));
-    await ok(updateDoc(doc(as("ann"), "notifications", "ann", "items", r.id), { read: true, readAt: serverTimestamp() })); await no(getDocs(collection(as("ben"), "notifications", "ann", "items"))); await no(addDoc(collection(as("ann"), "notifications", "ben", "items"), { title: "x", message: "", read: false, createdAt: serverTimestamp() }));
+    await ok(updateDoc(doc(as("ann"), "notifications", "ann", "items", r.id), { read: true, readAt: serverTimestamp() })); await no(getDocs(collection(as("ben"), "notifications", "ann", "items"))); await no(getDocs(collection(as("boss"), "notifications", "ann", "items"))); await no(updateDoc(doc(as("boss"), "notifications", "ann", "items", r.id), { title: "Changed" })); await no(getDoc(doc(as("boss"), "notifications", "ann", "items", r.id))); await no(addDoc(collection(as("ann"), "notifications", "ben", "items"), { title: "x", message: "", read: false, createdAt: serverTimestamp() }));
   });
 });
