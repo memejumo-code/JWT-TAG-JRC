@@ -1105,6 +1105,21 @@ service cloud.firestore {
     }
 
     // The Treasurer counts the cash and compares it with the book. A count is never changed.
+    // The money report for the whole team: totals of each kind in a month, never a name.
+    match /moneyReports/{month} {
+      allow read: if activeMember();
+      allow create, update: if (treasurer() || chairs() || isSuperAdmin())
+        && month.matches('[0-9]{4}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['start', 'got', 'spent', 'by', 'at'])
+        && request.resource.data.start is int
+        && request.resource.data.got is map
+        && request.resource.data.got.keys().hasOnly(['offering', 'monthly', 'event', 'fine', 'gift', 'sale', 'in'])
+        && request.resource.data.spent is map
+        && request.resource.data.spent.keys().hasOnly(['gear', 'travel', 'food', 'clothes', 'care', 'party', 'print', 'data', 'out'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+
     match /moneyCounts/{countId} {
       allow read: if officer() || isSuperAdmin();
       allow create: if treasurer()
@@ -1313,7 +1328,7 @@ service cloud.firestore {
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'moneyReports', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
     }
   }
 }
