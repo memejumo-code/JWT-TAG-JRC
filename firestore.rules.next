@@ -1021,7 +1021,11 @@ service cloud.firestore {
     match /money/{entryId} {
       allow read: if officer() || isSuperAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
       allow create: if treasurer()
-        && request.resource.data.keys().hasOnly(['kind', 'amount', 'what', 'date', 'month', 'uid', 'name', 'by', 'byName', 'state', 'at'])
+        && request.resource.data.keys().hasOnly(['kind', 'amount', 'what', 'date', 'month', 'uid', 'name', 'by', 'byName', 'state', 'at', 'cat', 'ev', 'way', 'owe'])
+        && request.resource.data.get('cat', 'in') in ['offering', 'monthly', 'event', 'fine', 'gift', 'sale', 'in', 'gear', 'travel', 'food', 'clothes', 'care', 'party', 'print', 'data', 'out']
+        && request.resource.data.get('way', 'cash') in ['cash', 'phone', 'bank']
+        && request.resource.data.get('ev', '') is string && request.resource.data.get('ev', '').size() <= 60
+        && request.resource.data.get('owe', '') is string && request.resource.data.get('owe', '').size() <= 60
         && request.resource.data.amount is int
         && request.resource.data.amount > 0
         && request.resource.data.amount <= 1000000000
@@ -1046,13 +1050,102 @@ service cloud.firestore {
           || (chairs() && resource.data.kind == 'out' && resource.data.state == 'ok' && resource.data.by != request.auth.uid
             && request.resource.data.state == 'cancelled' && request.resource.data.why.size() > 0 && request.resource.data.why.size() <= 200)
         );
+
+      // the picture of the receipt
+      match /slip/now {
+        allow read: if officer() || isSuperAdmin();
+        allow create: if treasurer()
+          && request.resource.data.keys().hasOnly(['pic', 'by', 'at'])
+          && request.resource.data.pic is string && request.resource.data.pic.size() <= 200000
+          && request.resource.data.pic.matches('data:image/jpeg;base64,.*')
+          && request.resource.data.by == request.auth.uid;
+      }
+    }
+
+    // Events that need money: a child blessing, a burial, charity, an outing. Every member may see
+    // what is collected for and what each person gives. How much came in stays with the leaders.
+    match /moneyEvents/{eventId} {
+      allow read: if activeMember();
+      allow create, update: if (treasurer() || chairs())
+        && request.resource.data.keys().hasOnly(['title', 'kind', 'date', 'goal', 'each', 'who', 'note', 'state', 'by', 'byName', 'at'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.kind is string && request.resource.data.kind.size() <= 20
+        && request.resource.data.date.matches('([0-9]{4}-[0-9]{2}-[0-9]{2})?')
+        && request.resource.data.goal is int && request.resource.data.goal >= 0 && request.resource.data.goal <= 1000000000
+        && request.resource.data.each is int && request.resource.data.each >= 0 && request.resource.data.each <= 1000000000
+        && request.resource.data.who is list && request.resource.data.who.size() <= 200
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.state in ['open', 'closed']
+        && request.resource.data.by == request.auth.uid;
+    }
+
+    // Fines. The Treasurer or the Chairperson writes one, the Treasurer marks it as paid, only the
+    // Chairperson forgives. The person sees only the own ones.
+    match /owes/{oweId} {
+      allow read: if officer() || isSuperAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
+      allow create: if (treasurer() || chairs())
+        && request.resource.data.keys().hasOnly(['kind', 'uid', 'name', 'amount', 'why', 'date', 'state', 'by', 'byName', 'at'])
+        && request.resource.data.kind == 'fine'
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.amount is int && request.resource.data.amount > 0 && request.resource.data.amount <= 100000000
+        && request.resource.data.why is string && request.resource.data.why.size() > 0 && request.resource.data.why.size() <= 160
+        && request.resource.data.state == 'open'
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'okBy', 'okAt'])
+        && request.resource.data.okBy == request.auth.uid
+        && request.resource.data.okAt == request.time
+        && ((treasurer() && resource.data.state in ['open', 'paid'] && request.resource.data.state in ['open', 'paid'])
+          || (chairs() && resource.data.uid != request.auth.uid && resource.data.state == 'open' && request.resource.data.state == 'forgiven'));
+    }
+
+    // The Treasurer counts the cash and compares it with the book. A count is never changed.
+    match /moneyCounts/{countId} {
+      allow read: if officer() || isSuperAdmin();
+      allow create: if treasurer()
+        && request.resource.data.keys().hasOnly(['date', 'cash', 'book', 'note', 'by', 'byName', 'at'])
+        && request.resource.data.cash is int && request.resource.data.cash >= 0
+        && request.resource.data.book is int
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+
+    // WHAT THE TEAM WEARS (sare): for a day, a week or an event, for women and for men.
+    match /outfits/{outfitId} {
+      allow read: if activeMember();
+      allow create, update: if (costumes() || officer() || isAdmin())
+        && request.resource.data.keys().hasOnly(['title', 'when', 'from', 'to', 'days', 'women', 'men', 'note', 'ready', 'costW', 'costM', 'by', 'byName', 'at'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+        && request.resource.data.when in ['day', 'week', 'event']
+        && request.resource.data.from.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.to.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.days is list && request.resource.data.days.size() <= 10
+        && request.resource.data.women is map && request.resource.data.women.size() <= 14
+        && request.resource.data.men is map && request.resource.data.men.size() <= 14
+        && request.resource.data.note is string && request.resource.data.note.size() <= 400
+        && request.resource.data.by == request.auth.uid;
+      allow delete: if costumes() || officer() || isAdmin();
+
+      // who has the clothes and who needs help
+      match /have/{personId} {
+        allow read: if costumes() || officer() || isAdmin() || (activeMember() && request.auth.uid == personId);
+        allow create, update: if activeMember() && request.auth.uid == personId
+          && request.resource.data.keys().hasOnly(['a', 'name', 'at'])
+          && request.resource.data.a in ['yes', 'help']
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      }
     }
 
     match /settings/dues {
-      allow read: if officer() || isSuperAdmin();
+      allow read: if activeMember();
       allow create, update: if (treasurer() || chairs())
-        && request.resource.data.keys().hasOnly(['amount', 'by', 'at'])
-        && request.resource.data.amount is int && request.resource.data.amount >= 0;
+        && request.resource.data.keys().hasOnly(['amount', 'offer', 'due', 'skip', 'by', 'at'])
+        && request.resource.data.amount is int && request.resource.data.amount >= 0
+        && request.resource.data.get('offer', []) is list && request.resource.data.get('offer', []).size() <= 7
+        && request.resource.data.get('skip', []) is list && request.resource.data.get('skip', []).size() <= 60
+        && request.resource.data.get('due', 28) is int;
     }
 
     // THE MEDIA TEAM. Who serves on which day, what is ready, announcements and problems.
@@ -1202,7 +1295,7 @@ service cloud.firestore {
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
     }
   }
 }
