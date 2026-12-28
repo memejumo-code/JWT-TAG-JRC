@@ -19,7 +19,7 @@ function voicing(s,last,lo=53,hi=74){const c=parse(s);if(!c)return{bass:null,not
 
 /* ---------- sound ---------- */
 let ctx=null,out=null,wet=null,noise=null;
-function on(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();const c=ctx.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3.2;out=ctx.createGain();out.gain.value=.85;out.connect(c).connect(ctx.destination);
+function on(){if(ctx&&(ctx.state==="closed"||ctx.jwtDead))ctx=out=wet=noise=null;if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();const c=ctx.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3.2;out=ctx.createGain();out.gain.value=.85;out.connect(c).connect(ctx.destination);
  const len=ctx.sampleRate*2.1|0,b=ctx.createBuffer(2,len,ctx.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3.2}const r=ctx.createConvolver();r.buffer=b;wet=ctx.createGain();wet.gain.value=.26;wet.connect(r).connect(c);
  noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const n=noise.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1}if(ctx.state!=="running")ctx.resume?.()?.catch?.(()=>{});return ctx}
 /* a phone may take the sound away, for a call or another app. Then a new one is opened */

@@ -16,7 +16,8 @@ export function send(person, name, text, by, byName, boss, more = {}) {
   const b = writeBatch(db), chat = doc(db, "supportChats", person);
   b.set(doc(collection(chat, "messages")), { by, byName: String(byName).slice(0, 80), text: text.slice(0, 2000), page: here, at: serverTimestamp() });
   b.set(chat, { name: String(name).slice(0, 80), lastText: text.slice(0, 160), lastBy: by, lastAt: serverTimestamp(), [boss ? "newForMember" : "newForAdmin"]: true, ...more }, { merge: true });
-  return b.commit();
+  /* the other side hears it also when JWT is closed. A page that shares its screen loads again, so it waits a little for the ring */
+  return b.commit().then(() => { const r = import("./jwt-push.js").then(p => p.ring("chat", { id: person, call: more.sharing === true })).catch(() => 0); if (more.sharing === true) return Promise.race([r, new Promise(f => setTimeout(f, 3500))]); });
 }
 
 let notice = null, me = null, chat = null, box = null, stopList = null, live = null, boss = { at: 0, name: "" }, bar = null;

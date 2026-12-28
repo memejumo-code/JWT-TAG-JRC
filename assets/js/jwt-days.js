@@ -37,7 +37,7 @@ export function card(d, me, foot = "") {
 }
 export const none = t => `<p class="t-none">${t}</p>`;
 /* one message for one person. Leaders and appointed teachers may write these */
-export const note = (db, uid, me, o) => save(addDoc(collection(db, "notifications", uid, "items"), { title: o.title.slice(0, 80), message: o.text.slice(0, 900), kind: o.kind || "service", href: o.href || "my-service.html", by: me.uid, read: false, createdAt: serverTimestamp() }));
+export const note = (db, uid, me, o) => save(addDoc(collection(db, "notifications", uid, "items"), { title: o.title.slice(0, 80), message: o.text.slice(0, 900), kind: o.kind || "service", href: o.href || "my-service.html", by: me.uid, read: false, createdAt: serverTimestamp() }).then(r => { import("./jwt-push.js").then(p => p.ring("one", { id: r.id, to: uid, title: o.title, text: o.text, href: o.href || "my-service.html" })).catch(() => {}); return r; }));
 export const merge = (db, path, v) => save(setDoc(doc(db, ...path), v, { merge: true }));
 /* the leaders of the team, and the work of the media team */
 export const OFFICES = { cp1: "Chairperson (CP 1)", cp2: "Assistant (CP 2)", cp3: "Assistant (CP 3)", sec: "Secretary", tre: "Treasurer", media: "Media leader", costume: "Costumes helper" };

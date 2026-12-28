@@ -72,7 +72,7 @@ export async function start(database, who) {
     mine.filter(x => x.kind === "update" && x.read !== true && ok && x.news && ok >= x.news).forEach(x => { x.read = true; readOne(x.id); });
     arrive(mine.filter(x => x.read !== true).map(x => ({ id: "m" + x.id, kind: x.kind === "update" ? "update" : KIND[x.kind] ? x.kind : "me", title: x.title || "JWT news", text: x.message || "", when: ms(x.createdAt), stay: x.kind === "update" ? 25000 : 0, still: !!document.getElementById("jwtBell"), act: x.kind === "update" ? "Update now" : "Open", url: link(x.href), read: () => readOne(x.id), go: () => x.kind === "update" ? window.JWTCheckUpdate?.() : jump(link(x.href) || root + "messages.html") }))); count();
   }, () => {});
-  shareTeam().catch(() => {}); duty(); report(); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) jump(e.data.jwtGo); }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
+  shareTeam().catch(() => {}); duty(); report(); setTimeout(() => mayRing().catch(() => {}), 9000); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) jump(e.data.jwtGo); }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
 }
 
 /* ---------- the days I lead, answers to the days I planned, and songs that wait for a teacher ---------- */
@@ -103,12 +103,17 @@ export async function shareTeam(now) {
 }
 
 /* ---------- telling the team ---------- */
+/* also rings the devices where JWT is closed */
+export const ringOut = (what, o) => import("./jwt-push.js").then(p => p.ring(what, o)).catch(() => 0);
+/* once: this device may ring when JWT is closed */
+async function mayRing() { const P = await import("./jwt-push.js"), s = P.state(); if (s === "on" || s === "ask") { const now = await P.start(false).catch(() => s); if (now === "on") return; } if (!["ask", "old"].includes(s) || get("jwt_ring_asked") || document.querySelector("dialog[open]")) return; put("jwt_ring_asked", Date.now()); const T = (e, w) => window.JWTLang?.now === "sw" ? w : e;
+  sms({ kind: "notice", still: true, stay: 40000, title: T("Let JWT ring when it is closed", "JWT ilie hata ikiwa imefungwa"), text: s === "old" ? T("It needs the new JWT app, one time.", "Inahitaji app mpya ya JWT, mara moja.") : T("Messages come like an SMS, also when JWT is not open.", "Ujumbe unakuja kama SMS, hata JWT ikiwa haijafunguliwa."), act: s === "old" ? T("Get it", "Ipate") : T("Allow", "Ruhusu"), go: () => s === "old" ? window.JWTAndroid.getApp() : P.start(true).catch(() => {}) }); }
 export const day = () => new Date().toISOString().slice(0, 10);
 const whoAmI = () => me || import("./jwt-help.js").then(m => m.ready).catch(() => null);
 export async function tell(o) {
   await whoAmI(); if (!me || !["admin", "music_director", "super_admin"].includes(me.role)) return false;
   const d = { kind: KIND[o.kind] ? o.kind : "notice", title: String(o.title).slice(0, 80), text: String(o.text || "").slice(0, 400), href: String(o.href || "").slice(0, 120), by: me.uid, byName: me.name.slice(0, 80), at: serverTimestamp() };
-  const job = o.id ? setDoc(doc(db, "notices", String(o.id).replace(/[^\w-]/g, "_").slice(0, 100)), d) : addDoc(collection(db, "notices"), d); if (navigator.onLine) await job; else job.catch(() => {}); return true;
+  const ref = o.id ? doc(db, "notices", String(o.id).replace(/[^\w-]/g, "_").slice(0, 100)) : doc(collection(db, "notices")), job = setDoc(ref, d); if (navigator.onLine) { await job; ringOut("notice", { id: ref.id }); } else job.catch(() => {}); return true;
 }
 const names = L => L.slice(0, 6).map(s => s.title + (s.key ? ", key " + s.key : "")).join("\n") + (L.length > 6 ? "\nand " + (L.length - 6) + " more" : "");
 export async function tellSongs(added, changed) {
@@ -118,7 +123,7 @@ export async function tellSongs(added, changed) {
   if (changed.length === 1) { const c = changed[0], k = c.what.includes("key") && c.key; await tell({ kind: "song", id: "change-" + c.id + "-" + day(), title: "Song changed: " + c.title, text: (k ? "The new key is " + c.key + ". " : "") + (c.what.filter(w => w !== "key" || !k).length ? "New " + c.what.filter(w => w !== "key" || !k).join(", ") + ". " : "") + "Look at it before you practise.", href }); }
   else if (changed.length) await tell({ kind: "song", title: changed.length + " songs changed", text: names(changed), href });
 }
-export const toOne = async (uid, o) => await whoAmI() && addDoc(collection(db, "notifications", uid, "items"), { title: o.title.slice(0, 80), message: o.text.slice(0, 900), kind: o.kind || "me", ...(o.href ? { href: o.href } : {}), ...(o.news ? { news: o.news } : {}), read: false, createdAt: serverTimestamp() });
+export const toOne = async (uid, o) => { if (!await whoAmI()) return; const r = await addDoc(collection(db, "notifications", uid, "items"), { title: o.title.slice(0, 80), message: o.text.slice(0, 900), kind: o.kind || "me", ...(o.href ? { href: o.href } : {}), ...(o.news ? { news: o.news } : {}), read: false, createdAt: serverTimestamp() }); if (o.kind !== "update") ringOut("one", { id: r.id, to: uid, title: o.title, text: o.text, href: o.href || "" }); return r; };
 
 /* ---------- which version this device has ---------- */
 let have = null; const current = async () => { if (have !== null) return have; try { have = (await (await fetch(root + "assets/whats-new.json")).json()).news[0].id; } catch { have = ""; } return have; };
