@@ -18,7 +18,7 @@ let line = [], on = null, timer = 0;
 const quiet = () => document.documentElement.classList.contains("only-on") || document.fullscreenElement && here.includes("projector") || document.getElementById("present")?.classList.contains("hidden") === false;
 export function sms(m) { line.push(m); if (line.length > 3) line = [{ kind: "notice", title: line.length + " new messages", text: line.map(x => x.title).join(", "), go: () => { location.href = root + "messages.html"; } }]; next(); }
 function next() {
-  if (on || !line.length) return; if (document.hidden || quiet()) { clearTimeout(timer); timer = setTimeout(next, 4000); return; }
+  if (on || !line.length) return; if (document.hidden || window.JWTResting || quiet()) { clearTimeout(timer); timer = setTimeout(next, 4000); return; }
   const m = line.shift(), [i, name] = KIND[m.kind] || KIND.notice; on = document.createElement("section"); on.className = "sms k-" + (m.kind || "notice"); on.dataset.nohelp = ""; on.setAttribute("role", "status");
   on.innerHTML = `<button type="button" class="sms-main"><span class="sms-face">${ico(i)}</span><span class="sms-say"><small>JWT Hub, ${esc(name)}</small><b>${esc(m.title)}</b><span>${esc(m.text)}</span></span></button><div class="sms-do">${m.go ? `<button type="button" data-go>${esc(m.act || "Open")}</button>` : ""}<button type="button" data-no>${m.go ? "Later" : "OK"}</button></div>`;
   const off = () => { if (!on) return; const e = on; on = null; clearTimeout(timer); e.classList.add("out"); setTimeout(() => e.remove(), 260); setTimeout(next, 500); }, go = () => { m.read?.(); off(); m.go?.(); };
@@ -28,6 +28,7 @@ function next() {
   timer = setTimeout(off, m.stay || 11000);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) next(); });
+addEventListener("jwt:wake", () => setTimeout(next, 300)); addEventListener("jwt:rest", () => { document.querySelector(".sms")?.remove(); on = null; clearTimeout(timer); });
 /* JWT is open but behind another window: the computer or phone itself shows it, when the person allowed that */
 async function outside(m) {
   if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted") return false;

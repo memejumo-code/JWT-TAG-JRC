@@ -3,7 +3,7 @@
 const at = f => new URL("../vendor/decks/" + f, import.meta.url).href, wait = ms => new Promise(r => setTimeout(r, ms));
 export const KINDS = ".pptx,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 export const isDeck = f => /\.(pptx?|ppsx?|pdf|docx?|odp|odt|rtf|key)$/i.test(f.name) || /pdf|officedocument|msword|ms-powerpoint/.test(f.type);
-export const warm = () => ["pptx.js", "pdf.js", "pdf.worker.js"].forEach(f => fetch(at(f)).catch(() => {}));
+export const warm = () => ["pptx.js", "pdf.js", "pdf.worker.js", "openjpeg.wasm", "jbig2.wasm", "qcms_bg.wasm"].forEach(f => fetch(at(f)).catch(() => {}));
 
 /* gives { name, pictures: [{ blob, label }] } or { name, slides: [{ heading, lines }], pictures } */
 export async function readDeck(file, say = () => {}) {

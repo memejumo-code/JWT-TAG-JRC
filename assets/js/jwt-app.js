@@ -19,7 +19,9 @@ if(!("speechSynthesis"in window)){
 }
 /* only the computer view is made larger with two fingers */
 addEventListener("DOMContentLoaded",()=>setTimeout(()=>{const m=document.querySelector('meta[name="viewport"]');if(m&&!/width=1024/.test(m.content)&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1"},300));
-try{Object.defineProperty(navigator,"wakeLock",{configurable:true,value:{request:async()=>{A.keepAwake(true);const l={released:false,release:async()=>{l.released=true;A.keepAwake(false)},addEventListener(){}};return l}}})}catch{}
+/* a page that waits behind another one does not keep the screen on */
+const held=new Set;addEventListener("jwt:rest",()=>{if(held.size)A.keepAwake(false)});addEventListener("jwt:wake",()=>A.keepAwake(held.size>0));
+try{Object.defineProperty(navigator,"wakeLock",{configurable:true,value:{request:async()=>{A.keepAwake(true);const l={released:false,release:async()=>{l.released=true;held.delete(l);A.keepAwake(held.size>0)},addEventListener(){}};held.add(l);return l}}})}catch{}
 const bars=()=>{const c=document.querySelector('meta[name="theme-color"]')?.content;if(!/^#[0-9a-f]{6}$/i.test(c||""))return;const n=parseInt(c.slice(1),16);A.bars(c,(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150)};
 addEventListener("jwt:theme",()=>setTimeout(bars));addEventListener("pageshow",bars);
 /* app lock: offered once after signing in, then found in the menu and on My dashboard */

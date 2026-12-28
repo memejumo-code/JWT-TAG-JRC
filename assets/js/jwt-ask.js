@@ -1,0 +1,14 @@
+/* JWT's own question box, in place of the browser's one, which writes the address of the website above the question.
+   The code of the pages stays as it was: a question asked during a tap first says no, and when the person agrees, the same tap is done again with the answer. */
+(()=>{
+ if(window.JWTAsk||!("showModal"in HTMLDialogElement.prototype))return;const T=(e,s)=>window.JWTLang?.now==="sw"?s:e,old={confirm:window.confirm.bind(window),prompt:window.prompt.bind(window),alert:window.alert.bind(window)};
+ let run=null,open=null,line=[];
+ function box(text,kind,value){return new Promise(done=>{const d=document.createElement("dialog"),f=document.createElement("form"),p=document.createElement("p"),r=document.createElement("div"),b=(t,c,v)=>{const x=document.createElement("button");x.type=v===undefined?"submit":"button";x.className=c;x.textContent=t;if(v!==undefined)x.onclick=()=>{d.returnValue="";d.close()};r.append(x);return x};d.className="jwt-ask";d.dataset.nohelp="";f.method="dialog";p.textContent=text;p.id="ask"+Math.random().toString(36).slice(2,7);d.setAttribute("aria-labelledby",p.id);f.append(p);let i=null;
+   if(kind==="prompt"){i=document.createElement("input");i.type="text";i.value=value??"";i.setAttribute("aria-labelledby",p.id);f.append(i)}f.append(r);if(kind!=="alert")b(T("Cancel","Ghairi"),"",0);const y=b(kind==="alert"?T("OK","Sawa"):kind==="prompt"?T("Save","Hifadhi"):T("Yes","Ndiyo"),"yes");let ok=false;f.onsubmit=()=>{ok=true};d.append(f);document.body.append(d);d.addEventListener("close",()=>{d.remove();done(kind==="prompt"?ok?i.value:null:ok)},{once:true});d.showModal();(i||y).focus();i?.select()})}
+ const next=()=>{if(open||!line.length)return;open=line.shift();box(open.text,open.kind,open.value).then(v=>{const o=open;open=null;o.done(v);setTimeout(next)})},put=(text,kind,value)=>new Promise(done=>{line.push({text:String(text??""),kind,value,done});next()});
+ function ask(kind,text,value){const no=kind==="confirm"?false:null;if(run&&run.i<run.answers.length)return run.answers[run.i++];const e=window.event;if(open||line.length)return no;
+  if(!e||!["click","submit"].includes(e.type)||!(e.target instanceof Element)||!document.body)return old[kind](text,value);
+  const t=e.target,type=e.type,by=e.submitter,had=run?.answers.slice()||[];put(text,kind,value).then(v=>{if(v===no||!t.isConnected)return;run={answers:[...had,v],i:0};try{if(type==="submit")t.requestSubmit(by&&by.isConnected?by:undefined);else if(typeof t.click==="function")t.click();else t.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}))}finally{run=null}});return no}
+ window.confirm=t=>ask("confirm",t);window.prompt=(t,v)=>ask("prompt",t,v);window.alert=t=>{if(open||line.some(x=>x.kind!=="alert"))return;if(!document.body)return old.alert(t);put(t,"alert")};
+ window.JWTAsk=(t,k="confirm",v)=>put(t,k,v);
+})();

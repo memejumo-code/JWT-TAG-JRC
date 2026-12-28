@@ -1,7 +1,7 @@
 /* The Super Admin's side: all chats, and helping on a member's JWT page after the member agreed. */
 import { auth, db, myProfile } from "../../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { collection, doc, setDoc, addDoc, deleteDoc, getDocs, onSnapshot, query, orderBy, limit, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, doc, getDoc, setDoc, addDoc, deleteDoc, getDocs, onSnapshot, query, orderBy, limit, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { send, bubbles, when } from "./jwt-help.js";
 const $ = i => document.getElementById(i), root = new URL("../../", import.meta.url).href, esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ini = n => String(n || "J").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
@@ -17,6 +17,9 @@ onAuthStateChanged(auth, async u => {
     const go = () => { const h = location.hash.slice(1); if (/^[\w-]{6,}$/.test(h)) open(h); else shut(); }; addEventListener("hashchange", go); go();
   } catch (e) { (await import("./jwt-access.js")).accessFailed(e); }
 });
+/* my phone, WhatsApp and email, for the members. Only what is written here is shown, and an empty box takes it away */
+$("reach").onclick = async () => { const now = (await getDoc(doc(db, "settings", "offices")).catch(() => null))?.data()?.contact || {}, d = document.createElement("dialog"); d.className = "s-reach"; d.innerHTML = `<form method="dialog"><h2>My contact for members</h2><p>Every active member can see what you write here. Leave a box empty and it is not shown.</p><label>Phone for calls<input name="phone" type="tel" maxlength="20" placeholder="0712 345 678" value="${esc(now.phone)}"></label><label>WhatsApp number<input name="wa" type="tel" maxlength="20" placeholder="0712 345 678" value="${esc(now.wa)}"></label><label>Email<input name="email" type="email" maxlength="80" value="${esc(now.email)}"></label><p role="status"></p><div><button type="button" data-no>Cancel</button><button type="submit" class="yes">Save</button></div></form>`; document.body.append(d); const f = d.querySelector("form"); d.addEventListener("close", () => d.remove()); d.querySelector("[data-no]").onclick = () => d.close();
+  f.onsubmit = async e => { e.preventDefault(); const v = n => f.elements[n].value.trim(), say = d.querySelector("[role=status]"); if ([v("phone"), v("wa")].some(x => x && x.replace(/\D/g, "").length < 9)) { say.textContent = "This number is too short."; return; } try { await setDoc(doc(db, "settings", "offices"), { contact: { phone: v("phone"), wa: v("wa"), email: v("email"), at: Date.now() } }, { merge: true }); d.close(); note("Saved."); } catch { say.textContent = "It was not saved. Check your internet and try again."; } }; d.showModal(); };
 const seen = () => setDoc(doc(db, "supportChats", who), { newForAdmin: false }, { merge: true }).catch(() => {});
 document.addEventListener("visibilitychange", () => { if (!document.hidden && chats.find(x => x.id === who)?.newForAdmin) seen(); });
 const nameOf = id => chats.find(x => x.id === id)?.name || people.find(x => x.id === id)?.displayName || people.find(x => x.id === id)?.email || "Member";

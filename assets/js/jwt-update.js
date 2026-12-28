@@ -44,7 +44,7 @@
  window.JWTUpdateReply=(what,text)=>{
   if(what==="list"){try{offer(read(text))}catch(e){if(byHand)fail(e.message)}byHand=false}
   else if(what==="progress"){const i=card?.querySelector(".jwt-update-bar i");if(i)i.style.width=text+"%"}
-  else if(what==="done"){if(latest)seen(latest);location.reload()}
+  else if(what==="done"){if(latest)seen(latest);let w=self;try{if(parent!==self&&parent.JWTShell)w=parent}catch{}w.location.reload()}
   else if(what==="fail"){if(card?.querySelector(".jwt-update-bar:not([hidden])")){card.querySelector(".jwt-update-bar").hidden=true;busy(false);note(text)}else if(byHand)fail(text);byHand=false}};
  const fail=t=>show("Could not check for updates",[],t,[["OK",shut,1]]);
  async function check(hand){
@@ -53,7 +53,7 @@
   try{const r=await fetch(base+"app-update.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("The website answered "+r.status+".");offer(read(await r.text()))}catch(e){if(hand)fail(navigator.onLine?e.message:"There is no internet. Try again when you are connected.")}byHand=false}
  window.JWTCheckUpdate=()=>check(true);
  document.readyState==="loading"?addEventListener("DOMContentLoaded",tell):tell();window.JWTShowWaiting=tell;setTimeout(tell,1500);setTimeout(tell,6000);
- const due=()=>{if(document.hidden||quiet()||card)return;if(Date.now()-Number(get("jwt_checked")||0)>EVERY||sessionStorage.jwt_open!=="1"){try{sessionStorage.jwt_open="1"}catch{}check()}};
+ const due=()=>{if(document.hidden||window.JWTResting||quiet()||card)return;if(Date.now()-Number(get("jwt_checked")||0)>EVERY||sessionStorage.jwt_open!=="1"){try{sessionStorage.jwt_open="1"}catch{}check()}};
  /* the version that really runs, asked from the store itself */
  const real=()=>new Promise(f=>{const c=!A&&navigator.serviceWorker?.controller;if(!c)return f();const m=new MessageChannel();m.port1.onmessage=e=>{const b=/-([0-9a-f]{12})$/.exec(e.data||"")?.[1];if(b&&b!==get("jwt_build")){set("jwt_build",b);tell()}f()};c.postMessage("jwtWhich",[m.port2]);setTimeout(f,1500)});
  real();setTimeout(due,3500);

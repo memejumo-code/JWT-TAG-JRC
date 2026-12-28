@@ -1,41 +1,62 @@
 /* Full screen for the whole app. A browser leaves full screen when a page opens, so while it is on, the next page opens inside this one
    and nothing is left. A page in full screen never scrolls: it is made to fit, and a long one is turned like the pages of a book. */
 (()=>{
- if(window.opener||window.JWTAndroid||document.documentElement.classList.contains("screen-mode"))return;
+ if(window.opener||document.documentElement.classList.contains("screen-mode"))return;
+ /* in the Android app pages always wait behind each other, so a page that was opened once comes back at once */
+ const APP=!!window.JWTAndroid;
  const inside=(()=>{try{return parent!==self&&!!parent.JWTShell}catch{return false}})();if(!inside&&parent!==self)return;
  const base=new URL("../../",document.currentScript?.src||location.href).href,root=document.documentElement,here=location.pathname.split("/").pop()||"index.html";
  /* what keeps sounding or listening is stopped when its page is left */
  const sounds=new Set,mics=new Set;for(const n of["AudioContext","webkitAudioContext"]){const C=window[n];if(C)window[n]=class extends C{constructor(...a){super(...a);sounds.add(this)}}}
- const gum=navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);if(gum){
+ const gum=navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);if(gum&&APP)navigator.mediaDevices.getUserMedia=async c=>{const s=await gum(c);mics.add(s);return s};else if(gum){
   /* A phone gives a quiet voice when its volume help is off, some give none at all, and a chosen microphone may be gone. So: volume help on, listen for a moment, and if there is only silence open it the plain way */
   const alive=async s=>{const C=window.AudioContext||window.webkitAudioContext;let c;try{c=new C();await Promise.race([c.resume(),new Promise(r=>setTimeout(r,300))]);if(c.state!=="running")return true;const a=c.createAnalyser(),b=new Float32Array(1024);a.fftSize=1024;c.createMediaStreamSource(s).connect(a);for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,50));a.getFloatTimeDomainData(b);if(b.some(v=>v!==0))return true}return false}catch{return true}finally{sounds.delete(c);c?.close().catch(()=>{})}};
   navigator.mediaDevices.getUserMedia=async c=>{if(!c?.audio||c.video){const s=await gum(c);mics.add(s);return s}
    let id="";try{id=localStorage.jwt_mic||""}catch{}const o=typeof c.audio==="object"?c.audio:{},first={...o,autoGainControl:true,...(id?{deviceId:{ideal:id}}:{})};let s;try{s=await gum({audio:first})}catch(e){if(e?.name==="NotAllowedError"||e?.name==="SecurityError"||e?.name==="NotFoundError")throw e;s=await gum({audio:true})}
    if(!await alive(s)){s.getTracks().forEach(t=>t.stop());s=await gum({audio:id?{deviceId:{ideal:id}}:true})}mics.add(s);return s}}
 
- let slept=[];window.JWTPageRest=()=>{document.querySelectorAll("audio,video").forEach(m=>m.pause());slept=[...sounds].filter(c=>c.state==="running");slept.forEach(c=>c.suspend().catch(()=>{}));mics.forEach(s=>s.getTracks().forEach(t=>t.stop()));mics.clear()};
- window.JWTPageWake=()=>{slept.forEach(c=>c.state==="suspended"&&c.resume().catch(()=>{}));slept=[];dispatchEvent(new Event("resize"))};
+ let slept=[];window.JWTPageRest=()=>{window.JWTResting=true;dispatchEvent(new Event("jwt:rest"));document.querySelectorAll("audio,video").forEach(m=>m.pause());slept=[...sounds].filter(c=>c.state==="running");slept.forEach(c=>c.suspend().catch(()=>{}));mics.forEach(s=>s.getTracks().forEach(t=>t.stop()));mics.clear()};
+ window.JWTPageWake=()=>{window.JWTResting=false;dispatchEvent(new Event("jwt:wake"));slept.forEach(c=>c.state==="suspended"&&c.resume().catch(()=>{}));slept=[];dispatchEvent(new Event("resize"))};
 
  /* ---------- the page that stays, and the pages it shows. A page that is left waits behind, so the way back finds it as it was ---------- */
- if(!inside){const KEEP=5,views=[{url:location.href,title:document.title,f:null}],own=()=>views.at(-1),win=v=>v.f?v.f.contentWindow:window;let turn=0;
+ if(!inside){const KEEP=APP?(navigator.deviceMemory||4)>=4?5:3:5,views=[{url:location.href,title:document.title,f:null}],own=()=>views.at(-1),win=v=>v.f?v.f.contentWindow:window;let turn=0;
   const last=()=>{try{return JSON.parse(sessionStorage.getItem("jwt_go")||"{}")}catch{return{}}};
   /* a hidden page forgets where it was scrolled, so that is written down first */
   const rest=v=>{const w=win(v);try{v.url=v.f?w.location.href:v.url;v.title=w.document.title;const L=[];w.document.querySelectorAll("*").forEach(e=>{if(e.scrollTop||e.scrollLeft)L.push([e,e.scrollTop,e.scrollLeft])});v.at=L;w.JWTPageRest?.();w.document.documentElement.classList.remove("jwt-going")}catch{}if(v.f)v.f.style.display="none";else root.classList.add("jwt-shelled")};
   const wake=v=>{if(v.f){v.f.style.display="";v.f.style.visibility="visible"}else root.classList.remove("jwt-shelled");const w=win(v),put=()=>(v.at||[]).forEach(([e,t,l])=>{e.scrollTop=t;e.scrollLeft=l});try{w.JWTPageWake?.();put();setTimeout(put,420);history.replaceState(history.state,"",v.f?w.location.href:v.url);document.title=v.f?w.document.title:v.title}catch{}w.focus()};
-  const swap=(put,close,p)=>{root.classList.remove("jwt-going");if(document.startViewTransition&&window.JWTCurtain){root.dataset.go=close?"close":"open";const t=document.startViewTransition(put);t.ready.then(()=>JWTCurtain.play(close,p)).catch(()=>{});t.finished.finally(()=>{delete root.dataset.go})}else put()};
+  const swap=(put,close,p)=>{root.classList.remove("jwt-going");if(APP)put();else if(document.startViewTransition&&window.JWTCurtain){root.dataset.go=close?"close":"open";const t=document.startViewTransition(put);t.ready.then(()=>JWTCurtain.play(close,p)).catch(()=>{});t.finished.finally(()=>{delete root.dataset.go})}else put()};
   const spot=(close,from)=>{const m=last(),f=m.last&&Date.now()-m.last.t<9e3?m.last:null;return close?m.at?.[new URL(from,location.href).pathname]||f||{x:innerWidth/2,y:40}:f||{x:innerWidth/2,y:innerHeight/2}};
   const leave=v=>{const ask=new Event("beforeunload",{cancelable:true});win(v).dispatchEvent(ask);return!ask.defaultPrevented||confirm("Work on this page is not finished. Leave it?")};
   const load=(url,done)=>{const me=++turn,f=document.createElement("iframe");f.className="jwt-layer";f.title="JWT";f.allow="fullscreen; microphone; camera; autoplay; midi; bluetooth; screen-wake-lock; clipboard-write; clipboard-read; display-capture; web-share";f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147482000;background:transparent;visibility:hidden";f.src=url;document.body.append(f);win(own()).document.documentElement.classList.add("jwt-going");
-   let shown=false;const show=()=>{if(shown)return;shown=true;clearInterval(early);if(me!==turn)return f.remove();done(f)};f.addEventListener("load",()=>setTimeout(show,60));const early=setInterval(()=>{try{if(f.contentDocument?.URL!=="about:blank"&&f.contentDocument.readyState!=="loading"){clearInterval(early);setTimeout(show,700)}}catch{clearInterval(early)}},60);setTimeout(()=>clearInterval(early),15e3)};
-  const plain=u=>u.split("#")[0],go=url=>{const old=own(),same=plain(url)===plain(old.f?win(old).location.href:old.url);if(same&&!leave(old))return;const m=last().last,close=!!(m&&Date.now()-m.t<9e3&&m.close);
-   load(url,f=>swap(()=>{if(same&&old.f){old.f.remove();views.pop()}else rest(old);views.push({url,f});wake(own());const live=views.filter(v=>v.f);if(live.length>KEEP){live[0].f.remove();live[0].f=null;live[0].gone=true}},close,spot(close,old.url)))};
+   let shown=false;const show=()=>{if(shown)return;shown=true;clearInterval(early);if(me!==turn)return f.remove();done(f)};f.addEventListener("load",()=>setTimeout(show,APP?0:60));const early=setInterval(()=>{try{if(APP){const d=f.contentDocument;if(d?.URL!=="about:blank"&&d.readyState!=="loading"&&d.body&&!d.body.classList.contains("jwt-auth-pending")){clearInterval(early);requestAnimationFrame(show)}return}if(f.contentDocument?.URL!=="about:blank"&&f.contentDocument.readyState!=="loading"){clearInterval(early);setTimeout(show,700)}}catch{clearInterval(early)}},60);setTimeout(()=>clearInterval(early),15e3)};
+  const plain=u=>u.split("#")[0],go=url=>{const old=own();if(APP&&visit(url))return;const same=plain(url)===plain(old.f?win(old).location.href:old.url);if(same&&!leave(old))return;const m=last().last,close=!!(m&&Date.now()-m.t<9e3&&m.close);
+   load(url,f=>swap(()=>{if(same&&old.f){old.f.remove();views.pop()}else rest(old);views.push({url,f});wake(own());trim()},close,spot(close,old.url)))};
+  const trim=()=>{const live=views.filter(v=>v.f);if(live.length>KEEP){live[0].f.remove();live[0].f=null;live[0].gone=true}};
+  /* a page that already waits is only brought to the front */
+  const early=[];const visit=url=>{const old=own(),e=early.findIndex(v=>v.done&&plain(v.url)===plain(url));if(e>=0){if(!leave(old))return true;turn++;const v=early.splice(e,1)[0];swap(()=>{rest(old);views.push({url,f:v.f});wake(own());trim()});return true}
+   const i=views.findIndex(v=>v!==old&&!v.gone&&(()=>{try{return plain(v.f?win(v).location.href:v.url)===plain(url)}catch{return false}})());if(i<0)return false;if(!leave(old))return true;turn++;const v=views[i];swap(()=>{rest(old);views.splice(i,1);views.push(v);wake(v);const h=url.split("#")[1];try{if(h&&win(v).location.hash!=="#"+h)win(v).location.hash=h}catch{}});return true};
+  /* another look, language or person: the waiting pages are made new when they are opened again */
+  /* while nobody touches the phone, the next pages of the bar are made ready */
+  if(APP&&KEEP>3){let touched=Date.now();const note=w=>{try{["pointerdown","scroll","keydown"].forEach(n=>w.addEventListener(n,()=>touched=Date.now(),{passive:true,capture:true}))}catch{}};note(window);
+   setInterval(()=>{const w=win(own());if(!w.__noted){w.__noted=1;note(w)}if(document.hidden||Date.now()-touched<2600||early.length>=2||early.some(v=>!v.done)||views.filter(v=>v.f).length+early.length>=KEEP||!navigator.onLine)return;let L=[];try{if(w.document.body.classList.contains("jwt-auth-pending")||w.document.querySelector("dialog[open],audio:not([paused])"))return;L=[...w.document.querySelectorAll(".me-bar a")].map(a=>a.href)}catch{}
+    const has=u=>plain(own().f?w.location.href:own().url)===plain(u)||early.some(v=>plain(v.url)===plain(u))||views.some(v=>{try{return!v.gone&&plain(v.f?win(v).location.href:v.url)===plain(u)}catch{return false}}),u=L.find(u=>u.startsWith(base)&&!has(u));if(!u)return;
+    const f=document.createElement("iframe"),v={url:u,f,done:false};f.className="jwt-layer";f.title="JWT";f.allow="fullscreen; microphone; camera; autoplay; midi; bluetooth; screen-wake-lock; clipboard-write; clipboard-read; display-capture; web-share";f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147482000;background:transparent;visibility:hidden;pointer-events:none";f.tabIndex=-1;early.push(v);f.onload=()=>{try{f.contentWindow.JWTResting=true}catch{}setTimeout(()=>{if(!early.includes(v))return;v.done=true;f.style.display="none";f.style.pointerEvents="";f.removeAttribute("tabindex");try{f.contentWindow.JWTPageRest?.()}catch{}},1600)};f.src=u;document.body.append(f)},1500)}
+  const forget=()=>{early.splice(0).forEach(v=>v.f.remove());const o=own();views.forEach(v=>{if(v===o||v.gone)return;if(v.f){v.f.remove();v.f=null}v.gone=true})};if(APP){addEventListener("storage",e=>{if(["jwt_look","jwt_lang","jwt_me","jwt_view","jwt_motion","jwt_ui"].includes(e.key))forget()});window.JWTForgetPages=forget;
+   {let mine=window.JWTUpdateReply;Object.defineProperty(window,"JWTUpdateReply",{configurable:true,get:()=>(...x)=>{const w=win(own());return(w===window?mine:w.JWTUpdateReply)?.(...x)},set:f=>{mine=f}})}
+   addEventListener("jwt:lock",()=>views.forEach(v=>v.f?.contentWindow?.dispatchEvent(new Event("jwt:lock"))));
+   setTimeout(()=>{const mine=window.JWTBack;window.JWTBack=()=>{const w=win(own());if((w===window?mine:w.JWTBack)?.())return true;if(views.length>1){back(base+"index.html");return true}return false}})}
   const back=up=>{const old=own(),to=views.at(-2);if(!leave(old))return;if(!to)return go(up);const p=spot(true,to.gone||to.f?to.url:views[0].url),drop=()=>{views.pop();old.f?.remove()};if(!to.gone){turn++;return swap(()=>{drop();wake(to)},true,p)}
    try{sessionStorage.jwt_return=new URL(to.url).pathname}catch{}load(to.url,f=>swap(()=>{drop();to.f=f;to.gone=false;wake(to)},true,p))};
-  window.JWTShell={full:()=>!!document.fullscreenElement,go,back,deep:()=>views.length>1,host:document};
+  window.JWTShell={full:()=>APP||!!document.fullscreenElement,front:w=>win(own())===w,go,back,deep:()=>views.length>1,host:document};
   document.addEventListener("fullscreenchange",()=>{dispatchEvent(new Event("jwt:full"));views.forEach(v=>v.f?.contentWindow?.dispatchEvent(new Event("jwt:full")))})}
  const shell=inside?parent.JWTShell:window.JWTShell;
- window.navigation?.addEventListener("navigate",e=>{if(!e.cancelable||e.destination.sameDocument||e.hashChange||e.downloadRequest!=null||e.formData||["reload","traverse"].includes(e.navigationType))return;const u=e.destination.url;if(!inside&&root.classList.contains("jwt-shelled")&&!window.JWTLeaving){e.preventDefault();return}if(u.split("#")[0]===location.href.split("#")[0]&&!inside)return;
-  const ours=u.startsWith(base)&&!/\/(app-signin|projector-login)\.html/.test(u);if(shell.full()&&ours){e.preventDefault();shell.go(u)}else if(inside&&/^https?:/.test(u)){e.preventDefault();parent.JWTLeaving=true;top.location.href=u}});
+ const OUT=APP?/\/(login|register|app-signin|projector-login)\.html/:/\/(app-signin|projector-login)\.html/;
+ window.navigation?.addEventListener("navigate",e=>{if(!e.cancelable||e.destination.sameDocument||e.hashChange||e.downloadRequest!=null||e.formData||["reload","traverse"].includes(e.navigationType))return;const u=e.destination.url;if(!inside&&root.classList.contains("jwt-shelled")&&!window.JWTLeaving){e.preventDefault();return}if(u.split("#")[0]===location.href.split("#")[0]&&!inside)return;if(APP&&(e.navigationType==="replace"&&!OUT.test(u)&&u.startsWith(base)||!shell.front(window)))return;
+  const ours=u.startsWith(base)&&!OUT.test(u);if(shell.full()&&ours){e.preventDefault();shell.go(u)}else if(inside&&/^https?:/.test(u)){e.preventDefault();parent.JWTLeaving=true;top.location.href=u}});
+
+ /* calls and emails open the phone's own apps, also from a page that lies in front */
+ if(APP&&inside)addEventListener("click",e=>{const a=e.target.closest?.('a[href^="tel:"],a[href^="mailto:"],a[href^="sms:"]');if(a){e.preventDefault();parent.JWTLeaving=true;top.location.href=a.href;setTimeout(()=>{parent.JWTLeaving=false},500)}});
+ if(APP)return;
 
  /* ---------- a page that never scrolls ---------- */
  if(/^(login|register|app-signin|projector|projector-login)\.html$/.test(here))return;

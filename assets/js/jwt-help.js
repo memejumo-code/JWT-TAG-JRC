@@ -45,7 +45,7 @@ function watchAll() {
 function watchMine() {
   let last = null;
   onSnapshot(doc(db, "supportChats", me.uid), s => {
-    chat = s.exists() ? s.data() : null; const open = box && !box.hidden, n = !!chat?.newForMember;
+    chat = s.exists() ? s.data() : null; const open = box && !box.hidden && tab === "boss", n = !!chat?.newForMember;
     if (n && open) seen(); dot(n && !open ? 1 : 0);
     const k = chat?.lastAt?.toMillis?.(); if (n && !open && k !== last && !s.metadata.hasPendingWrites) toast("The Super Admin answered", chat.lastText, () => openHelp()); last = k;
   }, () => {});
@@ -61,25 +61,37 @@ const seen = () => setDoc(doc(db, "supportChats", me.uid), { newForMember: false
 /* ---------- the chat ---------- */
 function build() {
   box = own(document.createElement("section")); box.className = "help-box"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Contact the Super Admin");
-  box.innerHTML = `<header><span class="help-face">${ico("shield")}</span><div><h2>Super Admin</h2><p>Only you and the Super Admin can read this.</p></div><button type="button" class="help-x" aria-label="Close">${ico("close")}</button></header>
-   <ol class="help-list" aria-live="polite"></ol>
-   <div class="help-share"><button type="button" data-share>${ico("screen")}<span><b>Get help on my screen</b><small>The Super Admin sees this JWT page and can show you where to press.</small></span></button></div>
+  box.innerHTML = `<header><div class="help-tabs" role="tablist" aria-label="Who helps"><button type="button" role="tab" data-to="bot">${ico("ear")}<span>${L("Helper", "Msaidizi")}</span></button><button type="button" role="tab" data-to="boss">${ico("shield")}<span>${L("Super Admin", "Msimamizi Mkuu")}</span><i data-help-dot hidden></i></button></div><button type="button" class="help-x" aria-label="Close">${ico("close")}</button></header>
+   <ol class="help-list" id="helpBot" aria-live="polite"></ol><p class="help-hint" data-for="bot">${L("Answers can be wrong. Do not write passwords or private details.", "Majibu yanaweza kukosea. Usiandike nywila wala mambo ya siri.")}</p>
+   <p class="help-hint top" data-for="boss">${L("Only you and the Super Admin can read this chat.", "Wewe na Msimamizi Mkuu tu ndio mnaosoma hapa.")}</p><div class="help-reach" data-for="boss" hidden></div><ol class="help-list" id="helpBoss" data-for="boss" aria-live="polite"></ol>
+   <div class="help-share" data-for="boss"><button type="button" data-share>${ico("screen")}<span><b>Get help on my screen</b><small>The Super Admin sees this JWT page and can show you where to press.</small></span></button></div>
    <form><textarea rows="1" maxlength="2000" placeholder="Write your question" aria-label="Your message"></textarea><button type="submit" aria-label="Send">${ico("arrow")}</button></form>`;
   document.body.append(box); const T = box.querySelector("textarea");
   box.querySelector(".help-x").onclick = () => close(); box.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); close(); } });
   T.oninput = () => { T.style.height = "auto"; T.style.height = Math.min(140, T.scrollHeight) + "px"; };
   T.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); box.querySelector("form").requestSubmit(); } };
-  box.querySelector("form").onsubmit = e => { e.preventDefault(); const t = T.value.trim(); if (!t || !me) return; T.value = ""; T.style.height = "auto"; write(t); };
+  box.querySelector("form").onsubmit = e => { e.preventDefault(); const t = T.value.trim(); if (!t || !me && tab === "boss") return; T.value = ""; T.style.height = "auto"; tab === "bot" ? askBot?.(t) : write(t); };
+  box.querySelector(".help-tabs").onclick = e => { const b = e.target.closest("[data-to]"); if (b) to(b.dataset.to); };
   box.querySelector("[data-share]").onclick = () => live ? end("me") : agree();
 }
+const L = (e, s) => window.JWTLang?.now === "sw" ? s : e; let tab = "bot", askBot = null, stopReach = null;
+/* the helper answers by itself, the other side is the chat with the Super Admin */
+function to(k, text) {
+  tab = k; box.dataset.tab = k; box.querySelectorAll("[data-to]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.to === k))); const T = box.querySelector("textarea"); T.placeholder = k === "bot" ? L("Ask how something works", "Andika swali lako") : L("Write to the Super Admin", "Mwandikie Msimamizi Mkuu"); T.setAttribute("aria-label", T.placeholder);
+  if (text) { T.value = text; T.dispatchEvent(new Event("input")); } if (matchMedia("(pointer:fine)").matches || text) T.focus();
+  if (k === "bot") { if (!askBot) import("./jwt-helper.js").then(m => { askBot = m.mount(box.querySelector("#helpBot"), me, q => to("boss", q)); }).catch(() => to("boss")); } else { if (chat?.newForMember) seen(); reach(); const l = box.querySelector("#helpBoss"); l.scrollTop = 1e6; }
+}
+/* phone, WhatsApp and email, when the Super Admin has written them */
+function reach() { if (stopReach || !me) return; stopReach = onSnapshot(doc(db, "settings", "offices"), s => { const c = s.data()?.contact, h = box.querySelector(".help-reach"), n = String(c?.phone || "").replace(/[^\d+]/g, ""), w = String(c?.wa || "").replace(/\D/g, "").replace(/^0/, "255"); h.innerHTML = [n && `<a href="tel:${esc(n)}">${ico("phone")}${L("Call", "Piga simu")}</a>`, w && `<a href="https://wa.me/${esc(w)}" target="_blank" rel="noopener">${ico("chat")}WhatsApp</a>`, c?.email && `<a href="mailto:${esc(c.email)}">${ico("notes")}${L("Email", "Barua pepe")}</a>`].filter(Boolean).join(""); h.hidden = !h.innerHTML; }, () => {}); }
 /* the first message makes the chat, so it carries everything the list needs */
 const write = (t, more) => send(me.uid, me.name, t, me.uid, me.name, false, { ...(chat ? {} : { newForMember: false, sharing: false }), ...more }).catch(e => say(e?.code === "permission-denied" ? "The message was not accepted. Sign in again and try once more." : "The message was not sent. Try again."));
-const say = t => { const L = box?.querySelector(".help-list"); if (!L) return; L.querySelector(".help-note")?.remove(); L.insertAdjacentHTML("beforeend", `<li class="help-note">${esc(t)}</li>`); L.scrollTop = 1e6; };
+const say = t => { const L = box?.querySelector("#helpBoss"); if (!L) return; L.querySelector(".help-note")?.remove(); L.insertAdjacentHTML("beforeend", `<li class="help-note">${esc(t)}</li>`); L.scrollTop = 1e6; };
 export async function openHelp() {
   const m = await ready; if (m?.boss) { location.href = root + "support.html"; return; }
-  if (!box) build(); box.hidden = false; document.documentElement.classList.add("help-open"); const L = box.querySelector(".help-list");
-  if (!m) { L.innerHTML = '<li class="help-note">Sign in to JWT first, then you can write to the Super Admin.</li>'; box.querySelector("form").hidden = box.querySelector(".help-share").hidden = true; return; }
-  if (chat?.newForMember) seen(); paintShare(); if (matchMedia("(pointer:fine)").matches) box.querySelector("textarea").focus();
+  if (!box) build(); box.hidden = false; document.documentElement.classList.add("help-open"); const L = box.querySelector("#helpBoss");
+  to(chat?.newForMember ? "boss" : tab);
+  if (!m) { L.innerHTML = '<li class="help-note">Sign in to JWT first, then you can write to the Super Admin.</li>'; box.querySelector(".help-share").hidden = true; return; }
+  paintShare();
   stopList ||= onSnapshot(query(collection(db, "supportChats", me.uid, "messages"), orderBy("at"), limitToLast(60)), s => { L.innerHTML = bubbles(s.docs, me.uid) || '<li class="help-note">Ask anything about JWT: a page that does not work, your role, a song, or an idea. The answer comes here.</li>'; L.scrollTop = 1e6; }, () => say("The chat could not be opened. Check your internet."));
 }
 const close = () => { box.hidden = true; document.documentElement.classList.remove("help-open"); };
@@ -124,7 +136,7 @@ function paintBar() {
 async function tick() {
   if (!live) return; const now = Date.now();
   if (now - live.from > LONG) return end("time"); if (!boss.at && now - live.from > WAIT) return end("alone"); if (boss.at && now - boss.at > GONE) return end("gone");
-  if (!boss.at || busy || document.hidden || !navigator.onLine || now - lastSent < 1100 || !dirty && now - lastSent < 25000) return;
+  if (!boss.at || busy || document.hidden || window.JWTResting || !navigator.onLine || now - lastSent < 1100 || !dirty && now - lastSent < 25000) return;
   busy = true; dirty = false;
   try { const v = picture(), sum = JSON.stringify(v); if (sum !== lastSum || now - lastSent > 25000) { lastSum = sum; lastSent = now; const z = await pack(sum); if (z.length < 900000) await setDoc(viewDoc(), { sid: live?.sid || "", z, at: serverTimestamp() }); } } catch (e) { console.warn("JWT help:", e); }
   busy = false;
