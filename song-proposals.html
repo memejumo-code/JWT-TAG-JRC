@@ -5,7 +5,7 @@
 <main hidden id="app">
 <header class="help-head"><h1>Song proposals</h1><p id="lead"></p></header>
 <div class="help-roles" role="group" aria-label="Song proposals" id="tabs">
- <button type="button" data-tab="review" aria-pressed="false" hidden>Waiting <b class="tally" data-n="pending"></b></button><button type="button" data-tab="ready" aria-pressed="false" hidden>Ready to add <b class="tally" data-n="approved"></b></button><button type="button" data-tab="stopped" aria-pressed="false" hidden>Stopped <b class="tally" data-n="stopped"></b></button><button type="button" data-tab="done" aria-pressed="false" hidden>Decided</button><button type="button" data-tab="propose" aria-pressed="false">Propose a song</button><button type="button" data-tab="mine" aria-pressed="false">My songs <b class="tally" data-n="mine"></b></button><button type="button" data-tab="who" aria-pressed="false" hidden>Who may approve</button>
+ <button type="button" data-tab="review" aria-pressed="false" hidden>Waiting <b class="tally" data-n="pending"></b></button><button type="button" data-tab="ready" aria-pressed="false" hidden>Ready to add <b class="tally" data-n="approved"></b></button><button type="button" data-tab="stopped" aria-pressed="false" hidden>Stopped <b class="tally" data-n="stopped"></b></button><button type="button" data-tab="done" aria-pressed="false" hidden>Decided</button><button type="button" data-tab="service" aria-pressed="false">Songs for a service</button><button type="button" data-tab="propose" aria-pressed="false">Propose a song</button><button type="button" data-tab="mine" aria-pressed="false">My songs <b class="tally" data-n="mine"></b></button><button type="button" data-tab="who" aria-pressed="false" hidden>Who may approve</button>
 </div>
 <p class="box say" id="say" role="status" hidden></p>
 
@@ -14,6 +14,8 @@
 <section data-page="stopped" hidden><div id="alerts"></div></section>
 <section data-page="done" hidden><div id="listDone"></div></section>
 <section data-page="mine" hidden><div id="listMine"></div></section>
+
+<section data-page="service" hidden><div id="wholeService"></div></section>
 
 <section data-page="propose" hidden><form class="box" id="form" novalidate>
  <h2>Which song?</h2><p id="goesTo"></p>
