@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v91';
+const CACHE = 'jwt-app-shell-v92';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
   './assets/js/jwt-service-book.js',
   './assets/js/jwt-service-example.js',
   './assets/js/jwt-programme.js',
+  './assets/js/jwt-push.js',
+  './assets/js/jwt-leaves.js',
   './assets/js/jwt-song-pick.js',
   './assets/css/jwt-song-pick.css',
   './assets/css/jwt-service-book.css',
@@ -330,6 +332,18 @@ self.addEventListener('fetch', event => {
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
     }
+  })());
+});
+
+// JWT is closed and a message comes from the sender (assets/js/jwt-push.js). While JWT is in front, the page shows its own card.
+self.addEventListener('push', event => {
+  let m = {}; try { m = event.data.json(); } catch { return; }
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (open.some(c => c.visibilityState === 'visible' && c.url.startsWith(self.registration.scope))) return;
+    const at = p => new URL(p, self.registration.scope).href;
+    await self.registration.showNotification(m.t || 'JWT Hub', { body: m.b || '', icon: at('assets/icons/app/icon-192.png'), badge: at('assets/icons/app/monochrome-512.png'), tag: m.id, data: { url: at(m.u || 'messages.html') }, ...(m.c ? { requireInteraction: true, vibrate: [500, 250, 500, 250, 500, 250, 500] } : { vibrate: [120, 90, 120] }) });
+    try { await self.navigator.setAppBadge?.(); } catch {}
   })());
 });
 
