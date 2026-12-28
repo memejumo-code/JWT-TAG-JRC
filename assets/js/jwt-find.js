@@ -23,7 +23,7 @@ const PLACES=[
 ["What is saved on this device","offline download use without internet bila mtandao device ready",'download',"offline.html","all"],
 ["Service Day","live service today sunday words key next song ibada leo siku ya ibada jumapili maneno","live","service-day.html","all"],
 ["Programme book","run sheet times order service songs chords cues print format frame chord sheet two columns muundo fremu kodi ratiba kitabu cha ibada muda","print","service-book.html","all"], ["Paste a whole programme","paste run sheet message whatsapp arrange programme bandika ratiba panga","queue","session.html#paste","lead"], ["Session for the service","arrangement voices order prepare md project programme ratiba mpangilio andaa ibada","queue","session.html","lead"],
-["Song Book","hymns tenzi nyimbo kitabu cha nyimbo worship praise lyrics maneno words",'music',"song-book.html","all"],
+["Song Book","hymns tenzi nyimbo kitabu cha nyimbo worship praise lyrics maneno words add import upload zip pdf word file ongeza faili",'music',"song-book.html","all"],
 ["Propose a song","suggest pendekeza wimbo service",'plus',"song-proposals.html","all"],
 ["My song proposals","sent waiting answer mapendekezo yangu",'queue',"song-proposals.html#mine","all"],
 ["Song proposals to approve","review waiting approve idhinisha",'queue',"song-proposals.html","teach",tb("review")],
