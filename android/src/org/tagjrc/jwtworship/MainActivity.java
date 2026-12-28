@@ -600,7 +600,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.1.0"; }
+    @JavascriptInterface public String version() { return "2.2.0"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -608,7 +608,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 9; }
+    @JavascriptInterface public int code() { return 10; }
     /** The microphone puts the phone into its telephone mode, soft and in the ear piece. Music belongs to the speaker. */
     @JavascriptInterface public void loud() {
       try { AudioManager m = (AudioManager) getSystemService(AUDIO_SERVICE); if (m.getMode() != AudioManager.MODE_NORMAL) m.setMode(AudioManager.MODE_NORMAL); } catch (RuntimeException e) { /* the phone does not allow it */ }
@@ -627,6 +627,25 @@ public class MainActivity extends Activity {
       } });
     }
     @JavascriptInterface public void pushStart(String key) { Ring.start(MainActivity.this, key); }
+    @JavascriptInterface public void pushAgain(String key) { Ring.again(MainActivity.this, key); }
+    @JavascriptInterface public String pushReport() { return Ring.report(MainActivity.this); }
+    @JavascriptInterface public String pushTones() { return Ring.TONES; }
+    @JavascriptInterface public String pushTone() { return Ring.tone(MainActivity.this); }
+    @JavascriptInterface public void pushToneSet(String t) { Ring.tone(MainActivity.this, t); }
+    @JavascriptInterface public void pushSelf() { Ring.self(MainActivity.this); }
+    /** Asks the phone to leave JWT awake, so a message can come at any time. */
+    @JavascriptInterface public void pushFree() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        try { startActivity(new Intent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", Uri.parse("package:" + getPackageName()))); }
+        catch (RuntimeException e) { try { startActivity(new Intent("android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS")); } catch (RuntimeException x) { pushHouse(); } }
+      } });
+    }
+    /** The page of the phone maker where an app may start by itself, or else the page of JWT in the settings. */
+    @JavascriptInterface public void pushHouse() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        if (!Ring.house(MainActivity.this)) try { startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()))); } catch (RuntimeException e) { toast("Open the settings of the phone, Apps, JWT Hub, Battery."); }
+      } });
+    }
     @JavascriptInterface public String pushInfo() { return Ring.info(MainActivity.this); }
     @JavascriptInterface public void pushStop() { Ring.stop(MainActivity.this); }
     @JavascriptInterface public boolean googleInside() { return true; }

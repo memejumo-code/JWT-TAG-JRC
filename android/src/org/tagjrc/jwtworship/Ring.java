@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.content.ComponentName;
+import android.os.PowerManager;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -62,6 +64,8 @@ public class Ring extends BroadcastReceiver {
     SharedPreferences b = box(c); String p = b.getString("place", ""); if (p.isEmpty()) return b.getString("why", "");
     try { return new JSONObject().put("endpoint", PLACE + p).put("keys", new JSONObject().put("p256dh", b.getString("pub", "")).put("auth", b.getString("auth", ""))).toString(); } catch (JSONException e) { return ""; }
   }
+  /** Rings from the phone itself, without internet: shows whether the phone lets JWT be heard. */
+  static void self(Context c) { try { show(c, new JSONObject().put("id", "test").put("t", "JWT rings on this phone").put("b", "This is the tone of your messages.").put("u", "messages.html")); } catch (JSONException e) { /* cannot happen */ } }
   static void stop(Context c) { box(c).edit().clear().commit(); clear(c); }
 
   @Override public void onReceive(Context c, Intent i) {
@@ -73,16 +77,50 @@ public class Ring extends BroadcastReceiver {
       return;
     }
     if (!"com.google.android.c2dm.intent.RECEIVE".equals(what) || name.isEmpty() || !("wp:" + name).equals(i.getStringExtra("subtype"))) return;
-    byte[] in = i.getByteArrayExtra("rawData"); if (in == null) return;
+    taste(c).edit().putLong("got", System.currentTimeMillis()).remove("bad").commit();
+    byte[] in = i.getByteArrayExtra("rawData"); if (in == null) { taste(c).edit().putString("bad", "empty").commit(); return; }
     try { show(c, new JSONObject(new String(Sealed.open(in, raw(b.getString("priv", "")), raw(b.getString("pub", "")), raw(b.getString("auth", ""))), "UTF-8"))); }
-    catch (Exception e) { Log.w("JWT", "ring: " + e.getClass().getSimpleName()); }
+    catch (Exception e) { Log.w("JWT", "ring: " + e.getClass().getSimpleName()); taste(c).edit().putString("bad", e.getClass().getSimpleName()).commit(); }
   }
+  /** Asks Google for a new address, also when there is one. */
+  static void again(Context c, String key) { box(c).edit().remove("place").remove("at").remove("why").commit(); start(c, key); }
 
   /* ---------- the message on the phone ---------- */
-  static Uri bell(Context c) { return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.jwt_bell); }
+  static final String TONES = "bell,harp,chime,keys,drop,marimba,ngoma,guitar,horn,glass,rise,organ,long,phone,off";
+  static SharedPreferences taste(Context c) { return c.getSharedPreferences("ringtone", Context.MODE_PRIVATE); }
+  static String tone(Context c) { return taste(c).getString("tone", "bell"); }
+  static void tone(Context c, String t) { if (t == null || !("," + TONES + ",").contains("," + t + ",") || t.contains(",")) return; taste(c).edit().putString("tone", t).commit(); channels(c); }
+  static int file(String t) {
+    switch (t) { case "harp": return R.raw.tone_harp; case "chime": return R.raw.tone_chime; case "keys": return R.raw.tone_keys; case "drop": return R.raw.tone_drop; case "marimba": return R.raw.tone_marimba; case "ngoma": return R.raw.tone_ngoma; case "guitar": return R.raw.tone_guitar;
+      case "horn": return R.raw.tone_horn; case "glass": return R.raw.tone_glass; case "rise": return R.raw.tone_rise; case "organ": return R.raw.tone_organ; case "long": return R.raw.tone_long; default: return R.raw.tone_bell; }
+  }
+  /** The sound of a message, or null for silent. */
+  static Uri bell(Context c) { String t = tone(c); return "off".equals(t) ? null : "phone".equals(t) ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : Uri.parse("android.resource://" + c.getPackageName() + "/" + file(t)); }
+  static String news(Context c) { return NEWS + "_" + tone(c); }
+  /** What this phone knows about ringing, for the check on the Messages page. */
+  static String report(Context c) {
+    SharedPreferences b = box(c); JSONObject o = new JSONObject();
+    try {
+      o.put("why", b.getString("why", "")).put("place", b.contains("place")).put("at", b.getLong("at", 0)).put("got", taste(c).getLong("got", 0)).put("shown", taste(c).getLong("shown", 0)).put("bad", taste(c).getString("bad", ""))
+        .put("tone", tone(c)).put("allowed", allowed(c)).put("free", free(c)).put("android", Build.VERSION.SDK_INT).put("phone", Build.MANUFACTURER + " " + Build.MODEL);
+      int g = 0; try { g = c.getPackageManager().getPackageInfo(GMS, 0).versionCode; } catch (Exception e) { /* no Google Play services */ } o.put("google", g);
+      if (Build.VERSION.SDK_INT >= 26) { channels(c); NotificationChannel n = boss(c).getNotificationChannel(news(c)); o.put("loud", n == null || n.getImportance() >= NotificationManager.IMPORTANCE_DEFAULT); }
+      android.media.AudioManager a = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE); o.put("volume", a.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION)).put("silent", a.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL);
+    } catch (JSONException e) { return "{}"; }
+    return o.toString();
+  }
+  static boolean free(Context c) { return ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName()); }
+  /** Phones of itel, TECNO, Infinix and others close apps by themselves. These are their own pages where that is changed. */
+  static final String[][] HOUSE = {{"com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"}, {"com.itel.autobootmanager", "com.itel.autobootmanager.activity.AutoBootMgrActivity"}, {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"}, {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"}, {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"}, {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"}};
+  static boolean house(Context c) {
+    for (String[] h : HOUSE) try { c.startActivity(new Intent().setComponent(new ComponentName(h[0], h[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { /* another maker */ }
+    return false;
+  }
   static void channels(Context c) {
     if (Build.VERSION.SDK_INT < 26) return;
-    NotificationChannel n = new NotificationChannel(NEWS, "Messages", NotificationManager.IMPORTANCE_HIGH), h = new NotificationChannel(CALL, "Calls for help", NotificationManager.IMPORTANCE_HIGH);
+    /* Android keeps the sound of a channel for ever, so every tone has its own channel and only the chosen one stays */
+    String now = news(c); for (NotificationChannel x : boss(c).getNotificationChannels()) if (x.getId().startsWith(NEWS) && !x.getId().equals(now)) boss(c).deleteNotificationChannel(x.getId());
+    NotificationChannel n = new NotificationChannel(now, "Messages", NotificationManager.IMPORTANCE_HIGH), h = new NotificationChannel(CALL, "Calls for help", NotificationManager.IMPORTANCE_HIGH);
     n.setDescription("Songs, services, rehearsals and answers"); n.setSound(bell(c), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()); n.enableVibration(true);
     h.setDescription("A member asks for help on the screen"); h.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build()); h.enableVibration(true); h.setVibrationPattern(new long[]{0, 700, 500, 700, 500});
     boss(c).createNotificationChannel(n); boss(c).createNotificationChannel(h);
@@ -94,10 +132,10 @@ public class Ring extends BroadcastReceiver {
     channels(c);
     Intent open = new Intent(c, MainActivity.class).setAction("jwt.ring." + id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP); if (page(to)) open.putExtra("jwtPage", to);
     PendingIntent p = PendingIntent.getActivity(c, id.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, call ? CALL : NEWS) : new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX).setSound(call ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) : bell(c)).setVibrate(new long[]{0, 300, 200, 300});
+    Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, call ? CALL : news(c)) : new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX).setSound(call ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) : bell(c)).setVibrate(new long[]{0, 300, 200, 300});
     b.setSmallIcon(R.drawable.ic_ring).setColor(Color.parseColor("#0F6B4C")).setContentTitle(t).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(p).setAutoCancel(true).setShowWhen(true).setCategory(call ? Notification.CATEGORY_CALL : Notification.CATEGORY_MESSAGE);
     if (call && Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000);
     Notification n = b.build(); if (call) n.flags |= Notification.FLAG_INSISTENT; /* rings again and again until it is seen, one minute at most */
-    boss(c).notify(id, 1, n);
+    boss(c).notify(id, 1, n); taste(c).edit().putLong("shown", System.currentTimeMillis()).commit();
   }
 }
