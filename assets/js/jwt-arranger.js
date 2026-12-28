@@ -15,7 +15,7 @@ const LABELS=[
  [/^pre[\s-]*chorus/i,"Pre-Chorus"],
  [/^(?:chorus|kiitikio|korasi|pambio|refrain)/i,"Chorus"],
  [/^(?:verse|ubeti|beti|stanza)/i,"Verse"],
- [/^(?:interlude|instrumental)/i,"Interlude"],
+ [/^(?:interlude|instrumental|turnaround)/i,"Interlude"],
  [/^(?:bridge|daraja)/i,"Bridge"],
  [/^vamp/i,"Vamp"],
  [/^(?:intro|introduction|utangulizi)/i,"Intro"],
@@ -50,7 +50,7 @@ function heading(raw){
   rest=rest.replace(/^\s+chords?(?=\s*[:=])/i,"");
   const mark=rest.match(/^\s*[\])]*\s*[:\u2013=-]+\s*/),x2=/^\s*\(?[x×]\s*\d\)?\s*$/i;
   const body=(mark?rest.slice(mark[0].length):rest).trim();
-  const full=name==="Verse"?"Verse"+(n?" "+n:""):name;
+  const full=name==="Verse"||name==="Bridge"&&n?name+(n?" "+n:""):name;
   if(!body)return{name:full,rest:""};
   if(x2.test(body))return{name:full,rest:"",cue:"Repeat "+body.replace(/[()]/g,"")};
   if(loose&&!mark&&!boxed)return null;
@@ -76,6 +76,25 @@ function chordTokens(line){
   bits.forEach((b,i)=>out.push({name:b,pos:m.index+(i?t.indexOf(b,i):0)}))}
  return out.length?{list:out,bars}:null;
 }
+/* chord sheets as people write them: amin, emin7 and D/f# become Am, Em7 and D/F#; "G / C G / D" is three bars, "|C / |G" is two.
+   The chords keep their place above the words. "REPEAT CHORUS" becomes the order of the song */
+const fixChord=t=>{const m=/^([A-Ga-g])(#|b)?(min|mi|-)?([^/]*)(?:\/([A-Ga-g])(#|b)?)?$/.exec(plain(t));if(!m||/[a-g]/.test(m[1])&&!m[3])return t;const c=m[1].toUpperCase()+(m[2]||"")+(m[3]?"m":"")+m[4]+(m[5]?"/"+m[5].toUpperCase()+(m[6]||""):"");return CHORD.test(c)?c:t};
+function chartRow(raw){
+ let s=raw.replace(/[‖]|\[\]|\[\||\|\]|\|\|/g,"|"),tail="";const e=s.match(/^(.*\S)\s*\(([^()]{2,40})\)\s*$/);if(e&&!isChord(e[2].trim())&&!/^[x×]\s*\d$|^\d\s*[x×]$/i.test(e[2].trim())){s=e[1];tail=e[2].trim()}
+ const bars=s.includes("|");if(!bars&&/(^|\s)\/|\/(\s|$)/.test(s))s=s.replace(/\/(?=\s|$)|(^|\s)\//g,(a,b)=>(b||"")+"|");else if(bars)s=s.replace(/(^|[\s|])\/(?=[\s|]|$)/g,"$1 ");
+ let ok=0;const out=s.replace(/[^\s|]+/g,t=>{if(/^[-\u2013%]+$|^[x×]\d$/i.test(t))return t;const c=fixChord(t);if(isChord(c)){ok++;return c.padEnd(t.length)}ok=-99;return t});
+ return ok>0?{row:out.replace(/\s+$/,""),tail}:null;
+}
+function chart(text){
+ const L=String(text||"").replace(/\r/g,"").split("\n"),out=[],order=[];let again=false;
+ /* a name in capitals, then the writers, then "6/8 - 147 BPM" or the first part */
+ const top=L.map((l,i)=>[l.trim(),i]).filter(x=>x[0]).slice(0,6),stop=top.findIndex(([l],i)=>i&&(/\d\s*[cb]pm$/i.test(l)||heading(l)));
+ if(stop>0&&stop<5&&/\p{Lu}{2}/u.test(top[0][0])&&!/\p{Ll}|:/u.test(top[0][0])&&!heading(top[0][0])&&!chartRow(top[0][0])&&top.slice(1,stop).every(([l])=>!/[:|\[]/.test(l)&&!chartRow(l))){L[top[0][1]]="Title: "+top[0][0];top.slice(1,stop).forEach(([l,i],n)=>{L[i]=n?"":"Artist: "+top.slice(1,stop).map(x=>x[0]).join(" ")})}
+ L.forEach(l=>{const c=l.trim()&&chartRow(l);if(c){out.push(c.row);if(c.tail)out.push("("+c.tail+")");return}
+  const r=/^\s*\[?(?:repeat|rudia)\s+([^\]x×]{3,24}?)\]?\s*(?:[x×]\s*(\d))?\s*$/i.exec(l),h=heading(r?"["+r[1]+"]":l);if(r&&h){again=true;for(let i=0;i<Math.min(6,Number(r[2])||1);i++)order.push(h.name);out.push("");return}
+  if(h&&/^\s*[\[(]/.test(l)||h&&!h.rest)order.push(h.name);out.push(l.replace(/\bCPM\b/g,"BPM"))});
+ return{text:out.join("\n"),order:again&&order.length>1&&!L.some(l=>/^\s*(?:order|song map|structure|mpangilio)\s*[:=]/i.test(l))?order:null};
+}
 /* "[G]Bwana ni [D]mwema" into words and chords with their places */
 function splitInline(line){
  const chords=[];let text="",last=0;const re=/\[([^\]]{1,12})\]/g;let m;
@@ -98,13 +117,13 @@ function flowOf(text){
  return out.length>1?out:null;
 }
 const RANK={Intro:0,"Pre-Chorus":15,Chorus:20,Interlude:45,Bridge:50,Vamp:60,"Final Chorus":70,Outro:80};
-const rank=n=>/^Verse/.test(n)?(num(n)<2?10:28+num(n)):RANK[n]??40;
+const rank=n=>/^Verse/.test(n)?(num(n)<2?10:28+num(n)):/^Bridge \d/.test(n)?50+num(n)/10:RANK[n]??40;
 
 const SW=new Set("na wa ya ni kwa bwana mungu yesu wewe mimi sisi nina wangu yako yake katika moyo sifa roho utukufu milele neema baba mwana asante tunakuabudu nakupenda wema mwema leo daima hakuna kama".split(" "));
 const EN=new Set("the and of you i my your is in to we lord god jesus holy praise love heart king glory for all me his with are be will sing worship our".split(" "));
 
 function arrange(input){
- const src=String(input||"").replace(/\r/g,"").replace(/\u00a0/g," ").split("\n");
+ const sheet=chart(input),src=(sheet.text+(sheet.order?"\nOrder: "+sheet.order.join(", "):"")).replace(/\r/g,"").replace(/\u00a0/g," ").split("\n");
  const d={title:"",artist:"",key:"",minor:false,bpm:"",time:"",language:"",category:"",sections:[],parts:{vocals:"",keys:"",guitar:"",bass:"",drums:"",other:""},flow:null,unplaced:[],checks:[],engine:"built-in"};
  const add=(k,t)=>{d.parts[k]=(d.parts[k]?d.parts[k]+"\n":"")+t.trim()};
  const sec=(name,guess)=>{let s=d.sections.find(x=>x.name===name);if(!s){s={name,lines:[],chords:"",dynamics:"",groove:"",purpose:"",mdCue:"",guess:!!guess};d.sections.push(s)}return s};
@@ -225,5 +244,5 @@ function toArrangement(d){
  const other=[d.time?"Time: "+d.time:"",d.minor?"Key: "+d.key+" minor":"",d.parts.other].filter(Boolean).join("\n");
  return{title:d.title,key:d.key,tempo:d.bpm,...d.parts,other,sections:list.map(pick)};
 }
-return{arrange,finish,compare,toSong,toArrangement,lyricsText,splitInline,joinInline,isChord,heading,words,flowOf};
+return{arrange,finish,compare,toSong,toArrangement,lyricsText,splitInline,joinInline,isChord,heading,words,flowOf,chart,chartRow,fixChord};
 })();

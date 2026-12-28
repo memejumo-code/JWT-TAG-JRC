@@ -17,6 +17,8 @@ export function watch(f) {
   onSnapshot(collection(db, "repeatSlots"), s => { slots = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); tell(); }, () => {});
   onSnapshot(doc(db, "settings", "songRules"), s => { repeats = s.data()?.repeats || 1; tell(); }, () => {});
 }
+/* every song that was in a service, the newest first */
+export const history = () => Object.values(use).filter(u => u?.title && u.lastOn).sort((a, b) => b.lastOn.localeCompare(a.lastOn));
 export const limitNow = () => repeats;
 const far = (a, b) => Math.round(Math.abs(Date.parse(a + "T12:00Z") - Date.parse(b + "T12:00Z")) / 864e5);
 export const nice = d => new Date(d + "T12:00").toLocaleDateString(window.JWTLang?.locale || "en-GB", { weekday: "short", day: "numeric", month: "long" });
