@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v82';
+const CACHE = 'jwt-app-shell-v83';
 const ASSETS = [
   './',
   './index.html',
@@ -117,6 +117,7 @@ const ASSETS = [
   './assets/js/jwt-roles.js',
   './assets/js/jwt-changes.js',
   './assets/js/jwt-packs.js',
+  './assets/js/jwt-decks.js',
   './assets/css/jwt-desk.css',
   './assets/js/jwt-lead.js',
   './assets/css/jwt-lead.css',
@@ -309,7 +310,7 @@ self.addEventListener('fetch', event => {
     try {
       const response = await fetch(request);
       if (response && response.ok && response.status === 200) {
-        const cache = await caches.open(isRunner || isFirebaseSdk || url.pathname.includes('/assets/audio/') ? EXTRA : CACHE);
+        const cache = await caches.open(isRunner || isFirebaseSdk || url.pathname.includes('/assets/audio/') || url.pathname.includes('/vendor/decks/') ? EXTRA : CACHE);
         event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
       }
       return response;
