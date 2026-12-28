@@ -12,7 +12,7 @@ onAuthStateChanged(auth, async u => {
   try {
     const s = await myProfile(u), p = s.exists() ? s.data() : {}; if (p.status !== "active" || p.role !== "super_admin") return location.replace("index.html#contact");
     me = { uid: u.uid, name: p.displayName || u.email }; document.body.classList.remove("jwt-auth-pending");
-    onSnapshot(query(collection(db, "supportChats"), orderBy("lastAt", "desc"), limit(100)), q => { chats = q.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); list(); if (who) { const c = chats.find(x => x.id === who); if (c?.newForAdmin && !document.hidden) seen(); head(); } }, () => { $("chats").innerHTML = '<li class="s-none">The chats could not be loaded. Check your internet.</li>'; });
+    onSnapshot(query(collection(db, "supportChats"), orderBy("lastAt", "desc"), limit(100)), q => { chats = q.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); list(); drawn(); if (who) { const c = chats.find(x => x.id === who); if (c?.newForAdmin && !document.hidden) seen(); head(); } }, () => { $("chats").innerHTML = '<li class="s-none">The chats could not be loaded. Check your internet.</li>'; });
     getDocs(collection(db, "users")).then(q => { people = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === "active" && x.id !== me.uid); list(); head(); }).catch(() => {});
     const go = () => { const h = location.hash.slice(1); if (/^[\w-]{6,}$/.test(h)) open(h); else shut(); }; addEventListener("hashchange", go); go();
   } catch (e) { (await import("./jwt-access.js")).accessFailed(e); }
@@ -37,11 +37,15 @@ function head() { if (!who) return; const c = chats.find(x => x.id === who), p =
 /* Help now was pressed on the ringing card: the screen opens by itself */
 const joins = id => { try { if (JSON.parse(localStorage.getItem("jwt_join") || "null") !== id) return false; localStorage.removeItem("jwt_join"); return true; } catch { return false; } };
 addEventListener("jwt:join", () => setTimeout(() => { if (who && joins(who)) { want = who; if (on()) { want = ""; enter(); } } }, 60));
+/* one tick: sent. Two: it is on the member's device. Seen: the member opened the chat or answered */
+let use = null, stopUse = null, drawn = () => {}; const TICK = '<svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M1.5 6.5l3.5 3.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ticks = m => { const c = chats.find(x => x.id === who), at = m.at?.toMillis?.() || Date.now(), seen = c && !(c.newForMember && c.lastBy === me.uid), got = seen || (use?.at?.toMillis?.() || 0) >= at - 500; return `<span class="tk ${seen ? "seen" : got ? "got" : ""}">${TICK}${got ? TICK : ""}${seen ? "Seen" : got ? "Delivered" : "Sent"}</span>`; };
 function open(id) {
   if (id === who) return; leave(); who = id; document.body.classList.add("in-chat"); $("chat").hidden = false; $("empty").hidden = true; $("msgs").innerHTML = ""; stopMsgs?.(); stopLive?.(); live = null; head(); list();
   if (chats.find(x => x.id === id)?.newForAdmin) seen();
   if (joins(id)) want = id;
-  stopMsgs = onSnapshot(query(collection(db, "supportChats", id, "messages"), orderBy("at"), limitToLast(100)), q => { $("msgs").innerHTML = bubbles(q.docs, me.uid) || '<li class="help-note">No messages yet.</li>'; $("msgs").scrollTop = 1e6; }, () => {});
+  stopMsgs = onSnapshot(query(collection(db, "supportChats", id, "messages"), orderBy("at"), limitToLast(100)), q => { drawn = () => { $("msgs").innerHTML = bubbles(q.docs, me.uid, ticks) || '<li class="help-note">No messages yet.</li>'; $("msgs").scrollTop = 1e6; }; drawn(); }, () => {});
+  stopUse?.(); use = null; stopUse = onSnapshot(doc(db, "appUse", id), s => { use = s.data() || null; drawn(); }, () => {});
   stopLive = onSnapshot(doc(db, "supportLive", id), s => { const was = live?.state; live = s.exists() ? s.data() : null; paintLive(); if (live?.state === "on" && want === id) { want = ""; enter(); } if (live?.state !== "on" && was === "on" && !$("view").hidden) { leave(); note("The member stopped sharing."); } }, () => {});
 }
 function shut() { leave(); who = ""; stopMsgs?.(); stopLive?.(); stopMsgs = stopLive = null; $("chat").hidden = true; $("empty").hidden = false; document.body.classList.remove("in-chat"); if (me) list(); }

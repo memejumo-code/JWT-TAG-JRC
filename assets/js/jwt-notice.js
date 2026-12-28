@@ -47,7 +47,10 @@ let me = null, db = null, team = [], mine = [];
 const ms = t => t?.toMillis?.() || Date.now(), watchers = new Set();
 export const watch = f => { watchers.add(f); f(team, mine); return () => watchers.delete(f); };
 export const seenAt = () => Number(get("jwt_msg_seen") || 0);
-export const allSeen = () => { put("jwt_msg_seen", Date.now()); count(); mine.filter(x => x.read !== true).forEach(x => readOne(x.id)); };
+/* tells the Super Admin that a message has reached this device, and that it was read. It is written into the person's own line of appUse */
+const KINDOF = () => window.JWTAndroid ? "app" : matchMedia("(display-mode:standalone)").matches ? "installed" : /Mobi|Android|iPhone/.test(navigator.userAgent) ? "phone" : "computer";
+let toldGot = 0, gotLater = 0; export const receipt = (who, seen) => { const w = who || me; if (!w) return; if (!seen && Date.now() - toldGot < 20000) { clearTimeout(gotLater); gotLater = setTimeout(() => receipt(who), 20500); return; } toldGot = Date.now(); setDoc(doc(db, "appUse", w.uid), { name: w.name.slice(0, 80), at: serverTimestamp(), ...(seen ? { devices: { [KINDOF()]: { seen: Date.now() } } } : {}) }, { merge: true }).catch(() => {}); };
+export const allSeen = () => { receipt(null, true);  put("jwt_msg_seen", Date.now()); count(); mine.filter(x => x.read !== true).forEach(x => readOne(x.id)); };
 const readOne = id => updateDoc(doc(db, "notifications", me.uid, "items", id), { read: true, readAt: serverTimestamp() }).catch(() => {});
 export const unread = () => team.filter(x => x.by !== me?.uid && ms(x.at) > seenAt());
 function count() {
@@ -57,7 +60,7 @@ function count() {
 /* each message arrives once on a device, also when it came while JWT was closed */
 function arrive(list, now) {
   const told = new Set(get("jwt_msg_told") || []), first = get("jwt_msg_since"); if (!first) put("jwt_msg_since", Date.now());
-  const L = list.filter(x => !told.has(x.id)); L.forEach(x => told.add(x.id)); put("jwt_msg_told", [...told].slice(-200)); if (!first || here === "messages.html") return;
+  const L = list.filter(x => !told.has(x.id)); L.forEach(x => told.add(x.id)); put("jwt_msg_told", [...told].slice(-200)); if (L.length) receipt(); if (!first || here === "messages.html") return;
   L.filter(x => x.when > first - 6e4 && Date.now() - x.when < 5 * 864e5).sort((a, b) => a.when - b.when).forEach(async x => { if (!await outside(x)) sms(x); });
 }
 export async function start(database, who) {

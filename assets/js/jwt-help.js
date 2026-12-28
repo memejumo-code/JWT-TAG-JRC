@@ -9,7 +9,7 @@ const ico = n => `<svg class="ico" aria-hidden="true"><use href="${root}assets/i
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const SHARE = "jwt_share", get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 export const when = t => { const d = t?.toDate?.() || new Date(), today = d.toDateString() === new Date().toDateString(); return d.toLocaleString([], today ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
-export const bubbles = (docs, mine) => docs.map(d => { const m = d.data({ serverTimestamps: "estimate" }), me = m.by === mine; return `<li class="${me ? "me" : ""}"><p>${esc(m.text).replace(/\n/g, "<br>")}</p><small>${me ? "" : esc(m.byName) + ", "}${d.metadata?.hasPendingWrites ? navigator.onLine ? "sending" : "waits for internet" : when(m.at)}</small></li>`; }).join("");
+export const bubbles = (docs, mine, tick) => docs.map(d => { const m = d.data({ serverTimestamps: "estimate" }), me = m.by === mine; return `<li class="${me ? "me" : ""}"><p>${esc(m.text).replace(/\n/g, "<br>")}</p><small>${me ? "" : esc(m.byName) + ", "}${d.metadata?.hasPendingWrites ? navigator.onLine ? "sending" : "waits for internet" : when(m.at)}${me && tick && !d.metadata?.hasPendingWrites ? tick(m) : ""}</small></li>`; }).join("");
 
 /* one message, and the line that stands in the list of chats */
 export function send(person, name, text, by, byName, boss, more = {}) {
@@ -70,7 +70,7 @@ function watchMine() {
   let last = null;
   onSnapshot(doc(db, "supportChats", me.uid), s => {
     chat = s.exists() ? s.data() : null; const open = box && !box.hidden && tab === "boss", n = !!chat?.newForMember;
-    if (n && open) seen(); dot(n && !open ? 1 : 0);
+    if (n && !s.metadata.hasPendingWrites) setDoc(doc(db, "appUse", me.uid), { name: me.name.slice(0, 80), at: serverTimestamp() }, { merge: true }).catch(() => {}); if (n && open) seen(); dot(n && !open ? 1 : 0);
     const k = chat?.lastAt?.toMillis?.(); if (n && !open && k !== last && !s.metadata.hasPendingWrites) toast("The Super Admin answered", chat.lastText, () => openHelp()); last = k;
   }, () => {});
   onSnapshot(doc(db, "supportLive", me.uid, "boss", "now"), s => {
