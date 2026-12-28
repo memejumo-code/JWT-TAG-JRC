@@ -1,7 +1,6 @@
 /* Song proposals: members propose, an assigned teacher or the Music Director approves,
    and only then can the song be added to a service. The database rules enforce the same steps. */
-import{auth,db,myProfile}from"../../firebase-config.js";
-import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{db,onMember}from"../../firebase-config.js";
 import{collection,doc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,addDoc,setDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import*as R from"./jwt-song-rules.js";
 import{serviceList,partName,ORDER,serviceName}from"./jwt-service-list.js";
@@ -14,7 +13,7 @@ const when=t=>t?.toDate?t.toDate().toLocaleDateString("en-GB",{day:"numeric",mon
 const say=(t,keep)=>{const s=$("say");s.textContent=t;s.hidden=!t;clearTimeout(say.t);if(t&&!keep)say.t=setTimeout(()=>s.hidden=true,9000)};
 const why=e=>e?.code==="permission-denied"?"JWT did not allow this. Ask the Music Director to check your access.":e?.code==="unavailable"?"There is no internet. Try again when you are connected.":"This did not work: "+(e?.message||"unknown error");
 function open(t){tab=t;$$("[data-page]").forEach(s=>s.hidden=s.dataset.page!==t);$$("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===t)));if(t==="who")people();if(t==="service")whole()}
-let service=null,planned=[];const named=d=>d?serviceName(d,planned)+", "+day(d):"any service";const whole=()=>{if(me&&!service)service=serviceList($("wholeService"),{me:{uid:me.uid,name},library:()=>library,mine:()=>mine,done:()=>open("mine")})};addEventListener("hashchange",()=>{const t=location.hash.slice(1).replace("propose","service");if(me&&["service","mine"].includes(t))open(t)});
+let service=null,planned=[];const named=d=>d?serviceName(d,planned)+", "+day(d):"any service";const whole=()=>{if(me&&!service)service=serviceList($("wholeService"),{want:new URLSearchParams(location.search).get("for")||"",me:{uid:me.uid,name},library:()=>library,mine:()=>mine,done:()=>open("mine")})};addEventListener("hashchange",()=>{const t=location.hash.slice(1).replace("propose","service");if(me&&["service","mine"].includes(t))open(t)});
 $("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){say("");open(b.dataset.tab)}};
 
 /* one song */
@@ -127,12 +126,13 @@ function access(){
  if(!tab||(was!==reviewer&&["review","ready","done","stopped"].includes(tab)&&!reviewer))open(reviewer?location.hash==="#stopped"?"stopped":["#service","#propose"].includes(location.hash)?"service":"review":location.hash==="#mine"?"mine":"service");
  paint()}
 
-onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
- try{const s=await myProfile(user);if(!s.exists()||s.data().status!=="active")throw Error("Your JWT membership is not active.");
+onMember((user,s,bad)=>{if(!user){location.replace("login.html");return}
+ try{if(bad)throw bad;if(!s.exists()||s.data().status!=="active")throw Error("Your JWT membership is not active.");
   me=user;const p=s.data();name=String(p.displayName||user.displayName||user.email||"JWT member").slice(0,80);boss=p.role==="super_admin";lead=["music_director","admin","super_admin"].includes(String(p.role||"").toLowerCase());$("who").textContent=name;
-  const a=await getDoc(doc(db,"settings","songProposals")).catch(()=>null);if(a?.exists())assigned={teacherUids:a.data().teacherUids||[],teacherNames:a.data().teacherNames||[]};
+  /* what this device remembers shows at once: the songs, the planned services and who may approve. The newest follows */
+  const box=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch{return{}}},r=box("jwt_reviewers");if(Array.isArray(r.teacherUids))assigned=r;if(!library.length)library=box("jwt_home").songs||[];planned=box("jwt_sun").days||[];
   listen(db,today(),L=>{planned=L;paint()});access();$("app").hidden=false;document.body.classList.remove("jwt-auth-pending");
-  onSnapshot(doc(db,"settings","songProposals"),d=>{if(!d.exists())return;const v=d.data();assigned={teacherUids:v.teacherUids||[],teacherNames:v.teacherNames||[]};access()},()=>{});
+  onSnapshot(doc(db,"settings","songProposals"),d=>{if(!d.exists())return;const v=d.data();assigned={teacherUids:v.teacherUids||[],teacherNames:v.teacherNames||[]};try{localStorage.setItem("jwt_reviewers",JSON.stringify(assigned))}catch{}access()},()=>{});
   onSnapshot(query(collection(db,"songProposals"),where("memberUid","==",user.uid)),{includeMetadataChanges:true},q=>{mine=q.docs.map(d=>({id:d.id,waits:d.metadata.hasPendingWrites,...d.data()}));paint()},x=>say(why(x),true));
   onSnapshot(query(collection(db,"songs"),where("status","==","approved")),q=>{library=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(x.title||"").localeCompare(String(y.title||"")));paint()},()=>{});
  }catch(x){$("who").textContent="Could not open this page: "+x.message;document.body.classList.remove("jwt-auth-pending")}});

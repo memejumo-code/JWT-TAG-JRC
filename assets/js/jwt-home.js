@@ -2,7 +2,7 @@
 (()=>{
  const $=i=>document.getElementById(i),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),get=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
  const ico=n=>`<svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#${n}"/></svg>`,LEAD=["admin","music_director","super_admin"],preview=location.hash==="#preview",part=!!location.hash&&!preview;
- let roles=[],now="",songs=[],open=false,teacher=false,leader=false;
+ let roles=[],now="",songs=[],open=!!window.JWTLook?.isNew&&matchMedia("(min-width:1000px)").matches,teacher=false,leader=false;
  const mine=()=>{const L=(roles.length?roles:["member"]).map(JWTRoles.key);if(teacher&&!L.includes("teacher"))L.push("teacher");return[...new Set(L)]};
  function draw(){const L=preview?JWTRoles.all.filter(k=>!["music_director","super_admin"].includes(k)):mine();if(!L.includes(now)){const k=get("jwt_my_role");now=L.includes(k)?k:L[0]}const r=JWTRoles.get(now);
   document.body.style.setProperty("--role",`hsl(${r.hue} 78% 74%)`);document.body.style.setProperty("--role-deep",`hsl(${r.hue} 62% 30%)`);document.body.dataset.role=now;
@@ -21,7 +21,13 @@
   $("weekSay").textContent=sum?`${sum} minutes on ${n} ${n===1?"day":"days"}. ${n>=4?"A strong week.":"One more day makes a habit."}`:"No practice yet this week. Ten minutes today is a good start."}
  function list(){const q=$("songFind").value.trim().toLowerCase(),hit=songs.filter(s=>!q||[s.title,s.artist,s.lyrics].join(" ").toLowerCase().includes(q)),L=open||q?hit:hit.slice(0,6),was=new Set([...document.querySelectorAll("#songList details[open]")].map(d=>d.dataset.id));
   $("songFind").hidden=songs.length<6;$("songMore").hidden=L.length>=hit.length;$("songMore").textContent=`Show all ${hit.length} songs`;$("songStatus").textContent=songs.length?songs.length+(songs.length===1?" song":" songs"):"";
-  $("songList").innerHTML=L.map(s=>`<details data-id="${esc(s.id)}"${was.has(s.id)?" open":""}><summary><b>${esc(s.title||"Untitled song")}</b><small>${[s.key&&"Key "+s.key,s.bpm&&s.bpm+" BPM"].filter(Boolean).map(esc).join(", ")}</small></summary>${s.lyrics?`<p>${esc(s.lyrics)}</p>`:'<p class="quiet">No words saved yet.</p>'}${s.chords&&String(s.chords).trim()?`<p><b>Chords</b><br>${esc(s.chords)}</p>`:""}</details>`.replace("</summary>",`</summary><button type="button" class="soft" data-read="${esc(s.id)}">Read in large words, change the key</button>`)).join("")||`<p class="quiet">${q?"No song matches.":"No approved songs yet."}</p>`}
+  $("songList").innerHTML=L.map(s=>`<details data-id="${esc(s.id)}"${was.has(s.id)?" open":""}><summary><b>${esc(s.title||"Untitled song")}</b><small>${[s.key&&"Key "+s.key,s.bpm&&s.bpm+" BPM"].filter(Boolean).map(esc).join(", ")}</small></summary>${s.lyrics?`<p>${esc(s.lyrics)}</p>`:'<p class="quiet">No words saved yet.</p>'}${s.chords&&String(s.chords).trim()?`<p><b>Chords</b><br>${esc(s.chords)}</p>`:""}</details>`.replace("</summary>",`</summary><button type="button" class="soft" data-read="${esc(s.id)}">Read in large words, change the key</button>`)).join("")||`<p class="quiet">${q?"No song matches.":"No approved songs yet."}</p>`;reader()}
+ /* on a computer the list stays still, and the pressed song opens beside it in full width */
+ const wide=matchMedia("(min-width:1000px)");let shown="";
+ function reader(){const R=$("songRead"),S=wide.matches&&songs.length?songs:[],s=S.find(x=>x.id===shown)||S[0];R.hidden=!s;$("songs").classList.toggle("two",!!s);document.querySelectorAll("#songList details").forEach(d=>{if(s)d.open=false;d.classList.toggle("on",!!s&&d.dataset.id===s.id)});if(!s||R.dataset.id===s.id&&R.dataset.t===s.lyrics)return;const was=R.dataset.id;R.dataset.id=s.id;R.dataset.t=s.lyrics;
+  R.innerHTML=`<header><h3 translate="no">${esc(s.title||"Untitled song")}</h3><p>${[s.artist,s.key&&"Key "+s.key,s.bpm&&s.bpm+" BPM"].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</p></header><div class="read-do"><button type="button" class="soft" data-read="${esc(s.id)}">Read in large words, change the key</button></div><div class="read-words" translate="no" tabindex="0">${s.lyrics?esc(s.lyrics):""}${String(s.chords).trim()?`\n\n${esc(s.chords)}`:""}</div>${s.lyrics?"":'<p class="quiet">No words saved yet.</p>'}`;if(was!==s.id)R.querySelector(".read-words").scrollTop=0}
+ wide.addEventListener("change",reader);$("songRead").onclick=e=>{const b=e.target.closest("[data-read]");if(b)window.JWTRead?.open(songs.find(s=>s.id===b.dataset.read))};
+ $("songList").addEventListener("click",e=>{const d=e.target.closest("summary")?.parentElement;if(!d||!wide.matches)return;e.preventDefault();shown=d.dataset.id;reader()});
  $("songList").onclick=e=>{const b=e.target.closest("[data-read]");if(b)window.JWTRead?.open(songs.find(s=>s.id===b.dataset.read))};$("songFind").oninput=list;$("songMore").onclick=()=>{open=true;list()};
  const next=(h,icon,t,s,hot)=>{$("next").hidden=false;$("next").innerHTML=`<a href="${h}" class="${hot?"hot":""}">${ico(icon)}<span><b>${esc(t)}</b><small>${esc(s)}</small></span>${ico("arrow")}</a>`};
 
@@ -30,10 +36,10 @@
  const keep=v=>{Object.assign(kept,v);put("jwt_home",kept)};
  addEventListener("pageshow",e=>{if(e.persisted)draw()});addEventListener("jwt:seat",()=>draw());
 
- (async()=>{const[{auth,db,myProfile},{onAuthStateChanged,signOut},F]=await Promise.all([import("../../firebase-config.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")]);const{collection,query,where,onSnapshot,doc,getDoc,getDocs,updateDoc,orderBy,limit,serverTimestamp}=F;
+ (async()=>{const[{auth,db,onMember},{signOut},F]=await Promise.all([import("../../firebase-config.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")]);const{collection,query,where,onSnapshot,doc,getDoc,getDocs,updateDoc,orderBy,limit,serverTimestamp}=F;
   $("signOut").addEventListener("click",async()=>{window.JWTForgetMember?.();try{localStorage.removeItem("jwt_home")}catch{}await signOut(auth);location.replace("login.html")});
-  onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}
-   try{const s=await myProfile(user);if(!s.exists()||s.data().status!=="active")throw Error("JWT membership is not active.");const p=s.data(),role=String(p.role||"member").toLowerCase(),name=p.displayName||user.displayName||user.email||"JWT member";
+  onMember(async(user,s,bad)=>{if(!user){location.replace("login.html");return}
+   try{if(bad)throw bad;if(!s.exists()||s.data().status!=="active")throw Error("JWT membership is not active.");const p=s.data(),role=String(p.role||"member").toLowerCase(),name=p.displayName||user.displayName||user.email||"JWT member";
     if(LEAD.includes(role)&&!preview&&!part){location.replace("index.html");return}
     if(kept.uid!==user.uid){for(const k in kept)delete kept[k];keep({uid:user.uid});songs=[];list()}
     if(!preview){window.JWTMember={name,role,photo:p.photoURL||user.photoURL||"",teams:Array.isArray(p.memberTypes)?p.memberTypes:[],part:p.practicePart||""};dispatchEvent(new Event("jwt:member"))}

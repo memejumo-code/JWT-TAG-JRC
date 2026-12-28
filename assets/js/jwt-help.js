@@ -1,7 +1,7 @@
 /* Contact the Super Admin: a private chat, and help on this person's own JWT page.
    The person agrees first, sees a clear sign while it is on, and can stop at once.
    Only the JWT page is shown, never the rest of the phone, and passwords are never sent. */
-import { auth, db, myProfile } from "../../firebase-config.js";
+import { auth, db, myProfile, remembered } from "../../firebase-config.js";
 import { getDoc, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, query, where, orderBy, limitToLast, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const root = new URL("../../", import.meta.url).href, here = location.href.split(/[?#]/)[0].slice(root.length) || "index.html";
@@ -26,8 +26,8 @@ const own = e => { e.dataset.nohelp = ""; return e; };
 
 /* ---------- who I am, and what waits for me ---------- */
 export const ready = (async () => {
-  await auth.authStateReady?.(); const u = auth.currentUser; if (!u) return null;
-  const s = await myProfile(u).catch(() => null), p = s?.exists() ? s.data() : null; if (p?.status !== "active") return null;
+  const early = remembered(); await (early ? 0 : auth.authStateReady?.()); const u = early?.user || auth.currentUser; if (!u) return null;
+  const s = early?.profile || await myProfile(u).catch(() => null), p = s?.exists() ? s.data() : null; if (p?.status !== "active") return null;
   me = { uid: u.uid, name: p.displayName || u.displayName || u.email || "JWT member", role: String(p.role || "member").toLowerCase(), boss: String(p.role).toLowerCase() === "super_admin" };
   /* inside the app one page stays and watches for messages. The pages it opens do not watch a second time, that would load a small phone */
   let framed = false; try { framed = parent !== self && !!parent.JWTShell; } catch {} if (framed && /^(my-service|service-day|service-book|song-book|media)\.html$/.test(here)) return me;
