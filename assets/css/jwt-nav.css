@@ -37,6 +37,7 @@ html body .jf-open.jf-open.jf-open{width:auto!important;display:inline-flex!impo
 @media print{.mrail{display:none!important}html.has-rail{padding:0}}
 /* while a page opens, the logo of the team stands in the middle with a moving line under it, without words */
 html:has(>body.jwt-auth-pending)::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:url(../icons/app/icon-192.png) 50% calc(50% - 26px)/112px no-repeat,linear-gradient(#e8c37b,#e8c37b) calc(50% - 60px) calc(50% + 62px)/34px 3px no-repeat;animation:jwtOpening 1.5s ease-in-out infinite alternate}
+html.lite:has(>body.jwt-auth-pending)::after{animation:none;background-position:50% calc(50% - 26px),50% calc(50% + 62px)}
 @keyframes jwtOpening{to{background-position:50% calc(50% - 26px),calc(50% + 60px) calc(50% + 62px)}}
 .jwt-wait{position:fixed;z-index:10;left:0;right:0;top:calc(50% + 92px);display:flex;justify-content:center;gap:10px}html .jwt-wait>:is(a,button){all:unset;box-sizing:border-box;min-height:48px;padding:0 22px;border-radius:14px;background:#e8c37b;color:#10231d;font:700 16px/48px system-ui,sans-serif;cursor:pointer}html .jwt-wait>a{background:#14251d;color:#f7f3e9}
 
