@@ -3,7 +3,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
   namespace 'org.tagjrc.jwtworship'
   compileSdk 35
-  defaultConfig { applicationId 'org.tagjrc.jwtworship'; minSdk 23; targetSdk 34; versionCode 11; versionName '2.0.2' }
+  defaultConfig { applicationId 'org.tagjrc.jwtworship'; minSdk 23; targetSdk 34; versionCode 12; versionName '2.1.0' }
   buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro' } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
   sourceSets { main { manifest.srcFile 'work/AndroidManifest.xml'; java.srcDirs = ['../src']; res.srcDirs = ['../res']; assets.srcDirs = ['work/assets'] } }
