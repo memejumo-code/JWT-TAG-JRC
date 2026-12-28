@@ -5,6 +5,7 @@ import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/fireba
 import{collection,doc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,addDoc,setDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import*as R from"./jwt-song-rules.js";
 import{picker}from"./jwt-song-pick.js";
+import{serviceList,partName,ORDER}from"./jwt-service-list.js";
 const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE={pending:"Waiting for approval",checked:"A teacher agreed. The Music Director answers next",approved:"Approved, waiting to be added to a service",added:"In the service",declined:"Not this time",withdrawn:"Taken back by the member"};
 let boss=false,alerts=[],me=null,name="",lead=false,reviewer=false,kind="library",library=[],mine=[],all=[],assigned={teacherUids:[],teacherNames:[]},adding=null,stopAll=null,tab="";
@@ -12,16 +13,17 @@ const day=d=>{const t=/^\d{4}-\d\d-\d\d$/.test(d||"")?new Date(d+"T00:00:00"):nu
 const when=t=>t?.toDate?t.toDate().toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"just now";
 const say=(t,keep)=>{const s=$("say");s.textContent=t;s.hidden=!t;clearTimeout(say.t);if(t&&!keep)say.t=setTimeout(()=>s.hidden=true,9000)};
 const why=e=>e?.code==="permission-denied"?"JWT did not allow this. Ask the Music Director to check your access.":e?.code==="unavailable"?"There is no internet. Try again when you are connected.":"This did not work: "+(e?.message||"unknown error");
-function open(t){tab=t;$$("[data-page]").forEach(s=>s.hidden=s.dataset.page!==t);$$("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===t)));if(t==="who")people()}
+function open(t){tab=t;$$("[data-page]").forEach(s=>s.hidden=s.dataset.page!==t);$$("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===t)));if(t==="who")people();if(t==="service")whole()}
+let service=null;const whole=()=>{if(me&&!service)service=serviceList($("wholeService"),{me:{uid:me.uid,name},library:()=>library,mine:()=>mine,done:()=>open("mine")})};addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(me&&["service","mine","propose"].includes(t))open(t)});
 $("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){say("");open(b.dataset.tab)}};
 
 /* one song */
-function card(p,view){
+function card(p,view,row){
  const s=library.find(x=>x.id===p.songId),words=p.lyrics||(typeof s?.lyrics==="string"?s.lyrics:""),own=p.memberUid===me.uid,may=reviewer&&(lead||!own);
  const facts=[p.artist,p.language,p.key&&"Key "+p.key,p.songId?"In the JWT library":"New song"].filter(Boolean).join(" · ");
- let h='<article class="box song-card" data-id="'+esc(p.id)+'"><h2>'+esc(p.title)+'</h2><p class="by muted">'+esc(facts)+"</p>";
- h+='<p class="state '+esc(p.status)+'">'+esc(STATE[p.status]||p.status)+(p.status==="added"&&p.serviceTitle?": "+esc(p.serviceTitle)+(p.serviceOn?", "+esc(day(p.serviceOn)):""):"")+"</p>";
- h+='<p class="by muted">'+(p.waits?"Saved on this device, it is sent when there is internet. Written ":view==="mine"?"Sent ":"Proposed by "+esc(p.memberName)+", ")+esc(when(p.createdAt))+(p.serviceDate?", for "+esc(day(p.serviceDate)):"")+"</p>";
+ let h=row?'<li data-id="'+esc(p.id)+'"><b>'+esc(p.title)+'</b><small>'+esc(facts)+"</small>":'<article class="box song-card" data-id="'+esc(p.id)+'"><h2>'+esc(p.title)+'</h2><p class="by muted">'+esc(facts)+(p.part?' · '+esc(partName(p.part)):"")+"</p>";
+ if(!row||view==="mine"||p.status!=="pending")h+='<p class="state '+esc(p.status)+'">'+esc(STATE[p.status]||p.status)+(p.status==="added"&&p.serviceTitle?": "+esc(p.serviceTitle)+(p.serviceOn?", "+esc(day(p.serviceOn)):""):"")+"</p>";
+ if(!row)h+='<p class="by muted">'+(p.waits?"Saved on this device, it is sent when there is internet. Written ":view==="mine"?"Sent ":"Proposed by "+esc(p.memberName)+", ")+esc(when(p.createdAt))+(p.serviceDate?", for "+esc(day(p.serviceDate)):"")+"</p>";
  if(p.reason)h+='<p class="why">'+esc(p.reason)+"</p>";
  const early=!p.dayId&&["pending","checked"].includes(p.status)&&p.serviceDate&&R.check(p.title,p.serviceDate).what==="ask";
  if(view!=="mine"&&["pending","checked","approved"].includes(p.status)&&R.used(p.title)){const k=R.check(p.title,p.serviceDate);h+='<p class="sr-hint '+(R.stops(k)?"stop":k.what==="ask"?"ask":"note")+'">'+esc(R.words(k))+"</p>"}
@@ -36,16 +38,18 @@ function card(p,view){
  else if(p.dayId&&["pending","checked"].includes(p.status))b='<a class="btn" href="teacher-workspace.html#songs">Answer on the Teachers page</a>';
  else if(!may)h+='<p class="muted">This is your own song, so someone else must decide.</p>';
  else if(p.status==="checked"&&(!lead||p.checkedBy===me.uid))b='<button type="button" data-do="declined">Not this time</button>';
- else if(["pending","checked"].includes(p.status)){h+='<label for="n-'+esc(p.id)+'">Note to the member</label><input id="n-'+esc(p.id)+'" data-note maxlength="500" autocomplete="off">';b='<button type="button" class="primary" data-do="'+(early&&p.status==="pending"?'checked">I agree':'approved">Approve')+'</button><button type="button" data-do="declined">Not this time</button>'}
+ else if(["pending","checked"].includes(p.status)){if(!row)h+='<label for="n-'+esc(p.id)+'">Note to the member</label><input id="n-'+esc(p.id)+'" data-note maxlength="500" autocomplete="off">';b='<button type="button" class="primary" data-do="'+(early&&p.status==="pending"?'checked">I agree':'approved">Approve')+'</button><button type="button" data-do="declined">Not this time</button>'}
  else if(p.status==="approved")b='<button type="button" class="primary" data-do="add">Add to a service</button><button type="button" data-do="declined">Not this time</button>';
  else if(p.status==="added")b='<button type="button" data-do="approved">Mark as not in a service</button>';
  else b='<button type="button" data-do="approved">Approve after all</button>';
  if(boss&&view!=="mine")b+='<button type="button" class="bk-gone" data-do="gone">Delete for ever</button>';
- return h+(link||b?'<div class="help-row">'+b+link+"</div>":"")+"</article>"}
+ return h+((row&&view==="mine"?"":link)||b?'<div class="help-row">'+b+(row&&view==="mine"?"":link)+"</div>":"")+(row?"</li>":"</article>")}
+/* songs that one person sent for one service stand together, one part on each card */
+const heap=(a,view)=>{const G=new Map,out=[];a.forEach(p=>{if(!p.part||!p.serviceDate)return out.push(p);const k=p.memberUid+p.serviceDate;if(!G.has(k)){const g={g:[]};G.set(k,g);out.push(g)}G.get(k).g.push(p)});return out.flatMap(x=>!x.g?[card(x,view)]:x.g.length===1?[card(x.g[0],view)]:[...new Set(x.g.map(p=>p.part))].sort((m,n)=>(ORDER.indexOf(m)+99)%99-(ORDER.indexOf(n)+99)%99).map(t=>{const L=x.g.filter(p=>p.part===t),p=L[0];return'<article class="box song-card sl-group"><h2>'+esc(partName(t))+'</h2><p class="by muted">'+(view==="mine"?"Your songs for ":esc(p.memberName)+", for ")+esc(day(p.serviceDate))+". "+L.length+(L.length===1?" song":" songs")+'</p><ol class="sl-rows'+(view==="mine"?" own":"")+'">'+L.map(q=>card(q,view,true)).join("")+"</ol></article>"}))};
 const none=t=>'<p class="box muted">'+esc(t)+"</p>",list=(h,a,view,empty)=>{
  /* keep a half written note when the list refreshes */
  const kept={},on=document.activeElement?.id;h.querySelectorAll("[data-note]").forEach(i=>kept[i.id]=i.value);const opened=[...h.querySelectorAll("details[open]")].map(d=>d.closest("[data-id]").dataset.id);
- h.innerHTML=a.length?a.map(p=>card(p,view)).join(""):none(empty);h.querySelectorAll("[data-note]").forEach(i=>{if(kept[i.id])i.value=kept[i.id];if(i.id===on)i.focus()});opened.forEach(i=>h.querySelector('[data-id="'+CSS.escape(i)+'"] details')?.setAttribute("open",""))};
+ h.innerHTML=a.length?heap(a,view).join(""):none(empty);h.querySelectorAll("[data-note]").forEach(i=>{if(kept[i.id])i.value=kept[i.id];if(i.id===on)i.focus()});opened.forEach(i=>h.querySelector('[data-id="'+CSS.escape(i)+'"] details')?.setAttribute("open",""))};
 const time=p=>p.createdAt?.toMillis?.()??Date.now();
 function paint(){
  list($("listMine"),[...mine].sort((a,b)=>time(b)-time(a)),"mine","You have not proposed a song yet.");
@@ -135,7 +139,7 @@ function access(){
  if(reviewer&&!stopAll)stopAll=onSnapshot(query(collection(db,"songProposals"),orderBy("createdAt","desc"),limit(300)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));paint()},x=>{stopAll=null;say(why(x),true)});
  if(reviewer&&!access.a){access.a=1;onSnapshot(query(collection(db,"repeatAlerts"),orderBy("at","desc"),limit(60)),s=>{alerts=s.docs.map(d=>({id:d.id,...d.data()}));paintAlerts()},()=>{access.a=0})}
  if(!reviewer&&stopAll){stopAll();stopAll=null;all=[]}
- if(!tab||(was!==reviewer&&["review","ready","done","stopped"].includes(tab)&&!reviewer))open(reviewer?location.hash==="#stopped"?"stopped":location.hash==="#propose"?"propose":"review":location.hash==="#mine"?"mine":"propose");
+ if(!tab||(was!==reviewer&&["review","ready","done","stopped"].includes(tab)&&!reviewer))open(reviewer?location.hash==="#stopped"?"stopped":location.hash==="#propose"?"propose":location.hash==="#service"?"service":"review":location.hash==="#mine"?"mine":location.hash==="#service"?"service":"propose");
  paint()}
 
 onAuthStateChanged(auth,async user=>{if(!user){location.replace("login.html");return}

@@ -1,7 +1,7 @@
 /* Worship days: who leads which part, on which day. Shared by the Teacher's page and by My service. */
 import { collection, doc, onSnapshot, query, where, orderBy, addDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 export const KINDS = { swahili: "Swahili service", international: "International service", crusade: "Open air crusade", convention: "Convention", marriage: "Marriage", appreciation: "Appreciation", special: "Special service", youth: "Youth service", prayer: "Prayer meeting", other: "Another name" };
-export const PARTS = ["Praise", "Worship", "Offering", "Special song", "Opening", "Altar call", "The whole service"];
+export const PARTS = ["Praise", "Worship", "Offering", "Special song", "Opening", "Hymns", "Closing", "Altar call", "The whole service"];
 export const STEPS = ["", "Beginner", "Growing", "Ready to assist", "Worship leader"];
 export const LEAD = ["admin", "music_director", "super_admin"];
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

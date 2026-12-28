@@ -71,6 +71,7 @@ const PLACES=[
 ["Leaders","chairperson cp secretary treasurer mwenyekiti katibu mhazini viongozi","leader","leaders.html","office"],
 ["Meetings and minutes","kikao mkutano agenda tasks","notes","leaders.html#meet","office"],
 ["Treasurer's book","money contribution michango hazina fedha mhazini treasurer expense offering sadaka fine faini event tukio report","purse","treasury.html","office"],
+["Songs for a service","batch list whole service opening praise special hymns closing orodha nyimbo ibada tenzi sifa","plan","song-proposals.html#service","all"],
 ["What we wear","sare uniform clothes costume mavazi nguo colour rangi dress suit kitenge","wear","outfits.html","all"],
 ["Levels","assign appoint choose teacher secretary treasurer assistant admin chairperson media ngazi teua chagua mwalimu","leader","leaders.html#offices","levels"],
 ["Media","projector sound camera live stream pictures duty","project","media.html","media"],
