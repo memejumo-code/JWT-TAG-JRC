@@ -10,7 +10,7 @@
 .get-app .get-app-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:11px 14px;border:1px solid currentColor;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none!important}
 .get-app .get-app-btn:hover{background:rgba(128,128,128,.16)}
 .get-app p{font-size:13px;line-height:1.5;margin:10px 0 0}
-.jwt-android .get-app{display:none}
+.jwt-android .get-app,.jwt-android .ios-how{display:none}
 @media(hover:hover) and (pointer:fine){.get-app{display:none}} /* the app is for phones; a computer does not need it */
 </style></head><body class="jwt-skin jwt-gate" data-atmosphere-button data-water><main class="card"><img class="gate-icon" src="assets/icons/app/icon-512.png" width="132" height="132" alt="Jerusalem Revival Center logo"><div class="brand">JWT Hub</div><div class="sub">JERUSALEM WORSHIP TEAM · TAG-JRC</div><div class="lang-pick" role="group" aria-label="Language" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="sw">Kiswahili</button></div>
   <h1>Membership registration</h1><p>Register to join the Jerusalem Worship Team. Your account will remain pending until the Music Director reviews and approves your application.</p>
@@ -23,6 +23,7 @@
     <a class="get-app-btn" href="downloads/JWT-Worship.apk" download="JWT-Worship.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download app for more features</a>
     <p>Android phones only, about 14 MB, once. After that it updates by itself. Opens without internet and shows words on a second screen. Allow the install when your phone asks.</p>
   </section>
+  <details class="ios-how" style="margin-top:12px;text-align:left"><summary style="min-height:44px;line-height:44px;cursor:pointer;font-weight:650;text-align:center">On an iPhone or iPad? Tap here for the steps</summary><ol style="margin:4px 14px 12px;padding-left:22px;font-size:15.5px;line-height:1.55"><li>Open this page in Safari.</li><li>Tap Share, the square with the arrow.</li><li>Move down and tap Add to Home Screen, then Add.</li><li>Open JWT from the new icon and sign in there once.</li></ol></details>
 </main>
 <script type="module">
 import{auth,db}from"./firebase-config.js";
