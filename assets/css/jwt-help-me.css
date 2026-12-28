@@ -30,3 +30,8 @@ html body .help-box .hb-topic:not(#_){margin:7px 0 0;padding:0;border:0;border-r
 html body :is(.help-tabs button,#helpBot button,.help-reach a):focus-visible:not(#_){outline:3px solid #b57a12!important;outline-offset:2px}
 @media(max-width:380px){html body .help-box.help-box .help-tabs button:not(#_){padding:0 7px;font-size:15px!important}.help-tabs .ico{display:none}}
 @media(max-width:420px){.help-reach .ico{display:none}}
+
+/* the bubble stands out, and its window lies over every page */
+html body .jn-help.jn-help:not(#_){color:var(--gold,#e8c37b)!important}html body .jn-help.jn-help:not(#_) .ico{color:inherit!important;stroke:currentColor}
+html body .help-box.help-box:not(#_){z-index:2147482600}.help-box[data-boss] [data-boss]{display:none!important}
+html body .help-toast.help-toast:not(#_),html body .helpme-bar.helpme-bar:not(#_),html body .help-ring.help-ring:not(#_),html body .sms.sms:not(#_){z-index:2147482500}
