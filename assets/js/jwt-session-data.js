@@ -16,3 +16,31 @@ export const screenWords = arr => (arr?.sections || []).filter(s => s.w?.some(l 
 export const shift = (arr, to) => { const B = window.JWTBand, k = String(to || "").replace("♯", "#").replace("♭", "b").match(/^[A-G][#b]?/)?.[0]; if (!B || !arr?.key || !k) return c => c; const n = B.mod(B.pc(k) - B.pc(arr.key)); if (!n) return c => c; const f = B.flats(k, arr.minor); return c => B.move(c, n > 6 ? n - 12 : n, f); };
 /* a line of words with its chords standing above */
 export function line(l, move) { const C = [...(l.c || [])].sort((a, b) => a.p - b.p); if (!C.length) return `<p>${esc(l.t) || "&nbsp;"}</p>`; let h = C[0].p > 0 ? `<span>${esc(l.t.slice(0, C[0].p))}</span>` : ""; C.forEach((c, i) => { h += `<span><i>${esc(move(c.n))}</i>${esc(l.t.slice(c.p, C[i + 1]?.p ?? undefined)) || "&nbsp;"}</span>`; }); return `<p class="ch">${h}</p>`; }
+
+/* ---------- the service format: a run sheet with times, then a page for each song ---------- */
+export const SEG = { Opening: "Opening song", Praise: "Praise", Worship: "Worship", "Special song": "Choir or special song", Offering: "Tithes and offering", "Altar call": "Altar call", "The whole service": "Songs" };
+const FORMAT = [["Warmup before the service", 15, "Soft music without singing", "Keys", "next", "Low volume. Fade out one minute before the service starts."], ["Opening prayer", 5, "Soft music under the prayer", "Keys", "next", "Hold the pad under the prayer."], ["#Opening", 5], ["#Praise", 20], ["#Worship", 20], ["#Special song", 5], ["Welcome and announcements", 10, "Light groove", "Band", "", "Play 8 bars again and again. Go down when someone speaks."], ["#Offering", 10, "Keep the groove until the baskets return."], ["Sermon", 40, "Soft music when the preacher asks", "Keys", "altar", "Come in softly when the preacher calls to the altar."], ["#Altar call", 10, "Keys and bass only. Follow the hand of the Music Director."], ["Blessing and going out", 5, "The first praise song again, music only", "Band", "praise", "Play its chorus while the people go out."]];
+const SAME = { "Welcome and announcements": /announce|^welcome/i, "Opening prayer": /^(opening )?prayer$/i, Sermon: /sermon|word/i, "#Offering": /offer/i, "#Altar call": /altar/i };
+/* puts what is there into the service format. Nothing that was written is lost */
+export function sunday(items) {
+  const left = [...items], take = f => { const L = left.filter(f); L.forEach(x => left.splice(left.indexOf(x), 1)); return L; }, out = [], songs = items.filter(x => x.kind === "song"), P = Object.keys(SEG), part = x => P.includes(x.part) && x.part !== "The whole service" ? x.part : "Worship";
+  for (const [n, m, a, b, c, e] of FORMAT) {
+    if (n[0] === "#") { const S = take(x => x.kind === "song" && part(x) === n.slice(1)); if (S.length) { S.forEach((x, i) => { x.mins ||= Math.floor(m / S.length) + (i < m % S.length ? 1 : 0); if (a) x.cue ||= a; }); out.push(...S); if (SAME[n]) take(x => x.kind !== "song" && !x.note && !x.media && SAME[n].test(x.title)); } else if (SAME[n]) { const o = take(x => x.kind !== "song" && SAME[n].test(x.title)); out.push(...(o.length ? o : [{ id: uid(), kind: "item", title: SEG[n.slice(1)], note: "", media: "" }]).map((x, i) => ({ ...x, mins: x.mins || (i ? 0 : m), cue: x.cue || a }))); } continue; }
+    const o = take(x => x.kind !== "song" && (x.title === n || SAME[n]?.test(x.title))); out.push(...(o.length ? o : [{ id: uid(), kind: "item", title: n, note: "", media: "" }]).map((x, i) => ({ ...x, mins: x.mins || (i ? 0 : m), el: x.el || a, lead: x.lead || b, from: x.from || c, cue: x.cue || e })));
+  }
+  if (left.length) out.splice(-1, 0, ...left); return out;
+}
+/* a soft pad follows the key of the song it leads to */
+export function keyOf(items, i) { const x = items[i]; if (!x || x.kind === "song" || x.sing) return x?.sing || (x?.arr ? x.arr.key + (x.arr.minor ? "m" : "") : ""); const s = mate(items, i); return s ? s.sing || s.arr?.key || "" : ""; }
+export function mate(items, i) { const f = items[i]?.from, S = items.filter(x => x.kind === "song"); return f === "next" ? items.slice(i).find(x => x.kind === "song") : f === "praise" ? S.find(x => x.part === "Praise") || S[0] : f === "altar" ? items.slice(i).find(x => x.kind === "song" && x.part === "Altar call") : null; }
+export const clock = n => { n = ((Math.round(n) % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"); }, minutes = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? m[1] * 60 + +m[2] : null; };
+/* the parts of the service with their times. Songs of one part stand together */
+export function parts(items, start) {
+  let t = minutes(start), known = true; const R = []; items.forEach((x, i) => { const seg = x.kind === "song" ? SEG[x.part] || "Songs" : x.title, last = R.at(-1), one = { x, i }; if (x.kind === "song" && last?.song && last.name === seg) last.list.push(one), last.mins += +x.mins || 0; else R.push({ name: seg, song: x.kind === "song", list: [one], mins: +x.mins || 0 }); });
+  R.forEach(r => { r.at = t !== null && known ? clock(t) : ""; if (!r.mins) known = false; if (t !== null) t += r.mins; }); R.end = t !== null && known && R.length ? clock(t) : ""; R.total = R.reduce((n, r) => n + r.mins, 0); return R;
+}
+/* the way through a song: Intro, Verse 1, Chorus x2 */
+export const road = S => (S || []).reduce((L, p, i) => { const l = L.at(-1); l && l.n === p.n ? l.k++ : L.push({ n: p.n, k: 1, i }); return L; }, []);
+const body = p => JSON.stringify([(p.w || []).map(l => l.t.trim()), p.b || ""]);
+/* a part that comes again with the same words is written once */
+export const once = S => (S || []).map((p, i) => ({ p, i })).filter(({ p, i }) => !S.slice(0, i).some(q => q.n === p.n && body(q) === body(p) && (!p.c || q.c === p.c)));
