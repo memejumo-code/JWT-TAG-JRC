@@ -1,4 +1,4 @@
-const CACHE = 'jwt-app-shell-v81';
+const CACHE = 'jwt-app-shell-v82';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './app-signin.html',
   './member-dashboard.html',
   './simple.html',
+  './service-day.html',
+  './session.html',
   './guide.html',
   './song-proposals.html',
   './song-book.html',
@@ -16,6 +18,9 @@ const ASSETS = [
   './assets/js/jwt-praise-data.js',
   './assets/js/jwt-stage.js',
   './assets/js/jwt-simple.js',
+  './assets/js/jwt-session-data.js',
+  './assets/js/jwt-session.js',
+  './assets/js/jwt-service-day.js',
   './assets/js/jwt-console.js',
   './assets/js/jwt-practice-stats.js',
   './assets/js/jwt-office-look.js',
@@ -25,6 +30,7 @@ const ASSETS = [
   './assets/js/jwt-desk-look.js',
   './assets/css/jwt-look.css',
   './assets/css/jwt-simple.css',
+  './assets/css/jwt-service-day.css',
   './assets/js/jwt-song-rules.js',
   './assets/js/jwt-suggest.js',
   './assets/js/jwt-service-check.js',
