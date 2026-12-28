@@ -47,3 +47,8 @@ html.lite:has(>body.jwt-auth-pending)::after{animation:none;background-position:
 
 /* on the day of a service, at the top of the homes */
 html body .sday-bar:not(#_){box-sizing:border-box;width:100%!important;max-width:none!important;grid-column:1/-1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:0 0 16px!important;padding:14px 18px!important;border-radius:16px;background:#000!important;color:#fff!important;font:600 17px/1.35 "JWT Text",system-ui,sans-serif;text-decoration:none}html body .sday-bar b:not(#_){color:#fff!important}html body .sday-bar span:not(#_){color:#ffd166}
+
+/* a page that waits for the server */
+html.is-shut body>:not(.jwt-shut,.jwt-nav,.mrail,.me-bar,.atmos,.atmos-veil,dialog,script,style):not(#_){display:none!important}html.is-shut body .jwt-shut:not(#_){display:block!important;max-width:560px;margin:9vh auto 0;padding:0 20px}.jwt-shut h1{margin:0 0 12px}.jwt-shut p{margin:0 0 10px;font-size:17px}html .jwt-shut a:not(#_){display:inline-block;margin-top:12px;padding:0 24px;border-radius:14px;background:var(--gold,#e7c27d);color:var(--on-gold,#10201a);font:700 17px/52px "JWT Text",sans-serif;text-decoration:none}#mdPracticeNotifications{display:none!important}
+/* a phone's top row: nothing falls off the edge. Sign out is in the menu there */
+@media(max-width:480px){html body .jwt-nav:not(#_){gap:6px}html body .jwt-nav .jn.jn-view:not(#_){width:44px;min-width:44px;padding:0!important;justify-content:center}html body .jwt-nav .jn-view span:not(#_){display:none}html body .jwt-nav .jn-who:not(#_){display:none}html body .jwt-nav:has(.rail-btn):has(.jn-home) :is(#signOut,#jwtSignOut):not(#_){display:none!important}}

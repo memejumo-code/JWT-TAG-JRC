@@ -182,3 +182,17 @@ html body.music .welcome:not(#_){padding:18px 24px;border-radius:24px;background
 @media(min-width:1500px){html body.music .controls :is(#click,#tapSync) span:not(#_){display:inline}html body.music #stage .stagebox.has-list:not(#_){grid-template-columns:250px minmax(0,1fr) 330px}}
 @media(max-width:860px){html body.music .welcome:not(#_){text-align:center}html body.music .orb:not(#_){transform:scale(.8);margin:-16px auto}html body.music .welcome .acts:not(#_){display:grid;grid-template-columns:1fr 1fr;gap:8px}html body.music .welcome .acts .btn:not(#_){padding:0 8px;justify-content:center}}
 @media(min-width:1181px) and (max-width:1499px){html body.music .chord-next:not(#_){display:none}}
+
+/* crosscheck of 28 December: names first, nothing squeezed */
+@media(max-width:640px){html body details.member:not(#_)>summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}html body details.member:not(#_)>summary>h3{grid-column:1;margin:0!important}html body details.member:not(#_)>summary>.member-meta{grid-column:1;margin:0!important;text-align:left;white-space:normal;overflow-wrap:anywhere}html body details.member:not(#_)>summary::after{grid-column:2;grid-row:1/3}
+html body #members article.teacher:not(#_),html body #adminList article.teacher:not(#_){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px!important;margin:0 0 8px!important}html body article.teacher h3:not(#_){margin:0;font-size:17px}html body article.teacher .muted:not(#_){margin:2px 0 0;overflow-wrap:anywhere}
+html body #people details summary .t-pill:not(#_),html body details[data-u]>summary .t-pill:not(#_){position:static;flex:none}html body details[data-u]>summary>span:not(.t-pill):not(#_){min-width:0;overflow-wrap:anywhere;flex:1 1 0}
+html body .controls:has(#filter):not(#_){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}html body .controls:has(#filter) label:not(#_){display:grid;gap:5px}html body .controls:has(#filter) :is(input,select):not(#_){width:100%;box-sizing:border-box;margin:0}
+html body :is(.t-wrap,.wrap,main)>h1+:is([role=tablist],.pg-tabs,#tabs,.tabs):not(#_){margin-top:12px!important}}
+@media(min-width:1000px){.td-wait:has(article:nth-of-type(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+@media(max-width:640px){html body details.member.member:not(#_):not(#_)>summary:not(#_){display:block!important;padding-right:38px!important}html body details.member.member:not(#_):not(#_)>summary>:is(h3,.member-meta):not(#_){display:block!important;width:auto!important;max-width:none!important;margin:0!important;text-align:left!important}
+html body #people details[data-u]:not(#_):not(#_)>summary:not(#_){display:grid!important;grid-template-columns:46px minmax(0,1fr) auto;gap:2px 12px}html body #people details[data-u]:not(#_):not(#_)>summary>.ava{grid-row:1/3}html body #people details[data-u]:not(#_):not(#_)>summary>.t-pill{grid-column:2;grid-row:2;justify-self:start}html body #people details[data-u]:not(#_):not(#_)>summary>.ico{grid-column:3;grid-row:1/3}
+html body h1+p+:is(.tabs,[role=tablist]):not(#_),html body h1+:is(.tabs,[role=tablist]):not(#_){margin-top:10px!important}}
+
+@media(max-width:640px){html body details.member.member:not(#_):not(#_)>summary:not(#_){position:relative!important}html body details.member.member:not(#_):not(#_)>summary:not(#_)::after{position:absolute!important;right:14px!important;top:calc(50% - 6px)!important;margin:0!important;width:9px!important;height:9px!important}}
