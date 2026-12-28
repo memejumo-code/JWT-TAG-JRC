@@ -98,7 +98,10 @@ html body.book:not(#_) .bk-which select{display:block;width:100%;min-height:48px
 html body.book:not(#_) .bk-page,html body.book:not(#_) .bk-page *{animation:none!important;transition:none!important;transform:none}
 html body.book:not(#_) .bk-road li+li::before{transform:rotate(45deg)}
 html body.book:not(#_) .c-n small{display:none}
-html body.book:not(#_) .bk-more{display:none}
+html body.book:not(#_) .bk-more.bk-more{display:none!important}
+html body.book:not(#_) .bk-ex{margin:0 0 22px!important}
+html body.book:not(#_) .bk-ex ul{margin:4px 0 0;padding-left:20px}
+html body.book:not(#_) .bk-ex a{color:inherit;font-weight:700;text-underline-offset:3px}
 @media(max-width:899px){
 html body.book:not(#_) .bk-top h1{font-size:16px!important;white-space:normal;text-align:left}
 html body.book:not(#_) .bk-top p{display:none!important}
@@ -109,7 +112,7 @@ html body.book:not(#_) .bk-run tbody{padding-block:10px}
 html body.book:not(#_) .c-t{top:10px}
 html body.book:not(#_) .bk-run .c-c:not(:empty){margin-top:3px;padding:5px 10px!important;line-height:1.35}
 html body.book:not(#_) .bk-head:not(.all) .band{display:none}
-html body.book:not(#_) .bk-head:not(.all) .bk-more{display:inline-block;min-height:44px;margin-top:4px;font:650 16px/44px "JWT Text",sans-serif;color:var(--chord)}
+html body.book:not(#_) .bk-head:not(.all) .bk-more.bk-more{display:inline-block!important;min-height:44px;margin-top:4px;font:650 16px/44px "JWT Text",sans-serif;color:var(--chord)}
 html body.book:not(#_) .bk-run{margin-top:10px}
 html body.book:not(#_) #print{display:none}
 }
@@ -160,7 +163,7 @@ html body.book:not(#_) .two .bk-song+.bk-song{margin:0}
 html body.book:not(#_) .two .bk-no{grid-column:1/-1}
 html body.book:not(#_) .bk-foot{display:none}
 }
-@media print{@page{size:A4;margin:13mm}html,html body.book:not(#_){background:#fff!important}html body.book:not(#_){--desk:#fff;--sheet:#fff;--ink:#000;--dim:#444;--rule:#bbb;--chord:#07603c;--soft:#fff;--cue:#fff;--cueink:#000;font-size:10.5pt}html body.book:not(#_) :is(.bk-top,.bk-foot,#index,.bk-edit,.bk-which,.bk-more),html body.book:not(#_)~*,html body.book:not(#_)>:not(.bk-desk){display:none!important}html body.book:not(#_) .bk-desk{display:block}html body.book:not(#_) #main{padding:0}html body.book:not(#_) .bk-page{display:block!important;max-width:none;padding:0;break-after:page}html body.book:not(#_) .bk-page:last-child{break-after:auto}html body.book:not(#_) .bk-head h2{font-size:21pt!important}
+@media print{@page{size:A4;margin:13mm}html body.book:not(#_) .bk-head .bk-more.bk-more.bk-more{display:none!important}html,html body.book:not(#_){background:#fff!important}html body.book:not(#_){--desk:#fff;--sheet:#fff;--ink:#000;--dim:#444;--rule:#bbb;--chord:#07603c;--soft:#fff;--cue:#fff;--cueink:#000;font-size:10.5pt}html body.book:not(#_) :is(.bk-top,.bk-foot,#index,.bk-edit,.bk-which,.bk-more),html body.book:not(#_)~*,html body.book:not(#_)>:not(.bk-desk){display:none!important}html body.book:not(#_) .bk-desk{display:block}html body.book:not(#_) #main{padding:0}html body.book:not(#_) .bk-page{display:block!important;max-width:none;padding:0;break-after:page}html body.book:not(#_) .bk-page:last-child{break-after:auto}html body.book:not(#_) .bk-head h2{font-size:21pt!important}
 html body.book:not(#_) .bk-facts:not(.big){display:flex;flex-wrap:wrap;gap:6pt 20pt}html body.book:not(#_) .bk-facts :is(dt,dd){font-size:10pt}html body.book:not(#_) .bk-facts.big dd{font-size:14pt}html body.book:not(#_) .bk-run{display:table;width:100%;border-collapse:collapse;table-layout:fixed}html body.book:not(#_) .bk-run thead{position:static;clip-path:none;display:table-header-group}html body.book:not(#_) .bk-run thead th{font-size:8.5pt;padding:4pt 6pt 4pt 0;border-bottom:1px solid #000}html body.book:not(#_) .bk-run tbody{display:table-row-group;padding:0;border-bottom:1px solid #bbb;break-inside:avoid}html body.book:not(#_) .bk-run tr{display:table-row}html body.book:not(#_) .bk-run tbody :is(td,th):not(#_){display:table-cell!important;position:static;padding:5pt 6pt 5pt 0!important;margin:0;font-size:9.5pt;line-height:1.3;background:none!important;color:#000!important}html body.book:not(#_) .bk-run .c-t time{font-size:10.5pt}html body.book:not(#_) .bk-run .c-t small{font-size:8.5pt}html body.book:not(#_) .c-n button{min-height:0;font-size:9.5pt}
 html body.book:not(#_) .bk-run thead th:nth-child(1){width:40pt}html body.book:not(#_) .bk-run thead th:nth-child(2){width:16%}html body.book:not(#_) .bk-run thead th:nth-child(3){width:21%}html body.book:not(#_) .bk-run thead th:nth-child(4){width:10%}html body.book:not(#_) .bk-run thead th:nth-child(5){width:28pt}html body.book:not(#_) .bk-run thead th:nth-child(6){width:26pt}html body.book:not(#_) .bk-run thead th:nth-child(8){width:28pt}
 html body.book:not(#_) .bk-road button{min-height:0;padding:0;font-size:10.5pt;line-height:1.4}html body.book:not(#_) .bk-cue{border:1.2pt solid #000;font-size:10.5pt;break-inside:avoid}html body.book:not(#_) .bk-secs{columns:2;column-gap:22pt;margin-top:10pt}html body.book:not(#_) .bk-secs .bk-sec{margin:0 0 12pt}html body.book:not(#_) .bk-sec h4{font-size:11pt!important}html body.book:not(#_) .bk-sec>p:not(.bk-how,.bk-who,.bk-soft){font-size:11.5pt}html body.book:not(#_) :is(.bk-how,.bk-who){font-size:9.5pt}html body.book:not(#_) .bk-bars span{min-height:0;font-size:11pt;padding:4pt}html body.book:not(#_) .bk-run tbody .c-b:not(#_){text-align:left}html body.book:not(#_) .bk-song+.bk-song{break-before:page;margin:0}html body.book:not(#_) .bk-head .band.band{display:block}html body.book:not(#_) .c-n small.x,html body.book:not(#_) .bk-run .c-n small{display:none}html body.book:not(#_) .bk-no{display:block;margin-top:14pt;text-align:right;font-size:9pt}}
