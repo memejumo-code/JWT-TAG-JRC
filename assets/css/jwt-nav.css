@@ -44,3 +44,6 @@ html.lite:has(>body.jwt-auth-pending)::after{animation:none;background-position:
 /* language */
 .lang-pick{display:flex;gap:4px;width:max-content;max-width:100%;margin:16px auto 0;padding:4px;border:1px solid var(--line,#ffffff33);border-radius:14px}html body .lang-pick.lang-pick button{width:auto;min-height:42px;margin:0;padding:0 18px;border:0!important;border-radius:10px;background:none;color:inherit;font-size:15px;font-weight:600;box-shadow:none}html[data-l=en] body .lang-pick.lang-pick [data-lang=en],html[data-l=sw] body .lang-pick.lang-pick [data-lang=sw]{background:var(--gold,#e8c37b)!important;color:var(--on-gold,#10231d)!important}
 .lang-pick.left{margin:0 0 14px}.mrail .lang-pick{flex:none;margin:12px 0 0}@media(min-width:1000px){.mrail:not(.wide,:has(:focus-visible)) .lang-pick{display:none}}
+
+/* on the day of a service, at the top of the homes */
+html body .sday-bar:not(#_){box-sizing:border-box;width:100%!important;max-width:none!important;grid-column:1/-1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:0 0 16px!important;padding:14px 18px!important;border-radius:16px;background:#000!important;color:#fff!important;font:600 17px/1.35 "JWT Text",system-ui,sans-serif;text-decoration:none}html body .sday-bar b:not(#_){color:#fff!important}html body .sday-bar span:not(#_){color:#ffd166}
