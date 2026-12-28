@@ -1080,9 +1080,11 @@ service cloud.firestore {
     }
 
     // Fines. The Treasurer or the Chairperson writes one, the Treasurer marks it as paid, only the
-    // Chairperson forgives. The person sees only the own ones.
+    // Chairperson forgives. Every member sees a fine until it is paid or forgiven. After that only the
+    // person and the leaders see it. An overseer who does not serve in the team sees no money.
     match /owes/{oweId} {
-      allow read: if officer() || isSuperAdmin() || (activeMember() && resource.data.uid == request.auth.uid);
+      allow read: if officer() || isSuperAdmin()
+        || (activeMember() && (resource.data.uid == request.auth.uid || (resource.data.state == 'open' && !overseer())));
       allow create: if (treasurer() || chairs())
         && request.resource.data.keys().hasOnly(['kind', 'uid', 'name', 'amount', 'why', 'date', 'state', 'by', 'byName', 'at'])
         && request.resource.data.kind == 'fine'
