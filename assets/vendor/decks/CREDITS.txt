@@ -1,0 +1,3 @@
+pptx.js: @aiden0z/pptx-renderer 1.4.0, Apache License 2.0, https://www.npmjs.com/package/@aiden0z/pptx-renderer (carries echarts, Apache 2.0, and jszip, MIT)
+pdf.js, pdf.worker.js and the wasm files: pdfjs-dist 6.5.438, Mozilla, Apache License 2.0, https://github.com/mozilla/pdf.js
+The text of the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
