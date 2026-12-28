@@ -44,3 +44,4 @@ html body .helpme-bar a:not(#_){flex:none;min-height:44px;padding:0 16px;border-
 html body #ringOut:not(#_){width:100%;min-height:46px;margin:0 0 10px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.help-call,.hc-face{animation:none}}
 html body .helpme-bar.helpme-bar:not(#_):has(a) span{flex:1 1 0;min-width:0;white-space:normal;font-size:15px;line-height:1.25}html body .helpme-bar.helpme-bar:not(#_):has(a){gap:8px}html body .helpme-bar.helpme-bar:not(#_) :is(a,button){flex:none;padding-inline:14px}
+.tk{display:inline-flex;align-items:center;gap:3px;margin-left:8px;white-space:nowrap}.tk svg+svg{margin-left:-11px}html body .help-list .me small:not(#_) .tk.seen{color:#0a6b8f;font-weight:700}html body.support .help-list .me small:not(#_) .tk{color:inherit}html body.support .help-list .me small:not(#_) .tk.seen{color:#0a6b8f}
