@@ -61,7 +61,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
   static final String HOST = "memejumo-code.github.io", ROOT = "/JWT-TAG-JRC/", HOME = "https://" + HOST + ROOT + "index.html";
   /** Where the app fetches updates and opens pages in a browser. HOST above is only the name of the storage inside the app: it stays, so members keep their sign in and saved work. */
-  static final String NET = "https://jwthub.pages.dev/";
+  static final String NET = "https://jwthub.pages.dev/", NET2 = "https://" + HOST + ROOT;
   static final String SDK_HOST = "www.gstatic.com", SDK_ROOT = "/firebasejs/10.14.1/";
   static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3, ASK_RING = 4;
   /** JWT is in front: the page shows a message itself, so the phone does not show it a second time. */
@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
     root = new FrameLayout(this);
     root.setBackgroundColor(Color.parseColor("#041D17"));
     setContentView(root);
-    try { updates = new Updates(new File(getFilesDir(), "pages"), NET, getAssets().open("app/packed.txt")); }
+    try { updates = new Updates(new File(getFilesDir(), "pages"), new String[] { NET, NET2 }, getAssets().open("app/packed.txt")); }
     catch (IOException e) { updates = null; } /* the packed pages still open */
     web = make(this);
     root.addView(web, full());
@@ -593,14 +593,14 @@ public class MainActivity extends Activity {
         updating = false; tell("done", updates.build());
       } catch (Exception e) {
         updating = false;
-        tell("fail", e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException || e instanceof java.net.SocketTimeoutException ? "There is no internet. Try again when you are connected." : String.valueOf(e.getMessage()));
+        tell("fail", e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException || e instanceof java.net.SocketTimeoutException || e instanceof javax.net.ssl.SSLException || e instanceof java.io.EOFException ? "JWT could not be reached. Check the internet, or try the other connection, Wi-Fi or mobile data. What has arrived is kept." : String.valueOf(e.getMessage()));
       }
     } }, "jwt-update").start();
   }
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.2.0"; }
+    @JavascriptInterface public String version() { return "2.2.1"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }

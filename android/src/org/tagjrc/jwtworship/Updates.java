@@ -28,15 +28,17 @@ class Updates {
 
   static final int MAX_FILE = 25 << 20, STARTS = 3;
   final File dir;
-  final String base;
+  /** The addresses with the same pages. When one cannot be reached, the next one is asked. */
+  final String[] bases;
+  private volatile int at;
   final Listing packed;
   private volatile Map<String, File> over = Collections.emptyMap();
   private volatile String build, bad = "";
   private volatile Listing found;
 
-  Updates(File dir, String base, InputStream packedList) throws IOException {
+  Updates(File dir, String[] bases, InputStream packedList) throws IOException {
     this.dir = dir;
-    this.base = base;
+    this.bases = bases;
     packed = parse(text(packedList));
     build = packed.build;
     if (!dir.isDirectory() && !dir.mkdirs()) return; /* no room: the packed pages still work */
@@ -66,7 +68,7 @@ class Updates {
       }
     }
     File[] all = dir.listFiles();
-    if (all != null) for (File f : all) if (f.isDirectory() && !f.getName().equals(build)) wipe(f);
+    if (all != null) for (File f : all) if (f.isDirectory() && !f.getName().equals(build) && !f.getName().equals("part")) wipe(f);
   }
 
   String build() { return build; }
@@ -87,7 +89,7 @@ class Updates {
 
   /** Reads the list on the website. The first line tells how many bytes an update would fetch. */
   synchronized String check() throws IOException {
-    Listing l = parse(new String(get("app-update.txt?t=" + System.currentTimeMillis(), 4 << 20, null, 0, 0), "UTF-8"));
+    Listing l = parse(new String(get("app-update.txt?t=" + System.currentTimeMillis(), 4 << 20, null, null, 0, 0), "UTF-8"));
     found = l;
     long size = 0;
     for (Map.Entry<String, Item> e : l.files.entrySet()) if (have(e.getKey(), e.getValue()) == null && !same(e.getValue(), packed.files.get(e.getKey()))) size += e.getValue().size;
@@ -99,9 +101,9 @@ class Updates {
     if (l == null) { check(); l = found; }
     if (l.build.equals(build)) return;
     File part = new File(dir, "part");
-    wipe(part);
-    if (!part.mkdirs()) throw new IOException("There is no space on this phone.");
-    try {
+    /* what arrived before a cut connection stays in part, so the next try goes on from there */
+    if (!part.isDirectory()) { wipe(part); if (!part.mkdirs()) throw new IOException("There is no space on this phone."); }
+    {
       long all = 0, done = 0;
       for (Map.Entry<String, Item> e : l.files.entrySet()) if (!same(e.getValue(), packed.files.get(e.getKey()))) all += e.getValue().size;
       Map<String, File> m = new HashMap<String, File>();
@@ -110,8 +112,8 @@ class Updates {
         Item it = e.getValue();
         if (same(it, packed.files.get(e.getKey()))) continue;
         File to = new File(part, it.hash), old = have(e.getKey(), it);
-        if (!to.exists()) {
-          byte[] b = old != null ? bytes(new FileInputStream(old), it.size) : get(e.getKey().replace(" ", "%20") + "?h=" + it.hash.substring(0, 16), it.size, p, done, all);
+        if (!to.isFile() || to.length() != it.size || !it.hash.equals(sha(bytes(new FileInputStream(to), it.size)))) {
+          byte[] b = old != null ? bytes(new FileInputStream(old), it.size) : get(e.getKey().replace(" ", "%20") + "?h=" + it.hash.substring(0, 16), it.size, it.hash, p, done, all);
           if (b.length != it.size || !it.hash.equals(sha(b))) throw new IOException("The website changed during the update. Try again in a few minutes.");
           write(to, b);
         }
@@ -124,7 +126,7 @@ class Updates {
       if (!part.renameTo(end)) throw new IOException("The update could not be saved.");
       put("live", l.build + "\t0");
       over = m; build = l.build;
-    } finally { wipe(part); }
+    }
   }
 
   private File have(String path, Item it) {
@@ -151,9 +153,22 @@ class Updates {
   }
   static int number(String s) { try { return Integer.parseInt(s.trim()); } catch (NumberFormatException e) { return -1; } }
 
-  private byte[] get(String path, int most, Progress p, long before, long all) throws IOException {
-    HttpURLConnection c = (HttpURLConnection) new URL(base + path).openConnection();
-    c.setConnectTimeout(15000); c.setReadTimeout(30000);
+  /** Asks the address that worked last, then the others, and all of them a second time. */
+  private byte[] get(String path, int most, String hash, Progress p, long before, long all) throws IOException {
+    IOException first = null; int from = at;
+    for (int i = 0; i < bases.length * 2; i++) {
+      int n = (from + i) % bases.length;
+      try {
+        byte[] b = one(bases[n] + path, most, p, before, all);
+        if (hash != null && !hash.equals(sha(b))) throw new IOException("The website changed during the update. Try again in a few minutes.");
+        at = n; return b;
+      } catch (IOException e) { if (first == null) first = e; }
+    }
+    throw first;
+  }
+  private byte[] one(String url, int most, Progress p, long before, long all) throws IOException {
+    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+    c.setConnectTimeout(10000); c.setReadTimeout(30000);
     c.setInstanceFollowRedirects(false); c.setUseCaches(false);
     try {
       if (c.getResponseCode() != 200) throw new IOException("The website answered " + c.getResponseCode() + ".");
