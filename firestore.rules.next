@@ -1124,9 +1124,23 @@ service cloud.firestore {
         && request.resource.data.days is list && request.resource.data.days.size() <= 10
         && request.resource.data.women is map && request.resource.data.women.size() <= 14
         && request.resource.data.men is map && request.resource.data.men.size() <= 14
+        && request.resource.data.women.get('link', '').matches('(https://.{1,490})?')
+        && request.resource.data.men.get('link', '').matches('(https://.{1,490})?')
         && request.resource.data.note is string && request.resource.data.note.size() <= 400
         && request.resource.data.by == request.auth.uid;
       allow delete: if costumes() || officer() || isAdmin();
+
+      // a picture of the clothes, from a phone, a computer or a page such as Pinterest
+      match /pics/{side} {
+        allow read: if activeMember();
+        allow create, update: if (costumes() || officer() || isAdmin())
+          && side in ['women', 'men']
+          && request.resource.data.keys().hasOnly(['pic', 'by', 'at'])
+          && request.resource.data.pic is string && request.resource.data.pic.size() <= 200000
+          && request.resource.data.pic.matches('data:image/jpeg;base64,.*')
+          && request.resource.data.by == request.auth.uid;
+        allow delete: if costumes() || officer() || isAdmin();
+      }
 
       // who has the clothes and who needs help
       match /have/{personId} {
