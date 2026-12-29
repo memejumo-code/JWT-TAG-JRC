@@ -1322,13 +1322,31 @@ service cloud.firestore {
         && request.resource.data.p is int && request.resource.data.l is int && request.resource.data.a is int;
     }
 
+    // THE SOUND ROOM. The Music Director writes the review of a service, the sound engineer reads it, the Super Admin sees everything.
+    // Admins, teachers and other members do not read it. Each person gets only his own part, as a lesson.
+    function leadsMusicRoom() {
+      return activeMember() && userProfile().role in ['music_director', 'super_admin'];
+    }
+
+    match /serviceReviews/{reviewId} {
+      allow read: if leadsMusicRoom()
+        || (activeMember() && 'sound_engineer' in userProfile().get('memberTypes', []));
+      allow create, update: if leadsMusicRoom()
+        && request.resource.data.keys().hasOnly(['date', 'title', 'good', 'items', 'by', 'byName', 'at'])
+        && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.good is string && request.resource.data.good.size() <= 600
+        && request.resource.data.items is list && request.resource.data.items.size() <= 40;
+      allow delete: if leadsMusicRoom();
+    }
+
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /settings/{name} {
       allow read, write: if !(name in ['offices', 'dues', 'songRules']) && isAdmin();
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'moneyReports', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'moneyReports', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts', 'serviceReviews']) && isAdmin();
     }
   }
 }
