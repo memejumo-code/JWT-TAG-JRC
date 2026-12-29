@@ -92,8 +92,8 @@ html body .resources nav [data-tab=remote]:not(#_){display:none!important}
 
 #screen[data-kind=lesson] #screenContent{display:flex;flex-direction:column}#screen[data-kind=lesson] #screenSection{order:-1;margin:0 0 .45em;font-size:.78em;font-weight:700;color:#f3cf86;opacity:1}#screen[data-kind=lesson] #screenLyrics{line-height:1.22}#screen[data-kind=lesson] #screenLyrics .line+.line{margin-top:.28em}
 @media(min-width:701px){html body #tab-text .row:not(#_){display:grid!important;grid-template-columns:minmax(0,1fr)!important}html body #tab-text .btn:not(#_){white-space:normal;max-width:100%}}
-/* ----- Desk layout v7: order left (full height); live screen band on top (live monitor on the left; the screen controls on the right); the slides in one horizontal row below; then the library. No markup change; each band clips so nothing overlaps. Colours stay on the theme variables. ----- */
-@media(min-width:1081px){
+/* ----- Desk layout v8: same as v7 but the computer layout now starts at 761px, not 1081px, because a Windows screen at 125-150% scaling has a CSS width around 1000-1050px and never reached 1081, so it fell back to the stacked wrapping grid (the "list"). Order left (full height); live screen band on top (live monitor left; screen controls right); slides in one horizontal row below; library at the bottom. No markup change; each band clips so nothing overlaps. Colours stay on the theme variables. ----- */
+@media(min-width:761px){
   html body .desk{grid-template-columns:clamp(206px,18vw,282px) minmax(0,1fr)!important;grid-template-rows:auto minmax(132px,1fr)!important;grid-template-areas:"order screen" "order slides"!important;gap:12px 16px!important;align-content:start}
   html body .desk>.schedule{grid-area:order!important;min-height:0}
   html body .desk>.out{grid-area:screen!important;min-height:0;overflow:hidden}
@@ -109,6 +109,6 @@ html body .resources nav [data-tab=remote]:not(#_){display:none!important}
   html body .out>.up-next{display:none!important}
 
   html body #slidesView{min-height:0;height:100%;display:flex;flex-direction:column}
-  html body .work .slides{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;flex:1;min-height:0;padding:4px 2px 6px}
+  html body .work .slides{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;flex:1;min-height:0;max-height:none!important;padding:4px 2px 6px}
   html body .work .slides .card{flex:0 0 auto;width:clamp(166px,13.5vw,204px);height:fit-content}
 }
