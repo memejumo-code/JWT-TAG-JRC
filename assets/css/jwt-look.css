@@ -214,3 +214,6 @@ html body .in-box:not(#_):not(.pg-measure){max-height:var(--box);overflow-x:hidd
 html body.has-box:not(#_)>.atmos-fab:not(.jn),html body.has-box:not(#_) main .atmos-fab:not(.jn){display:none!important}html body.has-box:not(#_) main:not(#_){padding-bottom:8px!important;margin-bottom:0!important;min-height:0!important}
 html body.has-box.box-low:not(#_){padding-bottom:0!important}html body .hv-measure .in-box:not(#_):not(.pg-measure){max-height:none}@media(max-width:700px){html body.teach .t-pair.day:not(#_){display:grid;grid-template-columns:1fr 1fr;gap:10px}html body.teach .t-pair.day label:not(#_){margin:0 0 8px;min-width:0}}
 html body.has-box:not(#_):not(#__){min-height:0!important}
+
+/* the left menu has every page, so the desk and the People page do not repeat them */
+html body #home>.shelf:not(#_),html body.people-desk .sa-tiles:not(#_),html body.studio #home .shelf:not(#_){display:none!important}
