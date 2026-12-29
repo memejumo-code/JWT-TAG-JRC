@@ -1322,6 +1322,34 @@ service cloud.firestore {
         && request.resource.data.p is int && request.resource.data.l is int && request.resource.data.a is int;
     }
 
+    // NYIMBO ZA VITABUNI. Every proposed hymn is recorded once, by its plain name. No words, only what the song is called.
+    // Leaders and teachers correct the name, write the book and the number, or take a song out. also holds the names it had before.
+    function bookSong() {
+      return request.resource.data.keys().hasOnly(['title', 'artist', 'language', 'key', 'book', 'no', 'also', 'by', 'at'])
+        && request.resource.data.keys().hasAll(['title', 'by', 'at'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.get('artist', '') is string && request.resource.data.get('artist', '').size() <= 120
+        && request.resource.data.get('language', '') is string && request.resource.data.get('language', '').size() <= 30
+        && request.resource.data.get('key', '') is string && request.resource.data.get('key', '').size() <= 12
+        && request.resource.data.get('book', '') is string && request.resource.data.get('book', '').size() <= 60
+        && request.resource.data.get('no', '') is string && request.resource.data.get('no', '').size() <= 8
+        && request.resource.data.get('also', []) is list && request.resource.data.get('also', []).size() <= 20
+        && request.resource.data.at == request.time;
+    }
+
+    match /bookSongs/{songKey} {
+      allow read: if activeMember();
+      allow create: if activeMember() && bookSong()
+        && songKey == plain(request.resource.data.title)
+        && request.resource.data.by == request.auth.uid
+        && ((request.resource.data.get('book', '') == '' && request.resource.data.get('no', '') == '' && request.resource.data.get('also', []) == [])
+          || teaches());
+      allow update: if teaches() && bookSong()
+        && songKey == plain(request.resource.data.title)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'book', 'no', 'also', 'at']);
+      allow delete: if teaches();
+    }
+
     // THE SOUND ROOM. The Music Director writes the review of a service, the sound engineer reads it, the Super Admin sees everything.
     // Admins, teachers and other members do not read it. Each person gets only his own part, as a lesson.
     function leadsMusicRoom() {
@@ -1346,7 +1374,7 @@ service cloud.firestore {
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'moneyReports', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts', 'serviceReviews']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'moneyReports', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts', 'serviceReviews', 'bookSongs']) && isAdmin();
     }
   }
 }
