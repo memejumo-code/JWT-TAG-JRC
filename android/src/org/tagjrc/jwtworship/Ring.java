@@ -10,6 +10,16 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.content.ComponentName;
+import android.content.ServiceConnection;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.Message;
+import android.os.Messenger;
+import android.os.RemoteException;
 import android.os.PowerManager;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
@@ -53,11 +63,66 @@ public class Ring extends BroadcastReceiver {
     String name = b.getString("name", ""); if (name.isEmpty()) name = "jwt" + Long.toHexString(new SecureRandom().nextLong());
     b.edit().putString("key", key).putString("name", name).remove("why").commit();
     channels(c);
-    Intent i = new Intent("com.google.iid.TOKEN_REQUEST").setPackage(GMS)
-      .putExtra("scope", "GCM").putExtra("sender", key).putExtra("subscription", key).putExtra("X-subscription", key)
-      .putExtra("subtype", "wp:" + name).putExtra("X-subtype", "wp:" + name).putExtra("kid", "0:" + name)
-      .putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent(), PendingIntent.FLAG_IMMUTABLE));
-    try { c.sendBroadcast(i); } catch (RuntimeException e) { b.edit().putString("why", "Google Play services did not answer.").commit(); }
+    Line.open(c.getApplicationContext(), key, name);
+  }
+  /** What Google is asked for: an address that only the sender with this key may use. */
+  static Bundle wish(Context c, String key, String name) {
+    Bundle b = new Bundle(); b.putString("scope", "GCM"); b.putString("sender", key); b.putString("subscription", key); b.putString("X-subscription", key); b.putString("subtype", "wp:" + name); b.putString("X-subtype", "wp:" + name);
+    b.putString("osv", String.valueOf(Build.VERSION.SDK_INT));
+    try { PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0); b.putString("app_ver", String.valueOf(p.versionCode)); b.putString("app_ver_name", p.versionName); b.putString("gmsv", String.valueOf(c.getPackageManager().getPackageInfo(GMS, 0).versionCode)); } catch (PackageManager.NameNotFoundException e) { /* the check on the page says it */ }
+    return b;
+  }
+  /** The older way, by a call that every app can hear. Google Play services of today often do not answer it. */
+  static void shout(Context c, String key, String name) {
+    Intent i = new Intent("com.google.iid.TOKEN_REQUEST").setPackage(GMS).putExtras(wish(c, key, name)).putExtra("kid", "0:" + name).putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent().setPackage("com.google.example.invalidpackage"), PendingIntent.FLAG_IMMUTABLE));
+    try { c.sendBroadcast(i); } catch (RuntimeException e) { why(c, "Google Play services did not answer."); }
+  }
+  static void why(Context c, String t) { box(c).edit().putString("why", t).commit(); }
+  /** Keeps the address, whichever way it came. True when it is one. The name may stand before it, as 0:name:address or |ID|1|:address. */
+  static boolean keep(Context c, String id) {
+    SharedPreferences b = box(c); String name = b.getString("name", ""); if (id == null || name.isEmpty()) return false;
+    if (id.startsWith("|")) { id = id.substring(id.lastIndexOf('|') + 1); if (id.startsWith(":")) id = id.substring(1); }
+    String mine = "0:" + name + ":"; if (id.startsWith(mine)) id = id.substring(mine.length());
+    if (id.length() < 20 || !id.matches("[A-Za-z0-9_:.%=-]+")) return false;
+    b.edit().putString("place", id).putLong("at", System.currentTimeMillis()).remove("why").commit(); return true;
+  }
+  /** One line to Google Play services: it is opened, asked once, and closed after the answer or after 15 seconds. */
+  static final class Line extends Handler implements ServiceConnection {
+    private static int number = 0; private static Line now;
+    private final Context c; private final String key, name; private final int id; private boolean bound, done; private int turn;
+    private Line(Context c, String key, String name) { super(Looper.getMainLooper()); this.c = c; this.key = key; this.name = name; id = ++number; }
+    static synchronized void open(Context c, String key, String name) { if (now != null) now.close(); now = new Line(c, key, name); now.post(now::dial); }
+    private void dial() {
+      if (done) return; turn++; trace("dial " + turn);
+      try { bound = c.bindService(new Intent("com.google.android.c2dm.intent.REGISTER").setPackage(GMS), this, Context.BIND_AUTO_CREATE); } catch (RuntimeException e) { trace("bind " + e.getClass().getSimpleName()); bound = false; }
+      if (!bound) { other("no line"); return; }
+      postDelayed(late, 15000);
+    }
+    private final Runnable late = () -> other("no answer on the line");
+    @Override public void onServiceConnected(ComponentName n, IBinder k) {
+      if (done) return; trace("open");
+      Message m = Message.obtain(); m.what = 1; m.arg1 = id; m.replyTo = new Messenger(this);
+      Bundle b = new Bundle(); b.putBoolean("oneWay", false); b.putString("pkg", c.getPackageName()); b.putBundle("data", wish(c, key, name)); m.setData(b);
+      try { new Messenger(k).send(m); trace("asked"); } catch (RemoteException e) { other("line broken"); }
+    }
+    @Override public void onServiceDisconnected(ComponentName n) { trace("cut"); }
+    @Override public void onNullBinding(ComponentName n) { other("no line"); }
+    @Override public void onBindingDied(ComponentName n) { other("line cut"); }
+    @Override public void handleMessage(Message m) {
+      if (done || m.what != 1 || m.arg1 != id) return; Bundle b = m.getData(); if (b == null) return;
+      if (b.getBoolean("unsupported", false)) { other("not supported"); return; }
+      Bundle d = b.getBundle("data"); if (d == null) return;
+      String e = d.getString("error"); if (keep(c, d.getString("registration_id"))) { trace("address"); close(); return; }
+      if (e != null && e.startsWith("|")) e = e.substring(e.lastIndexOf('|') + 1).replaceFirst("^:", ""); trace("said " + e);
+      /* busy, or without internet for a moment: once more */
+      if (turn < 2 && ("SERVICE_NOT_AVAILABLE".equals(e) || "INTERNAL_SERVER_ERROR".equals(e) || "TIMEOUT".equals(e))) { hang(); postDelayed(this::dial, 3000); return; }
+      why(c, "Google Play services said: " + (e == null ? "no address" : e)); close();
+    }
+    private void other(String t) { if (done) return; trace(t); close(); shout(c, key, name); }
+    private void hang() { removeCallbacks(late); if (bound) try { c.unbindService(this); } catch (RuntimeException e) { /* closed already */ } bound = false; }
+    private void close() { done = true; hang(); }
+    /** The last steps, for the check on the Messages page. */
+    private void trace(String t) { SharedPreferences b = box(c); String o = turn < 2 && t.startsWith("dial") ? "" : b.getString("steps", ""); b.edit().putString("steps", (o.isEmpty() ? "" : o + ", ") + t).commit(); Log.i("JWT", "ring: " + t); }
   }
   /** Empty while the phone waits, words when it failed, or the address with its keys. */
   static String info(Context c) {
@@ -71,9 +136,8 @@ public class Ring extends BroadcastReceiver {
   @Override public void onReceive(Context c, Intent i) {
     SharedPreferences b = box(c); String name = b.getString("name", ""), what = i.getAction();
     if ("com.google.android.c2dm.intent.REGISTRATION".equals(what)) {
-      String id = i.getStringExtra("registration_id"), mine = "0:" + name + ":";
-      if (id != null && !name.isEmpty() && id.startsWith(mine) && id.length() > mine.length()) b.edit().putString("place", id.substring(mine.length())).putLong("at", System.currentTimeMillis()).remove("why").commit();
-      else if (id == null) { String e = i.getStringExtra("error"); Log.w("JWT", "ring: " + e); b.edit().putString("why", "Google Play services said: " + (e == null ? "no address" : e)).commit(); }
+      String id = i.getStringExtra("registration_id"), e = i.getStringExtra("error");
+      if (id != null ? !keep(c, id) : !b.contains("place")) { Log.w("JWT", "ring: " + e); why(c, "Google Play services said: " + (e == null ? "no address" : e)); }
       return;
     }
     if (!"com.google.android.c2dm.intent.RECEIVE".equals(what) || name.isEmpty() || !("wp:" + name).equals(i.getStringExtra("subtype"))) return;
@@ -101,7 +165,7 @@ public class Ring extends BroadcastReceiver {
   static String report(Context c) {
     SharedPreferences b = box(c); JSONObject o = new JSONObject();
     try {
-      o.put("why", b.getString("why", "")).put("place", b.contains("place")).put("at", b.getLong("at", 0)).put("got", taste(c).getLong("got", 0)).put("shown", taste(c).getLong("shown", 0)).put("bad", taste(c).getString("bad", ""))
+      o.put("why", b.getString("why", "")).put("steps", b.getString("steps", "")).put("place", b.contains("place")).put("at", b.getLong("at", 0)).put("got", taste(c).getLong("got", 0)).put("shown", taste(c).getLong("shown", 0)).put("bad", taste(c).getString("bad", ""))
         .put("tone", tone(c)).put("allowed", allowed(c)).put("free", free(c)).put("android", Build.VERSION.SDK_INT).put("phone", Build.MANUFACTURER + " " + Build.MODEL);
       int g = 0; try { g = c.getPackageManager().getPackageInfo(GMS, 0).versionCode; } catch (Exception e) { /* no Google Play services */ } o.put("google", g);
       if (Build.VERSION.SDK_INT >= 26) { channels(c); NotificationChannel n = boss(c).getNotificationChannel(news(c)); o.put("loud", n == null || n.getImportance() >= NotificationManager.IMPORTANCE_DEFAULT); }

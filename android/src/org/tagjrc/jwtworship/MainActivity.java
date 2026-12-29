@@ -600,7 +600,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.2.1"; }
+    @JavascriptInterface public String version() { return "2.2.2"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
