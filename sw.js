@@ -1,5 +1,5 @@
-// Web publish 2026-12-29: version 118, projector desk - screen on top, slides in a horizontal row below.
-const CACHE = 'jwt-app-shell-v118';
+// Web publish 2026-12-30: version 119, projector desk fix - clean screen band on top, slides in one horizontal row below, no overlap.
+const CACHE = 'jwt-app-shell-v119';
 const ASSETS = [
   './',
   './index.html',
