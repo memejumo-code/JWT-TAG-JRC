@@ -55,6 +55,13 @@ html body #console.new-desk .desk:not(#_){flex:1 1 0!important;min-height:0!impo
 html body #console.new-desk .desk>.schedule:not(#_){grid-area:order!important}
 html body #console.new-desk .desk>.out:not(#_){grid-area:screen!important;overflow:hidden!important}
 html body #console.new-desk .desk>.work:not(#_){grid-area:slides!important;overflow:hidden!important;border-top:1px solid var(--soft)}
+html body #console.new-desk .out:not(#_){display:grid!important;grid-template-columns:minmax(0,1fr) clamp(228px,22vw,312px)!important;grid-template-rows:auto auto auto auto!important;grid-template-areas:"head head" "live layers" "live turn" "msg msg"!important;gap:8px 16px!important;align-content:start!important}
+html body #console.new-desk .out>.col-head:not(#_){grid-area:head!important}
+html body #console.new-desk .out>.live-mon:not(#_){grid-area:live!important;width:auto!important;max-width:100%!important;height:clamp(176px,30vh,300px)!important;align-self:start!important;justify-self:start!important}
+html body #console.new-desk .out>.layers:not(#_){grid-area:layers!important;align-self:start!important}
+html body #console.new-desk .out>.turn:not(#_){grid-area:turn!important;align-self:start!important}
+html body #console.new-desk .out>.up-next:not(#_){display:none!important}
+html body #console.new-desk .out>.desk-msg:not(#_){grid-area:msg!important;margin-top:4px!important}
 html body #console.new-desk .desk>section:not(#_){min-height:0;height:auto!important;max-height:none!important;padding:14px 18px!important;margin:0!important;border:0!important;border-radius:0!important;overflow:auto}
 html body #console.new-desk .desk>.schedule:not(#_){display:flex!important;flex-direction:column;padding:14px 12px!important;background:var(--pane)!important}html body #console.new-desk #scheduleList:not(#_){flex:1;min-height:0;overflow:auto;border:0!important}html body #console.new-desk .desk>.out:not(#_){background:var(--pane)!important;gap:12px}
 html body #console.new-desk #deskAdd:not(#_){all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:48px;margin-top:10px;padding:0 8px;border:1px dashed var(--edge);border-radius:13px;font:600 14.5px var(--ui);cursor:pointer}html body #console.new-desk #deskAdd[aria-expanded=true]:not(#_){border-style:solid;color:var(--gold)}html body #console.new-desk :is(#deskAdd,#deskShut):focus-visible:not(#_){outline:2px solid var(--gold)!important;outline-offset:2px}
