@@ -60,17 +60,19 @@ function watchCalls() {
   setInterval(() => { if (calls.length || card) paint(); }, 2000); addEventListener("jwt:called", e => put_(e.detail)); document.addEventListener("visibilitychange", paint);
 }
 const L_ = (e, s) => window.JWTLang?.now === "sw" ? s : e;
+/* the chat that is open on the Messages page needs no card */
+const chatOpen = id => { if (document.hidden) return false; if (window.JWTChatOpen === id) return true; try { return [...document.querySelectorAll("iframe")].some(f => f.offsetParent && f.contentWindow?.JWTChatOpen === id); } catch { return false; } };
 function watchAll() {
   watchCalls(); if (here === "support.html") return; let known = null;
   onSnapshot(query(collection(db, "supportChats"), where("newForAdmin", "==", true)), s => {
     dot(s.size); const L = s.docs.map(d => [d.id + (d.data().lastAt?.toMillis?.() || ""), d]), n = known && L.find(([k]) => !known.has(k)); known = new Set(L.map(([k]) => k));
-    if (n && !n[1].data().sharing) toast(n[1].data().name + " wrote to you", n[1].data().lastText, () => jump(root + "support.html#" + n[1].id));
+    if (n && !n[1].data().sharing && !chatOpen(n[1].id)) toast(n[1].data().name + " wrote to you", n[1].data().lastText, () => jump(root + "support.html#" + n[1].id));
   }, () => {});
 }
 function watchMine() {
   let last = null;
   onSnapshot(doc(db, "supportChats", me.uid), s => {
-    chat = s.exists() ? s.data() : null; const open = box && !box.hidden && tab === "boss", n = !!chat?.newForMember;
+    chat = s.exists() ? s.data() : null; const open = box && !box.hidden && tab === "boss" || chatOpen(me.uid), n = !!chat?.newForMember;
     if (n && !s.metadata.hasPendingWrites) setDoc(doc(db, "appUse", me.uid), { name: me.name.slice(0, 80), at: serverTimestamp() }, { merge: true }).catch(() => {}); if (n && open) seen(); dot(n && !open ? 1 : 0);
     const k = chat?.lastAt?.toMillis?.(); if (n && !open && k !== last && !s.metadata.hasPendingWrites) toast("The Super Admin answered", chat.lastText, () => openHelp()); last = k;
   }, () => {});
@@ -90,7 +92,7 @@ function build() {
    <ol class="help-list" id="helpBot" aria-live="polite"></ol><p class="help-hint" data-for="bot">${L("Answers can be wrong. Do not write passwords or private details.", "Majibu yanaweza kukosea. Usiandike nywila wala mambo ya siri.")}</p>
    <p class="help-hint top" data-for="boss">${L("Only you and the Super Admin can read this chat.", "Wewe na Msimamizi Mkuu tu ndio mnaosoma hapa.")}</p><div class="help-reach" data-for="boss" hidden></div><ol class="help-list" id="helpBoss" data-for="boss" aria-live="polite"></ol>
    <div class="help-share" data-for="boss"><button type="button" data-share>${ico("screen")}<span><b>Get help on my screen</b><small>The Super Admin sees this JWT page and can show you where to press.</small></span></button></div>
-   <form><textarea rows="1" maxlength="2000" placeholder="Write your question" aria-label="Your message"></textarea><button type="submit" aria-label="Send">${ico("arrow")}</button></form>`;
+   <form><textarea rows="1" maxlength="2000" placeholder="Write your question" aria-label="Your message"></textarea><button type="submit"><span>Send</span>${ico("arrow")}</button></form>`;
   document.body.append(box); const T = box.querySelector("textarea");
   box.querySelector(".help-x").onclick = () => close(); box.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); close(); } });
   T.oninput = () => { T.style.height = "auto"; T.style.height = Math.min(140, T.scrollHeight) + "px"; };

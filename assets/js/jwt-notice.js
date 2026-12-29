@@ -49,10 +49,14 @@ export const watch = f => { watchers.add(f); f(team, mine); return () => watcher
 export const seenAt = () => Number(get("jwt_msg_seen") || 0);
 /* tells the Super Admin that a message has reached this device, and that it was read. It is written into the person's own line of appUse */
 const KINDOF = () => window.JWTAndroid ? "app" : matchMedia("(display-mode:standalone)").matches ? "installed" : /Mobi|Android|iPhone/.test(navigator.userAgent) ? "phone" : "computer";
-let toldGot = 0, gotLater = 0; export const receipt = (who, seen) => { const w = who || me; if (!w) return; if (!seen && Date.now() - toldGot < 20000) { clearTimeout(gotLater); gotLater = setTimeout(() => receipt(who), 20500); return; } toldGot = Date.now(); setDoc(doc(db, "appUse", w.uid), { name: w.name.slice(0, 80), at: serverTimestamp(), ...(seen ? { devices: { [KINDOF()]: { seen: Date.now() } } } : {}) }, { merge: true }).catch(() => {}); };
+let toldGot = 0, gotLater = 0; export const receipt = (who, seen, from) => { const w = who || me; if (!w) return; if (!seen && Date.now() - toldGot < 20000) { clearTimeout(gotLater); gotLater = setTimeout(() => receipt(who), 20500); return; } toldGot = Date.now(); setDoc(doc(db, "appUse", w.uid), { name: w.name.slice(0, 80), at: serverTimestamp(), ...(seen ? { devices: { [KINDOF()]: from ? { by: { [from]: Date.now() } } : { seen: Date.now() } } } : {}) }, { merge: true }).catch(() => {}); };
 export const allSeen = () => { receipt(null, true);  put("jwt_msg_seen", Date.now()); count(); mine.filter(x => x.read !== true).forEach(x => readOne(x.id)); };
 const readOne = id => updateDoc(doc(db, "notifications", me.uid, "items", id), { read: true, readAt: serverTimestamp() }).catch(() => {});
-export const unread = () => team.filter(x => x.by !== me?.uid && ms(x.at) > seenAt());
+/* the messages of one sender are read when that sender is opened, the others stay new */
+export const seenFrom = by => Math.max(seenAt(), Number((get("jwt_msg_by") || {})[by]) || 0);
+export const openedFrom = (by, ids = []) => { if (by) put("jwt_msg_by", { ...(get("jwt_msg_by") || {}), [by]: Date.now() }); const rest = unread().length; if (!rest) put("jwt_msg_seen", Date.now()); if (by) { receipt(null, true, by); if (!rest) receipt(null, true); } ids.forEach(readOne); count(); };
+addEventListener("storage", e => { if (["jwt_msg_seen", "jwt_msg_by"].includes(e.key) && me) count(); });
+export const unread = () => team.filter(x => x.by !== me?.uid && ms(x.at) > seenFrom(x.by));
 function count() {
   const t = unread(), n = t.length + mine.filter(x => x.read !== true).length; window.JWTTeamNews = { count: t.length, titles: t.map(x => x.title) }; dispatchEvent(new Event("jwt:msgs"));
   document.querySelectorAll("[data-msg-dot]").forEach(e => { e.hidden = !n; e.textContent = n > 99 ? "99" : n || ""; }); try { (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.())?.catch?.(() => {}); } catch {} watchers.forEach(f => f(team, mine));
@@ -64,7 +68,7 @@ function arrive(list, now) {
   L.filter(x => x.when > first - 6e4 && Date.now() - x.when < 5 * 864e5).sort((a, b) => a.when - b.when).forEach(async x => { if (!await outside(x)) sms(x); });
 }
 export async function start(database, who) {
-  if (me) return; me = who; db = database; if (framed || here === "music-director/projector.html") return; if (!get("jwt_msg_seen")) put("jwt_msg_seen", Date.now() - 2 * 864e5);
+  if (me) return; me = who; db = database; const only = framed && here === "messages.html"; if (framed && !only || here === "music-director/projector.html") return; if (!get("jwt_msg_seen")) put("jwt_msg_seen", Date.now() - 2 * 864e5);
   onSnapshot(query(collection(db, "notices"), orderBy("at", "desc"), limit(40)), s => { if (s.metadata.hasPendingWrites) return; team = s.docs.map(d => ({ id: d.id, ...d.data() })); arrive(team.filter(x => x.by !== me.uid).map(x => ({ id: "t" + x.id, kind: x.kind, title: x.title, text: x.text, when: ms(x.at), url: link(x.href), go: link(x.href) ? () => { jump(link(x.href)); } : () => { jump(root + "messages.html"); } }))); count(); }, () => {});
   onSnapshot(query(collection(db, "notifications", me.uid, "items"), orderBy("createdAt", "desc"), limit(30)), async s => {
     mine = s.docs.map(d => ({ id: d.id, ...d.data() })); const ok = await current();
@@ -72,7 +76,7 @@ export async function start(database, who) {
     mine.filter(x => x.kind === "update" && x.read !== true && ok && x.news && ok >= x.news).forEach(x => { x.read = true; readOne(x.id); });
     arrive(mine.filter(x => x.read !== true).map(x => ({ id: "m" + x.id, kind: x.kind === "update" ? "update" : KIND[x.kind] ? x.kind : "me", title: x.title || "JWT news", text: x.message || "", when: ms(x.createdAt), stay: x.kind === "update" ? 25000 : 0, still: !!document.getElementById("jwtBell"), act: x.kind === "update" ? "Update now" : "Open", url: link(x.href), read: () => readOne(x.id), go: () => x.kind === "update" ? window.JWTCheckUpdate?.() : jump(link(x.href) || root + "messages.html") }))); count();
   }, () => {});
-  shareTeam().catch(() => {}); duty(); report(); setTimeout(() => mayRing().catch(() => {}), 9000); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) jump(e.data.jwtGo); }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
+  if (only) return; shareTeam().catch(() => {}); duty(); report(); setTimeout(() => mayRing().catch(() => {}), 9000); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) jump(e.data.jwtGo); }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
 }
 
 /* ---------- the days I lead, answers to the days I planned, and songs that wait for a teacher ---------- */
