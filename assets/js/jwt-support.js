@@ -2,7 +2,7 @@
 import { auth, db, myProfile } from "../../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { collection, doc, getDoc, setDoc, addDoc, deleteDoc, getDocs, onSnapshot, query, orderBy, limit, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { send, bubbles, when } from "./jwt-help.js";
+import { send, bubbles, when, ticks, mark } from "./jwt-help.js";
 const $ = i => document.getElementById(i), root = new URL("../../", import.meta.url).href, esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ini = n => String(n || "J").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 let me = null, chats = [], people = [], who = "", stopMsgs = null, stopLive = null, live = null, want = "";
@@ -20,7 +20,7 @@ onAuthStateChanged(auth, async u => {
 /* my phone, WhatsApp and email, for the members. Only what is written here is shown, and an empty box takes it away */
 $("reach").onclick = async () => { const now = (await getDoc(doc(db, "settings", "offices")).catch(() => null))?.data()?.contact || {}, d = document.createElement("dialog"); d.className = "s-reach"; d.innerHTML = `<form method="dialog"><h2>My contact for members</h2><p>Every active member can see what you write here. Leave a box empty and it is not shown.</p><label>Phone for calls<input name="phone" type="tel" maxlength="20" placeholder="0712 345 678" value="${esc(now.phone)}"></label><label>WhatsApp number<input name="wa" type="tel" maxlength="20" placeholder="0712 345 678" value="${esc(now.wa)}"></label><label>Email<input name="email" type="email" maxlength="80" value="${esc(now.email)}"></label><p role="status"></p><div><button type="button" data-no>Cancel</button><button type="submit" class="yes">Save</button></div></form>`; document.body.append(d); const f = d.querySelector("form"); d.addEventListener("close", () => d.remove()); d.querySelector("[data-no]").onclick = () => d.close();
   f.onsubmit = async e => { e.preventDefault(); const v = n => f.elements[n].value.trim(), say = d.querySelector("[role=status]"); if ([v("phone"), v("wa")].some(x => x && x.replace(/\D/g, "").length < 9)) { say.textContent = "This number is too short."; return; } try { await setDoc(doc(db, "settings", "offices"), { contact: { phone: v("phone"), wa: v("wa"), email: v("email"), at: Date.now() } }, { merge: true }); d.close(); note("Saved."); } catch { say.textContent = "It was not saved. Check your internet and try again."; } }; d.showModal(); };
-const seen = () => setDoc(doc(db, "supportChats", who), { newForAdmin: false }, { merge: true }).catch(() => {});
+const seen = () => { mark(who, "read", chats.find(x => x.id === who)); setDoc(doc(db, "supportChats", who), { newForAdmin: false }, { merge: true }).catch(() => {}); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && chats.find(x => x.id === who)?.newForAdmin) seen(); });
 const nameOf = id => chats.find(x => x.id === id)?.name || people.find(x => x.id === id)?.displayName || people.find(x => x.id === id)?.email || "Member";
 function list() {
@@ -37,18 +37,17 @@ function head() { if (!who) return; const c = chats.find(x => x.id === who), p =
 /* Help now was pressed on the ringing card: the screen opens by itself */
 const joins = id => { try { if (JSON.parse(localStorage.getItem("jwt_join") || "null") !== id) return false; localStorage.removeItem("jwt_join"); return true; } catch { return false; } };
 addEventListener("jwt:join", () => setTimeout(() => { if (who && joins(who)) { want = who; if (on()) { want = ""; enter(); } } }, 60));
-/* one tick: sent. Two: it is on the member's device. Seen: the member opened the chat or answered */
-let use = null, stopUse = null, drawn = () => {}; const TICK = '<svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M1.5 6.5l3.5 3.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ticks = m => { const c = chats.find(x => x.id === who), at = m.at?.toMillis?.() || Date.now(), seen = c && !(c.newForMember && c.lastBy === me.uid), got = seen || (use?.at?.toMillis?.() || 0) >= at - 500; return `<span class="tk ${seen ? "seen" : got ? "got" : ""}">${TICK}${got ? TICK : ""}${seen ? "Seen" : got ? "Delivered" : "Sent"}</span>`; };
+/* Sent, Delivered, Read: the same on both sides (jwt-help.js) */
+let use = null, stopUse = null, drawn = () => {};
 function open(id) {
-  if (id === who) return; leave(); who = id; document.body.classList.add("in-chat"); $("chat").hidden = false; $("empty").hidden = true; $("msgs").innerHTML = ""; stopMsgs?.(); stopLive?.(); live = null; head(); list();
+  if (id === who) return; leave(); who = id; window.JWTChatOpen = id; document.body.classList.add("in-chat"); $("chat").hidden = false; $("empty").hidden = true; $("msgs").innerHTML = ""; stopMsgs?.(); stopLive?.(); live = null; head(); list();
   if (chats.find(x => x.id === id)?.newForAdmin) seen();
   if (joins(id)) want = id;
-  stopMsgs = onSnapshot(query(collection(db, "supportChats", id, "messages"), orderBy("at"), limitToLast(100)), q => { drawn = () => { $("msgs").innerHTML = bubbles(q.docs, me.uid, ticks) || '<li class="help-note">No messages yet.</li>'; $("msgs").scrollTop = 1e6; }; drawn(); }, () => {});
+  stopMsgs = onSnapshot(query(collection(db, "supportChats", id, "messages"), orderBy("at"), limitToLast(100)), q => { drawn = () => { $("msgs").innerHTML = bubbles(q.docs, me.uid, ticks(chats.find(x => x.id === id), q.docs, me.uid, true, use)) || '<li class="help-note">No messages yet.</li>'; $("msgs").scrollTop = 1e6; }; drawn(); }, () => {});
   stopUse?.(); use = null; stopUse = onSnapshot(doc(db, "appUse", id), s => { use = s.data() || null; drawn(); }, () => {});
   stopLive = onSnapshot(doc(db, "supportLive", id), s => { const was = live?.state; live = s.exists() ? s.data() : null; paintLive(); if (live?.state === "on" && want === id) { want = ""; enter(); } if (live?.state !== "on" && was === "on" && !$("view").hidden) { leave(); note("The member stopped sharing."); } }, () => {});
 }
-function shut() { leave(); who = ""; stopMsgs?.(); stopLive?.(); stopMsgs = stopLive = null; $("chat").hidden = true; $("empty").hidden = false; document.body.classList.remove("in-chat"); if (me) list(); }
+function shut() { leave(); who = ""; window.JWTChatOpen = ""; stopMsgs?.(); stopLive?.(); stopMsgs = stopLive = null; $("chat").hidden = true; $("empty").hidden = false; document.body.classList.remove("in-chat"); if (me) list(); }
 $("cBack").onclick = () => { location.hash = ""; };
 const note = t => { $("cSay").textContent = t; clearTimeout(note.t); note.t = setTimeout(() => $("cSay").textContent = "", 7000); };
 $("form").onsubmit = e => { e.preventDefault(); const t = $("text").value.trim(); if (!t || !who) return; $("text").value = ""; const c = chats.find(x => x.id === who); send(who, nameOf(who), t, me.uid, me.name, true, c ? {} : { newForAdmin: false, sharing: false }).catch(() => note("The message was not sent. Try again.")); };

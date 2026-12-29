@@ -11,13 +11,28 @@ const SHARE = "jwt_share", get = k => { try { return JSON.parse(localStorage.get
 export const when = t => { const d = t?.toDate?.() || new Date(), today = d.toDateString() === new Date().toDateString(); return d.toLocaleString([], today ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 export const bubbles = (docs, mine, tick) => docs.map(d => { const m = d.data({ serverTimestamps: "estimate" }), me = m.by === mine; return `<li class="${me ? "me" : ""}"><p>${esc(m.text).replace(/\n/g, "<br>")}</p><small>${me ? "" : esc(m.byName) + ", "}${d.metadata?.hasPendingWrites ? navigator.onLine ? "sending" : "waits for internet" : when(m.at)}${me && tick && !d.metadata?.hasPendingWrites ? tick(m) : ""}</small></li>`; }).join("");
 
+/* how far a message of mine has come: read, got (it is on the other device) or sent. after is the time of the last answer, so all before it was read */
+const mill = t => t?.toMillis?.() || Number(t) || 0;
+export function reached(c, m, my, boss, use, after = 0) {
+  const at = mill(m.at) || Date.now(), [flag, got, read] = boss ? ["newForMember", "gotMember", "readMember"] : ["newForAdmin", "gotAdmin", "readAdmin"]; if (!c) return "sent";
+  if (after > at || mill(c[read]) >= at || !(c[flag] && c.lastBy === my)) return "read"; return Math.max(mill(c[got]), mill(use?.at)) >= at - 500 ? "got" : "sent";
+}
+const TK = '<svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M1.5 6.5l3.5 3.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export const ticks = (c, docs, my, boss, use) => { const after = Math.max(0, ...docs.map(d => d.data({ serverTimestamps: "estimate" })).filter(m => m.by !== my).map(m => mill(m.at))), sw = window.JWTLang?.now === "sw", W = { read: sw ? "Imesomwa" : "Read", got: sw ? "Imefika" : "Delivered", sent: c?.[boss ? "gotMember" : "gotAdmin"] || use ? sw ? "Imetumwa, haijafika bado" : "Sent, not there yet" : sw ? "Imetumwa" : "Sent" }; return m => { const k = reached(c, m, my, boss, use, after); return `<span class="tk ${k === "read" ? "seen" : k}">${TK}${k === "sent" ? "" : TK}${W[k]}</span>`; }; };
+/* this device writes that a message has come, or was read. When the database does not know these marks yet, it is asked once and not again */
+let canMark = true; const marked = new Map();
+export const mark = (id, what, c) => { const boss = me?.boss, k = (what === "read" ? "read" : "got") + (boss ? "Admin" : "Member"), at = mill(c?.lastAt); if (!canMark || !me || !c || c.lastBy === me.uid || mill(c[k]) >= at || marked.get(id + k) === at) return; marked.set(id + k, at); setDoc(doc(db, "supportChats", id), { [k]: serverTimestamp() }, { merge: true }).catch(e => { if (e?.code === "permission-denied") canMark = false; }); };
+/* a small card without a sound, when the other side has read what I wrote */
+const WR = "jwt_wait_read", waitRead = (id, n) => { const o = get(WR) || {}; o[id] = String(n || ""); put(WR, o); }, noWait = id => { const o = get(WR) || {}; if (!(id in o)) return null; const n = o[id]; delete o[id]; put(WR, o); return n; };
+const readCard = (n, go) => notice?.sms({ kind: "chat", still: true, stay: 6000, title: window.JWTLang?.now === "sw" ? (n || "Msimamizi Mkuu") + " amesoma ujumbe wako" : (n || "The Super Admin") + " has read your message", text: "", act: window.JWTLang?.now === "sw" ? "Fungua" : "Open", go });
 /* one message, and the line that stands in the list of chats */
 export function send(person, name, text, by, byName, boss, more = {}) {
   const b = writeBatch(db), chat = doc(db, "supportChats", person);
   b.set(doc(collection(chat, "messages")), { by, byName: String(byName).slice(0, 80), text: text.slice(0, 2000), page: here, at: serverTimestamp() });
   b.set(chat, { name: String(name).slice(0, 80), lastText: text.slice(0, 160), lastBy: by, lastAt: serverTimestamp(), [boss ? "newForMember" : "newForAdmin"]: true, ...more }, { merge: true });
+  const done = b.commit(); waitRead(person, boss ? name : "");
   /* the other side hears it also when JWT is closed. A page that shares its screen loads again, so it waits a little for the ring */
-  return b.commit().then(() => { const r = import("./jwt-push.js").then(p => p.ring("chat", { id: person, call: more.sharing === true })).catch(() => 0); if (more.sharing === true) return Promise.race([r, new Promise(f => setTimeout(f, 3500))]); });
+  return done.then(() => { const r = import("./jwt-push.js").then(p => p.ring("chat", { id: person, call: more.sharing === true })).catch(() => 0); if (more.sharing === true) return Promise.race([r, new Promise(f => setTimeout(f, 3500))]); });
 }
 
 let notice = null, me = null, chat = null, box = null, stopList = null, live = null, boss = { at: 0, name: "" }, bar = null;
@@ -63,16 +78,17 @@ const L_ = (e, s) => window.JWTLang?.now === "sw" ? s : e;
 /* the chat that is open on the Messages page needs no card */
 const chatOpen = id => { if (document.hidden) return false; if (window.JWTChatOpen === id) return true; try { return [...document.querySelectorAll("iframe")].some(f => f.offsetParent && f.contentWindow?.JWTChatOpen === id); } catch { return false; } };
 function watchAll() {
-  watchCalls(); if (here === "support.html") return; let known = null;
+  watchCalls(); let known = null;
+  onSnapshot(query(collection(db, "supportChats"), where("newForMember", "==", true)), async s => { if (s.metadata.hasPendingWrites) return; const L = new Set(s.docs.map(d => d.id)); for (const id of Object.keys(get(WR) || {})) if (!L.has(id)) { const c = (await getDoc(doc(db, "supportChats", id)).catch(() => null))?.data(); if (!c || c.newForMember) continue; const n = noWait(id); if (n !== null && c.lastBy === me.uid && !chatOpen(id)) readCard(n, () => jump(root + "messages.html#c=" + id)); } }, () => {});
   onSnapshot(query(collection(db, "supportChats"), where("newForAdmin", "==", true)), s => {
-    dot(s.size); const L = s.docs.map(d => [d.id + (d.data().lastAt?.toMillis?.() || ""), d]), n = known && L.find(([k]) => !known.has(k)); known = new Set(L.map(([k]) => k));
+    s.docs.forEach(d => mark(d.id, "got", d.data())); if (here === "support.html") return; dot(s.size); const L = s.docs.map(d => [d.id + (d.data().lastAt?.toMillis?.() || ""), d]), n = known && L.find(([k]) => !known.has(k)); known = new Set(L.map(([k]) => k));
     if (n && !n[1].data().sharing && !chatOpen(n[1].id)) toast(n[1].data().name + " wrote to you", n[1].data().lastText, () => jump(root + "support.html#" + n[1].id));
   }, () => {});
 }
 function watchMine() {
   let last = null;
   onSnapshot(doc(db, "supportChats", me.uid), s => {
-    chat = s.exists() ? s.data() : null; const open = box && !box.hidden && tab === "boss" || chatOpen(me.uid), n = !!chat?.newForMember;
+    chat = s.exists() ? s.data() : null; if (chat && !s.metadata.hasPendingWrites) mark(me.uid, "got", chat); if (chat && (chat.lastBy !== me.uid || !chat.newForAdmin) && (get(WR) || {})[me.uid] !== undefined) { noWait(me.uid); if (chat.lastBy === me.uid && !(box && !box.hidden && tab === "boss") && !chatOpen(me.uid)) readCard("", () => jump(root + "messages.html#c=" + me.uid)); } redraw(); const open = box && !box.hidden && tab === "boss" || chatOpen(me.uid), n = !!chat?.newForMember;
     if (n && !s.metadata.hasPendingWrites) setDoc(doc(db, "appUse", me.uid), { name: me.name.slice(0, 80), at: serverTimestamp() }, { merge: true }).catch(() => {}); if (n && open) seen(); dot(n && !open ? 1 : 0);
     const k = chat?.lastAt?.toMillis?.(); if (n && !open && k !== last && !s.metadata.hasPendingWrites) toast("The Super Admin answered", chat.lastText, () => openHelp()); last = k;
   }, () => {});
@@ -83,7 +99,7 @@ function watchMine() {
   }, () => {});
   const s = get(SHARE); if (s && s.uid === me.uid && Date.now() - s.from < LONG) join(s); else if (s) put(SHARE, null);
 }
-const seen = () => setDoc(doc(db, "supportChats", me.uid), { newForMember: false }, { merge: true }).catch(() => {});
+const seen = () => { mark(me.uid, "read", chat); setDoc(doc(db, "supportChats", me.uid), { newForMember: false }, { merge: true }).catch(() => {}); }; let redraw = () => {};
 
 /* ---------- the chat ---------- */
 function build() {
@@ -121,7 +137,7 @@ export async function openHelp() {
   to(chat?.newForMember ? "boss" : tab);
   if (!m) { L.innerHTML = '<li class="help-note">Sign in to JWT first, then you can write to the Super Admin.</li>'; box.querySelector(".help-share").hidden = true; return; }
   paintShare();
-  stopList ||= onSnapshot(query(collection(db, "supportChats", me.uid, "messages"), orderBy("at"), limitToLast(60)), s => { L.innerHTML = bubbles(s.docs, me.uid) || '<li class="help-note">Ask anything about JWT: a page that does not work, your role, a song, or an idea. The answer comes here.</li>'; L.scrollTop = 1e6; }, () => say("The chat could not be opened. Check your internet."));
+  stopList ||= onSnapshot(query(collection(db, "supportChats", me.uid, "messages"), orderBy("at"), limitToLast(60)), s => { redraw = () => { L.innerHTML = bubbles(s.docs, me.uid, ticks(chat, s.docs, me.uid, false)) || '<li class="help-note">Ask anything about JWT: a page that does not work, your role, a song, or an idea. The answer comes here.</li>'; L.scrollTop = 1e6; }; redraw(); }, () => say("The chat could not be opened. Check your internet."));
 }
 const close = () => { box.hidden = true; document.documentElement.classList.remove("help-open"); };
 const paintShare = () => { const b = box?.querySelector("[data-share]"); if (!b) return; b.classList.toggle("on", !!live); b.querySelector("b").textContent = live ? "Stop sharing" : "Get help on my screen"; b.querySelector("small").textContent = live ? "The Super Admin will not see this page any more." : "The Super Admin sees this JWT page and can show you where to press."; };
