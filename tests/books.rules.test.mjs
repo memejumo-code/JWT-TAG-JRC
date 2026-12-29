@@ -24,7 +24,7 @@ describe("nyimbo za vitabuni", () => {
     await ok(setDoc(at("ann"), v("ann"))); const u = x => updateDoc(at(x), { book: "Tenzi za Rohoni", no: "12", at: serverTimestamp() }); for (const x of ["tea", "md", "boss"]) await ok(u(x)); await no(u("ann")); await no(u("ben")); await ok(updateDoc(at("md"), { title: T.toUpperCase(), at: serverTimestamp() })); await no(updateDoc(at("md"), { title: "Other", at: serverTimestamp() })); await no(updateDoc(at("md"), { lyrics: "x", at: serverTimestamp() })); await no(deleteDoc(at("ann"))); await ok(deleteDoc(at("tea")));
   });
   test("a corrected name moves, and the old one is remembered", async () => {
-    const W = "Yesu kwetu ni lafiki", move = x => { const b = writeBatch(as(x)); b.set(at(x), v(x, { book: "Tenzi za Rohoni", no: "9", also: [keyOf(W)] })); b.delete(at(x, W)); return b.commit(); };
+    const W = "Yesu kwetu ni lafiki", move = x => { const f = as(x), b = writeBatch(f); b.set(doc(f, "bookSongs", keyOf(T)), v(x, { book: "Tenzi za Rohoni", no: "9", also: [keyOf(W)] })); b.delete(doc(f, "bookSongs", keyOf(W))); return b.commit(); };
     await ok(setDoc(at("ann", W), v("ann", { title: W }))); await no(move("ann")); await ok(move("tea")); await no(setDoc(at("ben", "Kaa nami"), v("ben", { title: "Kaa nami", also: ["s_x"] })));
   });
 });
