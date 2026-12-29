@@ -9,9 +9,9 @@
  <section class="tools" aria-label="My tools" id="tools"></section>
  <section class="learn" id="learn"><div class="top-line"><h2>Learn next</h2><a href="training.html" id="allTraining">All training</a></div><div id="lessons"></div></section>
  <section class="songs" id="songs"><div class="top-line"><h2>Songs</h2><span class="quiet" id="songStatus">Loading the approved songs…</span><a class="song-suggest" href="song-proposals.html#service">Suggest a song</a></div><input id="songFind" type="search" placeholder="Find a song by title or words" aria-label="Find a song"><div id="songList"></div><button type="button" class="soft" id="songMore" hidden>Show all songs</button><article id="songRead" aria-live="polite" hidden></article></section>
- <section class="news" id="notifications"><div class="top-line"><h2>News for me</h2><span class="count" id="unreadCount" hidden></span></div><div id="notificationList" class="quiet">Nothing new. Rehearsal and song news appears here.</div></section>
- <section class="more"><h2>More</h2><div class="lang-pick left" role="group" aria-label="Language" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="sw">Kiswahili</button></div><nav aria-label="More pages" id="morePages"></nav>
-  <details id="myProfile"><summary>My name</summary><div class="name-row"><input id="displayNameInput" maxlength="80" aria-label="My name"><button id="saveProfile" type="button">Save</button></div><p class="quiet" id="profileStatus" role="status">The Music Director sets your roles.</p></details></section>
+ <section class="more" id="myAccount"><h2>My account</h2>
+  <div id="myProfile"><label for="displayNameInput">My name</label><div class="name-row"><input id="displayNameInput" maxlength="80"><button id="saveProfile" type="button">Save</button></div><p class="quiet" id="profileStatus" role="status">The Music Director sets your roles.</p></div>
+  <nav aria-label="Invite and install" id="morePages"><a href="join.html"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#members"/></svg><span>Invite a person to JWT</span></a></nav></section>
 </main>
 <script src="assets/js/jwt-roles.js"></script><script src="assets/js/jwt-training-data.js"></script><script src="assets/js/jwt-read.js"></script><script src="assets/js/jwt-home.js"></script><script src="assets/js/jwt-practice-stats.js"></script><script type="module" src="assets/js/jwt-sunday.js"></script>
 </body></html>
