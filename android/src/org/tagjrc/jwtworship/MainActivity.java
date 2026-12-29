@@ -63,9 +63,18 @@ public class MainActivity extends Activity {
   /** Where the app fetches updates and opens pages in a browser. HOST above is only the name of the storage inside the app: it stays, so members keep their sign in and saved work. */
   static final String NET = "https://jwthub.pages.dev/", NET2 = "https://" + HOST + ROOT;
   static final String SDK_HOST = "www.gstatic.com", SDK_ROOT = "/firebasejs/10.14.1/";
-  static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3, ASK_RING = 4;
+  static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3, ASK_RING = 4, ASK_SIM = 5;
   /** JWT is in front: the page shows a message itself, so the phone does not show it a second time. */
   static volatile boolean front;
+  /** The page that is open now, so that a message by SIM shows at once. */
+  static volatile MainActivity here;
+  /** Pages of JWT get this word, frames of other sites, such as a film, never do. Without it nobody can send or read SMS of JWT. */
+  final String simKey = Ring.b64(secret());
+  static byte[] secret() { byte[] b = new byte[18]; new java.security.SecureRandom().nextBytes(b); return b; }
+  static void simNews() {
+    final MainActivity a = here; if (a == null) return;
+    a.runOnUiThread(new Runnable() { @Override public void run() { if (a.web != null) a.web.evaluateJavascript("(function f(w){try{w.dispatchEvent(new Event('jwt:sim'));for(var i=0;i<w.frames.length;i++)f(w.frames[i])}catch(e){}})(window)", null); } });
+  }
 
   FrameLayout root;
   WebView web;
@@ -331,6 +340,7 @@ public class MainActivity extends Activity {
       String[] f = waitingFile; waitingFile = null;
       if (ok) store(f[0], f[1], f[2]); else toast("The file was not saved because storage permission was refused.");
     }
+    if (code == ASK_SIM) { boolean both = got.length >= 2 && got[0] == PackageManager.PERMISSION_GRANTED && got[1] == PackageManager.PERMISSION_GRANTED; page(both ? "JWTSimOn" : "JWTSimNo"); }
   }
 
   @Override public void onBackPressed() {
@@ -354,7 +364,7 @@ public class MainActivity extends Activity {
   /* leaving the app starts the clock; coming back after the chosen time asks for the finger or PIN */
   @Override protected void onStop() { super.onStop(); front = false; leftAt = SystemClock.elapsedRealtime(); finger.stop(); }
   @Override protected void onStart() {
-    super.onStart(); front = true; Ring.clear(this);
+    super.onStart(); front = true; here = this; Ring.clear(this);
     boolean away = leftAt > 0 && SystemClock.elapsedRealtime() - leftAt >= Math.max(1500L, lock.after() * 60000L);
     asked = false;
     if (away && lock.on() && !locked && picking == null) lockNow();
@@ -469,6 +479,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
   @Override protected void onDestroy() {
+    if (here == this) here = null;
     if (tts != null) tts.shutdown();
     finger.stop();
     for (Extra x : new ArrayList<Extra>(extras)) drop(x.view);
@@ -600,7 +611,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.2.2"; }
+    @JavascriptInterface public String version() { return "2.3.0"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -608,7 +619,19 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 10; }
+    @JavascriptInterface public int code() { return 11; }
+    /* messages by the SIM card, without internet: see Sim */
+    @JavascriptInterface public String simState() { return Sim.state(MainActivity.this); }
+    @JavascriptInterface public void simKey() {
+      runOnUiThread(new Runnable() { @Override public void run() { String u = web.getUrl(); if (u != null && u.startsWith("https://" + HOST + ROOT)) web.evaluateJavascript("window.JWTSimKey=" + JSONObject.quote(simKey), null); } });
+    }
+    @JavascriptInterface public void simAsk() { runOnUiThread(new Runnable() { @Override public void run() { requestPermissions(new String[]{Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS}, ASK_SIM); } }); }
+    /** The page of JWT in the settings of the phone, where a refused permission is given. */
+    @JavascriptInterface public void simSettings() { runOnUiThread(new Runnable() { @Override public void run() { try { startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()))); } catch (RuntimeException e) { toast("Open the settings of the phone, Apps, JWT Hub, Permissions."); } } }); }
+    @JavascriptInterface public String simSend(String key, String to, String text) { return simKey.equals(key) ? Sim.send(MainActivity.this, to, text) : "key"; }
+    @JavascriptInterface public String simLog(String key) { return simKey.equals(key) ? Sim.log(MainActivity.this) : "[]"; }
+    @JavascriptInterface public void simKnow(String key, String all) { if (simKey.equals(key)) Sim.know(MainActivity.this, all); }
+    @JavascriptInterface public void simClear(String key) { if (simKey.equals(key)) Sim.clear(MainActivity.this); }
     /** The microphone puts the phone into its telephone mode, soft and in the ear piece. Music belongs to the speaker. */
     @JavascriptInterface public void loud() {
       try { AudioManager m = (AudioManager) getSystemService(AUDIO_SERVICE); if (m.getMode() != AudioManager.MODE_NORMAL) m.setMode(AudioManager.MODE_NORMAL); } catch (RuntimeException e) { /* the phone does not allow it */ }
