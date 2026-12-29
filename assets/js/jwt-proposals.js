@@ -66,6 +66,8 @@ $("app").addEventListener("click",async e=>{const b=e.target.closest("[data-do]"
  try{await decide(p,{status:k,...(note?{reviewNote:note.value.trim()}:{}),...(p.status==="added"?{serviceTitle:"",serviceOn:""}:{})});
   say(k==="checked"?"You agreed. Now the Music Director answers.":k==="approved"?(p.status==="added"?p.title+" is back under Ready to add. Remove it from the service in the planner too.":p.title+" is approved. Add it to a service under Ready to add."):p.title+" was marked not this time.")}
  catch(x){b.disabled=false;say(why(x),true)}});
+/* hymns that were proposed earlier are recorded too, under Nyimbo za vitabuni */
+const books=P=>import("./jwt-book-songs.js").then(b=>b.record(me,P)).catch(()=>{});
 const decide=async(p,v)=>{const b=writeBatch(db),who={uid:me.uid,name};b.update(doc(db,"songProposals",p.id),{...v,reviewedBy:me.uid,reviewedByName:name,reviewedAt:serverTimestamp(),...(v.status==="checked"?{checkedBy:me.uid,checkedByName:name}:{})});
  if(v.status==="added"&&v.serviceOn){if(v.serviceOn!==p.serviceDate&&p.serviceDate)R.free(b,p.title,p.serviceDate,who);R.place(b,p.title,v.serviceOn,who);R.mark(b,p.title,v.serviceOn,who)}
  else if(p.status==="added"&&p.serviceOn)R.mark(b,p.title,p.serviceOn,who,true);else if(v.status==="approved"&&p.serviceDate)R.place(b,p.title,p.serviceDate,who);else if(v.status==="declined"&&p.status==="approved"&&p.serviceDate)R.free(b,p.title,p.serviceDate,who);
@@ -120,7 +122,7 @@ function access(){
  const was=reviewer;reviewer=lead||assigned.teacherUids.includes(me.uid);
  ["review","ready","done","stopped"].forEach(t=>document.querySelector('[data-tab="'+t+'"]').hidden=!reviewer);document.querySelector('[data-tab="who"]').hidden=!lead;$("toPlanner").hidden=!reviewer;
  $("lead").textContent=reviewer?"Approve the songs the team proposes, then add them to a service.":"Choose songs for a service. They are added only after they are approved.";
- if(reviewer&&!stopAll)stopAll=onSnapshot(query(collection(db,"songProposals"),orderBy("createdAt","desc"),limit(300)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));paint()},x=>{stopAll=null;say(why(x),true)});
+ if(reviewer&&!stopAll)stopAll=onSnapshot(query(collection(db,"songProposals"),orderBy("createdAt","desc"),limit(300)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));paint();books(all)},x=>{stopAll=null;say(why(x),true)});
  if(reviewer&&!access.a){access.a=1;onSnapshot(query(collection(db,"repeatAlerts"),orderBy("at","desc"),limit(60)),s=>{alerts=s.docs.map(d=>({id:d.id,...d.data()}));paintAlerts()},()=>{access.a=0})}
  if(!reviewer&&stopAll){stopAll();stopAll=null;all=[]}
  if(!tab||(was!==reviewer&&["review","ready","done","stopped"].includes(tab)&&!reviewer))open(reviewer?location.hash==="#stopped"?"stopped":["#service","#propose"].includes(location.hash)?"service":"review":location.hash==="#mine"?"mine":"service");
@@ -133,6 +135,6 @@ onMember((user,s,bad)=>{if(!user){location.replace("login.html");return}
   const box=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch{return{}}},r=box("jwt_reviewers");if(Array.isArray(r.teacherUids))assigned=r;if(!library.length)library=box("jwt_home").songs||[];planned=box("jwt_sun").days||[];
   listen(db,today(),L=>{planned=L;paint()});access();$("app").hidden=false;document.body.classList.remove("jwt-auth-pending");
   onSnapshot(doc(db,"settings","songProposals"),d=>{if(!d.exists())return;const v=d.data();assigned={teacherUids:v.teacherUids||[],teacherNames:v.teacherNames||[]};try{localStorage.setItem("jwt_reviewers",JSON.stringify(assigned))}catch{}access()},()=>{});
-  onSnapshot(query(collection(db,"songProposals"),where("memberUid","==",user.uid)),{includeMetadataChanges:true},q=>{mine=q.docs.map(d=>({id:d.id,waits:d.metadata.hasPendingWrites,...d.data()}));paint()},x=>say(why(x),true));
+  onSnapshot(query(collection(db,"songProposals"),where("memberUid","==",user.uid)),{includeMetadataChanges:true},q=>{mine=q.docs.map(d=>({id:d.id,waits:d.metadata.hasPendingWrites,...d.data()}));paint();books(mine)},x=>say(why(x),true));
   onSnapshot(query(collection(db,"songs"),where("status","==","approved")),q=>{library=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(x.title||"").localeCompare(String(y.title||"")));paint()},()=>{});
  }catch(x){$("who").textContent="Could not open this page: "+x.message;document.body.classList.remove("jwt-auth-pending")}});

@@ -5,6 +5,7 @@
 import { db } from "../../firebase-config.js";
 import { collection, doc, onSnapshot, query, where, setDoc, addDoc, updateDoc, writeBatch, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { keyOf } from "./jwt-song-key.js";
+import { correct } from "./jwt-hymn-names.js";
 import { note, save, iso, plus } from "./jwt-days.js";
 export { keyOf };
 export const ASK = 28, FREE = 35;
@@ -59,12 +60,14 @@ export async function alarm(me, title, date, c, reason) {
 }
 /* sends a proposal, or stops it and tells the leaders. Gives {sent}, {stopped} or {ask} with words for the person */
 export async function bring(me, o) {
+  if (o.part === "Hymns" && !o.songId) { const c = correct(o.title); if (c.sure) o = { ...o, title: c.title }; }
   const c = check(o.title, o.serviceDate), reason = String(o.reason || "").trim();
   if (c.what === "date") return { ask: "date", say: words(c) };
   if (stops(c)) { if (!c.same) await alarm(me, o.title, o.serviceDate, c, reason); return { stopped: true, c, say: words(c) + (c.same ? "" : " " + T("The Music Director and the teachers were told.", "Mkurugenzi wa Muziki na walimu wamejulishwa.")) }; }
   if (needsReason(c) && reason.length < 5) return { ask: "reason", say: T("This song was used before. Write why you want it, then send.", "Wimbo huu ulishatumika. Andika kwa nini unautaka, kisha tuma.") };
   const s = (v, n) => String(v || "").slice(0, n), d = { memberUid: me.uid, memberName: me.name.slice(0, 80), songId: s(o.songId, 128), title: s(o.title.trim(), 120), artist: s(o.artist, 120), language: s(o.language, 30), key: s(o.key, 12), link: s(o.link, 320), lyrics: s(o.lyrics, 12000), reason: s(reason, 500), serviceDate: o.serviceDate || "", status: "pending", createdAt: serverTimestamp(), ...(o.dayId ? { dayId: o.dayId } : {}), ...(o.part ? { part: s(o.part, 40) } : {}) };
   const job = addDoc(collection(db, "songProposals"), d), sent = await Promise.race([job.then(() => true), new Promise(f => setTimeout(f, navigator.onLine ? 6000 : 60, false))]); if (!sent) job.catch(() => {});
+  if (o.part === "Hymns") import("./jwt-book-songs.js").then(b => b.record(me, [d])).catch(() => {});
   return { sent: true, waits: !sent, say: sent ? T(d.title + " was sent. You see the answer under My songs.", d.title + " umetumwa. Utaona jibu kwenye Nyimbo zangu.") : T(d.title + " is saved here and goes by itself when there is internet.", d.title + " umehifadhiwa hapa na utajituma wenyewe mtandao ukirudi.") };
 }
 /* the record of use. b is a batch */
