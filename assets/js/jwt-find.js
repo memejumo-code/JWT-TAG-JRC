@@ -12,7 +12,7 @@ const PLACES=[
 ["Home","nyumbani start mwanzo",'home',"@home","all"],
 ["My dashboard","my roles profile name jina wasifu my part",'mypage',"member-dashboard.html#mine","lead"],
 ["Notifications","bell news habari taarifa changes",'bell',"index.html","lead",{press:"#jwtBell"}],
-["News for me","notifications bell habari taarifa",'bell',"member-dashboard.html#notifications","member"],
+["News for me","notifications bell habari taarifa",'bell',"messages.html","member"],
 ["Theme and colours","rangi mandhari dark light live background look appearance",'palette',"","all",{press:"[data-atmosphere],.atmos-fab,.jn-theme",now:1}],
 ["Language: Kiswahili or English","lugha kiswahili english badili swahili",'translate',"member-dashboard.html#more","member"],
 ["Full screen","skrini nzima",'full',"","all",{press:".jn-full",now:1}],
