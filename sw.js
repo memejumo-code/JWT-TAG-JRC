@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 119, projector desk fix - clean screen band on top, slides in one horizontal row below, no overlap.
-const CACHE = 'jwt-app-shell-v119';
+// Web publish 2026-12-30: version 120, projector desk now shows the computer layout from 761px wide (was 1081px), so scaled Windows screens get the horizontal slide row.
+const CACHE = 'jwt-app-shell-v120';
 const ASSETS = [
   './',
   './index.html',
