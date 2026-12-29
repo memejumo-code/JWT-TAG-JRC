@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 121, projector desk new look relaid out in jwt-look.css: screen on top, slides in one horizontal row below, order left.
-const CACHE = 'jwt-app-shell-v121';
+// Web publish 2026-12-30: version 122, projector desk new look: screen band laid out with the live monitor left and all controls on the right.
+const CACHE = 'jwt-app-shell-v122';
 const ASSETS = [
   './',
   './index.html',
