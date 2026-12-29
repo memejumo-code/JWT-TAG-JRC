@@ -1,5 +1,5 @@
-// Web publish 2026-12-29: version 117, tidy SIM chat, auto SIM offline, pick from contacts.
-const CACHE = 'jwt-app-shell-v117';
+// Web publish 2026-12-29: version 118, projector desk - screen on top, slides in a horizontal row below.
+const CACHE = 'jwt-app-shell-v118';
 const ASSETS = [
   './',
   './index.html',
