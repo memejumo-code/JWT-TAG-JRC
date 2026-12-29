@@ -1,15 +1,18 @@
 /* Sound and review: check a recording on the device, help for the sound desk, and the Music Director's review after a service.
    Each person gets only his own part, as a lesson. The review itself is read by the Music Director, the admins and the Super Admin. */
 import { db } from "../../firebase-config.js";
-import { collection, doc, onSnapshot, addDoc, setDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, doc, getDoc, onSnapshot, addDoc, setDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ready } from "./jwt-help.js";
-import { LEAD, esc, ico, today, plus, short, title, save, why, listen, say, sheet, none, note } from "./jwt-days.js";
+import { esc, ico, today, plus, short, title, save, why, listen, say, sheet, none, note } from "./jwt-days.js";
 import { HEAR, START, CHECK, WHO, SW } from "./jwt-sound-data.js";
 import { measure } from "./jwt-loudness.js";
 const $ = i => document.getElementById(i), sw = () => window.JWTLang?.now === "sw", T = (en, s) => sw() ? s : en, get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const clock = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600); return (h ? h + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0"); }, num = (x, d = 1) => x <= -100 ? "0" : x.toFixed(d).replace("-", "\u2212"), W = i => WHO.find(w => w[0] === i) || WHO.at(-1), nameOf = i => T(W(i)[1], W(i)[2]);
-const me = await ready; if (!me) location.replace("login.html"); else {
-document.body.classList.remove("jwt-auth-pending"); const lead = LEAD.includes(me.role); $("tabs").querySelector("[data-tab=review]").hidden = !lead;
+const me = await ready, lead = ["music_director", "super_admin"].includes(me?.role), kept = () => (get("jwt_me")?.teams || []).includes("sound_engineer");
+/* the room of the sound engineer and the Music Director. The Super Admin sees everything */
+const inside = lead || !!me && await getDoc(doc(db, "users", me.uid)).then(s => s.exists() ? (s.data().memberTypes || []).includes("sound_engineer") : kept(), kept);
+if (!me) location.replace("login.html"); else if (!inside) { document.body.classList.remove("jwt-auth-pending"); $("tabs").hidden = true; $("app").innerHTML = none(T("This room is for the sound engineer and the Music Director.", "Chumba hiki ni cha fundi wa sauti na Mkurugenzi wa Muziki.")); } else {
+document.body.classList.remove("jwt-auth-pending"); $("tabs").querySelector("[data-tab=review]").hidden = !lead;
 const open = t => { if (t === "review" && !lead || !["recording", "help", "check", "review"].includes(t)) t = "recording"; document.querySelectorAll("[data-page]").forEach(p => { p.hidden = p.dataset.page !== t; }); document.querySelectorAll("#tabs [data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === t))); if (t !== "recording") au.pause(); if (t === "recording") draw(); scrollTo(0, 0); }, at = () => open(location.hash.slice(1)); addEventListener("hashchange", at); $("tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) location.hash = b.dataset.tab; };
 
 const half = c => document.querySelector(c).dispatchEvent(new CustomEvent("jwt:half", { detail: 2 }));

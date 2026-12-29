@@ -69,7 +69,7 @@ const map=()=>globalThis.JWTAppMap?Object.entries(globalThis.JWTAppMap).map(([f,
 /* o.lead: Music Director or admin. o.role, o.songs: who asks and the approved songs. o.past: the last questions and answers. */
 export async function aiAsk(question,o={}){
  if(!globalThis.JWTAppMap)await import("./jwt-app-map.js").catch(()=>{});
- const guide=globalThis.JWTGuide.map(t=>t.id+": "+t.title+". "+t.steps.join(" ")+(t.note?" "+t.note:"")).join("\n");
+ const guide=globalThis.JWTGuide.filter(t=>globalThis.JWTGuideFor?.(t)??true).map(t=>t.id+": "+t.title+". "+t.steps.join(" ")+(t.note?" "+t.note:"")).join("\n");
  const scope=o.lead
   ?"You are the assistant of the JWT worship team, talking with its Music Director. You help with two things. FIRST, any question about the JWT app. SECOND, any question about music, also outside the app: theory, keys, chords, harmony and part writing, arranging, instruments, voice and choir training, rehearsal planning, conducting and cues, leading and growing a team, worship leading, song choice, live sound, recording, practice plans, gospel and African styles, and how the Music Director can grow in the role. For music, answer like an experienced music director: practical steps to try this week, exact chords, counts, minutes or exercises where they help, and name the reason. When asked how to improve, give three to five clear suggestions in order of importance, then one question that would help you advise better. Up to 220 words. "
   :"You are the assistant of the JWT worship team, talking with a team member. You answer any question about the JWT app, and short practical questions about the member's own practice, voice or instrument. Up to 110 words. ";
