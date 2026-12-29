@@ -1,0 +1,19 @@
+/* Private messages by the SIM card, without internet. Only the Android app can do it. Everything stays on the phone.
+   JWT asks the phone for permission only when a person presses Send by SIM, because the permission is what Google Play Protect watches. */
+const A = window.JWTAndroid;
+let key = window.JWTSimKey || "";
+/* the app gives the page its word once; without it the phone sends and reads nothing */
+if (A?.simKey && !key) { try { A.simKey(); } catch {} for (let i = 0; i < 40 && !(key = window.JWTSimKey || ""); i++) await new Promise(r => setTimeout(r, 50)); }
+
+export const can = () => !!(A && key && A.simState && A.simState() !== "none");
+export const state = () => can() ? A.simState() : "none";
+/* ask for the permission; true when it is given */
+export const allow = () => new Promise(res => { if (!can()) return res(false); if (A.simState() === "on") return res(true); window.JWTSimOn = () => res(true); window.JWTSimNo = () => res(false); try { A.simAsk(); } catch { res(false); } });
+export const settings = () => { try { A.simSettings(); } catch {} };
+/* send one message. "" means it is on its way; any other word is the reason it did not go */
+export const send = (to, text) => { try { return A.simSend(key, to, text); } catch { return "phone"; } };
+/* everything written and received on this phone, newest last */
+export const log = () => { try { return JSON.parse(A.simLog(key)); } catch { return []; } };
+/* tell the phone whose number belongs to whom, so a message that comes rings with the right name and opens the right chat */
+export const know = map => { try { A.simKnow(key, JSON.stringify(map)); } catch {} };
+export const onChange = f => { addEventListener("jwt:sim", f); return () => removeEventListener("jwt:sim", f); };
