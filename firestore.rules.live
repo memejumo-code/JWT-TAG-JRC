@@ -646,9 +646,22 @@ service cloud.firestore {
         return isSuperAdmin() || (activeMember() && request.auth.uid == personId);
       }
 
+      // Delivered and Read. Each side writes only its own marks, and only the time of now.
+      function ownMarks() {
+        let was = resource == null ? {} : resource.data;
+        let now = request.resource.data;
+        let changed = now.diff(was).affectedKeys();
+        return (!changed.hasAny(['gotAdmin', 'readAdmin']) || isSuperAdmin())
+          && (!changed.hasAny(['gotMember', 'readMember']) || request.auth.uid == personId)
+          && (!('gotAdmin' in changed) || now.gotAdmin == request.time)
+          && (!('readAdmin' in changed) || now.readAdmin == request.time)
+          && (!('gotMember' in changed) || now.gotMember == request.time)
+          && (!('readMember' in changed) || now.readMember == request.time);
+      }
+
       allow read: if oneOfUs();
-      allow create, update: if oneOfUs()
-        && request.resource.data.keys().hasOnly(['name', 'lastText', 'lastBy', 'lastAt', 'newForAdmin', 'newForMember', 'sharing'])
+      allow create, update: if oneOfUs() && ownMarks()
+        && request.resource.data.keys().hasOnly(['name', 'lastText', 'lastBy', 'lastAt', 'newForAdmin', 'newForMember', 'sharing', 'gotAdmin', 'readAdmin', 'gotMember', 'readMember'])
         && request.resource.data.keys().hasAll(['name', 'lastText', 'lastBy', 'lastAt', 'newForAdmin', 'newForMember', 'sharing'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 80
@@ -660,7 +673,7 @@ service cloud.firestore {
         && (request.auth.uid == personId || request.resource.data.sharing == false || (resource != null && resource.data.sharing == true))
         && ((request.resource.data.lastBy == request.auth.uid && request.resource.data.lastAt == request.time)
           || (resource != null
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['newForAdmin', 'newForMember'])));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['newForAdmin', 'newForMember', 'gotAdmin', 'readAdmin', 'gotMember', 'readMember'])));
       allow delete: if isSuperAdmin();
 
       // A message is written once, in the writer's own name.
