@@ -45,3 +45,8 @@ html body #ringOut:not(#_){width:100%;min-height:46px;margin:0 0 10px;font-size:
 @media(prefers-reduced-motion:reduce){.help-call,.hc-face{animation:none}}
 html body .helpme-bar.helpme-bar:not(#_):has(a) span{flex:1 1 0;min-width:0;white-space:normal;font-size:15px;line-height:1.25}html body .helpme-bar.helpme-bar:not(#_):has(a){gap:8px}html body .helpme-bar.helpme-bar:not(#_) :is(a,button){flex:none;padding-inline:14px}
 .tk{display:inline-flex;align-items:center;gap:3px;margin-left:8px;white-space:nowrap}.tk svg+svg{margin-left:-11px}html body .help-list .me small:not(#_) .tk.seen{color:#0a6b8f;font-weight:700}html body.support .help-list .me small:not(#_) .tk{color:inherit}html body.support .help-list .me small:not(#_) .tk.seen{color:#0a6b8f}
+
+/* Send says Send, and what is typed is always dark on white */
+html body .help-box.help-box.help-box.help-box.help-box form button:not(#_):not(#_){display:flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:92px;height:auto;min-height:50px;padding:0 15px!important;border-radius:16px!important;font:700 16px/1 "JWT Text",system-ui,sans-serif!important}html body .help-box.help-box textarea:not(#_):not(#_){-webkit-text-fill-color:#14231d;caret-color:#14231d;color-scheme:light}html body .help-box.help-box textarea:not(#_):not(#_)::placeholder{-webkit-text-fill-color:#5b6c64}
+/* the card of a new private message: dark words on the light card in every theme */
+html body .help-toast.help-toast:not(#_) :is(b,small,span){color:#10231d!important;opacity:1}
