@@ -3,7 +3,7 @@
 Run it again when the pages change. Usage: make-app-map.py <site folder>"""
 import html, json, pathlib, re, sys
 root = pathlib.Path(sys.argv[1])
-SKIP = {"JWT_Key_Detector.html", "app-signin.html", "music-director/JWT-Song-Library-Backup-Layout-Fix.html", "guide.html", "assistant.html"}
+SKIP = {"JWT_Key_Detector.html", "app-signin.html", "music-director/JWT-Song-Library-Backup-Layout-Fix.html", "guide.html", "assistant.html", "offline.html", "music-director/ministry.html", "music-director/teacher-management.html"}
 out = {}
 for p in sorted([*root.glob("*.html"), *root.glob("music-director/*.html")]):
     name = p.relative_to(root).as_posix()
