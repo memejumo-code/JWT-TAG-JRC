@@ -28,6 +28,15 @@ describe("support chats and help on the screen", () => {
     await ok(getDocs(collection(as("ann"), "supportChats", "ann", "messages"))); await ok(setDoc(doc(as("ann"), "supportChats", "ann"), { newForMember: false }, { merge: true })); await ok(getDoc(doc(as("ben"), "supportChats", "ben")));
   });
   test("the Super Admin may write first", async () => { await ok(send("boss", "ben", "Hello Ben", first("boss"))); });
+  // The marks are in firestore.rules.next until the owner agrees, so they are only checked there.
+  test("delivered and read: each side marks only for itself, with the time of now", async t => {
+    if (!readFileSync(process.env.RULES || "firestore.rules.live", "utf8").includes("ownMarks")) return t.skip("not in these rules");
+    const put = (x, v, id = "ann") => setDoc(doc(as(x), "supportChats", id), v, { merge: true }), now = serverTimestamp(), old = Timestamp.fromMillis(Date.now() - 3600000);
+    await ok(send("ann", "ann", "Hello", first("ann"))); await ok(put("boss", { gotAdmin: now })); await ok(put("boss", { readAdmin: now })); await ok(put("boss", { newForAdmin: false }));
+    await no(put("ann", { gotAdmin: now })); await no(put("ann", { readAdmin: now })); await no(put("boss", { gotMember: now })); await no(put("boss", { readMember: now })); await no(put("boss", { readAdmin: old })); await no(put("boss", { readAdmin: true }));
+    await ok(send("boss", "ann", "Yes")); await ok(put("ann", { gotMember: now })); await ok(put("ann", { readMember: now })); await ok(put("ann", { newForMember: false })); await ok(send("ann", "ann", "Thank you"));
+    await no(send("ann", "ann", "x", { readAdmin: now })); await no(send("boss", "ann", "x", { readMember: now })); for (const x of ["md", "ben", "new"]) await no(put(x, { gotAdmin: now })); await no(put("ann", { other: 1 }));
+  });
   test("nobody else reads or writes a chat, leaders included", async () => {
     await send("ann", "ann", "Private", first("ann"));
     for (const x of ["md", "adm", "ben", "new"]) { const d = as(x); await no(getDoc(doc(d, "supportChats", "ann"))); await no(getDocs(collection(d, "supportChats"))); await no(getDocs(collection(d, "supportChats", "ann", "messages"))); await no(send(x, "ann", "Hi")); await no(deleteDoc(doc(d, "supportChats", "ann"))); }
