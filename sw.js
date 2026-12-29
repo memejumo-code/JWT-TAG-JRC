@@ -1,5 +1,5 @@
-// Web publish 2026-12-29: version 116, messages by SIM (Android trial).
-const CACHE = 'jwt-app-shell-v116';
+// Web publish 2026-12-29: version 117, tidy SIM chat, auto SIM offline, pick from contacts.
+const CACHE = 'jwt-app-shell-v117';
 const ASSETS = [
   './',
   './index.html',
