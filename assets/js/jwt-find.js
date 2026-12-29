@@ -108,7 +108,7 @@ function press(d){const end=Date.now()+12000;let more=false;(function go(){if(do
 /* ---- everything that can be found ---- */
 let all=null,box=null,rows=[],at=0;
 const script=(n,g)=>window[g]?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=base+"assets/js/"+n;s.onload=s.onerror=r;document.head.append(s)});
-async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach||f==="office"&&w.office||f==="levels"&&(w.lead||w.office)||f==="media"&&w.media||f==="sound"&&w.sound||f==="review"&&w.sound&&w.lead||f==="room"&&w.room;
+async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach||f==="office"&&w.office||f==="levels"&&(w.lead||w.office)||f==="media"&&w.media||f==="sound"&&w.sound||f==="review"&&w.sound||f==="room"&&w.room;
  let L=PLACES.filter(x=>ok(x.f)).map(x=>x.h==="@home"?{...x,h:w.lead?"index.html":"member-dashboard.html"}:x);if(!w.lead)L=L.map(x=>x.t==="My dashboard"?null:x).filter(Boolean);
  all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide"),script("jwt-training-data.js","JWTTraining"),script("jwt-workshop-data.js","JWTWorkshop")]);
  const may={all:1,member:1,md:w.lead,leader:w.lead,teacher:w.teach,projector:w.proj,sound:w.sound,review:w.sound&&w.lead};
