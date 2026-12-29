@@ -1,3 +1,4 @@
+// Web publish 2026-12-29: version 116, messages by SIM (Android trial).
 const CACHE = 'jwt-app-shell-v116';
 const ASSETS = [
   './',
