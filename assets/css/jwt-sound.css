@@ -16,3 +16,6 @@
 html[data-jwt-theme=light] .so-it .so-fix{color:#17633c}
 #paper{display:none}@media print{body.teach>*:not(#paper){display:none!important}#paper#paper{display:block!important;white-space:pre-wrap;font:12pt/1.5 Georgia,serif;color:#000;background:#fff;margin:0;padding:0}html,body.teach{background:#fff!important;height:auto!important;overflow:visible!important}}
 @media(max-width:620px){.so-num dd{font-size:16px}.so-num div{padding:9px 10px}.so-play canvas{height:70px}.so-hear{gap:7px}html body.teach .so-hear.so-hear button{font-size:14.5px;min-height:50px;padding:7px 10px}}
+
+/* the sound engineer reads the review, the Music Director writes it */
+.so-reads :is(#thank,#add,#give,#share,.so-mv,[data-page=review] .t-head+.t-hint){display:none!important}.so-reads .so-last button:not([aria-pressed=true]){display:none!important}.so-reads .so-last button{pointer-events:none}

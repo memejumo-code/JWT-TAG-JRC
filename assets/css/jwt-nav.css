@@ -61,3 +61,6 @@ html body dialog.jwt-ask:not(#_){width:min(390px,calc(100vw - 40px));margin:auto
 
 /* the number of new messages in the left menu stands clear of the icon and the word */
 html body .mrail.mrail a>i:is([data-msg-dot],[data-help-dot]):not(#_){left:26px;top:2px;width:auto;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:99px;font:700 11px/17px system-ui,sans-serif;text-align:center}html body .mrail.mrail:is(.wide,:has(:focus-visible)) a>i:is([data-msg-dot],[data-help-dot]):not(#_){left:auto;right:12px;top:11px}@media(max-width:999px){html body .mrail.mrail a>i:is([data-msg-dot],[data-help-dot]):not(#_){left:auto;right:12px;top:14px}}
+
+/* the theme window begins beside the left menu, never under it */
+@media(min-width:1000px){html.has-rail .atmos{left:70px;transition:transform .22s ease-out,opacity .16s,left .2s cubic-bezier(.2,.8,.2,1)}html.has-rail:has(.mrail:is(.wide,:has(:focus-visible))) .atmos{left:252px}}
