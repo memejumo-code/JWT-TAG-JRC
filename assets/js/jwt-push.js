@@ -1,7 +1,7 @@
 /* JWT rings also when it is closed. This page gives the address of the device to the sender on jwthub.pages.dev,
    and tells the sender when a message was written. Without internet or without permission everything else works as before. */
 /* true when the app for everyone (downloads) can ring too. Until then older apps are not sent to a download that does not help */
-export const APP_READY = false;
+export const APP_READY = true;
 const root = new URL("../../", import.meta.url).href, API = "https://jwthub.pages.dev/api/push", KEY = "jwt_push", A = window.JWTAndroid;
 const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, put = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch {} };
 const T = (e, w) => window.JWTLang?.now === "sw" ? w : e, late = (p, ms, words) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(Error(words)), ms); })]).finally(() => clearTimeout(t)); };
@@ -9,8 +9,10 @@ const T = (e, w) => window.JWTLang?.now === "sw" ? w : e, late = (p, ms, words) 
 const call = async o => { let r; for (let i = 0; !r; i++) { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000); try { r = await fetch(API, { signal: stop.signal, ...(o ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) } : {}) }); } catch { if (i) throw Error(T("This internet does not let the phone reach jwthub.pages.dev. Try WiFi or another SIM.", "Intaneti hii hairuhusu simu kufika jwthub.pages.dev. Jaribu WiFi au SIM nyingine.")); await new Promise(f => setTimeout(f, 1200)); } finally { clearTimeout(t); } } const d = await r.json().catch(() => ({})); if (!r.ok) throw Error(d.error || T("The sender did not answer well. Try again.", "Mtumaji hakujibu vizuri. Jaribu tena.")); return d; };
 const pass = async () => { const [{ auth, appCheck }, C] = await Promise.all([import("../../firebase-config.js"), import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js")]); await late(auth.authStateReady?.(), 15000, T("Google did not answer. Try again.", "Google haikujibu. Jaribu tena.")); if (!auth.currentUser) throw Error("Sign in again."); return { uid: auth.currentUser.uid, token: await late(auth.currentUser.getIdToken(), 15000, T("Google did not answer. Try again.", "Google haikujibu. Jaribu tena.")), check: await late(C.getToken(appCheck), 9000, "").then(t => t.token, () => "") }; };
 const native = () => !!A?.pushStart, web = () => !A && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+/* apps 2.2.0 and 2.2.1 ask Google in a way it no longer answers */
+const aged = () => native() && !get().on && !("steps" in (know() || {}));
 /* old: the app is too old. no: this browser cannot. off: not allowed. ask: may be asked. on */
-export function state() { if (A && !native()) return "old"; if (native()) return A.pushAllowed() ? get().on ? "on" : "ask" : get().asked ? "off" : "ask"; if (!web()) return "no"; return Notification.permission === "denied" ? "off" : Notification.permission === "granted" && get().on ? "on" : "ask"; }
+export function state() { if (A && !native() || aged()) return "old"; if (native()) return A.pushAllowed() ? get().on ? "on" : "ask" : get().asked ? "off" : "ask"; if (!web()) return "no"; return Notification.permission === "denied" ? "off" : Notification.permission === "granted" && get().on ? "on" : "ask"; }
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const know = () => { try { return JSON.parse(A.pushReport()); } catch { return null; } };
 async function address(key, again) {
@@ -41,7 +43,7 @@ export async function ring(what, o = {}) {
 /* goes through every step and says in plain words where it stops. say(list) is called after each step: [state, words], state yes, no or wait */
 export async function check(say, T) {
   const L = [], put_ = (k, t) => { L.push([k, t]); say(L); }, turn = (k, t) => { L[L.length - 1] = [k, t]; say(L); }, end = (ok, need) => ({ ok, need }), n = know();
-  if (A && !native()) { put_("no", T("This phone has app " + (A.version?.() || "") + ". Ringing needs app 2.2.0 or newer.", "Simu hii ina app " + (A.version?.() || "") + ". Kuita kunahitaji app 2.2.0 au mpya zaidi.")); return end(false); }
+  if (A && !native()) { put_("no", T("This phone has app " + (A.version?.() || "") + ". Ringing needs app 2.2.2 or newer.", "Simu hii ina app " + (A.version?.() || "") + ". Kuita kunahitaji app 2.2.2 au mpya zaidi.")); return end(false); }
   if (!native() && !web()) { put_("no", T("This browser cannot ring when JWT is closed.", "Kivinjari hiki hakiwezi kuita JWT ikiwa imefungwa.")); return end(false); }
   if (!navigator.onLine) { put_("no", T("There is no internet now.", "Hakuna intaneti sasa.")); return end(false); }
   const may = native() ? A.pushAllowed() : Notification.permission === "granted"; put_(may ? "yes" : "no", may ? T("Notifications are allowed.", "Arifa zimeruhusiwa.") : T("Notifications are not allowed for JWT Hub.", "Arifa hazijaruhusiwa kwa JWT Hub.")); if (!may) return end(false, "allow");
