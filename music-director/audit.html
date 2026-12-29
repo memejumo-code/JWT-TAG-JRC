@@ -9,15 +9,15 @@ body.theme-blue{--bg:#102c4c;--bg2:#1c496e;--panel:rgba(255,255,255,.11);--ink:#
 body.theme-dark{--bg:#101820;--bg2:#1c2a33;--panel:rgba(255,255,255,.09);--ink:#f3f5f6;--muted:rgba(243,245,246,.72);--gold:#d4af62;--line:rgba(255,255,255,.18);--primary:#18231f}
 body.theme-light{--bg:#f5f0e5;--bg2:#e7e1d4;--panel:rgba(255,255,255,.72);--ink:#26332f;--muted:#59645e;--gold:#98732d;--line:rgba(38,51,47,.16);--primary:#fff}
 body.theme-mono{--bg:#111;--bg2:#292929;--panel:rgba(255,255,255,.08);--ink:#f5f5f5;--muted:#c8c8c8;--gold:#fff;--line:rgba(255,255,255,.2);--primary:#111}
-main{max-width:950px;margin:20px auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px}
+main{max-width:1180px;margin:20px auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px}
 h1{font:bold 28px Georgia;color:var(--gold);margin:0}p,.muted{color:var(--muted)}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 a,button,select,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);color:var(--ink)}a{text-decoration:none}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}#records{display:grid;gap:10px}.record{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}#records{display:grid;gap:10px}@media(min-width:1000px){#records{grid-template-columns:1fr 1fr}}.record{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
 .record strong{color:var(--gold)}.meta{font-size:12px;color:var(--muted);margin-top:5px}.empty{padding:20px;text-align:center;color:var(--muted)}button{cursor:pointer}button.primary{background:var(--gold);color:var(--primary);font-weight:bold}
 @media(max-width:600px){.controls{grid-template-columns:1fr}main{padding:15px}}
 </style><link rel="stylesheet" href="../assets/css/jwt-skin.css"><script src="../assets/js/jwt-theme.js"></script></head><body class="theme-mono jwt-skin" data-atmosphere-button><main>
 <div class="top"><div><h1>Audit & Activity</h1><div class="muted">JWT · Jerusalem Worship Team</div></div><a href="studio.html">← Back to Studio</a></div>
-<p>Immutable activity records for official song-library operations. This page is read-only.</p>
+<p>Who changed what, and when. Nobody can change this record.</p>
 <div class="controls"><label>Filter activity<select id="filter"><option value="all">All permitted activity</option><option value="song">Song changes</option><option value="locks">Library locks</option></select></label><label>Search records<input id="search" type="search" placeholder="Action, song ID or account UID"></label></div>
 <div class="top"><span id="status" class="muted">Verifying access…</span><button id="refresh" class="primary">Refresh</button></div><section id="records"><div class="empty">Loading audit history…</div></section>
 </main>
