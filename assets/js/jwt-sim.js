@@ -17,3 +17,7 @@ export const log = () => { try { return JSON.parse(A.simLog(key)); } catch { ret
 /* tell the phone whose number belongs to whom, so a message that comes rings with the right name and opens the right chat */
 export const know = map => { try { A.simKnow(key, JSON.stringify(map)); } catch {} };
 export const onChange = f => { addEventListener("jwt:sim", f); return () => removeEventListener("jwt:sim", f); };
+/* true when the app can open the phone book to pick a number (no new permission; Android's own picker) */
+export const canPick = () => !!(A && key && A.simPick);
+/* open the phone book and resolve to the chosen number, or "" if none was chosen */
+export const pick = () => new Promise(res => { if (!canPick()) return res(""); let done = false; const end = n => { if (done) return; done = true; try { window.JWTPickedNumber = null; } catch {} res(String(n || "")); }; window.JWTPickedNumber = n => end(n); try { A.simPick(key); } catch { end(""); } setTimeout(() => end(""), 120000); });
