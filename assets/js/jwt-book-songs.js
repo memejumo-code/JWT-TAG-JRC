@@ -6,6 +6,7 @@ import { keyOf } from "./jwt-song-key.js";
 import { TENZI, BOOK, correct, same, numberOf } from "./jwt-hymn-names.js";
 let L = [], known = null, on = false, off = false; const hear = new Set(), tried = new Set(), wait = [], cut = (v, n) => String(v || "").trim().slice(0, n);
 const num = s => { const n = parseInt(s.no, 10); return Number.isFinite(n) ? n : 1e6; }, from = b => { if (b.book) return b; const n = numberOf(b.title); return n ? { ...b, book: BOOK, no: String(n) } : b; };
+export const shut = () => off;
 export const list = () => L, names = () => L.map(b => b.title);
 /* the hymn of the group that has this name, also when it was written in another way */
 export const find = t => { const k = keyOf(t); return L.find(b => b.id === k || (b.also || []).includes(k)) || L.find(b => same(b.title, t) || (b.also || []).some(a => same(a.slice(2), t))); };
@@ -13,7 +14,7 @@ export const isHymn = t => !!find(t) || !!numberOf(t);
 /* f runs at every change */
 export function watch(f) {
   if (f) { hear.add(f); if (known) f(); } if (on) return; on = true;
-  onSnapshot(collection(db, "bookSongs"), s => { known = true; L = s.docs.map(d => from({ id: d.id, ...d.data() })).sort((a, b) => String(a.book || "\uffff").localeCompare(String(b.book || "\uffff")) || num(a) - num(b) || String(a.title).localeCompare(String(b.title))); hear.forEach(g => { try { g(); } catch {} }); send(); }, () => { on = false; off = true; });
+  onSnapshot(collection(db, "bookSongs"), s => { known = true; L = s.docs.map(d => from({ id: d.id, ...d.data() })).sort((a, b) => String(a.book || "\uffff").localeCompare(String(b.book || "\uffff")) || num(a) - num(b) || String(a.title).localeCompare(String(b.title))); hear.forEach(g => { try { g(); } catch {} }); send(); }, () => { on = false; off = true; hear.forEach(g => { try { g(); } catch {} }); });
 }
 /* the name is corrected first. A hymn that the group has already is not written again */
 function send() { if (!known || off) return; for (const { me, s } of wait.splice(0)) { const c = correct(s.title, names()), title = c.sure || !c.near ? c.title : cut(s.title, 120), id = keyOf(title); if (id === "s_" || find(title) || find(s.title) || [...tried].some(t => keyOf(t) === id || same(t, title))) continue; tried.add(title);

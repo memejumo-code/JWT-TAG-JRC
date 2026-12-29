@@ -69,7 +69,7 @@ const PLACES=[
 ["Days I lead","worship leader bring songs answer kiongozi","mypage","my-service.html#mine","all"],
 ["Leaders","chairperson cp secretary treasurer mwenyekiti katibu mhazini viongozi","leader","leaders.html","office"],
 ["Meetings and minutes","kikao mkutano agenda tasks","notes","leaders.html#meet","office"],
-["Money report","money report totals taarifa ya fedha hazina mapato matumizi","purse","treasury.html#report","all"],
+["Team Fund","money report revenue fund mfuko wa timu totals taarifa ya fedha hazina mapato matumizi","purse","treasury.html#report","all"],
 ["Treasurer's book","money contribution michango hazina fedha mhazini treasurer expense offering sadaka fine faini event tukio report","purse","treasury.html","office"],
 ["Service Songs","propose suggest pendekeza wimbo song proposals batch list whole service opening praise special hymns closing orodha nyimbo ibada tenzi sifa","plan","song-proposals.html#service","all"],
 ["What we wear","sare uniform clothes costume mavazi nguo colour rangi dress suit kitenge","wear","outfits.html","all"],
