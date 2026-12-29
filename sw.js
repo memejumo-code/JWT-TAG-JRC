@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 120, projector desk now shows the computer layout from 761px wide (was 1081px), so scaled Windows screens get the horizontal slide row.
-const CACHE = 'jwt-app-shell-v120';
+// Web publish 2026-12-30: version 121, projector desk new look relaid out in jwt-look.css: screen on top, slides in one horizontal row below, order left.
+const CACHE = 'jwt-app-shell-v121';
 const ASSETS = [
   './',
   './index.html',
