@@ -4,7 +4,7 @@ import { db } from "../../firebase-config.js";
 import { collection, doc, updateDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ready } from "./jwt-help.js";
 import { esc, ico, today, title, listen, LEAD } from "./jwt-days.js";
-import { order, plain, fromWords, shift, line, LANES, SEG, parts, keyOf, mate, road, once, sunday } from "./jwt-session-data.js";
+import { order, plain, fromWords, shift, line, LANES, SEG, keysOf, parts, keyOf, mate, road, once, sunday } from "./jwt-session-data.js";
 import { example } from "./jwt-service-example.js";
 let me = null; const $ = i => document.getElementById(i), T = (en, sw) => window.JWTLang?.now === "sw" ? sw : en, tr = t => window.JWTLang?.t?.(t) || t, get = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 document.documentElement.classList.add("only-on");
@@ -35,7 +35,7 @@ function chart(x) {
   const notes = p => [p.c && `<p class="bk-how">${esc(p.c)}</p>`, ...[...LANES, ["v", "Voices", "Sauti"]].filter(([k]) => p.o?.[k]).map(([k, e, w]) => `<p class="bk-who"><b>${T(e, w)}</b> ${esc(p.o[k])}</p>`)].filter(Boolean).join("");
   const sec = ({ p, i }) => `<section class="bk-sec" data-sec="${i}"><h4>${esc(tr(p.n))}</h4>${notes(p)}${p.w?.length ? p.w.map(l => line({ ...l, c: (l.c || []).map(c => ({ ...c, n: pretty(mv(c.n)) })) }, c => c)).join("") : p.b?.replace(/[| ]/g, "") ? `<div class="bk-bars">${p.b.split("|").map(b => `<span>${b.trim().split(/\s+/).filter(Boolean).map(C).join(" ") || "%"}</span>`).join("")}</div>` : `<p class="bk-soft">${T("Music only", "Muziki tu")}</p>`}</section>`;
   return `<article class="bk-song"><header class="bk-head"><p class="bk-in">${esc(tr(SEG[x.part] || "Songs"))}${G.length > 1 ? ", " + T(`song ${G.indexOf(x) + 1} of ${G.length}`, `wimbo ${G.indexOf(x) + 1} kati ya ${G.length}`) : ""}</p><h2>${esc(x.title)}</h2><dl class="bk-facts big">${fact(T("Key", "Ufunguo"), pretty(key))}${fact(T("Tempo", "Kasi"), bpm && bpm + " BPM")}${fact(T("Time", "Mapigo"), x.sig)}${fact(T("Lead", "Kiongozi"), x.lead)}</dl></header>
-  ${x.tin ? `<p class="bk-cue"><b>${T("How it starts", "Unavyoanza")}</b>${esc(x.tin)}</p>` : ""}${S.length > 1 ? `<ol class="bk-road" aria-label="${T("The road of the song", "Njia ya wimbo")}">${road(S).map(r => `<li><button type="button" data-jump="${esc(r.n)}">${esc(tr(r.n))}${r.k > 1 ? ` <b>×${r.k}</b>` : ""}</button></li>`).join("")}</ol>` : ""}${x.note ? `<p class="bk-note">${esc(x.note)}</p>` : ""}
+  ${x.tin ? `<p class="bk-cue"><b>${T("How it starts", "Unavyoanza")}</b>${esc(x.tin)}</p>` : ""}${S.length > 1 ? `<ol class="bk-road" aria-label="${T("The road of the song", "Njia ya wimbo")}">${road(S).map(r => `<li><button type="button" data-jump="${esc(r.n)}">${esc(tr(r.n))}${r.k > 1 ? ` <b>×${r.k}</b>` : ""}</button></li>`).join("")}</ol>` : ""}${x.note ? `<p class="bk-note">${esc(x.note)}</p>` : ""}${keysOf(x).map(([k, e, w]) => `<p class="bk-who"><b>${T(e, w)}</b> ${esc(tr(x.kb[k]))}</p>`).join("")}
   ${S.length ? `<div class="bk-secs">${once(S).map(sec).join("")}</div>` : `<p class="bk-soft">${T("The words and chords of this song are not in JWT yet.", "Maneno na kodi za wimbo huu bado hazipo JWT.")}</p>`}
   ${x.cue || nx ? `<p class="bk-cue go"><b>${nx ? T("Then: ", "Kisha: ") + esc(nx.kind === "song" ? nx.title : tr(nx.title)) + (keyAt(i + 1) ? ", " + esc(pretty(keyAt(i + 1))) : "") : T("At the end", "Mwishoni")}</b>${esc(tr(x.cue || ""))}</p>` : ""}</article>`;
 }

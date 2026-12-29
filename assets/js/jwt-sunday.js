@@ -2,7 +2,7 @@
 import { db } from "../../firebase-config.js";
 import { collection, doc, onSnapshot, query, where, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ready } from "./jwt-help.js";
-import { esc, ico, say, sheet, today, plus, iso, title, partsOf, listen, songKey, save, why } from "./jwt-days.js";
+import { esc, ico, say, sheet, today, plus, iso, title, partsOf, listen, songKey, save, why, did, didKey, didNow } from "./jwt-days.js";
 const T = (en, sw) => window.JWTLang?.now === "sw" ? sw : en, loc = () => window.JWTLang?.locale || "en-GB", get = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const main = document.querySelector("body.my-home main");
 if (main && window.JWTLook?.isNew) {
@@ -25,7 +25,7 @@ if (main && window.JWTLook?.isNew) {
     if (c && d && me) { const v = c.dataset.come, lead = d.leaderUids?.includes(me.uid), tell = note => { know(d, "_come", v).then(() => say(v === "yes" ? T("Thank you. The teachers see it.", "Asante. Walimu wanaona.") : T("The teachers see that you cannot come.", "Walimu wanaona kuwa huwezi.")), x => say(why(x), true)); if (lead) save(updateDoc(doc(db, "worshipDays", d.id), { ["answers." + me.uid]: { a: v, note, at: Date.now() } })).catch(x => say(why(x), true)); };
       if (v === "yes" || !lead) return tell(""); const s = sheet(T("You cannot lead", "Huwezi kuongoza"), `<label>${T("Say why, if you want. Another person is chosen.", "Sema sababu ukipenda. Mtu mwingine atachaguliwa.")}<input name="n" maxlength="160"></label>`, `<button type="submit" class="primary">${T("Send", "Tuma")}</button>`); s.querySelector("form").onsubmit = () => tell(s.querySelector("input").value.trim()); return; }
     if (!o) return; const at = o.dataset.name.trim().toLowerCase(), s = songs.find(x => x.id === o.dataset.open) || songs.find(x => String(x.title).trim().toLowerCase() === at), day = d?.songs?.find(x => String(x.title).trim().toLowerCase() === at); if (!s) { location.href = "song-book.html"; return; } const k = day && songKey(day);
-    window.JWTRead?.open(s, day && me ? { value: () => mine[d.id]?.[k], set: v => know(d, k, v).catch(x => say(why(x), true)) } : null); };
+    window.JWTRead?.open(s, day && me ? { value: () => mine[d.id]?.[k], set: v => know(d, k, v).catch(x => say(why(x), true)), did: { value: () => { const o = did(mine[d.id], k); return { n: o.n, today: o.on === today() }; }, set: () => know(d, didKey(k), didNow(mine[d.id], k)).catch(x => say(why(x), true)) } } : null); };
   draw(); addEventListener("jwt:member", draw);
   me = await ready; if (me) { draw(); listen(db, today(), L => { days = L; const d = L[0]; stop?.(); if (d) stop = onSnapshot(doc(db, "worshipDays", d.id, "ready", me.uid), s => { mine[d.id] = s.data()?.songs || {}; draw(); }, () => {}); draw(); });
     onSnapshot(query(collection(db, "songs"), where("status", "==", "approved")), s => { songs = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, () => {}); }

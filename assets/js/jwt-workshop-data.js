@@ -60,6 +60,14 @@ const D={
   {id:"praise",name:"Fast praise",goal:"Light hands, happy feet.",bpm:120,n:16,g:{h:"x.x.x.x.x.x.x.x.",s:"....x.......x...",k:"x.....x.x.....x."}},
   {id:"sebene",name:"Sebene",goal:"The snare talks between the beats.",bpm:116,n:16,g:{h:"x.xxx.xxx.xxx.xx",s:"...x..x....x..x.",k:"x...x...x...x..."}},
   {id:"shuffle",name:"Gospel shuffle",goal:"Swing it. Say: ti-ta, ti-ta.",bpm:92,n:12,g:{d:"x.xx.xx.xx.x",s:"...x.....x..",k:"x....xx....."}}],
+ shake:[
+  {id:"beat",name:"One shake on every beat",goal:"Forward on the number. Short and sharp, from the wrist.",bpm:84,n:16,g:{m:"x...x...x...x..."}},
+  {id:"run",name:"Keep it running",goal:"Forward on the number, back on the 'and'. Both the same size.",bpm:84,n:16,g:{m:"x...x...x...x...",n:"..x...x...x...x."}},
+  {id:"three",name:"Three groups, one sound",goal:"Group 1 keeps the beat, group 2 runs, group 3 waits for its moment.",bpm:96,n:16,g:{m:"x...x...x...x...",n:"..x...x...x...x.",a:"............x..."}},
+  {id:"tamb",name:"Tambourine on 2 and 4",goal:"Hit the palm where the snare is. Leave the rest quiet.",bpm:92,n:16,g:{m:"x.x.x.x.x.x.x.x.",j:"....x.......x..."}},
+  {id:"praise",name:"Fast praise, all together",goal:"Light hands. When it is fast, make the shake smaller, not harder.",bpm:118,n:16,g:{m:"x...x...x...x...",n:"..xx..xx..xx..xx",a:"....x.......x...",j:"....x.......x.x."}},
+  {id:"six",name:"6/8 worship, very soft",goal:"One, two, three, FOUR, five, six. The words stay on top.",bpm:58,n:12,g:{m:"x.....x.....",n:"..x.x...x.x.",j:"......x....."}},
+  {id:"sebene",name:"African praise",goal:"Group 2 answers group 1. Listen, then fill the hole.",bpm:112,n:16,g:{m:"x..x..x...x.x...",n:"..x..x..xx..x.xx",j:"....x.......x..."}}],
  voice:[
   {id:"hum",name:"Wake the voice",goal:"Sing noo, small and soft. Humming works too.",bpm:76,climb:6,sing:"noo",steps:[[.5,[0]],[.5,[2]],[.5,[4]],[.5,[5]],[.5,[7]],[.5,[5]],[.5,[4]],[.5,[2]],[2,[0]]]},
   {id:"arp",name:"Open the high notes",goal:"Light on top. Never push.",bpm:84,climb:8,sing:"nay",steps:[[.5,[0]],[.5,[4]],[.5,[7]],[1.5,[12]],[.5,[7]],[.5,[4]],[2,[0]]]},
@@ -74,6 +82,7 @@ const ROOMS=[
  {id:"guitar",name:"Guitars",line:"Say it in few notes, and leave room.",hue:22,art:"lead_guitarist",roles:["lead_guitarist","rhythm_guitarist"],teach:["justin","wt","kerry"]},
  {id:"bass",name:"Bass",line:"You join the drums to the chords.",hue:262,art:"bassist",roles:["bassist"],teach:["jer","sbl","bheka"]},
  {id:"drums",name:"Drums",line:"Steady time gives everyone freedom.",hue:8,art:"drummer",roles:["drummer"],teach:["drumeo","josh","sweet"]},
+ {id:"shake",name:"Maracas",line:"Many hands, one beat. Maracas and tambourine.",hue:96,art:"percussionist",roles:["percussionist"],teach:[]},
  {id:"lead",name:"Leaders",line:"Lead the music, and the people who make it.",hue:48,art:"music_director",roles:["leader"],teach:["justino","wmt","kaihl","paul","wt","wlh","over"]},
  {id:"teach",name:"Teachers",line:"You help others grow.",hue:168,art:"teacher",roles:["teacher"],teach:["adm","jc"]},
  {id:"screen",name:"Screen and sound",line:"The church sings what you show.",hue:196,art:"projector_operator",roles:["projector_operator"],teach:["att","led","front"]},

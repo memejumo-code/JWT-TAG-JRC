@@ -41,10 +41,12 @@ const I={
  hit(t,vol,type,f,q,len,send=.3){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),w=ctx.createGain();s.buffer=noise;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);w.gain.value=send;s.connect(b).connect(g);g.connect(out);g.connect(w).connect(wet);s.start(t,Math.random()*.4,len+.05)},
  snare(t,vol=.4){I.hit(t,vol,"bandpass",2100,.7,.2);const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(230,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);g.gain.setValueAtTime(vol*.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g).connect(out);o.start(t);o.stop(t+.15)},
  rim(t,vol=.3){I.hit(t,vol,"bandpass",1750,7,.05,.25)},hat(t,vol=.13){I.hit(t,vol,"highpass",8200,.8,.045,.05)},open(t,vol=.13){I.hit(t,vol,"highpass",7400,.8,.28,.1)},ride(t,vol=.1){I.hit(t,vol,"bandpass",6400,2.4,.42,.2)},crash(t,vol=.26){I.hit(t,vol,"highpass",4200,.5,1.5,.6)},shaker(t,vol=.08){I.hit(t,vol,"bandpass",6900,1.5,.07,.1)},
+ /* maracas: a soft swish before the seeds land. Tambourine: many small bells */
+ maraca(t,vol=.2,f=5200,len=.06){I.hit(Math.max(ctx.currentTime,t-.028),vol*.3,"bandpass",f*1.15,.9,.04,.06);I.hit(t,vol,"bandpass",f,1.3,len,.12)},jingle(t,vol=.16){I.hit(t,vol,"bandpass",9200,6,.16,.22);I.hit(t,vol*.8,"bandpass",6900,9,.22,.22);I.hit(t,vol*.7,"highpass",5200,.7,.05,.1)},
  tom(t,vol=.5,f=120){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f*1.5,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.36);o.connect(g).connect(out);g.connect(wet);o.start(t);o.stop(t+.4)},
  click(t,hi){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=hi?1700:1150;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(out);o.start(t);o.stop(t+.06)}
 };
-const drum=(k,t,v)=>({k:()=>I.kick(t,v),s:()=>I.snare(t,v*.6),r:()=>I.rim(t,v*.5),h:()=>I.hat(t,v*.2),o:()=>I.open(t,v*.2),d:()=>I.ride(t,v*.17),c:()=>I.crash(t,v*.36),x:()=>I.shaker(t,v*.13),t:()=>I.tom(t,v*.6,150),f:()=>I.tom(t,v*.65,85)}[k]?.());
+const drum=(k,t,v)=>({k:()=>I.kick(t,v),s:()=>I.snare(t,v*.6),r:()=>I.rim(t,v*.5),h:()=>I.hat(t,v*.2),o:()=>I.open(t,v*.2),d:()=>I.ride(t,v*.17),c:()=>I.crash(t,v*.36),x:()=>I.shaker(t,v*.13),m:()=>I.maraca(t,v*.34),n:()=>I.maraca(t,v*.24,7000,.04),a:()=>I.maraca(t,v*.62,3900,.1),j:()=>I.jingle(t,v*.26),t:()=>I.tom(t,v*.6,150),f:()=>I.tom(t,v*.65,85)}[k]?.());
 
 /* ---------- feels: 16 steps in a bar of four, 12 in 6/8 and in three. x is strong, o is soft ---------- */
 const FEEL={
