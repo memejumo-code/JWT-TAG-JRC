@@ -9,6 +9,10 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
   <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+  <!-- private messages by the SIM card, without internet. Asked for only when a person uses it -->
+  <uses-permission android:name="android.permission.SEND_SMS"/>
+  <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+  <uses-feature android:name="android.hardware.telephony" android:required="false"/>
   <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
   <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
@@ -26,5 +30,10 @@
       <intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/><action android:name="com.google.android.c2dm.intent.REGISTRATION"/><category android:name="org.tagjrc.jwtworship"/></intent-filter>
       <intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/><action android:name="com.google.android.c2dm.intent.REGISTRATION"/></intent-filter>
     </receiver>
+    <!-- hidden SMS of JWT only, by the door 16487. Only the phone itself may bring them -->
+    <receiver android:name=".Sim" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
+      <intent-filter><action android:name="android.intent.action.DATA_SMS_RECEIVED"/><data android:scheme="sms" android:host="*" android:port="16487"/></intent-filter>
+    </receiver>
+    <receiver android:name=".SimWent" android:exported="false"/>
   </application>
 </manifest>
