@@ -92,23 +92,23 @@ html body .resources nav [data-tab=remote]:not(#_){display:none!important}
 
 #screen[data-kind=lesson] #screenContent{display:flex;flex-direction:column}#screen[data-kind=lesson] #screenSection{order:-1;margin:0 0 .45em;font-size:.78em;font-weight:700;color:#f3cf86;opacity:1}#screen[data-kind=lesson] #screenLyrics{line-height:1.22}#screen[data-kind=lesson] #screenLyrics .line+.line{margin-top:.28em}
 @media(min-width:701px){html body #tab-text .row:not(#_){display:grid!important;grid-template-columns:minmax(0,1fr)!important}html body #tab-text .btn:not(#_){white-space:normal;max-width:100%}}
-/* ----- Desk layout v2: order on the left (full height), the live screen on top, the slides as one horizontal row below the screen. Colours stay on the theme variables so it follows the selected theme. ----- */
+/* ----- Desk layout v7: order left (full height); live screen band on top (live monitor on the left; the screen controls on the right); the slides in one horizontal row below; then the library. No markup change; each band clips so nothing overlaps. Colours stay on the theme variables. ----- */
 @media(min-width:1081px){
-  html body .desk{grid-template-columns:clamp(210px,19vw,290px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"order screen" "order slides"!important;gap:14px 16px!important}
+  html body .desk{grid-template-columns:clamp(206px,18vw,282px) minmax(0,1fr)!important;grid-template-rows:auto minmax(132px,1fr)!important;grid-template-areas:"order screen" "order slides"!important;gap:12px 16px!important;align-content:start}
   html body .desk>.schedule{grid-area:order!important;min-height:0}
-  html body .desk>.out{grid-area:screen!important;min-height:0}
-  html body .desk>.work{grid-area:slides!important;min-height:0}
+  html body .desk>.out{grid-area:screen!important;min-height:0;overflow:hidden}
+  html body .desk>.work{grid-area:slides!important;min-height:0;overflow:hidden}
+  html body .desk>.schedule,html body .desk>.out,html body .desk>.work{background:rgba(var(--deep),.5);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 
-  html body .out{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(238px,23vw,330px)!important;gap:8px 16px;align-content:start}
-  html body .out>.col-head{grid-column:1/-1}
-  html body .out>.live-mon{grid-column:1;grid-row:2/6;align-self:start;justify-self:start;width:auto!important;max-width:100%;height:clamp(220px,46vh,470px)}
-  html body .out>.up-next{grid-column:2;grid-row:2;grid-template-columns:1fr!important;gap:6px}
-  html body .out>.up-next .monitor{width:100%!important}
-  html body .out>.layers{grid-column:2;grid-row:3;grid-template-columns:1fr 1fr!important}
-  html body .out>.turn{grid-column:2;grid-row:4}
+  html body .out{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(178px,19vw,264px)!important;grid-template-rows:auto auto auto!important;grid-template-areas:"head head" "live lay" "live trn"!important;gap:7px 14px;align-content:start;overflow:hidden;min-height:0}
+  html body .out>.col-head{grid-area:head}
+  html body .out>.live-mon{grid-area:live;align-self:start;justify-self:start;width:auto!important;max-width:100%;height:clamp(184px,27vh,280px)}
+  html body .out>.layers{grid-area:lay;align-self:start;grid-template-columns:1fr 1fr!important;gap:6px}
+  html body .out>.layers button{min-height:36px!important;font-size:13px!important}
+  html body .out>.turn{grid-area:trn;align-self:start}
+  html body .out>.up-next{display:none!important}
 
-  html body .desk>.schedule,html body .desk>.out,html body .desk>.work{background:rgba(var(--deep),.5);border:1px solid var(--line);border-radius:16px;padding:12px}
-  html body #slidesView{min-height:0}
-  html body .work .slides{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;align-content:flex-start;padding:4px 2px 10px}
-  html body .work .slides .card{flex:0 0 auto;width:clamp(188px,15.5vw,224px)}
+  html body #slidesView{min-height:0;height:100%;display:flex;flex-direction:column}
+  html body .work .slides{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;gap:12px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;flex:1;min-height:0;padding:4px 2px 6px}
+  html body .work .slides .card{flex:0 0 auto;width:clamp(166px,13.5vw,204px);height:fit-content}
 }
