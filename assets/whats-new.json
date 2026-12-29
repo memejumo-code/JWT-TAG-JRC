@@ -2,6 +2,15 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-29p",
+      "title": "A tidier projector desk",
+      "items": [
+        "The operator desk now shows the live screen on top with the next slide and controls beside it.",
+        "The slides sit in one horizontal row below the screen that you slide sideways, instead of a block list.",
+        "The desk follows the colours of the theme you have chosen."
+      ]
+    },
+    {
       "id": "2026-12-29o",
       "title": "A tidy chat, and messages that go by SIM on their own",
       "items": [
