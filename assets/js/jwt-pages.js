@@ -57,6 +57,6 @@ const W={
  "offline.html"(){tabs($("main>.lead"),[["now",T("This device","Kifaa hiki"),["main>.lead","main>.ready"]],["what",T("What works where","Nini kinafanya kazi wapi"),["main>.tt","main>table"]]])},
  "member-dashboard.html"(){B.classList.add("paged");pager($("#songList"));$("#homePages")?.addEventListener("click",()=>dispatchEvent(new Event("jwt:pages")))},
  "index.html"(){if(!$("#home"))return;const wait=setInterval(()=>{if(!$(".today"))return;clearInterval(wait);pager($("#tdWait"));tabs($(".today"),[["today",T("Today","Leo"),[".today",".today>header","#tdWait",".td-main","#tdNext",...(few()?[]:["#tdNew","#tdLog"])]],...(few()?[["news",T("News","Habari"),[".today",".td-main","#tdNew","#tdLog"]]]:[]),["team",T("The team","Timu"),[".today",".td-main",".td-stage","#tdCard"]],["doors",T("All pages","Kurasa zote"),["#home>.shelf"]]])},60);setTimeout(()=>clearInterval(wait),2e4)}};
-if(file==="song-book.html")pager($("#list"));W[file]?.()};
+W[file]?.()};
 document.readyState==="loading"?document.addEventListener("readystatechange",start,{once:true}):start();
 })();
