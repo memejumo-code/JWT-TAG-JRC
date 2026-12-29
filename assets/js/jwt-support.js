@@ -10,7 +10,7 @@ $("signOut").onclick = async () => { await signOut(auth); location.replace("logi
 onAuthStateChanged(auth, async u => {
   if (!u) return location.replace("login.html");
   try {
-    const s = await myProfile(u), p = s.exists() ? s.data() : {}; if (p.status !== "active" || p.role !== "super_admin") return location.replace("index.html#contact");
+    const s = await myProfile(u), p = s.exists() ? s.data() : {}; if (p.status !== "active" || p.role !== "super_admin") return location.replace((window.JWTMenu?.().lead ? "index.html" : "member-dashboard.html") + "#contact");
     me = { uid: u.uid, name: p.displayName || u.email }; document.body.classList.remove("jwt-auth-pending");
     onSnapshot(query(collection(db, "supportChats"), orderBy("lastAt", "desc"), limit(100)), q => { chats = q.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); list(); drawn(); if (who) { const c = chats.find(x => x.id === who); if (c?.newForAdmin && !document.hidden) seen(); head(); } }, () => { $("chats").innerHTML = '<li class="s-none">The chats could not be loaded. Check your internet.</li>'; });
     getDocs(collection(db, "users")).then(q => { people = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === "active" && x.id !== me.uid); list(); head(); }).catch(() => {});
@@ -48,6 +48,7 @@ function open(id) {
   stopLive = onSnapshot(doc(db, "supportLive", id), s => { const was = live?.state; live = s.exists() ? s.data() : null; paintLive(); if (live?.state === "on" && want === id) { want = ""; enter(); } if (live?.state !== "on" && was === "on" && !$("view").hidden) { leave(); note("The member stopped sharing."); } }, () => {});
 }
 function shut() { leave(); who = ""; window.JWTChatOpen = ""; stopMsgs?.(); stopLive?.(); stopMsgs = stopLive = null; $("chat").hidden = true; $("empty").hidden = false; document.body.classList.remove("in-chat"); if (me) list(); }
+if (new URLSearchParams(location.search).get("contact")) setTimeout(() => $("reach").click(), 300);
 $("cBack").onclick = () => { location.hash = ""; };
 const note = t => { $("cSay").textContent = t; clearTimeout(note.t); note.t = setTimeout(() => $("cSay").textContent = "", 7000); };
 $("form").onsubmit = e => { e.preventDefault(); const t = $("text").value.trim(); if (!t || !who) return; $("text").value = ""; const c = chats.find(x => x.id === who); send(who, nameOf(who), t, me.uid, me.name, true, c ? {} : { newForAdmin: false, sharing: false }).catch(() => note("The message was not sent. Try again.")); };

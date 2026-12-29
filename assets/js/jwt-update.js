@@ -13,7 +13,7 @@
  const size=n=>n<1e6?Math.max(1,Math.round(n/1e3))+" KB":(n/1e6).toFixed(1)+" MB";
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
  /* how many updates wait, for the bell and the menu. It is kept, so every page can show it at once */
- const tell=()=>{let w=null;try{w=JSON.parse(get("jwt_waiting")||"null")}catch{}if(w&&w.build===running())w=null;window.JWTWaiting=w&&{count:w.count,titles:w.titles,open:()=>check(true)};dispatchEvent(new Event("jwt:waiting"));document.querySelectorAll("[data-do=update],#updateBtn").forEach(b=>{let c=b.querySelector(".upd-count");if(!w){c?.remove();return}if(!c){c=el("span","upd-count");c.style.cssText="display:inline-block;min-width:20px;height:20px;margin-left:9px;padding:0 6px;border-radius:20px;background:var(--gold,#e8c37b);color:var(--on-gold,#10231d);font:700 11.5px/20px sans-serif;text-align:center";b.append(c)}c.textContent=w.count;c.setAttribute("aria-label",w.count+(w.count===1?" update waiting":" updates waiting"))})};
+ const tell=()=>{let w=null;try{w=JSON.parse(get("jwt_waiting")||"null")}catch{}if(w&&w.build===running())w=null;window.JWTWaiting=w&&{count:w.count,titles:w.titles,open:()=>check(true)};dispatchEvent(new Event("jwt:waiting"));document.querySelectorAll("[data-upd],#updateBtn").forEach(b=>{let c=b.querySelector(".upd-count");if(!w){c?.remove();return}if(!c){c=el("span","upd-count");c.style.cssText="display:inline-block;min-width:20px;height:20px;margin-left:9px;padding:0 6px;border-radius:20px;background:var(--gold,#e8c37b);color:var(--on-gold,#10231d);font:700 11.5px/20px sans-serif;text-align:center";b.append(c)}c.textContent=w.count;c.setAttribute("aria-label",w.count+(w.count===1?" update waiting":" updates waiting"))})};
  const waiting=l=>{const now=running(),n=l.news.filter(x=>x.id>(get("jwt_news")||"")),app=A&&l.needs>A.code(),on=now&&(now!==l.build||app);if(on)set("jwt_waiting",JSON.stringify({build:l.build,count:Math.max(1,n.length),titles:(n.length?n:[{title:app?"A new JWT app is ready":"Small improvements and fixes"}]).map(x=>x.title).reverse().slice(0,6)}));else try{localStorage.removeItem("jwt_waiting")}catch{}tell()};
  function shut(){card?.remove();card=null}
  function show(title,news,note,buttons){
@@ -51,7 +51,7 @@
   if(card&&!hand)return;byHand=!!hand;if(hand)show("Checking for updates…",[],"",[]);
   if(A){A.checkUpdate();return}
   try{const r=await fetch(base+"app-update.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("The website answered "+r.status+".");offer(read(await r.text()))}catch(e){if(hand)fail(navigator.onLine?e.message:"There is no internet. Try again when you are connected.")}byHand=false}
- window.JWTCheckUpdate=()=>check(true);
+ window.JWTCheckUpdate=()=>check(true);addEventListener("jwt:upd",tell);
  document.readyState==="loading"?addEventListener("DOMContentLoaded",tell):tell();window.JWTShowWaiting=tell;setTimeout(tell,1500);setTimeout(tell,6000);
  const due=()=>{if(document.hidden||window.JWTResting||quiet()||card)return;if(Date.now()-Number(get("jwt_checked")||0)>EVERY||sessionStorage.jwt_open!=="1"){try{sessionStorage.jwt_open="1"}catch{}check()}};
  /* the version that really runs, asked from the store itself */

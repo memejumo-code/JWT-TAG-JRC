@@ -71,13 +71,7 @@ export function mountBell(db, uid, who = {}) {
   button.hidden = false;
   const tools = document.createElement("div");
   tools.className = "bell-tools";
-  tools.innerHTML = '<select aria-label="Notification sound"></select><input type="range" min="0" max="100" step="5" aria-label="Notification volume"><button type="button">Hear it</button>';
-  const [pick, volume, test] = tools.children;
-  fillTones(pick); volume.value = pref("jwt_bell_volume", "70");
-  const hear = () => { unlock(); setTimeout(() => ring(button), 60); };
-  pick.onchange = () => { setTone(pick.value); hear(); };
-  volume.onchange = () => { keep("jwt_bell_volume", volume.value); hear(); };
-  test.onclick = hear;
+  tools.innerHTML = `<a href="${new URL("../../settings.html#ring", import.meta.url).href}">Sound and ringing</a>`;
   panel.querySelector("h3").after(tools);
   let known = null, unread = 0;
   /* app updates are counted with the notifications and stand at the top of the list */
