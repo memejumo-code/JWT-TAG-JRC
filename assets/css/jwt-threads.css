@@ -27,3 +27,4 @@ html body.threads #mtMsgs .rh-sum:not(#_){display:flex;flex-wrap:wrap;gap:16px;m
 html body .mt-win label.mt-imp:not(#_){display:flex;align-items:center;gap:10px}html body .mt-win .mt-imp input:not(#_){width:24px!important;height:24px;min-height:0!important;margin:0;flex:none;accent-color:#14463a}
 @media(max-width:760px){html body.threads .rh-b button:not(#_){padding:0 12px;font-size:14.5px!important}}
 html body.threads #mtSay.good:not(#_){background:var(--side)!important;color:var(--ink)!important}
+/* the menu and the row at the top stand on the theme, not on the wall */html body.threads :is(.mrail,.side,.jwt-nav):not(#_){--ink:var(--n-ink);--line:var(--n-line);--dim:var(--n-soft);--soft:var(--n-line)}

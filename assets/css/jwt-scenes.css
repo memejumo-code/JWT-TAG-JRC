@@ -15,6 +15,8 @@
 @font-face{font-family:"JWT Josefin";src:url(../fonts/josefin.woff2) format("woff2");font-weight:100 700;font-display:swap}
 html,html[data-theme]{--editorial:"JWT Editorial",Georgia,serif;--display:"JWT Display","Segoe UI",Arial,sans-serif;--ui:"JWT Text","Segoe UI",Roboto,Arial,sans-serif;
  --scene:url(../img/scenes/emerald.webp);--focus:84%;--deep:6,17,12;--ink:#f3f3ea;--muted:#b7c4b9;--gold:#e6c27c;--on-gold:#1a2417;--line:rgba(228,238,226,.16);--fill:rgba(255,255,255,.07);--hover:rgba(255,255,255,.09);--danger:#f2a79d;--panel:.7}
+/* the notices, questions and welcome cards wear the theme that was chosen. They are read at the root, so no page can mix them */
+html{--n-bg:rgb(var(--deep));--n-lift:color-mix(in srgb,rgb(var(--deep)) 90%,var(--ink));--n-ink:var(--ink);--n-soft:color-mix(in srgb,var(--ink) 84%,rgb(var(--deep)));--n-gold:var(--gold);--n-on:var(--on-gold);--n-line:color-mix(in srgb,var(--ink) 26%,rgb(var(--deep)))}
 html[data-theme=forest-mist]{--scene:url(../img/scenes/forest-mist.webp);--deep:17,32,27;--muted:#c5d3cb;--gold:#f0d9a0;--on-gold:#1f3029}
 html[data-theme=golden-hour]{--scene:url(../img/scenes/golden-hour.webp);--deep:25,16,6;--muted:#d8c8aa;--gold:#ffcf7d;--on-gold:#2f1e06}
 html[data-theme=mono]{--scene:url(../img/scenes/mono.webp);--deep:12,12,12;--muted:#c2c1bd;--gold:#f4f1ea;--on-gold:#141414}
