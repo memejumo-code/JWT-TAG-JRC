@@ -2,6 +2,17 @@
  "needsApp": 5,
  "news": [
   {
+   "id": "2026-12-30o",
+   "title": "Alarms and reminders",
+   "items": [
+    "My alarms, in the menu: set your own times, for example to practise your part, once or on certain days.",
+    "Services and rehearsals remind you by themselves. Choose the evening before, that morning, or some hours before.",
+    "Teachers and the Music Director set the rehearsal time and the reminders of everyone in Plan a service.",
+    "On an iPhone or a computer put them into your calendar, so they ring when JWT is closed. In the Android app that needs version 2.4.0.",
+    "Sound engineer: help for an analog Allen & Heath mixer when the streaming team already uses the USB cable."
+   ]
+  },
+  {
    "id": "2026-12-30n",
    "title": "Quoted verses are found, and help for Allen & Heath",
    "items": [
