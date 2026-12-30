@@ -46,7 +46,7 @@ const PLACES=[
 ["Bible library","biblia scripture verse andiko neno",'bible',"bible-library.html","all"],
 ["Song library","songs nyimbo words lyrics maneno",'music',I+"#songs","lead",pg("songs")],
 ["Song library","songs nyimbo words lyrics maneno read",'music',MD+"song-library.html","member"],
-["Plan a service","planner programme order ibada ratiba playlist",'plan',I+"#planner","lead",pg("planner")],
+["Old service planner, on this device only","planner programme playlist old",'plan',I+"#planner","lead",pg("planner")],["Plan a service, the calendar","planner programme order ibada ratiba leader day","plan","teacher-workspace.html#days","teach"],["Workflows: who does what, step by step","workflow steps guide hatua kazi team md","notes","guide.html","all"],
 ["Transfer songs","backup export import usb bluetooth hamisha move",'transfer',I+"#backup","lead",pg("backup")],
 ["Official Song Library","add edit approve new song lock ongeza wimbo",'music',MD+"song-library.html","lead"],
 ["Musician's Studio","tools zana",'studio',S,"lead"],
@@ -62,11 +62,11 @@ const PLACES=[
 ["Give roles to people","super admin platform console assign several majukumu",'members',"super-admin.html","boss"],
 ["Teachers","mwalimu teacher today students class steps",'teacher',"teacher-workspace.html","teach"],
 ["Plan worship leaders","calendar timetable roster ratiba kiongozi wa ibada sifa kuabudu leader day",'plan',"teacher-workspace.html#days","teach"],
-["Songs from worship leaders","approve agree nyimbo",'music',"teacher-workspace.html#songs","teach"],
+["Songs from worship leaders","approve agree nyimbo",'music',"song-proposals.html#review","teach"],
 ["Attendance","mahudhurio present absent late register",'members',"teacher-workspace.html#team","teach"],
 ["Students, groups and lessons","wanafunzi darasa kundi steps rank level",'score',"teacher-workspace.html#students","teach"],
 ["My service","calendar worship leader my day ratiba siku yangu kuongoza","plan","my-service.html","all"],
-["Days I lead","worship leader bring songs answer kiongozi","mypage","my-service.html#mine","all"],
+["My steps for the service","my role worship leader bring songs answer kiongozi nafasi yangu hatua","mypage","my-service.html#mine","all"],
 ["Leaders","chairperson cp secretary treasurer mwenyekiti katibu mhazini viongozi","leader","leaders.html","office"],
 ["Meetings and minutes","kikao mkutano agenda tasks","notes","leaders.html#meet","office"],
 ["Team Fund","money report revenue fund mfuko wa timu totals taarifa ya fedha hazina mapato matumizi","purse","treasury.html#report","all"],
@@ -115,7 +115,7 @@ let all=null,box=null,rows=[],at=0;
 const script=(n,g)=>window[g]?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=base+"assets/js/"+n;s.onload=s.onerror=r;document.head.append(s)});
 async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach||f==="office"&&w.office||f==="levels"&&(w.lead||w.office)||f==="media"&&w.media||f==="sound"&&w.sound||f==="review"&&w.sound||f==="room"&&w.room;
  let L=PLACES.filter(x=>ok(x.f)).map(x=>x.h==="@home"?{...x,h:w.lead?"index.html":"member-dashboard.html"}:x);if(!w.lead)L=L.map(x=>x.t==="My dashboard"?null:x).filter(Boolean);
- all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide"),script("jwt-training-data.js","JWTTraining"),script("jwt-workshop-data.js","JWTWorkshop")]);
+ all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide").then(()=>script("jwt-flows.js","JWTFlows")),script("jwt-training-data.js","JWTTraining"),script("jwt-workshop-data.js","JWTWorkshop")]);
  const may={all:1,member:1,md:w.lead,leader:w.lead,teacher:w.teach,projector:w.proj,sound:w.sound,review:w.sound&&w.lead};
  all=L.concat((window.JWTGuide||[]).filter(t=>may[t.who]!==undefined?may[t.who]:true).map(t=>({t:t.title,w:(t.words||"")+" "+t.group,i:t.icon,h:"guide.html#"+t.id,k:"How to"})),
   w.proj?[["start","from cable to screen first time"],["bible","bible verses"],["songs","find a song"],["writer","write a song"],["schedule","service order"],["media","pictures"],["packs","hymn books"]].map(([g,n])=>({t:"Show me on the projector desk: "+n,w:"guide step help how projector",i:"project",h:P,k:"How to",d:{guide:g}})):[],

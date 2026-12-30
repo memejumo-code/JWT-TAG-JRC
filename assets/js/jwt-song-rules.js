@@ -93,7 +93,7 @@ export async function answer(a, yes, why, me) {
 /* the teachers see when a leader lets a song in, and why */
 export async function teachers(me, title, date, why) {
   const [A, B] = await Promise.all(["songProposals", "team"].map(n => getDoc(doc(db, "settings", n)).then(s => s.data() || {}, () => ({})))), L = new Set([...(A.teacherUids || []), ...(B.teachers || [])]); L.delete(me.uid);
-  L.forEach(u => note(db, u, me, { kind: "song", title: "Let in without rest: " + String(title).slice(0, 40), text: me.name + " let this song in for " + nice(date) + ".\n" + why, href: "teacher-workspace.html#songs" }).catch(() => {}));
+  L.forEach(u => note(db, u, me, { kind: "song", title: "Let in without rest: " + String(title).slice(0, 40), text: me.name + " let this song in for " + nice(date) + ".\n" + why, href: "song-proposals.html#review" }).catch(() => {}));
 }
 export const setRepeats = (n, me) => save(setDoc(doc(db, "settings", "songRules"), { repeats: n, by: me.uid, at: serverTimestamp() }));
 /* services that were planned before this record began, once a day on a leader's device */

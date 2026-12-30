@@ -23,8 +23,8 @@
   let key="main",list=[];const runs=[];for(let e=me.nextElementSibling;e&&e!==mine;e=e.nextElementSibling){if(e.matches(".side-label")){runs.push([key,list]);key=e.textContent.trim();list=[];}else list.push(e)}runs.push([key,list]);
   runs.forEach(([k,l])=>{if(k==="Other workspaces")l.forEach(e=>e.remove());else if(l.length)mine.before(group(k,l))});side.querySelectorAll("[data-page=operator],[data-page=backup]").forEach(e=>e.hidden=true);side.querySelectorAll(":scope>.side-label").forEach(e=>e.remove());
   let k2="",l2=[];const put=()=>{if(l2.length)k2?mine.before(group(k2,l2,"mine")):mine.before(...l2)};[...mine.children].forEach(e=>{if(e.matches(".side-label")){put();k2=e.textContent.trim();l2=[]}else l2.push(e)});put();mine.remove();
-  /* on the home page the Service Planner is a part of the page itself: its button stands with the other planning tools */
-  {const b=side.querySelector("button[data-page=planner]"),g=G.find(x=>x.dataset.key==="Plan a service");if(b&&g){const s=b.querySelector("span");if(s)s.textContent=b.title="Service Planner";g.querySelector(".sg-body>div").prepend(b)}}
+  /* the older planner of the home page keeps its programmes on one device only. A service is planned on the calendar and in the Session, so its button is out of the menu. Search still finds it */
+  {const b=side.querySelector("button[data-page=planner]"),g=G.find(x=>x.dataset.key==="Plan a service");if(b&&g){const s=b.querySelector("span");b.hidden=true}}
   const lit=()=>G.find(g=>g.querySelector(".active"));let want=null;try{want=localStorage["jwt_menu_"+(inStudio?"studio":"home")]}catch{}open(G.find(g=>g.dataset.key===want)||lit()||G[0]);
   /* another part of the page was opened from elsewhere: show where that is */
   let was=side.querySelector(".active");new MutationObserver(()=>{const a=side.querySelector(".active");if(a&&a!==was){was=a;open(lit())}}).observe(side,{subtree:true,attributes:true,attributeFilter:["class"]});
