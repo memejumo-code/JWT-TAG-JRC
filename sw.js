@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 128, Song Room now places a chord on the exact letter you tap (chords sit above their letter, mid-word changes possible), with a short how-to hint.
-const CACHE = 'jwt-app-shell-v128';
+// Web publish 2026-12-30: version 129, Song Room on the computer now hides the shape strip (strength and who plays) by default with a Shape of the song button to open it; phones unchanged.
+const CACHE = 'jwt-app-shell-v129';
 const ASSETS = [
   './',
   './index.html',
