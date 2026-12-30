@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 134, urgent notice that moves along the bottom of the church screen, and the desk menu opens in the bar below so the wall stays free.
-const CACHE = 'jwt-app-shell-v134';
+// Web publish 2026-12-30: version 135, the Bible page opens at the verse that the preacher named.
+const CACHE = 'jwt-app-shell-v135';
 const ASSETS = [
   './',
   './index.html',
