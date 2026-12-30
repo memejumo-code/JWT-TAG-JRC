@@ -15,3 +15,7 @@ html body.help .help-bar [hidden],html body.help #tabs [hidden]{display:none!imp
 
 .sr-hint{margin:12px 0!important;padding:12px 15px;border-radius:14px;font-size:15px;line-height:1.5;background:rgba(255,255,255,.1)}.sr-hint.stop{background:#7a2f1f;color:#fff}.sr-hint.ask{background:#6d5410;color:#fff}.sr-hint.good{background:#1d5a42;color:#fff}.sr-hint[hidden]{display:none!important}.state.withdrawn::before{background:#b9b9b9}html body.help .bk-gone{margin-left:auto;color:#ffb3a4!important}
 
+
+/* one service at a time, and one press for many songs */
+.rv-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px}.rv-bar[hidden]{display:none!important}.rv-bar>p{flex:1 1 200px;margin:0;font-weight:650}.rv-days{flex:1 1 260px;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.rv-days::-webkit-scrollbar{display:none}html body.help .rv-bar.rv-bar button{flex:none;width:auto;min-height:46px;margin:0;padding:0 16px;border-radius:14px;white-space:nowrap}html body.help .rv-days.rv-days button[aria-pressed=true]{background:var(--gold)!important;color:#17241e!important}
+#ownName[hidden],#newService[hidden]{display:none!important}
