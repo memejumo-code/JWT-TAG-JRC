@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 136, Messages with walls, coloured faces, emoji and search; the desk menu opens as a row across the screen.
-const CACHE = 'jwt-app-shell-v136';
+// Web publish 2026-12-30: version 137, one way for songs from Service Songs to the Session, five steps in My service, workflows in the guide.
+const CACHE = 'jwt-app-shell-v137';
 const ASSETS = [
   './',
   './index.html',
@@ -44,7 +44,8 @@ const ASSETS = [
   './assets/css/jwt-simple.css',
   './assets/css/jwt-service-day.css',
   './assets/js/jwt-song-rules.js',
-  './assets/js/jwt-suggest.js',
+  './assets/js/jwt-put.js',
+  './assets/js/jwt-flows.js',
   './assets/js/jwt-service-check.js',
   './assets/js/jwt-lang-sw.js',
   './assets/css/jwt-update.css',
