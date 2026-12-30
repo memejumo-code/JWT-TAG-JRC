@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 129, Song Room on the computer now hides the shape strip (strength and who plays) by default with a Shape of the song button to open it; phones unchanged.
-const CACHE = 'jwt-app-shell-v129';
+// Web publish 2026-12-30: version 130, the service planning tools (Service Songs, Song Room, Session, Service Day) are gathered under one Plan a service menu group in flow order, so they are no longer scattered across two menus.
+const CACHE = 'jwt-app-shell-v130';
 const ASSETS = [
   './',
   './index.html',
