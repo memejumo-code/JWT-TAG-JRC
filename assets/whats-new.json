@@ -2,6 +2,16 @@
  "needsApp": 5,
  "news": [
   {
+   "id": "2026-12-30p",
+   "title": "The preacher is heard in Kiswahili without internet",
+   "items": [
+    "Projector computer: in Listen to the preacher press Get Kiswahili for no internet, 380 MB, once.",
+    "When the internet goes, JWT carries on by itself on that computer. It asks you before a verse goes on the screen.",
+    "It needs clear sound, from the mixer cable or a loudspeaker close by.",
+    "Android: the new app 2.4.0 rings your alarms also when JWT is closed. Get it from the page Invite someone, and install it over the one you have."
+   ]
+  },
+  {
    "id": "2026-12-30o",
    "title": "Alarms and reminders",
    "items": [
