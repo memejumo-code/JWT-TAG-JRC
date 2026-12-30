@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 135, the Bible page opens at the verse that the preacher named.
-const CACHE = 'jwt-app-shell-v135';
+// Web publish 2026-12-30: version 136, Messages with walls, coloured faces, emoji and search; the desk menu opens as a row across the screen.
+const CACHE = 'jwt-app-shell-v136';
 const ASSETS = [
   './',
   './index.html',
@@ -153,6 +153,7 @@ const ASSETS = [
   './assets/css/jwt-desk-wall.css',
   './assets/js/jwt-desk-tools.js',
   './assets/js/jwt-ticker.js',
+  './assets/js/jwt-wall.js',
   './assets/js/jwt-verse-ear.js',
   './assets/js/jwt-verse-listen.js',
   './assets/js/jwt-pptx.js',

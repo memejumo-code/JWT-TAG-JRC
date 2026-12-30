@@ -8,10 +8,11 @@
 <main class="m-wrap mt">
 <header class="top"><div class="brand">JWT Messages</div></header>
 <div class="mt-two">
-<section class="mt-side" aria-label="Messages"><div class="mt-head"><h1>Messages</h1><button type="button" id="toAll" hidden></button><button type="button" id="toSound"></button></div>
+<section class="mt-side" aria-label="Messages"><div class="mt-head"><h1>Messages</h1><button type="button" id="toWall"></button><button type="button" id="toSound"></button><button type="button" id="toAll" hidden></button></div>
+<label class="mt-find"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#search"/></svg><input id="mtFind" type="search" autocomplete="off"></label>
 <section class="ring-box" id="ringBox" hidden></section>
 <ul class="mt-list" id="list"></ul><p class="m-none" id="none" hidden></p></section>
-<section class="mt-open" id="open" hidden aria-live="polite"><header><button type="button" id="mtBack"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#back"/></svg></button><div><h2 id="mtName"></h2><p id="mtSub"></p></div><a id="mtHelp" hidden></a></header>
+<section class="mt-open" id="open" hidden aria-live="polite"><header><button type="button" id="mtBack"><svg class="ico" aria-hidden="true"><use href="assets/icons/jwt-icons.svg#back"/></svg></button><span class="mt-face" id="mtFace" aria-hidden="true"></span><div><h2 id="mtName"></h2><p id="mtSub"></p></div><a id="mtHelp" hidden></a><button type="button" id="mtWall"></button></header>
 <ol id="mtMsgs"></ol><section id="mtSim" hidden></section><div id="mtOff" hidden></div><p id="mtSay" role="status"></p>
 <form id="mtForm" hidden><textarea id="mtText" rows="1" maxlength="2000"></textarea><button type="submit" id="mtSend"></button></form></section>
 <section class="mt-open mt-empty" id="mtEmpty"><p></p></section>
