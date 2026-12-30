@@ -81,9 +81,9 @@ const G={
   [".quick-looks","A ready look sets the font, the size and the place together."],
   ["#perSlide","Fewer lines on a slide are easier to read."],
   ["#dim","Darken the picture if the words are hard to see."]]},
- remote:{name:"Remote",open:tab("remote"),steps:[
-  ["#remoteStatus","Here you see whether the Music Director's phone can control this desk. This waits for the JWT server."],
-  ["#pairingCodeButton","When it is ready, press here and type the code on the phone."]]},
+ phone:{name:"Phone control",open:tab("songs"),steps:[
+  ["#phoneBtn","Press Phone, give this computer a name and press Switch on. Then a phone in the hall can move the slides.","go"],
+  ["#phoneBtn","On the phone open the menu and press Phone control. Choose the name of this computer."]]},
  connect:{name:"Connect the screen",steps:[
   ["#connect","Plug in the cable, then press here.","go"],
   ["#howTo","On Windows, hold the Windows key, press P and choose Extend."],
@@ -92,7 +92,7 @@ const G={
   ["#winShow","If it does not appear, open it in a window, drag the window to the other screen and tap it once."]]}};
 /* ---- simple view ---- */
 const more=document.createElement("button");more.type="button";more.id="moreTools";
-const paintMore=()=>{const s=keep("jwt_desk_more")!=="1";con.classList.toggle("simple",s);more.textContent=s?"More tools":"Fewer tools";more.setAttribute("aria-expanded",String(!s));if(s&&["text","remote"].includes(cur()))tab("songs")()};
+const paintMore=()=>{const s=keep("jwt_desk_more")!=="1";con.classList.toggle("simple",s);more.textContent=s?"More tools":"Fewer tools";more.setAttribute("aria-expanded",String(!s));if(s&&["text"].includes(cur()))tab("songs")()};
 more.onclick=()=>{keep("jwt_desk_more",con.classList.contains("simple")?"1":"0");paintMore()};
 /* ---- the card that points ---- */
 let g=null,at=0,on=null,L=[];
@@ -117,10 +117,10 @@ addEventListener("resize",place);addEventListener("scroll",place,true);setInterv
 const how=(k,say)=>{const b=document.createElement("button");b.type="button";b.className="how";b.textContent="How?";b.setAttribute("aria-label",say);b.onclick=()=>start(typeof k==="function"?k():k);return b};
 $(".schedule .col-head h2").after(how("schedule","How to use the service order"));$("#previewTitle").after(how("slides","How to use the slides"));$(".out .col-head h2").after(how("out","How to use the screen buttons"));$("#writer .col-head h2").after(how("writer","How to write a song"));$("#connectBox .col-head h2").after(how("connect","How to connect the screen"));
 const nav=$(".resources nav"),H=how(cur,"How to use this section");H.classList.add("tabhow");$("#keysOpen").before(H,more);
-const list=document.createElement("dialog");list.id="guideBox";list.innerHTML='<form method="dialog"><div class="col-head"><h2>Show me how</h2><button class="btn small" value="no">Close</button></div><p class="fine">Choose what you want to do. JWT points at each button in turn.</p><div class="g-list">'+Object.keys(G).map(k=>'<button value="'+k+'"'+(k==="start"?' class="first"':"")+(["text","remote"].includes(k)?' data-full':"")+">"+G[k].name+"</button>").join("")+"</div></form>";document.body.append(list);
+const list=document.createElement("dialog");list.id="guideBox";list.innerHTML='<form method="dialog"><div class="col-head"><h2>Show me how</h2><button class="btn small" value="no">Close</button></div><p class="fine">Choose what you want to do. JWT points at each button in turn.</p><div class="g-list">'+Object.keys(G).map(k=>'<button value="'+k+'"'+(k==="start"?' class="first"':"")+(["text"].includes(k)?' data-full':"")+">"+G[k].name+"</button>").join("")+"</div></form>";document.body.append(list);
 list.addEventListener("close",()=>{const k=list.returnValue;list.returnValue="";if(!G[k])return;window.JWTDeskGuide(k)});
 const gb=document.createElement("button");gb.type="button";gb.className="btn";gb.id="guideOpen";gb.textContent="Show me how";gb.onclick=()=>{stop();list.returnValue="";list.showModal()};$("#connect").before(gb);
-paintMore();window.JWTDeskGuide=k=>{if(["text","look","remote"].includes(k)&&con.classList.contains("simple"))more.click();if(k==="writer"&&$("#writer").hidden)$("#writeSong").click();start(k)};
+paintMore();window.JWTDeskGuide=k=>{if(["text","look"].includes(k)&&con.classList.contains("simple"))more.click();if(k==="writer"&&$("#writer").hidden)$("#writeSong").click();start(k)};
 /* the first visit offers the short tour once, and never over a running service */
 if(!keep("jwt_desk_seen"))setTimeout(()=>{keep("jwt_desk_seen","1");if($("dialog[open]")||!$("#writer").hidden||$("#scheduleList .pick")||$(".is-live"))return;gb.classList.add("calls");gb.addEventListener("click",()=>gb.classList.remove("calls"),{once:true})},1200);
 })();

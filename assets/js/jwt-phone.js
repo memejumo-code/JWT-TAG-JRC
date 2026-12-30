@@ -58,8 +58,7 @@
   const J=document.getElementById("jwtPianoLyrics"),L=J?.querySelector(".jwt-live-stage"),T=J?.querySelector(".jwt-piano-toolbar");
   if(L){fold(wrap([L]),"Live music display",{open:false})}if(T){const n=[];for(let e=T;e;e=e.nextElementSibling)n.push(e);fold(wrap(n),"Piano performance view",{old:T.querySelector("h3")})}
   all("#deskBody>.panel:not(#jwtPianoLyrics,#captureHow)",[0,5,7]);
- },
- "remote-control.html"(){all("main>.panel",[0,1,2])}
+ }
  };
  try{P[page]?.()}catch(e){console.warn("JWT phone layout",e)}
  /* long introductions show two lines; a tap shows the rest */

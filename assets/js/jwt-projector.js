@@ -1,9 +1,9 @@
 /* JWT projector desk: service order, preview, live screen and stage display.
    The projected image stays plain: only the chosen background and the words. */
 "use strict";
-/* Firebase is only for the phone remote. The desk and every screen keep working without internet. */
-let onAuthStateChanged,collection,doc,getDoc,getDocs,onSnapshot,orderBy,query,where,auth,db,createPairingCodeCall,acknowledgeCommandCall,getProjectorProgrammeCall,myProfile;
-async function loadCloud(){const v="https://www.gstatic.com/firebasejs/10.14.1/";const[a,f,n,c]=await Promise.all([import(v+"firebase-auth.js"),import(v+"firebase-firestore.js"),import(v+"firebase-functions.js"),import("../../firebase-config.js")]);({onAuthStateChanged}=a);({collection,doc,getDoc,getDocs,onSnapshot,orderBy,query,where}=f);({auth,db,myProfile}=c);const fn=n.getFunctions(undefined,"africa-south1");createPairingCodeCall=n.httpsCallable(fn,"createProjectorPairingCode");acknowledgeCommandCall=n.httpsCallable(fn,"acknowledgeProjectorCommand");getProjectorProgrammeCall=n.httpsCallable(fn,"getProjectorProgramme")}
+/* Firebase is only for phone control (jwt-desk-phone.js). The desk and every screen keep working without internet. */
+let onAuthStateChanged,collection,doc,getDoc,getDocs,query,where,auth,db,myProfile,phoneControl;
+async function loadCloud(){const v="https://www.gstatic.com/firebasejs/10.14.1/";const[a,f,c,p]=await Promise.all([import(v+"firebase-auth.js"),import(v+"firebase-firestore.js"),import("../../firebase-config.js"),import("./jwt-desk-phone.js")]);({onAuthStateChanged}=a);({collection,doc,getDoc,getDocs,query,where}=f);({auth,db,myProfile}=c);({phoneControl}=p)}
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
 const screenMode=Q.get("screen")==="1",stageMode=Q.get("stage")==="1",monitorMode=Q.get("monitor")||"",castMode=Q.get("cast")==="1";
 const channel=("BroadcastChannel" in window)?new BroadcastChannel("jwt_projector_v1"):null;
@@ -87,7 +87,7 @@ const ME=uid(),LIVE_KEY="jwt_projector_live_v1";let hold=true,loaded=false;
 const state=()=>({at:Date.now(),live,liveIndex,black,clear,logo,noBg,test,startedAt,stageMessage,alertText,alertUntil,banner,verse,ticker:moving});
 function take(s){if(!s||typeof s!=="object")return;live=s.live?schedule.find(x=>x.id===s.live.id)||s.live:null;liveIndex=Number(s.liveIndex)||0;black=!!s.black;clear=!!s.clear;logo=!!s.logo;noBg=!!s.noBg;test=!!s.test;startedAt=s.startedAt||0;stageMessage=s.stageMessage||"";alertText=s.alertText||"";alertUntil=s.alertUntil||0;banner=s.banner||null;verse=s.verse&&(!s.verse.until||s.verse.until>Date.now())?s.verse:null;moving=s.ticker||null;clearInterval(loopTimer);if(live&&(!pv||pv.id===live.id)){pv=live;pvIndex=liveIndex}}
 function carryOn(){if(!hold){send();return}const s=readLocal(LIVE_KEY,null);if(s?.live&&(connected()?Date.now()-s.at<432e5:Date.now()-s.at<6e5)){take(s);if(live&&!slidesOf(live).length)live=null;else runLoop()}send();paintSlides();renderSchedule()}
-let remoteSessionUnsubscribe=null,remoteCommandsUnsubscribe=null,remoteSessionId=null,remoteExpiryTimer=null,processedRemoteCommands=new Set(),remoteCommandQueue=Promise.resolve(),currentServerProgrammeId=null,serverProgrammeRequest=0,desiredServerProgrammeId=null;
+let phone=null,phoneSay="",phoneWhy="Phone control starts when there is internet.";
 if(!Array.isArray(schedule))schedule=[];
 const saveSchedule=()=>{try{localStorage.setItem(ORDER_KEY,JSON.stringify(schedule.filter(x=>x.id!=="server")))}catch{note("This computer is out of storage, the order was not saved")}},saveLook=()=>{try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch{}};
 const note=t=>{$("status").textContent=t};
@@ -131,7 +131,7 @@ function payload(it,i,o={}){const S=slidesOf(it),s=S[i],bg=it?.bg||look,song=son
 /* what comes after a slide: the next slide of the same item, or the next item that has slides */
 function after(it,i){if(slidesOf(it)[i+1])return[it,i+1];let k=schedule.findIndex(x=>x.id===it?.id);if(k<0)return null;while(schedule[++k])if(slidesOf(schedule[k]).length)return[schedule[k],0];return null}
 const frame=(f,d)=>{try{f.contentWindow.postMessage(d,location.origin)}catch{}};let cast=null,lastSent=null;
-function send(auto){if(auto===true&&(hold||!loaded))return;hold=false;const s=state(),d=say();lastSent=d;channel?.postMessage({...d,desk:ME,state:s});castSend(d);try{localStorage.setItem(LIVE_KEY,JSON.stringify(s))}catch{}dispatchEvent(new Event("jwt:desk"))}
+function send(auto){if(auto===true&&(hold||!loaded))return;hold=false;const s=state(),d=say();lastSent=d;channel?.postMessage({...d,desk:ME,state:s});castSend(d);phone?.changed();try{localStorage.setItem(LIVE_KEY,JSON.stringify(s))}catch{}dispatchEvent(new Event("jwt:desk"))}
 function say(){const d={...payload(live,liveIndex,{black,clear,logo,noBg,test,alert:alertText,alertUntil}),stageMessage,startedAt,banner,verse,ticker:moving,notes:notesOf(live,liveIndex)};frame($("liveFrame"),d);const n=slidesOf(live).length;$("slideStatus").textContent=test?"Test picture":black?"Black":logo?"Logo":live?live.title+", "+(liveIndex+1)+" of "+n:"Nothing on screen";$("blank").setAttribute("aria-pressed",black);$("clearText").setAttribute("aria-pressed",clear);$("clearBg").setAttribute("aria-pressed",noBg);$("logo").setAttribute("aria-pressed",logo);$("testPic").setAttribute("aria-pressed",test);preview();paintStop();return d}
 function paintStop(){$("stopShow").hidden=!live&&!connected()}
 /* the small picture shows what comes next. When slides are chosen first and shown second, it shows the chosen one */
@@ -150,11 +150,10 @@ function move(d){if(!live){if(pv)goLive(pv,pvIndex);else note("Nothing is on the
 function nextItem(d){const i=schedule.findIndex(x=>x.id===live?.id);let k=i<0?(d>0?0:-1):i+d;while(schedule[k]&&!slidesOf(schedule[k]).length)k+=d;if(!schedule[k]){const t=d>0?"End of the service order":"Already at the first item";setRemoteStatus(t);note(t);return}goLive(schedule[k],0)}
 function setBlank(on){black=on;if(!on){clear=logo=noBg=test=false}send()}
 function toggleChords(){look.chords=!look.chords;saveLook();paintLook()}
-function dropServerItem(){const had=live?.id==="server";schedule=schedule.filter(x=>x.id!=="server");if(had){live=null;liveIndex=0}renderSchedule();paintSlides();if(had)send()}
 
 /* ---------- service order ---------- */
 const KIND={song:"Song",bible:"Bible",text:"Announcement",timer:"Countdown",media:"Pictures",lesson:"Document",programme:"Service"},KICO={song:"music",bible:"bible",text:"bell",timer:"clock",media:"image",lesson:"notes",programme:"plan"},ico=n=>'<svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#'+n+'"/></svg>';
-function renderSchedule(){$("scheduleList").innerHTML=schedule.map((x,i)=>'<li draggable="true" data-i="'+i+'" class="'+(x.id===live?.id?"is-live ":"")+(x.id===pv?.id?"is-preview":"")+'"><button type="button" class="pick" data-a="pick">'+ico(KICO[x.type]||"notes")+"<span><b>"+esc(x.title)+"</b><small>"+(x.id===live?.id?"On screen":KIND[x.type]||"Item")+(slidesOf(x).length?", "+slidesOf(x).length+(slidesOf(x).length===1?" slide":" slides"):", no words")+'</small></span></button><span class="ord"><button type="button" data-a="up" aria-label="Move '+esc(x.title)+' up">↑</button><button type="button" data-a="down" aria-label="Move '+esc(x.title)+' down">↓</button><button type="button" data-a="del" aria-label="Remove '+esc(x.title)+'">×</button></span></li>').join("")||'<li class="none">Press Service to open a planned service, or choose something below and press Add to order.</li>'}
+function renderSchedule(){phone?.changed();$("scheduleList").innerHTML=schedule.map((x,i)=>'<li draggable="true" data-i="'+i+'" class="'+(x.id===live?.id?"is-live ":"")+(x.id===pv?.id?"is-preview":"")+'"><button type="button" class="pick" data-a="pick">'+ico(KICO[x.type]||"notes")+"<span><b>"+esc(x.title)+"</b><small>"+(x.id===live?.id?"On screen":KIND[x.type]||"Item")+(slidesOf(x).length?", "+slidesOf(x).length+(slidesOf(x).length===1?" slide":" slides"):", no words")+'</small></span></button><span class="ord"><button type="button" data-a="up" aria-label="Move '+esc(x.title)+' up">↑</button><button type="button" data-a="down" aria-label="Move '+esc(x.title)+' down">↓</button><button type="button" data-a="del" aria-label="Remove '+esc(x.title)+'">×</button></span></li>').join("")||'<li class="none">Press Service to open a planned service, or choose something below and press Add to order.</li>'}
 $("scheduleList").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const i=Number(b.closest("li").dataset.i),a=b.dataset.a;if(a==="pick")return showPreview(schedule[i]);if(a==="del")schedule.splice(i,1);else{const k=a==="up"?i-1:i+1;if(!schedule[k])return;[schedule[i],schedule[k]]=[schedule[k],schedule[i]]}saveSchedule();renderSchedule();paintSlides()};
 $("scheduleList").ondblclick=e=>{const l=e.target.closest(".pick");if(l)goLive(schedule[Number(l.closest("li").dataset.i)],0)};
 let drag=-1;$("scheduleList").ondragstart=e=>{drag=Number(e.target.closest("li")?.dataset.i);e.dataTransfer.effectAllowed="move"};$("scheduleList").ondragover=e=>{if(drag>=0)e.preventDefault()};$("scheduleList").ondrop=e=>{e.preventDefault();const t=e.target.closest("li[data-i]");if(drag<0||!t)return;const[x]=schedule.splice(drag,1);schedule.splice(Number(t.dataset.i),0,x);drag=-1;saveSchedule();renderSchedule()};
@@ -276,7 +275,8 @@ $("fontList").onclick=e=>{const b=e.target.closest("[data-font]");if(b){look.fac
 $("openFonts").onclick=()=>{document.querySelector('#deskPages [data-pg="find"]')?.click();tab("look");$("tab-look").scrollTop=0};
 /* stop: the words go, or the screen closes too */
 $("stopShow").onclick=()=>{$("stopClose").hidden=!connected();$("stopBox").returnValue="no";$("stopBox").showModal()};
-$("stopBox").addEventListener("close",()=>{const v=$("stopBox").returnValue;$("stopBox").returnValue="";if(v!=="off"&&v!=="close")return;clearInterval(loopTimer);banner=verse=moving=null;live=null;liveIndex=0;startedAt=0;black=clear=logo=noBg=test=false;alertText="";alertUntil=0;stageMessage="";send();paintSlides();renderSchedule();if(v==="close"){try{stageWindow?.close()}catch{}stageWindow=null;armed=false;$("closeScreen").onclick();setTimeout(()=>{if(connected())note("The slide window did not close by itself. Close it on the other screen.")},2600)}note(v==="close"?"Projection stopped and the screen is closed.":"Projection stopped. The screen shows JWT.")});
+$("stopBox").addEventListener("close",()=>{const v=$("stopBox").returnValue;$("stopBox").returnValue="";if(v==="off"||v==="close")stopAll(v==="close")});
+function stopAll(shut){clearInterval(loopTimer);banner=verse=moving=null;live=null;liveIndex=0;startedAt=0;black=clear=logo=noBg=test=false;alertText="";alertUntil=0;stageMessage="";send();paintSlides();renderSchedule();if(shut){try{stageWindow?.close()}catch{}stageWindow=null;armed=false;$("closeScreen").onclick();setTimeout(()=>{if(connected())note("The slide window did not close by itself. Close it on the other screen.")},2600)}note(shut?"Projection stopped and the screen is closed.":"Projection stopped. The screen shows JWT.")}
 /* words of an official song may only be changed by the Music Director or an admin */
 /* the media leader, and a person who was chosen for the projector on a coming day, may open the desk too */
 async function servesHere(uid){const d=new Date(),t=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),k="jwt_desk_day:"+uid;try{const o=await getDoc(doc(db,"settings","offices"));if(o.data()?.media===uid)return true;const L=await getDocs(query(collection(db,"mediaDays"),where("date",">=",t))),D=L.docs.map(x=>x.data()).filter(x=>(x.slots||[]).some(v=>v.part==="Projector"&&v.uids?.includes(uid))).map(x=>x.date).sort();try{D.length?localStorage.setItem(k,D.at(-1)):localStorage.removeItem(k)}catch{}return D.length>0}catch{try{return(localStorage.getItem(k)||"")>=t}catch{return false}}}
@@ -330,115 +330,33 @@ $("previewFrame").onload=preview;$("liveFrame").onload=()=>send(true);$("preview
 const scale=()=>document.querySelectorAll(".monitor").forEach(m=>m.style.setProperty("--s",m.clientWidth/1280));const ro=new ResizeObserver(scale);document.querySelectorAll(".monitor").forEach(m=>ro.observe(m));scale();
 addEventListener("storage",e=>{if(["jwt_songs_v1","jwt02_songs","jwt02_programmes","jwt_desk_songs_v1"].includes(e.key))loadSongs();else if(e.key===ORDER_KEY){const v=readLocal(ORDER_KEY,[]);if(Array.isArray(v)){schedule=[...schedule.filter(x=>x.id==="server"),...v];renderSchedule();paintSlides()}}else if(e.key===LOOK_KEY){Object.assign(look,readLocal(LOOK_KEY,{}));paintLook("quiet");paintSlides()}});
 
-/* ---------- secure remote control, unchanged protocol ---------- */
-function setRemoteStatus(message){const el=$("remoteStatus");if(el)el.textContent=message;}
-function stopRemoteListeners(){
-if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);remoteExpiryTimer=null;
-if(remoteSessionUnsubscribe)remoteSessionUnsubscribe();
-if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
-remoteSessionUnsubscribe=null;remoteCommandsUnsubscribe=null;remoteSessionId=null;
-}
-function executeRemoteCommand(command){
-switch(command){
-case "PREVIOUS_SONG": nextItem(-1); break;
-case "NEXT_SONG": nextItem(1); break;
-case "PREVIOUS_SECTION": move(-1); break;
-case "NEXT_SECTION": move(1); break;
-case "TOGGLE_LYRICS_CHORDS": toggleChords(); break;
-case "BLACK_SCREEN": setBlank(true); break;
-case "RESUME_DISPLAY": setBlank(false); break;
-default: throw new Error("Unsupported remote command");
-}
-}
-function saveProcessedRemoteCommands(storageKey){
-const recent=[...processedRemoteCommands].slice(-500);
-processedRemoteCommands=new Set(recent);
-try{localStorage.setItem(storageKey,JSON.stringify(recent));}
-catch(error){console.warn("Could not persist projector command history",error);}
-}
-async function processRemoteCommand(sessionId,storageKey,commandId,command){
-if(processedRemoteCommands.has(commandId)){
-await acknowledgeCommandCall({sessionId,commandId}).catch(error=>console.error("Command acknowledgement retry failed",error));
-return;
-}
-try{
-executeRemoteCommand(command);
-processedRemoteCommands.add(commandId);
-saveProcessedRemoteCommands(storageKey);
-await acknowledgeCommandCall({sessionId,commandId});
-}catch(error){
-console.error("Remote command failed",error);
-setRemoteStatus("A remote command could not be completed. Check the projector console.");
-}
-}
-function listenForRemoteCommands(sessionId){
-if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();
-const storageKey="jwt_projector_processed_"+sessionId;
-try{processedRemoteCommands=new Set(JSON.parse(localStorage.getItem(storageKey)||"[]"));}
-catch{processedRemoteCommands=new Set();}
-const commandsRef=collection(db,"projectorSessions",sessionId,"commands");
-const q=query(commandsRef,where("status","==","pending"),orderBy("sequence","asc"));
-remoteCommandsUnsubscribe=onSnapshot(q,snapshot=>{
-for(const change of snapshot.docChanges()){
-if(change.type!=="added")continue;
-const commandId=change.doc.id,command=change.doc.data().command;
-remoteCommandQueue=remoteCommandQueue.then(()=>processRemoteCommand(sessionId,storageKey,commandId,command));
-}
-},error=>{console.error("Remote command listener",error);setRemoteStatus("Remote command connection interrupted.");});
-}
-async function loadServerProgramme(sessionId,programmeId){
-if(!programmeId||programmeId===currentServerProgrammeId)return;
-desiredServerProgrammeId=programmeId;
-const requestId=++serverProgrammeRequest;
-try{
-const result=await getProjectorProgrammeCall({sessionId});
-if(remoteSessionId!==sessionId||requestId!==serverProgrammeRequest||desiredServerProgrammeId!==programmeId||!result.data?.found||result.data.programmeId!==programmeId)return;
-currentServerProgrammeId=result.data.programmeId;
-const title=String(result.data.title||"JWT Service");
-const item={id:"server",type:"programme",title,slides:(Array.isArray(result.data.slides)?result.data.slides:[]).map(x=>({heading:String(x.title||"WORSHIP"),lines:toLines(x.lines),align:x.align})).filter(x=>x.lines.length||x.heading)};
-schedule=schedule.filter(x=>x.id!=="server");schedule.unshift(item);saveSchedule();renderSchedule();goLive(item,0);
-setRemoteStatus("Secure programme received: "+title);
-}catch(error){console.error("Secure programme retrieval failed",error);setRemoteStatus("Could not retrieve the published programme from the server.");}
-}
-function watchProjectorSessions(uid){
-const sessionsRef=collection(db,"projectorSessions");
-const q=query(sessionsRef,where("projectorUid","==",uid),where("status","==","active"));
-remoteSessionUnsubscribe=onSnapshot(q,snapshot=>{
-if(snapshot.empty){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;serverProgrammeRequest++;desiredServerProgrammeId=null;currentServerProgrammeId=null;dropServerItem();setRemoteStatus("Projector authenticated. Waiting for Music Director pairing.");return;}
-const session=snapshot.docs[0];
-const expiresAt=session.data().expiresAt?.toMillis?.()||0;
-if(expiresAt&&expiresAt<=Date.now()){if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");return;}
-if(remoteExpiryTimer)clearTimeout(remoteExpiryTimer);
-if(expiresAt)remoteExpiryTimer=setTimeout(()=>{if(remoteCommandsUnsubscribe)remoteCommandsUnsubscribe();remoteCommandsUnsubscribe=null;remoteSessionId=null;setRemoteStatus("Remote session expired. Ask the Music Director to pair again.");},Math.max(0,expiresAt-Date.now()));
-if(remoteSessionId!==session.id){remoteSessionId=session.id;currentServerProgrammeId=null;desiredServerProgrammeId=null;serverProgrammeRequest++;listenForRemoteCommands(remoteSessionId);}
-const programmeId=String(session.data()?.currentProgrammeId||"");
-if(programmeId)loadServerProgramme(session.id,programmeId);
-else if(currentServerProgrammeId){serverProgrammeRequest++;desiredServerProgrammeId=null;currentServerProgrammeId=null;dropServerItem();}
-setRemoteStatus("Connected to Music Director remote control.");
-},error=>{console.error("Projector session listener",error);setRemoteStatus("Unable to monitor remote session.");});
-}
-async function generatePairingCode(){
-const button=$("pairingCodeButton");button.disabled=true;
-try{const result=await createPairingCodeCall({});
-$("pairingCodeDisplay").textContent=result.data.code;
-$("pairingExpiry").textContent="Expires at "+new Date(result.data.expiresAt).toLocaleTimeString();
-setRemoteStatus("Pairing code ready. Enter it in MD Remote Control on the Music Director’s phone.");
-}catch(error){console.error(error);setRemoteStatus(error.message||"Could not generate pairing code.");}
-finally{button.disabled=false;}
-}
+/* ---------- a phone in the hall moves the slides. The desk decides, the phone only asks ---------- */
+function setRemoteStatus(t){phoneSay=t}
+const cut=(t,n)=>String(t??"").slice(0,n),wordsOf=s=>(s?.countdown?[s.countdown.text]:(s?.lines||[]).map(l=>l.text)).slice(0,12).map(t=>cut(t,160)),spot=()=>live?live.id+"#"+liveIndex:"";
+function phoneState(){const S=slidesOf(live),s=S[liveIndex],nx=live?after(live,liveIndex):pv&&slidesOf(pv).length?[pv,pvIndex]:null,q=nx&&slidesOf(nx[0])[nx[1]];
+ return{at:spot(),item:live?.id||"",title:cut(live?.title,120),sec:cut(s?.heading,60),i:liveIndex,n:S.length,words:wordsOf(s),pic:!!s?.media,next:q?{title:nx[0].id===live?.id?"":cut(nx[0].title,120),sec:cut(q.heading,60),words:wordsOf(q),pic:!!q.media}:null,
+  parts:S.slice(0,80).map(x=>cut(x.heading||x.lines?.[0]?.text||"",40)),order:schedule.filter(x=>slidesOf(x).length).slice(0,40).map(x=>({id:cut(x.id,60),t:cut(x.title,80)})),black,clear,logo,quiet:test||!live&&!black&&!logo}}
+function phoneDo(p){phoneSay="";const same=p.from===spot(),moved="The computer moved the slide in the meantime. Look, then press again.";
+ if(p.do==="next"){if(!same)return moved;move(1)}else if(p.do==="back"){if(!same)return moved;if(live)move(-1)}
+ else if(p.do==="song"){if(!same)return moved;nextItem(p.n<0?-1:1)}
+ else if(p.do==="slide"){if(live?.id!==p.item)return moved;if(slidesOf(live)[p.n])goLive(live,p.n)}
+ else if(p.do==="item"){const x=schedule.find(x=>String(x.id)===p.item);if(!x)return"That item is not in the order any more.";goLive(x,0)}
+ else if(p.do==="black"){black=!!p.n;send()}else if(p.do==="words"){clear=!!p.n;send()}
+ else if(p.do==="stop"){stopAll(false)}
+ return phoneSay}
+$("phoneBtn").onclick=()=>phone?phone.open():note(phoneWhy);
 function initialiseRemoteControl(){
 if(screenMode)return;
-$("pairingCodeButton").onclick=generatePairingCode;
 onAuthStateChanged(auth,async user=>{
-mayEdit=false;paintEdit();stopRemoteListeners();$("pairingCodeButton").disabled=true;$("pairingCodeDisplay").textContent="";$("pairingExpiry").textContent="";
-if(!user){setRemoteStatus("Not signed in. Sign in with the authorised projector device account.");return;}
+mayEdit=false;paintEdit();phone?.stop();phone=null;
+if(!user){phoneWhy="Sign in to JWT on this computer first. Then a phone can move the slides.";return;}
 try{const profileSnap=await myProfile(user);const profile=profileSnap.data();
 /* the desk belongs to the leaders and the projector team; a computer where nobody is signed in still works */
 if(profile?.status==="active"&&String(profile.role||"member")==="member"&&profile.deviceType!=="projector"&&!(profile.memberTypes||[]).some(t=>["projector_operator","media"].includes(t))&&!await servesHere(user.uid)){location.replace("../member-dashboard.html");return}
 mayEdit=profile?.status==="active"&&["music_director","admin","super_admin"].includes(String(profile?.role||"").toLowerCase());paintEdit();
-if(!profileSnap.exists()||profile?.status!=="active"||profile?.deviceType!=="projector"){setRemoteStatus("This account is not registered as an active projector device.");return;}
-$("pairingCodeButton").disabled=false;setRemoteStatus("Projector device authenticated. Generate a pairing code when ready.");watchProjectorSessions(user.uid);
-}catch(error){console.error(error);setRemoteStatus("Could not verify projector device account.");}
+if(profile?.status!=="active"){phoneWhy="This account is not active, so phone control is off.";return}
+phone=phoneControl({me:{uid:user.uid,name:cut(profile.displayName||user.displayName||user.email||"JWT",80)},state:phoneState,act:phoneDo,note});
+}catch(error){console.error(error);phoneWhy="Phone control did not start. Check the internet and open the desk again.";}
 });
 }
 
@@ -446,5 +364,5 @@ $("pairingCodeButton").disabled=false;setRemoteStatus("Projector device authenti
 /* a planned service may be opened straight from Home or the Planner */
 const wanted=/^#service=(.+)$/.exec(location.hash)?.[1],fromBook=location.hash==="#song"?readLocal("jwt_book_show",null):null;
 channel?.postMessage({ask:"desk"});const heard=new Promise(r=>setTimeout(r,450));
-renderSchedule();paintLook(true);loadPacks().catch(loadSongs).then(()=>{loaded=true;if(wanted&&(!schedule.length||confirm("Open the planned service and replace the order that is open now?")))openService(decodeURIComponent(wanted));else if(fromBook)bookSong(fromBook);else if(live)paintSlides();else if(schedule[0])showPreview(schedule[0]);else paintSlides();return heard}).then(carryOn);refreshMedia();loadCloud().then(initialiseRemoteControl).catch(()=>setRemoteStatus("No internet, so the phone remote is off. The desk and the projector work normally."));
+renderSchedule();paintLook(true);loadPacks().catch(loadSongs).then(()=>{loaded=true;if(wanted&&(!schedule.length||confirm("Open the planned service and replace the order that is open now?")))openService(decodeURIComponent(wanted));else if(fromBook)bookSong(fromBook);else if(live)paintSlides();else if(schedule[0])showPreview(schedule[0]);else paintSlides();return heard}).then(carryOn);refreshMedia();loadCloud().then(initialiseRemoteControl).catch(()=>{phoneWhy="No internet, so phone control is off. The desk and the projector work normally."});
 }
