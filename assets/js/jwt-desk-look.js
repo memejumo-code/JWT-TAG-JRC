@@ -16,6 +16,7 @@ new MutationObserver(()=>{if(!$("#writer").hidden)open(false)}).observe($("#writ
 const f=document.createElement("form");f.className="desk-msg";f.innerHTML=`<label for="deskMsg">${T("Message only the singers see","Ujumbe wa waimbaji pekee")}</label><div><input id="deskMsg" maxlength="160" autocomplete="off" placeholder="${T("Sing the chorus two times","Imbeni kiitikio mara mbili")}"><button type="submit">${T("Show","Onyesha")}</button></div>`;$(".out").append(f);
 f.onsubmit=e=>{e.preventDefault();const v=f.querySelector("input").value.trim(),b=f.querySelector("button");$("#stageText").value=f.dataset.on?"":v;$("#stageSend").click();if(f.dataset.on||!v){delete f.dataset.on;f.querySelector("input").value="";b.textContent=T("Show","Onyesha")}else{f.dataset.on=1;b.textContent=T("Take away","Ondoa")}};
 const t=document.createElement("time");t.id="deskClock";$(".bar .now").after(t);const tick=()=>{t.textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};tick();setInterval(tick,5e3);
-open(!$("#scheduleList [data-a]")&&!$("#previewSlides .card"));
+/* the desk itself is what opens. The song list comes only when it is asked for, and never over the live screen */
+open(false);
 new MutationObserver((m,o)=>{if($("#scheduleList [data-a]")||$("#previewSlides .card")){if(!$(".resources").contains(document.activeElement))open(false);o.disconnect()}}).observe($(".desk"),{childList:true,subtree:true});
 })();
