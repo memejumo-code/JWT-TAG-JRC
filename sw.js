@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 138, learn a song in one place, films inside JWT, the ringing repairs its address, older approved songs reach the Session.
-const CACHE = 'jwt-app-shell-v138';
+// Web publish 2026-12-30: version 139, the tone of a message follows the notification volume in the Android app 2.3.2.
+const CACHE = 'jwt-app-shell-v139';
 const ASSETS = [
   './',
   './index.html',
