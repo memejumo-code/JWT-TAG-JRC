@@ -15,9 +15,9 @@ const aged = () => native() && !get().on && !("steps" in (know() || {}));
 export function state() { if (A && !native() || aged()) return "old"; if (native()) return A.pushAllowed() ? get().on ? "on" : "ask" : get().asked ? "off" : "ask"; if (!web()) return "no"; return Notification.permission === "denied" ? "off" : Notification.permission === "granted" && get().on ? "on" : "ask"; }
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const know = () => { try { return JSON.parse(A.pushReport()); } catch { return null; } };
-async function address(key, again) {
+async function address(key, again, dead) {
   if (native()) { again && A.pushAgain ? A.pushAgain(key) : A.pushStart(key); if (A.pushToneSet) { const t = localStorage.getItem("jwt_bell_sound"); if (t && t !== A.pushTone()) A.pushToneSet(t); } for (let i = 0; i < 100; i++) { const t = A.pushInfo(); if (t && t[0] === "{") return JSON.parse(t); if (t && i > 8) throw Error(t); await new Promise(r => setTimeout(r, 500)); } const old = !("steps" in (know() || {})); throw Error(old ? T("This app asks in an older way that Google no longer answers. App 2.2.2 repairs it.", "App hii inauliza kwa njia ya zamani ambayo Google haijibu tena. App 2.2.2 inarekebisha.") : T("Google Play services did not answer. Turn the phone off and on, then check again.", "Google Play services haikujibu. Zima na uwashe simu, kisha kagua tena.") + " (" + know().steps + ")"); }
-  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 15000, Error("Open JWT once more, then try again.")))]); let s = await reg.pushManager.getSubscription(); const same = s?.options?.applicationServerKey; if (s && same && String(new Uint8Array(same)) !== String(bytes(key))) { await s.unsubscribe(); s = null; }
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 15000, Error("Open JWT once more, then try again.")))]); let s = await reg.pushManager.getSubscription(); const same = s?.options?.applicationServerKey; if (s && same && String(new Uint8Array(same)) !== String(bytes(key))) { await s.unsubscribe(); s = null; } if (s && dead) { await s.unsubscribe().catch(() => {}); s = null; }
   s ||= await late(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) }), 25000, T("The browser gave no address. Try again.", "Kivinjari hakikutoa anwani. Jaribu tena.")); return s.toJSON();
 }
 /* waits for the answer in the window of the phone. When the phone shows no window (it does that after two refusals), its settings open instead */
@@ -30,16 +30,23 @@ export async function start(ask, tell = () => {}) {
   if (!native() && !web()) return state(); if (!navigator.onLine) { if (ask) throw Error(T("There is no internet now.", "Hakuna intaneti sasa.")); return state(); }
   if (native()) { if (!A.pushAllowed()) { if (!ask) return state(); put({ ...get(), asked: 1 }); tell("allow"); if (!await answer()) return "off"; } }
   else if (Notification.permission !== "granted") { if (!ask) return state(); tell("allow"); if (await Notification.requestPermission() !== "granted") return state(); }
-  tell("join"); const me = await pass(), was = get(); if (!ask && was.on && was.uid === me.uid && Date.now() - was.at < 432e5) return "on";
-  const { key } = await call(), s = await address(key), sub = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }; if (was.on && was.uid !== me.uid) await call({ do: "off", uid: was.uid, sub: was.sub || sub }).catch(() => {});
-  await call({ do: "on", ...me, sub, kind: A ? "app" : /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? "phone" : "computer" }); put({ on: 1, uid: me.uid, sub, at: Date.now() }); return "on";
+  tell("join"); const me = await pass(), was = get(); /* the phone may lose its address, for example with a new app. The sender takes a dead one off its list, so JWT asks if this device still stands there, and gets a new address when it does not */
+  let gone = false; if (was.on && was.uid === me.uid && was.sub && (ask || Date.now() - (was.seen || 0) > 6e5)) { const r = await call({ do: "have", uid: me.uid, sub: was.sub }).catch(() => ({})); gone = r.have === false; if (!gone) put({ ...was, seen: Date.now() }); }
+  if (!ask && !gone && was.on && was.uid === me.uid && Date.now() - was.at < 432e5) return "on";
+  const { key } = await call(), s = await address(key, gone, gone), sub = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }; if (was.on && was.uid !== me.uid) await call({ do: "off", uid: was.uid, sub: was.sub || sub }).catch(() => {});
+  await call({ do: "on", ...me, sub, kind: A ? "app" : /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? "phone" : "computer" }); put({ on: 1, uid: me.uid, sub, at: Date.now(), seen: Date.now() }); return "on";
 }
 /* the person signs out: this device no longer rings for them */
 export async function stop() { const w = get(); if (!w.on) return; put(null); try { A?.pushStop?.(); } catch {} await call({ do: "off", uid: w.uid, sub: w.sub }).catch(() => {}); }
 /* a message was written. what: notice (id), chat (the member's id), one (to, title, text, href) */
 export async function ring(what, o = {}) {
-  if (!navigator.onLine) return 0; let n = 0; try { const me = await pass(); let from = 0; for (let i = 0; i < 40; i++) { const r = await call({ do: "send", what, ...me, ...o, from }); n += r.sent || 0; if (!r.more) break; from = r.more; } } catch (e) { console.warn("JWT ring:", e?.message); if (o.loud) throw e; } return n;
+  if (!navigator.onLine) { later(what, o); return 0; } let n = 0; try { const me = await pass(); let from = 0; for (let i = 0; i < 40; i++) { const r = await call({ do: "send", what, ...me, ...o, from }); n += r.sent || 0; if (!r.more) break; from = r.more; } } catch (e) { console.warn("JWT ring:", e?.message); if (o.loud) throw e; if (/does not let the phone reach|hairuhusu simu/.test(e?.message || "")) later(what, o); } return n;
 }
+/* written without internet: the message itself waits in the database of the device, and its ring waits here */
+const OUT = "jwt_ring_out", waits = () => { try { return JSON.parse(localStorage.getItem(OUT)) || []; } catch { return []; } }, keepOut = L => { try { L.length ? localStorage.setItem(OUT, JSON.stringify(L)) : localStorage.removeItem(OUT); } catch {} };
+function later(what, o) { if (o.loud || what === "test") return; keepOut([...waits(), { what, o, at: Date.now() }].slice(-20)); }
+export async function flush() { const L = waits(); if (!L.length || !navigator.onLine || flush.on) return; flush.on = true; await new Promise(f => setTimeout(f, 5000)); keepOut([]); for (const x of L) if (Date.now() - x.at < 1728e5) await ring(x.what, x.o); flush.on = false; }
+addEventListener("online", flush); flush();
 /* goes through every step and says in plain words where it stops. say(list) is called after each step: [state, words], state yes, no or wait */
 export async function check(say, T) {
   const L = [], put_ = (k, t) => { L.push([k, t]); say(L); }, turn = (k, t) => { L[L.length - 1] = [k, t]; say(L); }, end = (ok, need) => ({ ok, need }), n = know();
