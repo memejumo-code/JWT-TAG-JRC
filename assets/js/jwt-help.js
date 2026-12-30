@@ -25,6 +25,8 @@ export const mark = (id, what, c) => { const boss = me?.boss, k = (what === "rea
 /* a small card without a sound, when the other side has read what I wrote */
 const WR = "jwt_wait_read", waitRead = (id, n) => { const o = get(WR) || {}; o[id] = String(n || ""); put(WR, o); }, noWait = id => { const o = get(WR) || {}; if (!(id in o)) return null; const n = o[id]; delete o[id]; put(WR, o); return n; };
 const readCard = (n, go) => notice?.sms({ kind: "chat", still: true, stay: 6000, title: window.JWTLang?.now === "sw" ? (n || "Msimamizi Mkuu") + " amesoma ujumbe wako" : (n || "The Super Admin") + " has read your message", text: "", act: window.JWTLang?.now === "sw" ? "Fungua" : "Open", go });
+/* without internet, in the Android app that can use the SIM: the words go along to Messages, the one page that sends by SIM. True when they went */
+export const bySim = (person, text) => { const A = window.JWTAndroid; if (navigator.onLine || !A?.simKey || !A.simState || A.simState() === "none") return false; try { sessionStorage.setItem("jwt_sim_say", JSON.stringify({ c: person, t: text })); } catch { return false; } const u = root + "messages.html#c=" + person; if (window.JWTShell?.go && document.documentElement.classList.contains("jwt-shelled")) window.JWTShell.go(u); else location.href = u; return true; };
 /* one message, and the line that stands in the list of chats */
 export function send(person, name, text, by, byName, boss, more = {}) {
   const b = writeBatch(db), chat = doc(db, "supportChats", person);
@@ -128,7 +130,7 @@ function to(k, text) {
 /* phone, WhatsApp and email, when the Super Admin has written them */
 function reach() { if (stopReach || !me) return; stopReach = onSnapshot(doc(db, "settings", "offices"), s => { const c = s.data()?.contact, h = box.querySelector(".help-reach"), n = String(c?.phone || "").replace(/[^\d+]/g, ""), w = String(c?.wa || "").replace(/\D/g, "").replace(/^0/, "255"); h.innerHTML = [n && `<a href="tel:${esc(n)}">${ico("phone")}${L("Call", "Piga simu")}</a>`, w && `<a href="https://wa.me/${esc(w)}" target="_blank" rel="noopener">${ico("chat")}WhatsApp</a>`, c?.email && `<a href="mailto:${esc(c.email)}">${ico("notes")}${L("Email", "Barua pepe")}</a>`].filter(Boolean).join(""); h.hidden = !h.innerHTML; }, () => {}); }
 /* the first message makes the chat, so it carries everything the list needs */
-const write = (t, more) => send(me.uid, me.name, t, me.uid, me.name, false, { ...(chat ? {} : { newForMember: false, sharing: false }), ...more }).catch(e => say(e?.code === "permission-denied" ? "The message was not accepted. Sign in again and try once more." : "The message was not sent. Try again."));
+const write = (t, more) => !more?.sharing && bySim(me.uid, t) ? Promise.resolve() : send(me.uid, me.name, t, me.uid, me.name, false, { ...(chat ? {} : { newForMember: false, sharing: false }), ...more }).catch(e => say(e?.code === "permission-denied" ? "The message was not accepted. Sign in again and try once more." : "The message was not sent. Try again."));
 const say = t => { const L = box?.querySelector("#helpBoss"); if (!L) return; L.querySelector(".help-note")?.remove(); L.insertAdjacentHTML("beforeend", `<li class="help-note">${esc(t)}</li>`); L.scrollTop = 1e6; };
 export async function openHelp() {
   const m = await ready; 

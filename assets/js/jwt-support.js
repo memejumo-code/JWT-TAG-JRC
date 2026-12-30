@@ -2,7 +2,7 @@
 import { auth, db, myProfile } from "../../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { collection, doc, getDoc, setDoc, addDoc, deleteDoc, getDocs, onSnapshot, query, orderBy, limit, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { send, bubbles, when, ticks, mark } from "./jwt-help.js";
+import { send, bySim, bubbles, when, ticks, mark } from "./jwt-help.js";
 const $ = i => document.getElementById(i), root = new URL("../../", import.meta.url).href, esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ini = n => String(n || "J").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 let me = null, chats = [], people = [], who = "", stopMsgs = null, stopLive = null, live = null, want = "";
@@ -26,11 +26,12 @@ const nameOf = id => chats.find(x => x.id === id)?.name || people.find(x => x.id
 function list() {
   const q = $("find").value.trim().toLowerCase(), has = new Set(chats.map(c => c.id)), ok = n => !q || String(n).toLowerCase().includes(q);
   const row = (id, n, t, w, hot, share) => `<li><a href="#${esc(id)}" class="${id === who ? "on " : ""}${hot ? "hot" : ""}"><span class="s-face">${esc(ini(n))}</span><span class="s-row"><b>${esc(n)}</b><small>${share ? "<em>Shares the screen</em> " : ""}${esc(t)}</small></span><time>${w}</time></a></li>`;
+  /* a chat is read and answered in Messages, the one page for that. Here it opens only when somebody shares the screen */
   $("chats").innerHTML = chats.filter(c => ok(c.name)).map(c => row(c.id, c.name, (c.lastBy === me.uid ? "You: " : "") + (c.lastText || ""), when(c.lastAt), c.newForAdmin, c.sharing)).join("") || (q ? "" : '<li class="s-none">Nobody has written yet. Members find Contact Super Admin at the top of their pages and in the menu.</li>');
   const L = people.filter(p => !has.has(p.id) && ok(p.displayName || p.email)); $("others").innerHTML = L.slice(0, q ? 30 : 200).map(p => row(p.id, p.displayName || p.email, String(p.role || "member").replace(/_/g, " "), "", 0, 0)).join(""); $("othersBox").hidden = !L.length; if (q) $("othersBox").open = true;
   const n = chats.filter(c => c.newForAdmin).length; document.title = (n ? "(" + n + ") " : "") + "JWT | Support";
 }
-$("find").oninput = list;
+$("find").oninput = list; document.querySelector(".s-side").addEventListener("click", e => { const a = e.target.closest("a[href^='#']"), id = a && decodeURIComponent(a.getAttribute("href").slice(1)); if (!id || chats.find(c => c.id === id)?.sharing) return; e.preventDefault(); location.href = "messages.html#c=" + id; });
 /* the ring also reaches a computer or phone where JWT is behind another window, when the browser may show it */
 if ("Notification" in window && Notification.permission === "default" && !window.JWTAndroid) { const b = document.createElement("button"); b.type = "button"; b.id = "ringOut"; b.textContent = "Ring also when JWT is behind another window"; b.onclick = async () => { const r = await Notification.requestPermission(); b.textContent = r === "granted" ? "Allowed. It rings now, as long as JWT is open." : "Not allowed. You can change it in the settings of the browser."; setTimeout(() => b.remove(), 6000); }; $("find").before(b); }
 function head() { if (!who) return; const c = chats.find(x => x.id === who), p = people.find(x => x.id === who); $("cName").textContent = nameOf(who); $("cRole").textContent = p ? [String(p.role || "member").replace(/_/g, " "), ...(p.memberTypes || [])].join(", ").replace(/_/g, " ") : ""; paintLive(c); }
@@ -51,7 +52,7 @@ function shut() { leave(); who = ""; window.JWTChatOpen = ""; stopMsgs?.(); stop
 if (new URLSearchParams(location.search).get("contact")) setTimeout(() => $("reach").click(), 300);
 $("cBack").onclick = () => { location.hash = ""; };
 const note = t => { $("cSay").textContent = t; clearTimeout(note.t); note.t = setTimeout(() => $("cSay").textContent = "", 7000); };
-$("form").onsubmit = e => { e.preventDefault(); const t = $("text").value.trim(); if (!t || !who) return; $("text").value = ""; const c = chats.find(x => x.id === who); send(who, nameOf(who), t, me.uid, me.name, true, c ? {} : { newForAdmin: false, sharing: false }).catch(() => note("The message was not sent. Try again.")); };
+$("form").onsubmit = e => { e.preventDefault(); const t = $("text").value.trim(); if (!t || !who) return; $("text").value = ""; if (bySim(who, t)) return; const c = chats.find(x => x.id === who); send(who, nameOf(who), t, me.uid, me.name, true, c ? {} : { newForAdmin: false, sharing: false }).catch(() => note("The message was not sent. Try again.")); };
 $("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("form").requestSubmit(); } };
 /* a session that was left open long ago is not offered as live */
 const on = () => live?.state === "on" && (!live.at || Date.now() - live.at.toMillis() < 32 * 60000);
