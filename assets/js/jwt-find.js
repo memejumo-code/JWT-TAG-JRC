@@ -22,6 +22,7 @@ const PLACES=[
 ["Full screen","skrini nzima",'full',"","all",{press:".jn-full",now:1}],
 ["The Workshop, training","mafunzo lessons somo learn jifunze course videos films karakana",'train',"training.html","all"],
 ["User guide","help msaada how to mwongozo maelekezo",'notes',"guide.html","all"],
+["Presentation of the workflow","powerpoint ppt slides present team members wasilisho hatua za kazi","notes","guide.html#show","all"],
 ["JWT assistant","ask question uliza swali chat msaidizi",'alert',"assistant.html","all"],
 ["Install JWT on this computer","install computer desktop program windows mac setup sakinisha kompyuta icon","screen","settings.html#app","all"],
 ["What is saved on this device","offline download use without internet bila mtandao device ready",'download',"settings.html#net","all"],
