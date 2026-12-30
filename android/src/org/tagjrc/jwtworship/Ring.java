@@ -160,6 +160,27 @@ public class Ring extends BroadcastReceiver {
   }
   /** The sound of a message, or null for silent. */
   static Uri bell(Context c) { String t = tone(c); return "off".equals(t) ? null : "phone".equals(t) ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : Uri.parse("android.resource://" + c.getPackageName() + "/" + file(t)); }
+  private static android.media.MediaPlayer player;
+  /** The tone while JWT is open. It follows the notification volume of the phone, not the media volume, and is quiet when the phone is on silent. */
+  static synchronized boolean chime(Context c, String t, float loud) {
+    if (t == null || !("," + TONES + ",").contains("," + t + ",") || t.contains(",") || "off".equals(t)) return false;
+    try {
+      if (player != null) { player.release(); player = null; }
+      Uri u = "phone".equals(t) ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : Uri.parse("android.resource://" + c.getPackageName() + "/" + file(t)); if (u == null) return false;
+      final android.media.MediaPlayer p = new android.media.MediaPlayer();
+      p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+      p.setDataSource(c, u); float v = Math.max(0f, Math.min(1f, loud)); p.setVolume(v, v);
+      p.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() { @Override public void onCompletion(android.media.MediaPlayer m) { synchronized (Ring.class) { m.release(); if (player == m) player = null; } } });
+      p.prepare(); p.start(); player = p; return true;
+    } catch (Exception e) { Log.w("JWT", "chime: " + e.getClass().getSimpleName()); return false; }
+  }
+  /** Lights the screen for a few seconds when a message comes and the phone lies dark. Not while the owner has Do not disturb on. */
+  @SuppressWarnings("deprecation") static void light(Context c) {
+    try {
+      PowerManager p = (PowerManager) c.getSystemService(Context.POWER_SERVICE); if (p.isInteractive() || boss(c).getCurrentInterruptionFilter() > NotificationManager.INTERRUPTION_FILTER_ALL) return;
+      PowerManager.WakeLock w = p.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "jwt:ring"); w.setReferenceCounted(false); w.acquire(6000);
+    } catch (RuntimeException e) { Log.w("JWT", "light: " + e.getClass().getSimpleName()); }
+  }
   static String news(Context c) { return NEWS + "_" + tone(c); }
   /** What this phone knows about ringing, for the check on the Messages page. */
   static String report(Context c) {
@@ -200,6 +221,6 @@ public class Ring extends BroadcastReceiver {
     b.setSmallIcon(R.drawable.ic_ring).setColor(Color.parseColor("#0F6B4C")).setContentTitle(t).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(p).setAutoCancel(true).setShowWhen(true).setCategory(call ? Notification.CATEGORY_CALL : Notification.CATEGORY_MESSAGE);
     if (call && Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000);
     Notification n = b.build(); if (call) n.flags |= Notification.FLAG_INSISTENT; /* rings again and again until it is seen, one minute at most */
-    boss(c).notify(id, 1, n); taste(c).edit().putLong("shown", System.currentTimeMillis()).commit();
+    boss(c).notify(id, 1, n); light(c); taste(c).edit().putLong("shown", System.currentTimeMillis()).commit();
   }
 }

@@ -625,7 +625,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.3.1"; }
+    @JavascriptInterface public String version() { return "2.3.2"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -633,7 +633,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 12; }
+    @JavascriptInterface public int code() { return 13; }
     /* messages by the SIM card, without internet: see Sim */
     @JavascriptInterface public String simState() { return Sim.state(MainActivity.this); }
     @JavascriptInterface public void simKey() {
@@ -671,6 +671,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public String pushTones() { return Ring.TONES; }
     @JavascriptInterface public String pushTone() { return Ring.tone(MainActivity.this); }
     @JavascriptInterface public void pushToneSet(String t) { Ring.tone(MainActivity.this, t); }
+    @JavascriptInterface public boolean pushBell(String tone, float loud) { return Ring.chime(MainActivity.this, tone, loud); }
     @JavascriptInterface public void pushSelf() { Ring.self(MainActivity.this); }
     /** Asks the phone to leave JWT awake, so a message can come at any time. */
     @JavascriptInterface public void pushFree() {
