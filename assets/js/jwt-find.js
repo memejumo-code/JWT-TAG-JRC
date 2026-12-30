@@ -87,6 +87,7 @@ const PLACES=[
 ["My class","lessons steps card teacher darasa somo","score","my-service.html#class","all"],
 ["Team leader workspace","kiongozi timu",'leader',"ministry-leader.html","lead"],
 ["Projector desk","screen slides present skrini maneno easyworship propresenter",'project',P,"proj"],
+["Verse detector, listen to the preacher","voice microphone automatic bible popup kitambua mistari sikiliza mhubiri sauti andiko",'ear',P,"proj",{press:"#earPill button"}],
 ["Bible school, lesson with notes","teacher notes presenter timer sermon somo shule ya biblia mwalimu maelezo",'teacher',P,"proj",{press:'[data-w="teach"]'}],
 ["Connect a TV without a cable","wireless tv wifi bluetooth cast chromecast google home mirror runinga bila waya",'screen',"guide.html#connecttv","proj"],
 ["Connect the projector","hdmi extend second screen tv cable unganisha",'screen',P,"proj",{press:"#connect"}],

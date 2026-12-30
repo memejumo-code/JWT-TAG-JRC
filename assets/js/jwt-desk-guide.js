@@ -15,6 +15,7 @@ const G={
   ["#next","Press here for the next slide. The right arrow key or a clicker does the same.",1],
   ["#blank","Black hides everything, for prayer or preaching. Press it again to bring the words back."],
   [".resources nav","Songs, Bible and pictures are here. In each section, press How? to learn that section."],
+  ["#earPill button","For the sermon: JWT listens, and a verse that the preacher names comes up by itself, in Kiswahili or English."],
   ["#deskMenu","This bar opens the rest: writing, songs, Bible, pictures, documents and Bible school. What you press stands in the centre."],
   ["#deskSet","Here are the settings: themes, fonts, background and more features."]]},
  schedule:{name:"Service order",open:tab("songs"),steps:[
