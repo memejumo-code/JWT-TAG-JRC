@@ -27,8 +27,7 @@ html body .w{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:
 .barsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-top:6px}html body .barsgrid .w{min-height:74px;padding:9px 13px;border-radius:13px;background:var(--hover);align-items:flex-start;justify-content:space-between;font-size:13px;color:var(--muted)}.barsgrid .ch{font-size:21px;line-height:28px}.empty{color:var(--muted);line-height:1.55;max-width:52ch;margin:18px 0}
 .tip{color:var(--muted);font-size:13.5px;line-height:1.5;margin:2px 0 12px;padding:8px 12px;border-radius:10px;background:var(--hover)}
 html body .ws .w{flex-direction:row;align-items:flex-end;padding:0 4px 3px}
-.ws .w .cl{display:inline-flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:52px}
-.ws .w .cl .cs{display:flex;gap:4px;min-height:25px}
+.ws .w .sy{display:inline-flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}.ws .w .sy:not(:last-child) .cs{padding-right:5px}.ws .w .cs{display:flex;gap:4px;min-height:25px}.ws .w .cl.here{box-shadow:inset 0 -2px 0 var(--gold);color:var(--gold)}
 #words{flex:1;margin:4px 16px 16px;resize:none;border:0!important;border-radius:14px;padding:14px 16px;background:rgba(0,0,0,.22)!important;font:500 18.5px/1.75 var(--ui)}
 #offer{display:flex;align-items:center;gap:8px;margin:0 14px 6px;padding:8px 8px 8px 16px;border-radius:14px;background:color-mix(in srgb,var(--gold) 20%,rgb(var(--deep)))}#offer[hidden]{display:none}#offer p{flex:1;margin:0;font-size:15px;line-height:1.35}
 /* tools */
@@ -45,7 +44,7 @@ html body .ws .w{flex-direction:row;align-items:flex-end;padding:0 4px 3px}
 @media(prefers-reduced-motion:reduce){.doors button,.peak i{transition:none}}
 #roomPages,#toolsDown{display:none}
 #shapeToggle{display:none}
-@media(min-width:901px){#shapeToggle{display:inline-flex}body[data-shape=off] .land{display:none}}
+@media(min-width:901px){#shapeToggle{display:inline-flex}body[data-shape=off] .land{grid-template-columns:minmax(0,1fr) 52px;border-radius:14px}body[data-shape=off] :is(.lane-names,#hills,#head),html body[data-shape=off] .col :is(.peak,.cell){display:none!important}body[data-shape=off] .col{display:block;padding:0;min-width:max-content;flex:0 0 auto!important}html body[data-shape=off] .col .nm{display:block;line-height:44px;padding:0 18px;font-size:15px}body[data-shape=off] .col.at .nm{box-shadow:inset 0 -3px 0 var(--t)}}
 @media(max-width:900px){
  html body.room{height:100dvh;min-height:0;overflow:hidden;padding:0 12px}.room .bar{flex-wrap:wrap;gap:7px;padding:calc(7px + env(safe-area-inset-top)) 0 7px}.room .bar .ghost{flex:1 1 90px;font-size:21px}.room .bar [data-atmosphere],.room .bar #jwtFind{display:none!important}#saveBtn{font-size:0!important;padding:0 15px!important;min-height:44px}#saveBtn::before{content:"Save";font-size:14.5px}#undo{padding:0 12px!important;min-height:44px}.dials{order:5;flex:1 0 100%;gap:5px}html body .dials>*{height:44px;padding:0 11px;flex:1 1 auto}html body .dials select{max-width:96px}
  #start{align-content:start;gap:18px;padding:10px 0 20px}#start h1{font-size:30px}
