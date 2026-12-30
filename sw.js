@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 144, alarms and reminders, analog mixer beside a stream, quicker answers from Gemini.
-const CACHE = 'jwt-app-shell-v144';
+// Web publish 2026-12-30: version 145, the preacher is heard in Kiswahili without internet.
+const CACHE = 'jwt-app-shell-v145';
 const ASSETS = [
   './',
   './index.html',
@@ -200,6 +200,7 @@ const ASSETS = [
   './assets/js/jwt-desk-tools.js',
   './assets/js/jwt-ticker.js',
   './assets/js/jwt-wall.js',
+  './music-director/ear-box.html', './assets/js/jwt-ear-box.js', './assets/js/jwt-ear-worker.js', './assets/js/jwt-ear-words.js', './assets/js/jwt-ear-offline.js', './assets/js/jwt-ear-tap.js',
   './assets/js/jwt-verse-ear.js',
   './assets/js/jwt-verse-listen.js',
   './assets/js/jwt-pptx.js',
@@ -384,7 +385,10 @@ self.addEventListener('fetch', event => {
 
   // Files of one build belong together. What is saved is shown at once and is not asked for again;
   // a new build brings its own complete set when it is installed.
-  event.respondWith((async () => {
+  // The hidden page that hears the preacher without internet is closed off from other sites, so that several threads may work together.
+  const alone = isAppAsset && /\/(music-director\/ear-box(\.html)?|assets\/js\/jwt-ear-(box|worker)\.js)$/.test(url.pathname);
+  const shut = async answer => { const r = await answer; if (!alone || !r || !r.ok) return r; const headers = new Headers(r.headers); headers.set('Document-Isolation-Policy', 'isolate-and-credentialless'); return new Response(r.body, { status: r.status, headers }); };
+  event.respondWith(shut((async () => {
     const exact = await saved(request) || await extra(request) || (request.mode === 'navigate' || url.search ? await cachedAppPage(request.url) : undefined);
     if (exact) return exact;
     if (isFirebaseSdk && SDK.includes(url.pathname.split('/').pop()) && url.href.startsWith(GOOGLE)) {
@@ -405,7 +409,7 @@ self.addEventListener('fetch', event => {
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
     }
-  })());
+  })()));
 });
 
 // JWT is closed and a message comes from the sender (assets/js/jwt-push.js). While JWT is in front, the page shows its own card.
