@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 132, projector desk for computers in a new arrangement with Bible school, more features and files from a phone; songs from a picture in Service Songs and Session.
-const CACHE = 'jwt-app-shell-v132';
+// Web publish 2026-12-30: version 133, verse detector on the projector desk: the preacher names a verse in Kiswahili or English and it comes up.
+const CACHE = 'jwt-app-shell-v133';
 const ASSETS = [
   './',
   './index.html',
@@ -152,6 +152,8 @@ const ASSETS = [
   './assets/css/jwt-desk.css',
   './assets/css/jwt-desk-wall.css',
   './assets/js/jwt-desk-tools.js',
+  './assets/js/jwt-verse-ear.js',
+  './assets/js/jwt-verse-listen.js',
   './assets/js/jwt-pptx.js',
   './assets/js/jwt-lead.js',
   './assets/css/jwt-lead.css',
