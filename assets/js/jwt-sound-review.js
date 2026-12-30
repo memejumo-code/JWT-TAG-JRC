@@ -4,7 +4,7 @@ import { db } from "../../firebase-config.js";
 import { collection, doc, getDoc, onSnapshot, addDoc, setDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ready } from "./jwt-help.js";
 import { esc, ico, today, plus, short, title, save, why, listen, say, sheet, none, note } from "./jwt-days.js";
-import { HEAR, START, CHECK, WHO, SW, TOOLS } from "./jwt-sound-data.js";
+import { HEAR, START, CHECK, WHO, SW, TOOLS, AH } from "./jwt-sound-data.js";
 import { measure } from "./jwt-loudness.js"; import { start as live } from "./jwt-sound-live.js";
 const $ = i => document.getElementById(i), sw = () => window.JWTLang?.now === "sw", T = (en, s) => sw() ? s : en, get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const clock = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600); return (h ? h + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0"); }, num = (x, d = 1) => x <= -100 ? "0" : x.toFixed(d).replace("-", "\u2212"), W = i => WHO.find(w => w[0] === i) || WHO.at(-1), nameOf = i => T(W(i)[1], W(i)[2]);
@@ -19,6 +19,8 @@ const half = c => document.querySelector(c).dispatchEvent(new CustomEvent("jwt:h
 
 /* ---------- 0. live, and good tools from outside ---------- */
 tools = live({ T, go: h => { hear = Math.max(0, HEAR.findIndex(x => x[0] === h)); help(); location.hash = "help"; setTimeout(() => half(".so-help"), 60); } });
+let ah = get("jwt_ah", "zed"), part = 0; const mixerHelp = () => { const M = AH.find(m => m[0] === ah) || AH[0]; part = Math.min(part, M[3].length - 1); $("ahSeg").value = M[0]; $("ahPart").innerHTML = M[3].map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === part}">${esc(T(p[0], p[1]))}</button>`).join(""); $("ahDo").innerHTML = M[3][part][2].map(x => `<li>${esc(T(x[0], x[1]))}</li>`).join(""); };
+$("ahSeg").innerHTML = AH.map(m => `<option value="${m[0]}">${esc(m[1])}</option>`).join(""); $("ahSeg").onchange = e => { ah = e.target.value; part = 0; put("jwt_ah", ah); mixerHelp(); }; $("ahPart").onclick = e => { const b = e.target.closest("[data-p]"); if (b) { part = +b.dataset.p; mixerHelp(); } }; mixerHelp();
 $("tools").innerHTML = TOOLS.map(t => `<li><b>${esc(t[0])}</b><small>${esc(T(t[1], t[2]))}</small><p>${esc(T(t[3], t[4]))}</p><a href="${t[5]}" target="_blank" rel="noopener">${T("Open its page", "Fungua ukurasa wake")}</a></li>`).join("");
 
 /* ---------- 1. the recording ---------- */
