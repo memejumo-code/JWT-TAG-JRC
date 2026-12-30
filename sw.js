@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 143, quoted verses found with Gemini and without, steps for Allen and Heath mixers.
-const CACHE = 'jwt-app-shell-v143';
+// Web publish 2026-12-30: version 144, alarms and reminders, analog mixer beside a stream, quicker answers from Gemini.
+const CACHE = 'jwt-app-shell-v144';
 const ASSETS = [
   './',
   './index.html',
@@ -110,6 +110,7 @@ const ASSETS = [
   './leaders.html',
   './treasury.html',
   './outfits.html',
+  './alarms.html',
   './overseers.html',
   './assets/js/jwt-overseers.js',
   './media.html',
@@ -120,9 +121,12 @@ const ASSETS = [
   './assets/css/jwt-service-list.css',
   './assets/js/jwt-treasury.js',
   './assets/js/jwt-outfits.js',
+  './assets/js/jwt-alarm.js',
+  './assets/js/jwt-alarm-page.js',
   './assets/js/jwt-figure.js',
   './assets/css/jwt-treasury.css',
   './assets/css/jwt-outfits.css',
+  './assets/css/jwt-alarm.css',
   './assets/js/jwt-media.js',
   './assets/js/jwt-sound-review.js',
   './assets/js/jwt-book-songs.js','./assets/js/jwt-people-levels.js',
