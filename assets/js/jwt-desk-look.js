@@ -24,7 +24,7 @@ const go=(k,quiet)=>{if(k==="theme")return $("[data-atmosphere]")?.click();if(k=
  if(k==="media"){back?delete c.dataset.own:c.dataset.own="1";$("#tab-media").scrollTop=0}
  if(k==="write"&&W.hidden&&!$("#wText").value&&!$("#wTitle").value)draft();fit();dispatchEvent(new CustomEvent("jwt:wall",{detail:k}));
  if(!quiet&&wide.matches)({songs:$("#songSearch"),bible:$("#bibleRef"),write:$("#wText"),urgent:$("#tickText")})[k]?.focus({preventScroll:true})};
-let inside=false;const draft=()=>{$("#writeSong").click();document.activeElement?.blur()};
+window.JWTWall={go,get now(){return wall},get wide(){return wide.matches}};let inside=false;const draft=()=>{$("#writeSong").click();document.activeElement?.blur()};
 c.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)go(b.dataset.w===(document.querySelector("#tab-media:not([hidden])")&&wall==="media"&&!c.dataset.own?"back":wall)&&b.dataset.w!=="write"?"write":b.dataset.w)});
 /* the other parts of the desk open a page of the wall in their own way */
 document.addEventListener("click",e=>{const b=e.target.closest?.("[data-tab]");if(b&&!inside&&wall!==b.dataset.tab)setTimeout(()=>go(b.dataset.tab,1));else if(e.target.closest?.("#openFonts"))setTimeout(()=>go("look",1))});
