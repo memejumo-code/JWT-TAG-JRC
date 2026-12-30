@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 141, ready answers under team messages, the rehearsal line, phone control of the projector.
-const CACHE = 'jwt-app-shell-v141';
+// Web publish 2026-12-30: version 142, live tools for the sound engineer, a surer verse microphone, notices in the chosen theme.
+const CACHE = 'jwt-app-shell-v142';
 const ASSETS = [
   './',
   './index.html',
@@ -128,6 +128,7 @@ const ASSETS = [
   './assets/js/jwt-book-songs.js','./assets/js/jwt-people-levels.js',
   './assets/js/jwt-hymn-names.js',
   './assets/js/jwt-sound-data.js',
+  './assets/js/jwt-sound-live.js',
   './assets/js/jwt-loudness.js',
   './teacher-assessment.html',
   './assets/css/jwt-teach.css',
