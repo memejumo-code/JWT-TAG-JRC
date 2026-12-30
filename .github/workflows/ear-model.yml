@@ -1,70 +1,24 @@
 name: Fetch the Kiswahili ear
-# Brings the free speech program for Kiswahili listening without internet (Apache 2.0) into the branch ear/model in parts,
-# and measures it on real Kiswahili voices (FLEURS, CC BY 4.0). No voice is kept, only the numbers.
+# Puts the free speech program for Kiswahili listening without internet into the branch ear/model in parts.
+# Omnilingual ASR CTC 300M by Meta (Apache 2.0), int8 file by the k2-fsa project. JWT reads the parts by the number of the commit,
+# so never delete the branch and never run this again without changing assets/js/jwt-ear-worker.js.
 on:
   push:
     branches: [integration/jwt-unified-platform]
     paths: ['.github/workflows/ear-model.yml']
-  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - run: pip install -q onnxruntime numpy scipy soundfile
-      - name: Fetch
-        run: |
+      - run: |
           set -eux
-          H=https://huggingface.co
-          curl -fsSL $H/api/models/mutaician/east-africa-omniasr-300m?blobs=true -o info.json
-          python3 -c "import json;j=json.load(open('info.json'));print(j['sha']);[print(s.get('size'),s['rfilename']) for s in j['siblings']]" | tee files.txt
-          R=$H/mutaician/east-africa-omniasr-300m/resolve/$(head -1 files.txt)
-          mkdir -p tuned; for f in onnx/model.int8.onnx onnx/tokens.txt normalization.json decoder_config.json evaluation.json README.md; do curl -fsSL $R/$f -o tuned/$(basename $f) || echo "no $f"; done
-          curl -fsSL $R/LICENSE -o tuned/LICENSE || true
           curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj
-          curl -fsSL $H/datasets/google/fleurs/resolve/main/data/sw_ke/test.tsv -o test.tsv
-          curl -fsSL $H/datasets/google/fleurs/resolve/main/data/sw_ke/audio/test.tar.gz | tar xz
-          ls -la tuned; ls test | head -3; ls test | wc -l; head -2 test.tsv
-      - name: Measure
-        run: |
-          cat > m.py <<'P'
-          import onnxruntime as ort,numpy as np,soundfile as sf,json,time,glob
-          from scipy.signal import fftconvolve
-          L=[l.rstrip('\n').split('\t') for l in open('test.tsv',encoding='utf8')]
-          seen=set();S=[]
-          for r in L:
-              if r[0] in seen: continue
-              seen.add(r[0]); S.append((r[1],r[3] if len(r)>3 else r[2]))
-          S=S[:150]; out={}; meta=[]
-          M={'tuned':'tuned/model.int8.onnx','base':glob.glob('sherpa-onnx-omni*/model.int8.onnx')[0]}
-          for name,p in M.items():
-              s=ort.InferenceSession(p); tk={}
-              for l in open(p.rsplit('/',1)[0]+'/tokens.txt',encoding='utf8'):
-                  a=l.rstrip('\n').rsplit(' ',1); tk[a[0] if a[0] else ' ']=int(a[1])
-              ab=[c for c in "abcdefghijklmnopqrstuvwxyz'" if c in tk]; ids=[0,tk.get(' ',tk.get('▁'))]+[tk[c] for c in ab]; print(name,[i.name for i in s.get_inputs()],len(tk),ids[:3])
-              rng=np.random.default_rng(5); work=dur=0
-              for i,(f,t) in enumerate(S):
-                  x,sr=sf.read('test/'+f,dtype='float32'); assert sr==16000
-                  for k in 'cn':
-                      y=x
-                      if k=='n':
-                          n=14400; ir=rng.normal(size=n)*np.exp(-np.arange(n)/16000*6.9/.9); ir/=np.sqrt((ir**2).sum()); y=x+fftconvolve(x,ir)[:len(x)]*.5; y=y/np.sqrt((y**2).mean())+rng.normal(size=len(y))*.1
-                      z=((y-y.mean())/np.sqrt(y.var()+1e-5)).astype('f4'); b=time.time(); o=s.run(None,{s.get_inputs()[0].name:z[None]})[0][0]; work+=time.time()-b; dur+=len(x)/16000
-                      o=o-np.logaddexp.reduce(o,1,keepdims=True); out[f'{name}_{k}_{i}']=o[:,ids].astype('f2')
-              print(name,'ratio',work/dur,'seconds',dur)
-          json.dump({'text':[t for _,t in S],'ab':ab},open('texts.json','w'),ensure_ascii=False); np.savez_compressed('probs.npz',**out)
-          P
-          python3 m.py
-      - name: Keep
-        run: |
-          set -eux
-          mkdir k; cd k; git init -q; git checkout -q -b ear/model
-          (cd ../tuned && sha256sum model.int8.onnx tokens.txt) > sha256.txt
-          split -b 20m -d -a 2 ../tuned/model.int8.onnx ear.part
-          cp ../tuned/* . ; rm model.int8.onnx; cp ../info.json ../files.txt ../texts.json ../probs.npz .
-          git add -A; git -c user.name=jwt-build -c user.email=build@jwt.invalid commit -qm "Kiswahili ear: mutaician/east-africa-omniasr-300m, Apache 2.0"
+          cd sherpa-onnx-omni*
+          echo "e7c4e54ee4c4c47829cc6667d5d00ed8ea7bef1dcfeef0fce766f77752a2726c  model.int8.onnx" | sha256sum -c
+          mkdir ../k; split -b 20971520 -d -a 2 model.int8.onnx ../k/ear.part; cp LICENSE README.md tokens.txt ../k/; sha256sum model.int8.onnx > ../k/sha256.txt
+          cd ../k; git init -q; git checkout -q -b ear/model; git add -A
+          git -c user.name=jwt-build -c user.email=build@jwt.invalid commit -qm "Kiswahili ear: Omnilingual ASR CTC 300M by Meta, int8 by k2-fsa, Apache 2.0"
           git push -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git ear/model
