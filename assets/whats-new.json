@@ -2,6 +2,17 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30i",
+      "title": "Learn a song, all in one place",
+      "items": [
+        "My service, step 3: press Learn it beside a song. The words, the film, the parts and your own voice stand together. Or choose any song from the list, or a song file from your device.",
+        "YouTube films play inside JWT, slower if you want, and one part can repeat.",
+        "On a phone, Music Studio can make the voices softer or stronger, also without internet. On a computer, Parts separates voices, drums and bass.",
+        "Songs that were approved earlier but did not reach the Session are found again. The leaders put them in with one press.",
+        "Ringing when JWT is closed repairs itself when the phone has lost its address."
+      ]
+    },
+    {
       "id": "2026-12-30h",
       "title": "One way for songs, one or many",
       "items": [
