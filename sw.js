@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 145, the preacher is heard in Kiswahili without internet.
-const CACHE = 'jwt-app-shell-v145';
+// Web publish 2026-12-30: version 146, a device joins the ringing by itself when the network is cut.
+const CACHE = 'jwt-app-shell-v146';
 const ASSETS = [
   './',
   './index.html',
