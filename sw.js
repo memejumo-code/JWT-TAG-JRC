@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 133, verse detector on the projector desk: the preacher names a verse in Kiswahili or English and it comes up.
-const CACHE = 'jwt-app-shell-v133';
+// Web publish 2026-12-30: version 134, urgent notice that moves along the bottom of the church screen, and the desk menu opens in the bar below so the wall stays free.
+const CACHE = 'jwt-app-shell-v134';
 const ASSETS = [
   './',
   './index.html',
@@ -152,6 +152,7 @@ const ASSETS = [
   './assets/css/jwt-desk.css',
   './assets/css/jwt-desk-wall.css',
   './assets/js/jwt-desk-tools.js',
+  './assets/js/jwt-ticker.js',
   './assets/js/jwt-verse-ear.js',
   './assets/js/jwt-verse-listen.js',
   './assets/js/jwt-pptx.js',
