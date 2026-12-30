@@ -4,8 +4,8 @@ import { db } from "../../firebase-config.js";
 import { collection, doc, getDoc, onSnapshot, addDoc, setDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ready } from "./jwt-help.js";
 import { esc, ico, today, plus, short, title, save, why, listen, say, sheet, none, note } from "./jwt-days.js";
-import { HEAR, START, CHECK, WHO, SW } from "./jwt-sound-data.js";
-import { measure } from "./jwt-loudness.js";
+import { HEAR, START, CHECK, WHO, SW, TOOLS } from "./jwt-sound-data.js";
+import { measure } from "./jwt-loudness.js"; import { start as live } from "./jwt-sound-live.js";
 const $ = i => document.getElementById(i), sw = () => window.JWTLang?.now === "sw", T = (en, s) => sw() ? s : en, get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const clock = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600); return (h ? h + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0"); }, num = (x, d = 1) => x <= -100 ? "0" : x.toFixed(d).replace("-", "\u2212"), W = i => WHO.find(w => w[0] === i) || WHO.at(-1), nameOf = i => T(W(i)[1], W(i)[2]);
 const me = await ready, lead = ["music_director", "super_admin"].includes(me?.role), kept = () => (get("jwt_me")?.teams || []).includes("sound_engineer");
@@ -13,9 +13,13 @@ const me = await ready, lead = ["music_director", "super_admin"].includes(me?.ro
 const inside = lead || !!me && await getDoc(doc(db, "users", me.uid)).then(s => s.exists() ? (s.data().memberTypes || []).includes("sound_engineer") : kept(), kept);
 if (!me) location.replace("login.html"); else if (!inside) { document.body.classList.remove("jwt-auth-pending"); $("tabs").hidden = true; $("app").innerHTML = none(T("This room is for the sound engineer and the Music Director.", "Chumba hiki ni cha fundi wa sauti na Mkurugenzi wa Muziki.")); } else {
 document.body.classList.remove("jwt-auth-pending"); $("tabs").querySelector("[data-tab=review]").hidden = false; document.body.classList.toggle("so-reads", !lead); if (!lead) { $("good").readOnly = true; $("good").placeholder = ""; $("state").textContent = T("The Music Director writes the review. You can read it.", "Mkurugenzi wa Muziki anaandika tathmini. Wewe unaweza kuisoma."); }
-const open = t => { if (!["recording", "help", "check", "review"].includes(t)) t = "recording"; document.querySelectorAll("[data-page]").forEach(p => { p.hidden = p.dataset.page !== t; }); document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.tab === t)); if (b.dataset.tab === t) b.scrollIntoView({ block: "nearest", inline: "center" }); }); if (t !== "recording") au.pause(); if (t === "recording") draw(); scrollTo(0, 0); }, at = () => open(location.hash.slice(1)); addEventListener("hashchange", at); $("tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) location.hash = b.dataset.tab; };
+let tools = null; const open = t => { if (!["live", "help", "check", "mixer", "recording", "review"].includes(t)) t = "live"; if (t !== "live") tools?.leave(); document.querySelectorAll("[data-page]").forEach(p => { p.hidden = p.dataset.page !== t; }); document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.tab === t)); if (b.dataset.tab === t) b.scrollIntoView({ block: "nearest", inline: "center" }); }); if (t !== "recording") au.pause(); if (t === "recording") draw(); scrollTo(0, 0); }, at = () => open(location.hash.slice(1)); addEventListener("hashchange", at); $("tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) location.hash = b.dataset.tab; };
 
 const half = c => document.querySelector(c).dispatchEvent(new CustomEvent("jwt:half", { detail: 2 }));
+
+/* ---------- 0. live, and good tools from outside ---------- */
+tools = live({ T, go: h => { hear = Math.max(0, HEAR.findIndex(x => x[0] === h)); help(); location.hash = "help"; setTimeout(() => half(".so-help"), 60); } });
+$("tools").innerHTML = TOOLS.map(t => `<li><b>${esc(t[0])}</b><small>${esc(T(t[1], t[2]))}</small><p>${esc(T(t[3], t[4]))}</p><a href="${t[5]}" target="_blank" rel="noopener">${T("Open its page", "Fungua ukurasa wake")}</a></li>`).join("");
 
 /* ---------- 1. the recording ---------- */
 const au = new Audio(), F = []; let cur = null, busy = false, marks = get("jwt_marks", []).slice(-200), raf = 0; au.preload = "metadata";
