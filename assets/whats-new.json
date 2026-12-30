@@ -2,6 +2,16 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30h",
+      "title": "One way for songs, one or many",
+      "items": [
+        "My service now has five steps for each service: My role, Bring songs, Learn the songs, What we wear, The day itself. A green tick shows what is done.",
+        "Bring songs is in one place. Choose up to 4 in each part and send them together. The answer for each song stands in My service.",
+        "Leaders: answer all songs of a service with one press in Service Songs. An approved song goes into the Session by itself.",
+        "User guide: Workflows show who does what, step by step, for songs, messages, new members, clothes, lessons and more. Share one with the team from there."
+      ]
+    },
+    {
       "id": "2026-12-30g",
       "title": "Messages with a new face",
       "items": [
