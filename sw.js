@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 140, the presentation of the workflow in Kiswahili and English comes with every JWT.
-const CACHE = 'jwt-app-shell-v140';
+// Web publish 2026-12-30: version 141, ready answers under team messages, the rehearsal line, phone control of the projector.
+const CACHE = 'jwt-app-shell-v141';
 const ASSETS = [
   './',
   './index.html',
@@ -45,6 +45,10 @@ const ASSETS = [
   './assets/css/jwt-service-day.css',
   './assets/js/jwt-song-rules.js',
   './assets/js/jwt-put.js',
+  './assets/css/jwt-remote.css',
+  './assets/js/jwt-remote.js',
+  './assets/js/jwt-desk-phone.js',
+  './assets/js/jwt-answers.js',
   './assets/js/jwt-show.js',
   './assets/decks/JWT-Hub-workflow-English.pptx',
   './assets/decks/JWT-Hub-workflow-Kiswahili.pptx',

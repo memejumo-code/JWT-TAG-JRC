@@ -774,6 +774,20 @@ service cloud.firestore {
         && request.resource.data.byName.size() <= 80
         && request.resource.data.at == request.time;
       allow delete: if isSuperAdmin() || ((isAdmin() || officer() || costumes() || overseer()) && resource.data.by == request.auth.uid);
+
+      // A ready answer or a small picture under a team message. One for each person, always in the own name, no free words.
+      match /react/{personId} {
+        allow read: if activeMember();
+        allow create, update: if activeMember()
+          && request.auth.uid == personId
+          && exists(/databases/$(database)/documents/notices/$(noticeId))
+          && request.resource.data.keys().hasOnly(['say', 'name', 'at'])
+          && request.resource.data.keys().hasAll(['say', 'name', 'at'])
+          && request.resource.data.say in ['amen', 'heart', 'thanks', 'pray', 'joy', 'seen', 'ready', 'help']
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.at == request.time;
+        allow delete: if activeMember() && request.auth.uid == personId;
+      }
     }
 
     // WHICH VERSION A PERSON USES. The person's own device writes it. Only the person and a Super Admin read it.
@@ -837,7 +851,7 @@ service cloud.firestore {
           && request.resource.data.name is string
           && request.resource.data.name.size() <= 80
           && request.resource.data.songs is map
-          && request.resource.data.songs.size() <= 40
+          && request.resource.data.songs.size() <= 80
           && request.resource.data.at == request.time;
       }
     }
@@ -1381,13 +1395,96 @@ service cloud.firestore {
       allow delete: if leadsMusicRoom();
     }
 
+    // REHEARSAL. A member says if he comes. The teachers, the Music Director and the admins read it and give a ready answer.
+    // Other members do not read the reason.
+    match /rehearsalNotes/{day}/people/{personId} {
+      function mine() {
+        return request.resource.data.keys().hasOnly(['say', 'why', 'name', 'day', 'at'])
+          && request.resource.data.keys().hasAll(['say', 'why', 'name', 'day', 'at'])
+          && request.resource.data.say in ['come', 'way', 'late', 'no']
+          && request.resource.data.why is string && request.resource.data.why.size() <= 120
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.day == day
+          && request.resource.data.at == request.time;
+      }
+      allow read: if teaches() || (activeMember() && request.auth.uid == personId);
+      // A new word from the member takes the older answer away, because it answered something else.
+      allow create, update: if activeMember() && request.auth.uid == personId
+        && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && mine();
+      allow update: if teaches() && request.auth.uid != personId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ans', 'ansBy', 'ansName', 'ansAt'])
+        && request.resource.data.ans in ['ok', 'thanks', 'pray', 'wait', 'call']
+        && request.resource.data.ansBy == request.auth.uid
+        && request.resource.data.ansName is string && request.resource.data.ansName.size() <= 80
+        && request.resource.data.ansAt == request.time;
+      allow delete: if activeMember() && request.auth.uid == personId;
+    }
+
+    // THE NUMBER OF A PERSON, for messages by SIM without internet. Each person writes and removes only the own number.
+    // The teachers and the leaders of the music read all. Members read only the number of a teacher or leader who opened it.
+    match /phones/{personId} {
+      allow read: if teaches() || (activeMember() && (request.auth.uid == personId || resource.data.open == true));
+      allow create, update: if activeMember() && request.auth.uid == personId
+        && request.resource.data.keys().hasOnly(['num', 'name', 'open', 'at'])
+        && request.resource.data.keys().hasAll(['num', 'name', 'open', 'at'])
+        && request.resource.data.num is string && request.resource.data.num.matches('[+]?[0-9]{9,15}')
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.open is bool
+        && (request.resource.data.open == false || teaches())
+        && request.resource.data.at == request.time;
+      allow delete: if activeMember() && request.auth.uid == personId;
+    }
+
+    // PHONE CONTROL OF THE PROJECTOR. The desk writes what is on the screen, a phone sends a press, and the desk
+    // deletes the press when it is done. Only the leaders and the projector and media team, and always in their own name.
+    function deskTeam() {
+      return activeMember()
+        && (userProfile().role in ['admin', 'music_director', 'super_admin']
+          || userProfile().get('memberTypes', []).hasAny(['projector_operator', 'media'])
+          || userProfile().get('deviceType', '') == 'projector'
+          || mediaLeader());
+    }
+
+    match /desks/{deskId} {
+      allow read, delete: if deskTeam();
+      allow create, update: if deskTeam()
+        && deskId.matches('[a-z0-9]{12,30}')
+        && request.resource.data.keys().hasOnly(['name', 'by', 'byName', 's', 'at'])
+        && request.resource.data.keys().hasAll(['name', 'by', 'byName', 's', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.s is map && request.resource.data.s.size() <= 24
+        && request.resource.data.at == request.time;
+
+      match /press/{pressId} {
+        allow read, delete: if deskTeam();
+        // A press that was kept on a phone without internet is too old when it arrives, and is refused.
+        allow create: if deskTeam()
+          && request.resource.data.keys().hasOnly(['do', 'from', 'item', 'n', 't', 'by', 'byName', 'at'])
+          && request.resource.data.keys().hasAll(['do', 'from', 'item', 'n', 't', 'by', 'byName', 'at'])
+          && request.resource.data.do in ['hello', 'next', 'back', 'song', 'slide', 'item', 'words', 'black', 'stop']
+          && request.resource.data.from is string && request.resource.data.from.size() <= 90
+          && request.resource.data.item is string && request.resource.data.item.size() <= 80
+          && request.resource.data.n is int && request.resource.data.n >= -1 && request.resource.data.n <= 2000
+          && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.t is int
+          && (request.resource.data.do == 'hello'
+            || (request.resource.data.t > request.time.toMillis() - 15000
+              && request.resource.data.t < request.time.toMillis() + 15000));
+        allow update: if false;
+      }
+    }
+
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /settings/{name} {
       allow read, write: if !(name in ['offices', 'dues', 'songRules']) && isAdmin();
     }
 
     match /{collection}/{document=**} {
-      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'moneyReports', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts', 'serviceReviews', 'bookSongs']) && isAdmin();
+      allow read, write: if !(collection == 'settings') && !(collection in ['users', 'notifications', 'personalPracticeSessions', 'changeRequests', 'jwtTeachers', 'jwtTeacherPublic', 'auditLogs', 'supportChats', 'supportLive', 'notices', 'appUse', 'songProposals', 'leaderSteps', 'officeAsks', 'meetings', 'tasks', 'money', 'moneyEvents', 'owes', 'moneyCounts', 'moneyReports', 'outfits', 'overseers', 'overseerRoom', 'talks', 'prayers', 'reports', 'songUse', 'repeatSlots', 'repeatAlerts', 'serviceReviews', 'bookSongs', 'desks', 'rehearsalNotes', 'phones']) && isAdmin();
     }
   }
 }
