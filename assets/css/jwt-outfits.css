@@ -23,3 +23,4 @@ html body.teach .of-file.of-file:not(#_){position:relative;display:inline-flex;f
 @media(max-width:860px){.of-col[data-tint]>:is(span,b),.of-pal+h3{display:none}.of-tints{margin-top:12px}}
 @media(max-width:700px){.of-card>.of-pair svg,.of-card>.of-pair img{height:min(44vh,350px)}}
 @media(max-width:700px){.of-card>.of-pair svg,.of-card>.of-pair img{height:min(37vh,310px)}}
+.of-card>.of-pair.one img{width:92%;max-width:460px}
