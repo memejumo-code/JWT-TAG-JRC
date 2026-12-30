@@ -9,6 +9,10 @@
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+  <!-- alarms that a person sets, and the reminders of services. After the phone was off they are set again -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
   <!-- private messages by the SIM card, without internet. Asked for only when a person uses it -->
   <uses-permission android:name="android.permission.SEND_SMS"/>
@@ -36,5 +40,8 @@
       <intent-filter><action android:name="android.intent.action.DATA_SMS_RECEIVED"/><data android:scheme="sms" android:host="*" android:port="16487"/></intent-filter>
     </receiver>
     <receiver android:name=".SimWent" android:exported="false"/>
+    <receiver android:name=".Alarm" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter>
+    </receiver>
   </application>
 </manifest>
