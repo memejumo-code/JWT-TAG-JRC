@@ -2,6 +2,16 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30d",
+      "title": "The preacher names a verse, and it comes up",
+      "items": [
+        "Projector desk: press Listen to the preacher. When a verse is named in Kiswahili or English, it comes up on the screen in that language.",
+        "The preacher can say next verse, or mstari unaofuata, and the screen goes on.",
+        "When the words of a verse are quoted, JWT tells the operator where they stand.",
+        "It needs the internet and a microphone, or a cable from the sound mixer."
+      ]
+    },
+    {
       "id": "2026-12-30b",
       "title": "Songs from a picture, and a new projector desk",
       "items": [
