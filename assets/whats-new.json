@@ -2,6 +2,15 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30e",
+      "title": "Urgent notices, and a wall that stays free",
+      "items": [
+        "Projector desk: press Urgent and write. The words move along the bottom of the church screen, over any slide, until you stop them.",
+        "The menu at the bottom now opens in the bar below, beside the slides. The wall in the centre stays free for writing.",
+        "Drag the small gold line to make that bar higher or lower. Press the same button again to close it."
+      ]
+    },
+    {
       "id": "2026-12-30d",
       "title": "The preacher names a verse, and it comes up",
       "items": [
