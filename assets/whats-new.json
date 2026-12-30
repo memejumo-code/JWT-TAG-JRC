@@ -2,6 +2,16 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30g",
+      "title": "Messages with a new face",
+      "items": [
+        "Messages looks like the SMS apps you know: a wall behind the chat, coloured faces, bubbles in groups, emoji and a search.",
+        "Press the palette to choose one of 13 walls, or your own picture, for all chats or only for one. Choose also the shape of the bubbles and the size of the words.",
+        "Projector desk: what you open in the menu now goes across the whole screen as a row, and the settings move up.",
+        "Clothes are now planned in one place, What we wear. What was written under a day in My service stands there too."
+      ]
+    },
+    {
       "id": "2026-12-30f",
       "title": "Urgent notices, and a wall that stays free",
       "items": [
