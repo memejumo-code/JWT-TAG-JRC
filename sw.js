@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 124, role-specific guide: each role sees only its own guide; the Music Director guide shows to the MD, Super Admin and admins only; added MD workflow topics and a media topic.
-const CACHE = 'jwt-app-shell-v124';
+// Web publish 2026-12-30: version 125, sections now scroll in their own box by default instead of turning pages (native scroll reacts straight to the finger); Pages stays as a choice in Settings.
+const CACHE = 'jwt-app-shell-v125';
 const ASSETS = [
   './',
   './index.html',
