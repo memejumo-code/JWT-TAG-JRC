@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 137, one way for songs from Service Songs to the Session, five steps in My service, workflows in the guide.
-const CACHE = 'jwt-app-shell-v137';
+// Web publish 2026-12-30: version 138, learn a song in one place, films inside JWT, the ringing repairs its address, older approved songs reach the Session.
+const CACHE = 'jwt-app-shell-v138';
 const ASSETS = [
   './',
   './index.html',
@@ -45,6 +45,8 @@ const ASSETS = [
   './assets/css/jwt-service-day.css',
   './assets/js/jwt-song-rules.js',
   './assets/js/jwt-put.js',
+  './assets/js/jwt-tube.js',
+  './assets/js/jwt-learn.js',
   './assets/js/jwt-flows.js',
   './assets/js/jwt-service-check.js',
   './assets/js/jwt-lang-sw.js',
