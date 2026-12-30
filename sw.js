@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 122, projector desk new look: screen band laid out with the live monitor left and all controls on the right.
-const CACHE = 'jwt-app-shell-v122';
+// Web publish 2026-12-30: version 123, JWT Assistant now knows the service planning workflow: who assigns worship leaders, the four steps, the song approval chain, and what each service tool is for.
+const CACHE = 'jwt-app-shell-v123';
 const ASSETS = [
   './',
   './index.html',
