@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 125, sections now scroll in their own box by default instead of turning pages (native scroll reacts straight to the finger); Pages stays as a choice in Settings.
-const CACHE = 'jwt-app-shell-v125';
+// Web publish 2026-12-30: version 126, Song Room chord wheel now offers every inversion of a chord (third, fifth, seventh in the bass), keeping the chord quality.
+const CACHE = 'jwt-app-shell-v126';
 const ASSETS = [
   './',
   './index.html',
