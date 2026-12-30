@@ -33,7 +33,10 @@ export function compose(audio, dest, kind, volume, t0) {
   else [[620, 0, 1240], [780, .19, 1560]].forEach(([f, a, g]) => note(f, a, .26, .5, "sine", g));
 }
 export function playBell(kind = pref("jwt_bell_sound", "bell"), volume = Number(pref("jwt_bell_volume", "70")) / 100) {
-  if (kind === "off" || !volume) return false; if (kind === "phone") kind = "chime"; /* only Android can play the tone of the phone */
+  if (kind === "off" || !volume) return false;
+  /* the Android app from 2.3.2 plays the tone on the notification volume of the phone. A page alone can only use the media volume */
+  const A = window.JWTAndroid; if (A?.pushBell) try { return !!A.pushBell(kind, volume); } catch {}
+  if (kind === "phone") kind = "chime"; /* only Android can play the tone of the phone */
   /* a tap on a page that lies over this one does not reach this page, so the sound is opened here when it is needed */
   if (!audio || audio.state !== "running") { try { unlock(); } catch { return false; } if (audio.state !== "running") { const a = audio; let done = false; a.resume?.().then(() => { if (!done && a.state === "running") { done = true; playBell(kind, volume); } }).catch(() => {}); setTimeout(() => { done = true; }, 1500); return false; } }
   compose(audio, audio.destination, kind, volume, audio.currentTime + .02);
