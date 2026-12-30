@@ -14,7 +14,9 @@ const G={
   ["#liveMon","This picture is what the church sees now."],
   ["#next","Press here for the next slide. The right arrow key or a clicker does the same.",1],
   ["#blank","Black hides everything, for prayer or preaching. Press it again to bring the words back."],
-  [".resources nav","Songs, Bible and pictures are here. In each section, press How? to learn that section."]]},
+  [".resources nav","Songs, Bible and pictures are here. In each section, press How? to learn that section."],
+  ["#deskMenu","This bar opens the rest: writing, songs, Bible, pictures, documents and Bible school. What you press stands in the centre."],
+  ["#deskSet","Here are the settings: themes, fonts, background and more features."]]},
  schedule:{name:"Service order",open:tab("songs"),steps:[
   ["#serviceMenu","Press Service to open a service that is already planned, or to save this one."],
   ["#songList .plus, #songList","To add a song yourself, press + beside it.",1],
@@ -41,8 +43,8 @@ const G={
   ["#songFrom","Choose which songs to see: the JWT library, a hymn book, or yours."],
   ["#writeSong","If the song is not here, press this and write it."]]},
  writer:{name:"Write a song",steps:[
-  ["#wTitle","Write the title."],
-  ["#wText","Type or paste the words. Leave an empty line between the parts. The slides appear on the right."],
+  ["#wTitle","Write the title when you want to keep it. A notice needs no title."],
+  ["#wText","Type or paste the words. Leave an empty line, and a new slide begins. Without a title it is a notice."],
   [".w-tools","Press Verse or Chorus to mark a part. Beti and Kiitikio are understood too."],
   ["#wShow","Show now puts it on the screen at once."],
   ["#wOrder","Or save it and add it to the service order."]]},

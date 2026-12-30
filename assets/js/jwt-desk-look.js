@@ -1,34 +1,53 @@
-/* The projector desk in the new look, on a computer: the order, the slides and the church screen fill the desk. Songs, Bible and pictures open over it when they are needed. */
+/* The projector desk in the new look, on a computer. Left: the order and the settings. Centre: the wall, for writing or for what the menu opens. Right: the church screen with its controls. Below: the slides, and the menu bar. */
 (()=>{
 const c=document.getElementById("console"),q=new URLSearchParams(location.search);if(!c||!window.JWTLook?.isNew||q.get("screen")||q.get("stage"))return;c.classList.add("new-desk");
-const $=s=>document.querySelector(s),wide=matchMedia("(min-width:1081px)"),T=(e,s)=>window.JWTLang?.now==="sw"?s:e,ico=n=>`<svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#${n}"/></svg>`;
-const add=document.createElement("button");add.type="button";add.id="deskAdd";add.innerHTML=ico("plus")+T("Add song, Bible, file","Ongeza wimbo, Biblia, faili");$(".schedule").append(add);
-const shut=document.createElement("button");shut.type="button";shut.id="deskShut";shut.innerHTML=ico("close")+T("Close","Funga");$(".resources nav").append(shut);
-const open=v=>{c.classList.toggle("adding",v);add.setAttribute("aria-expanded",String(v))};
-add.onclick=()=>{open(true);if($('[data-tab][aria-pressed="true"]')?.dataset.tab==="songs")$("#songSearch").focus()};shut.onclick=()=>{open(false);add.focus()};
-document.addEventListener("click",e=>{const t=e.target.closest?.(".resources [data-tab]");if(t||e.target.closest?.("#openFonts"))open(true)});
-/* a chosen song, or an item of the order, brings the slides back */
-$("#songList").addEventListener("click",e=>{if(!e.target.closest(".plus")&&e.target.closest("button"))setTimeout(()=>{if($("#previewSlides .card"))open(false)},60)});
-$("#scheduleList").addEventListener("click",e=>{if(e.target.closest('[data-a="pick"]'))open(false)});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&c.classList.contains("adding")&&wide.matches&&!document.querySelector("dialog[open]")){open(false);e.stopPropagation()}},true);
-new MutationObserver(()=>{if(!$("#writer").hidden)open(false)}).observe($("#writer"),{attributes:true,attributeFilter:["hidden"]});
+const $=s=>document.querySelector(s),wide=matchMedia("(min-width:1081px)"),T=(e,s)=>window.JWTLang?.now==="sw"?s:e,ico=n=>`<svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#${n}"/></svg>`,make=(t,o)=>Object.assign(document.createElement(t),o);
+const D=$(".desk"),O=$(".out"),W=$("#writer");
 /* the message for the singers, always at hand */
-const f=document.createElement("form");f.className="desk-msg";f.innerHTML=`<label for="deskMsg">${T("Message only the singers see","Ujumbe wa waimbaji pekee")}</label><div><input id="deskMsg" maxlength="160" autocomplete="off" placeholder="${T("Sing the chorus two times","Imbeni kiitikio mara mbili")}"><button type="submit">${T("Show","Onyesha")}</button></div>`;$(".out").append(f);
+const f=make("form",{className:"desk-msg",innerHTML:`<input id="deskMsg" maxlength="160" autocomplete="off" aria-label="${T("Message only the singers see","Ujumbe wa waimbaji pekee")}" placeholder="${T("Message only the singers see","Ujumbe wa waimbaji pekee")}"><button type="submit">${T("Show","Onyesha")}</button>`});O.append(f);
 f.onsubmit=e=>{e.preventDefault();const v=f.querySelector("input").value.trim(),b=f.querySelector("button");$("#stageText").value=f.dataset.on?"":v;$("#stageSend").click();if(f.dataset.on||!v){delete f.dataset.on;f.querySelector("input").value="";b.textContent=T("Show","Onyesha")}else{f.dataset.on=1;b.textContent=T("Take away","Ondoa")}};
-const t=document.createElement("time");t.id="deskClock";$(".bar .now").after(t);const tick=()=>{t.textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};tick();setInterval(tick,5e3);
-/* the slides fill the desk down to the bottom, and the bar above them is dragged: down for a larger screen, up for larger slides. Kept on this computer */
-const D=$(".desk"),O=$(".out"),S=$("#previewSlides"),KEY="jwt_desk_split",USUAL=.4,bar=document.createElement("div");bar.id="deskSplit";bar.tabIndex=0;bar.setAttribute("role","separator");bar.setAttribute("aria-orientation","horizontal");bar.setAttribute("aria-label",T("Size of the slides","Ukubwa wa slaidi"));bar.title=T("Drag to make the screen or the slides larger. Press twice for the usual size.","Buruta kukuza skrini au slaidi. Bonyeza mara mbili kurudisha.");c.append(bar);
-let part=USUAL;try{const v=parseFloat(localStorage.getItem(KEY));if(v>0&&v<1)part=v}catch{}
-const keep=()=>{try{part===USUAL?localStorage.removeItem(KEY):localStorage.setItem(KEY,part.toFixed(3))}catch{}},high=e=>e&&e.offsetParent?e.getBoundingClientRect().height:0,px=(k,v)=>{const t=Math.round(v)+"px";if(c.style.getPropertyValue(k)!==t)c.style.setProperty(k,t)};
-const fit=()=>{if(!wide.matches||c.classList.contains("adding"))return;const H=D.clientHeight;if(H<300)return;const head=high(O.querySelector(".col-head")),msg=high(f),side=$(".layers").scrollHeight+high($(".turn"))+8,above=28+head+msg+30,least=Math.min(208,H*.38),most=Math.max(least,H-above-Math.max(side,150));
- const low=Math.min(most,Math.max(least,(!$("#writer").hidden?Math.max(part,.46):part)*H));px("--low",low);bar.setAttribute("aria-valuenow",Math.round(100*low/H));
- const w=O.clientWidth-36-$(".layers").getBoundingClientRect().width-16;px("--mon",Math.max(120,Math.min(H-low-above,w*9/16)));
- const room=low-28-high($("#slidesView .col-head"))-16-34-14;px("--card",Math.max(130,Math.min(room*16/9,S.clientWidth*.6)))};
-const to=y=>{const r=D.getBoundingClientRect();part=Math.min(.9,Math.max(.1,(r.bottom-y)/r.height));fit()};
-bar.onpointerdown=e=>{if(e.button)return;e.preventDefault();bar.setPointerCapture(e.pointerId);bar.classList.add("held")};bar.onpointermove=e=>{if(bar.classList.contains("held"))to(e.clientY)};bar.onpointerup=bar.onpointercancel=()=>{if(!bar.classList.contains("held"))return;bar.classList.remove("held");part=parseFloat(c.style.getPropertyValue("--low"))/D.clientHeight||part;keep()};
-bar.ondblclick=()=>{part=USUAL;fit();keep()};bar.addEventListener("keydown",e=>{const d={ArrowUp:.03,ArrowDown:-.03}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();part=parseFloat(c.style.getPropertyValue("--low"))/D.clientHeight+d;fit();keep()});
-const watch=new ResizeObserver(()=>requestAnimationFrame(fit));[D,O,$(".turn"),$("#slidesView .col-head")].forEach(x=>watch.observe(x));wide.addEventListener("change",fit);new MutationObserver(fit).observe(c,{attributes:true,attributeFilter:["class"]});new MutationObserver(fit).observe($("#writer"),{attributes:true,attributeFilter:["hidden"]});fit();
-/* the desk itself is what opens. The song list comes only when it is asked for, and never over the live screen */
-open(false);
-new MutationObserver((m,o)=>{if($("#scheduleList [data-a]")||$("#previewSlides .card")){if(!$(".resources").contains(document.activeElement))open(false);o.disconnect()}}).observe($(".desk"),{childList:true,subtree:true});
+const t=make("time",{id:"deskClock"});$(".bar .now").after(t);const tick=()=>{t.textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};tick();setInterval(tick,5e3);
+
+/* ---------- the menu bar at the bottom, and the settings on the left ---------- */
+const MENU=[["write","edit",T("Write","Andika")],["songs","music",T("Songs","Nyimbo")],["bible","bible",T("Bible","Biblia")],["media","image",T("Pictures","Picha")],["docs","notes",T("Documents","Faili")],["teach","teacher",T("Bible school","Shule ya Biblia")],["packs","download",T("Hymns","Tenzi")],["text","bell",T("Messages","Matangazo")]];
+const SET=[["theme","palette",T("Themes","Mandhari")],["look","type",T("Fonts and size","Herufi na ukubwa")],["back","image",T("Background","Picha ya nyuma")],["screens","screen",T("Computer and projector","Kompyuta na projekta")],["stage","voice",T("Screen for singers","Skrini ya waimbaji")],["more","tools",T("More features","Zana zaidi")]];
+const btn=([k,i,n])=>`<button type="button" data-w="${k}">${ico(i)}<span>${n}</span></button>`;
+const menu=make("nav",{id:"deskMenu",innerHTML:MENU.map(btn).join("")});menu.setAttribute("aria-label",T("What to open","Fungua nini"));D.append(menu);
+const set=make("div",{id:"deskSet",innerHTML:`<h2>${T("Settings","Mipangilio")}</h2>`+SET.map(btn).join("")});$(".schedule").append(set);
+const teach=make("div",{id:"teach",className:"wall-page"}),more=make("div",{id:"features",className:"wall-page"});D.append(teach,more);
+const HEAD={songs:T("Songs","Nyimbo"),bible:T("Bible","Biblia"),media:T("Pictures","Picha"),docs:T("Documents","Faili"),packs:T("Hymns and Bibles","Tenzi na Biblia"),text:T("Messages and countdown","Matangazo na saa"),look:T("Fonts and size","Herufi na ukubwa")};
+const head=make("div",{id:"wallHead",innerHTML:`<h2></h2><button type="button" class="btn small" data-w="write">${ico("edit")}${T("Back to writing","Rudi kuandika")}</button>`});$(".resources").prepend(head);
+let wall="";
+const go=(k,quiet)=>{if(k==="theme")return $("[data-atmosphere]")?.click();if(k==="screens")return window.JWTDesk?.screens();if(k==="stage")return $("#openStage").click();
+ const back=k==="back";if(back)k="media";wall=k;c.dataset.wall=k;if(HEAD[k]){head.firstElementChild.textContent=back?T("Background","Picha ya nyuma"):HEAD[k];if(!quiet&&document.querySelector(`[data-tab="${k}"]`)?.getAttribute("aria-pressed")!=="true"||k==="bible"||k==="docs"||k==="packs"){inside=true;$(`[data-tab="${k}"]`).click();inside=false}}
+ for(const b of document.querySelectorAll("#deskMenu [data-w],#deskSet [data-w]"))b.setAttribute("aria-pressed",String(b.dataset.w===(back?"back":k)));
+ if(k==="media"){back?delete c.dataset.own:c.dataset.own="1";$("#tab-media").scrollTop=0}
+ if(k==="write"&&W.hidden&&!$("#wText").value&&!$("#wTitle").value)draft();dispatchEvent(new CustomEvent("jwt:wall",{detail:k}));
+ if(!quiet&&wide.matches)({songs:$("#songSearch"),bible:$("#bibleRef"),write:$("#wText")})[k]?.focus({preventScroll:true})};
+let inside=false;const draft=()=>{$("#writeSong").click();document.activeElement?.blur()};
+c.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)go(b.dataset.w)});
+/* the other parts of the desk open a page of the wall in their own way */
+document.addEventListener("click",e=>{const b=e.target.closest?.("[data-tab]");if(b&&!inside&&wall!==b.dataset.tab)setTimeout(()=>go(b.dataset.tab,1));else if(e.target.closest?.("#openFonts"))setTimeout(()=>go("look",1))});
+new MutationObserver(()=>{if(!W.hidden&&wall!=="write")go("write",1)}).observe(W,{attributes:true,attributeFilter:["hidden"]});
+/* files dropped on the desk open their page */
+D.addEventListener("drop",()=>setTimeout(()=>{const n=$('[data-tab][aria-pressed="true"]')?.dataset.tab;if(n&&wall!==n)go(n,1)},30));
+$("#wText").placeholder=T("Write here. An announcement, a prayer, a verse or a song.\n\nLeave an empty line, and a new slide begins. Then press Show now.\n\nWith a title it is kept as a song. Without a title it is only shown.","Andika hapa. Tangazo, sala, mstari au wimbo.\n\nAcha mstari mtupu, slaidi mpya inaanza. Kisha bonyeza Show now.\n\nUkiweka jina, unabaki kama wimbo. Bila jina unaonyeshwa tu.");
+$("#wTitle").placeholder=T("Title, only when you want to keep it","Jina, ukitaka kuuhifadhi");
+$("#writer .col-head h2").textContent=T("Write","Andika");const clear=make("button",{type:"button",id:"wClear",className:"btn small",textContent:T("Clear the wall","Futa ukuta")});$("#wClose").before(clear);
+clear.onclick=()=>{const V=[$("#wTitle"),$("#wAuthor"),$("#wText")],was=V.map(x=>x.value);if(!was.some(Boolean))return;const put=L=>{V.forEach((x,i)=>x.value=L[i]);V[2].dispatchEvent(new Event("input",{bubbles:true}))};put(["","",""]);const say=$("#wSay");say.innerHTML=`<button type="button" class="btn small">${T("Bring the words back","Rudisha maneno")}</button>`;say.firstChild.onclick=()=>{put(was);say.textContent=""};V[2].focus()};
+
+/* ---------- sizes. The church screen is as large as its place allows, the slides fill their row. The gold bar is dragged ---------- */
+const KEY="jwt_desk_split",bar=make("div",{id:"deskSplit",tabIndex:0,title:T("Drag up for larger slides, down for a larger screen. Press twice for the usual size.","Buruta juu kukuza slaidi, chini kukuza skrini. Bonyeza mara mbili kurudisha.")});for(const[k,v]of[["role","separator"],["aria-orientation","horizontal"],["aria-label",T("Size of the slides","Ukubwa wa slaidi")]])bar.setAttribute(k,v);D.append(bar);
+let part=0;try{part=parseFloat(localStorage.getItem(KEY))||0}catch{}
+const keep=()=>{try{part?localStorage.setItem(KEY,part.toFixed(3)):localStorage.removeItem(KEY)}catch{}},high=e=>e&&e.offsetParent?e.offsetHeight:0,px=(k,v)=>{const s=Math.round(v)+"px";if(c.style.getPropertyValue(k)!==s)c.style.setProperty(k,s)};let row=0,most=0,least=0;
+const fit=()=>{if(!wide.matches)return;const all=D.clientHeight,low=all<690;c.classList.toggle("low",low);const H=all-menu.offsetHeight;if(H<240)return;
+ const side=high(O.querySelector(".col-head"))+high($(".layers"))+high($(".turn"))+high(f)+(low?3*7+16:4*9+24);least=low?128:150;most=Math.max(least,H-side-130);row=Math.min(most,Math.max(least,part?part*H:low?172:Math.min(260,H*.29)));px("--row",row);
+ const top=H-row,w=c.clientWidth,left=low?204:216,want=(top-side)*16/9+32,right=Math.min(Math.max(352,want),Math.min(700,(w-left)*.5));px("--right",right);px("--mon",Math.max(110,Math.min(top-side,(right-32)*9/16)));
+ px("--card",Math.max(112,(row-high($("#slidesView .col-head"))-(low?52:62))*16/9))};
+const to=y=>{const r=D.getBoundingClientRect(),H=r.height-menu.offsetHeight;part=Math.min(most,Math.max(least,r.bottom-menu.offsetHeight-y))/H;fit()};
+bar.onpointerdown=e=>{if(e.button)return;e.preventDefault();bar.setPointerCapture(e.pointerId);bar.classList.add("held")};bar.onpointermove=e=>{if(bar.classList.contains("held"))to(e.clientY)};bar.onpointerup=bar.onpointercancel=()=>{if(bar.classList.contains("held")){bar.classList.remove("held");keep()}};
+bar.ondblclick=()=>{part=0;fit();keep()};bar.onkeydown=e=>{const d={ArrowUp:14,ArrowDown:-14}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();part=Math.min(most,Math.max(least,row+d))/(D.clientHeight-menu.offsetHeight);fit();keep()};
+const watch=new ResizeObserver(()=>requestAnimationFrame(fit));[D,$(".turn"),$(".layers"),$("#slidesView .col-head")].forEach(x=>watch.observe(x));wide.addEventListener("change",fit);
+/* on a phone the lists stand below the desk, on a computer they are pages of the wall */
+const R=$(".resources"),begin=()=>{if(wide.matches!==(R.parentNode===D))(wide.matches?D:c).append(R);if(wide.matches){if(!wall)go("write",1);c.classList.remove("simple")}else if(wall){wall="";delete c.dataset.wall;$("#wClose").click()}fit()};wide.addEventListener("change",begin);begin();import("./jwt-desk-tools.js").then(m=>m.tools({teach,more,go,T,ico,make})).catch(e=>console.error(e));
 })();

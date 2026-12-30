@@ -11,7 +11,7 @@ export async function readDeck(file, say = () => {}) {
   if (file.size > 12e7) throw Error("This file is larger than 120 MB. Make a smaller one, for example with smaller pictures.");
   if (is(0x25, 0x50, 0x44, 0x46)) return { name, kind: "PDF", ...await pdf(file, say) };
   if (is(0xd0, 0xcf, 0x11, 0xe0)) throw Error("This is an old kind of file, or it has a password. Open it in PowerPoint or Word, choose Save as, and take PPTX, DOCX or PDF.");
-  if (is(0x50, 0x4b)) { const Z = await zip(file), has = p => Z.names.some(n => n.startsWith(p)); if (has("ppt/slides/")) return { name, kind: "PowerPoint", ...await pptx(file, say) }; if (has("word/document")) return { name, kind: "Word", ...await word(Z, say) }; }
+  if (is(0x50, 0x4b)) { const Z = await zip(file), has = p => Z.names.some(n => n.startsWith(p)); if (has("ppt/slides/")) { const d = await pptx(file, say); return { name, kind: "PowerPoint", ...d, notes: await notes(Z, d.pictures.length).catch(() => ({})) }; } if (has("word/document")) return { name, kind: "Word", ...await word(Z, say) }; }
   throw Error("JWT opens PowerPoint (PPTX), PDF and Word (DOCX). For another kind, save it as a PDF first.");
 }
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); return c; }, blob = c => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error("The picture could not be made. Close other programs and try again.")), "image/webp", .9));
@@ -46,6 +46,15 @@ async function shot(el, w, h) {
   c.querySelectorAll("video,audio,iframe,script,object").forEach(x => x.remove()); c.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(c)}</foreignObject></svg>`, im = new Image; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await im.decode();
   const k = canvas(1920, 1920 * h / w), g = k.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, k.width, k.height); g.drawImage(im, 0, 0, k.width, k.height); return k;
+}
+
+/* the notes that the teacher wrote under the slides in PowerPoint */
+async function notes(Z, n) {
+  const X = async p => { const d = await Z.get(p); return d ? new DOMParser().parseFromString(new TextDecoder().decode(d), "application/xml") : null; }, R = async p => [...(await X(p))?.getElementsByTagName("Relationship") || []].map(r => ({ id: r.getAttribute("Id"), type: r.getAttribute("Type") || "", to: r.getAttribute("Target") || "" }));
+  const rel = await R("ppt/_rels/presentation.xml.rels"), order = [...(await X("ppt/presentation.xml")).getElementsByTagName("p:sldId")].map(e => rel.find(r => r.id === e.getAttribute("r:id"))?.to.replace(/^\/?(ppt\/)?/, "")).filter(Boolean), out = {}; if (order.length !== n) return out;
+  for (let i = 0; i < n; i++) { const f = order[i].split("/").pop(), t = (await R("ppt/slides/_rels/" + f + ".rels")).find(r => r.type.endsWith("/notesSlide"))?.to; if (!t) continue; const d = await X("ppt/notesSlides/" + t.split("/").pop()); if (!d) continue;
+    const body = [...d.getElementsByTagName("p:sp")].find(s => s.getElementsByTagName("p:ph")[0]?.getAttribute("type") === "body"), w = body && [...body.getElementsByTagName("a:p")].map(p => [...p.getElementsByTagName("a:t")].map(x => x.textContent).join("")).join("\n").trim(); if (w) out[i] = w; }
+  return out;
 }
 
 /* ---------- Word ---------- */

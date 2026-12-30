@@ -71,6 +71,7 @@ const PLACES=[
 ["Meetings and minutes","kikao mkutano agenda tasks","notes","leaders.html#meet","office"],
 ["Team Fund","money report revenue fund mfuko wa timu totals taarifa ya fedha hazina mapato matumizi","purse","treasury.html#report","all"],
 ["Treasurer's book","money contribution michango hazina fedha mhazini treasurer expense offering sadaka fine faini event tukio report","purse","treasury.html","office"],
+["Read songs from a picture","photo handwritten screenshot paper list picha karatasi mkono orodha nyimbo",'image',"song-proposals.html#service","all",{press:"#slPhoto"}],
 ["Service Songs","propose suggest pendekeza wimbo song proposals batch list whole service opening praise special hymns closing orodha nyimbo ibada tenzi sifa","plan","song-proposals.html#service","all"],
 ["What we wear","sare uniform clothes costume mavazi nguo colour rangi dress suit kitenge","wear","outfits.html","all"],
 ["Levels","assign appoint choose teacher secretary treasurer assistant admin chairperson media ngazi teua chagua mwalimu","leader","leaders.html#offices","levels"],
@@ -86,6 +87,7 @@ const PLACES=[
 ["My class","lessons steps card teacher darasa somo","score","my-service.html#class","all"],
 ["Team leader workspace","kiongozi timu",'leader',"ministry-leader.html","lead"],
 ["Projector desk","screen slides present skrini maneno easyworship propresenter",'project',P,"proj"],
+["Bible school, lesson with notes","teacher notes presenter timer sermon somo shule ya biblia mwalimu maelezo",'teacher',P,"proj",{press:'[data-w="teach"]'}],
 ["Connect a TV without a cable","wireless tv wifi bluetooth cast chromecast google home mirror runinga bila waya",'screen',"guide.html#connecttv","proj"],
 ["Connect the projector","hdmi extend second screen tv cable unganisha",'screen',P,"proj",{press:"#connect"}],
 ["Write a song for the screen","lyrics slides andika",'edit',P,"proj",{press:"#writeSong"}],
@@ -93,7 +95,7 @@ const PLACES=[
 ["Pictures behind the words","background video picha",'image',P,"proj",tb("media")],
 ["Hymns and Bibles to download","tenzi nyimbo hymnal package kitabu",'download',P,"proj",tb("packs")],
 ["Announcement or countdown","message tangazo timer minutes",'clock',P,"proj",{...tb("text"),more:1}],
-["Open PowerPoint, PDF or Word","ppt pptx pdf docx word document bible study presentation somo mafundisho hati wasilisho","notes",P,"proj",tb("docs")],
+["Open PowerPoint, PDF or Word","ppt pptx pdf docx word document bible study presentation bluetooth phone convert somo mafundisho hati wasilisho","notes",P,"proj",tb("docs")],
 ["Fonts and size of the words","font letters colour bigger size look herufi kubwa maandishi",'type',P,"proj",tb("look")]
 ].map(([t,w,i,h,f,d])=>({t,w,i,h,f,d,k:"Go to"}));
 /* ---- what was asked for on the last page is pressed when this page is ready ---- */
