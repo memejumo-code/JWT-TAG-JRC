@@ -44,6 +44,8 @@ html body .ws .w{flex-direction:row;align-items:flex-end;padding:0 4px 3px}
 @media print{html body.room{height:auto;overflow:visible;background:#fff!important;color:#000}body.room>*:not(#print){display:none!important}#print{display:block!important}#print section{break-after:page;font:15px/1.5 Georgia,serif;color:#000}#print h1{font:600 26px Georgia,serif;margin:0}#print h2{font:600 17px Georgia,serif;margin:16px 0 3px;border-bottom:1px solid #999;color:#000}#print p{margin:2px 0}#print pre{font:14px/1.35 "Courier New",monospace;margin:0;white-space:pre-wrap}#print pre b{font-weight:700}}
 @media(prefers-reduced-motion:reduce){.doors button,.peak i{transition:none}}
 #roomPages,#toolsDown{display:none}
+#shapeToggle{display:none}
+@media(min-width:901px){#shapeToggle{display:inline-flex}body[data-shape=off] .land{display:none}}
 @media(max-width:900px){
  html body.room{height:100dvh;min-height:0;overflow:hidden;padding:0 12px}.room .bar{flex-wrap:wrap;gap:7px;padding:calc(7px + env(safe-area-inset-top)) 0 7px}.room .bar .ghost{flex:1 1 90px;font-size:21px}.room .bar [data-atmosphere],.room .bar #jwtFind{display:none!important}#saveBtn{font-size:0!important;padding:0 15px!important;min-height:44px}#saveBtn::before{content:"Save";font-size:14.5px}#undo{padding:0 12px!important;min-height:44px}.dials{order:5;flex:1 0 100%;gap:5px}html body .dials>*{height:44px;padding:0 11px;flex:1 1 auto}html body .dials select{max-width:96px}
  #start{align-content:start;gap:18px;padding:10px 0 20px}#start h1{font-size:30px}
