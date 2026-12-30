@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 142, live tools for the sound engineer, a surer verse microphone, notices in the chosen theme.
-const CACHE = 'jwt-app-shell-v142';
+// Web publish 2026-12-30: version 143, quoted verses found with Gemini and without, steps for Allen and Heath mixers.
+const CACHE = 'jwt-app-shell-v143';
 const ASSETS = [
   './',
   './index.html',
