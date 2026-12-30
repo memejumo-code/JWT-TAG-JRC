@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 127, full chord vocabulary (maj9/11/13, m(maj7), 6/9, 7alt family, half-dim, sus and more) recognised everywhere, and the Song Library chord builder now has one Chord type list with all of them.
-const CACHE = 'jwt-app-shell-v127';
+// Web publish 2026-12-30: version 128, Song Room now places a chord on the exact letter you tap (chords sit above their letter, mid-word changes possible), with a short how-to hint.
+const CACHE = 'jwt-app-shell-v128';
 const ASSETS = [
   './',
   './index.html',
