@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 126, Song Room chord wheel now offers every inversion of a chord (third, fifth, seventh in the bass), keeping the chord quality.
-const CACHE = 'jwt-app-shell-v126';
+// Web publish 2026-12-30: version 127, full chord vocabulary (maj9/11/13, m(maj7), 6/9, 7alt family, half-dim, sus and more) recognised everywhere, and the Song Library chord builder now has one Chord type list with all of them.
+const CACHE = 'jwt-app-shell-v127';
 const ASSETS = [
   './',
   './index.html',
