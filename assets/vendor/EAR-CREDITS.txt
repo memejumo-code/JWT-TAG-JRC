@@ -1,0 +1,5 @@
+Hearing the preacher without internet
+Speech program: Omnilingual ASR CTC 300M by Meta, https://github.com/facebookresearch/omnilingual-asr, Apache License 2.0
+Changed to int8 ONNX by the k2-fsa project (sherpa-onnx), https://github.com/k2-fsa/sherpa-onnx, Apache License 2.0
+Runner: ONNX Runtime Web by Microsoft, MIT License
+The parts are kept in the branch ear/model of the JWT repository.
