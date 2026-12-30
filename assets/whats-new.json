@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30k",
+      "title": "Presentation of the workflow, in Kiswahili and English",
+      "items": [
+        "User guide, Workflows: 15 slides that show who does what. Read them on your phone, or save the PowerPoint file. Both work without internet.",
+        "Projector desk, Documents: open the same presentation with one press. The last slide tests the screen."
+      ]
+    },
+    {
       "id": "2026-12-30j",
       "title": "Private messages go by SIM from every page",
       "items": [
