@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 130, the service planning tools (Service Songs, Song Room, Session, Service Day) are gathered under one Plan a service menu group in flow order, so they are no longer scattered across two menus.
-const CACHE = 'jwt-app-shell-v130';
+// Web publish 2026-12-30: version 131, repairs: the projector desk stays and the song list opens only below the live screen; Service Planner stands in Plan a service; the Song Room keeps its part buttons and whole words; the Song Library runs again.
+const CACHE = 'jwt-app-shell-v131';
 const ASSETS = [
   './',
   './index.html',
