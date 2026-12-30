@@ -139,7 +139,7 @@
   /* a full window is turned like a book, it is not scrolled. Who chose List for long lists keeps the scrolling */
   const body=p.querySelector(".atmos-body"),turn=p.querySelector(".atmos-turn");let U=[],leaf=0,seen=0;
   const paint=()=>{U.forEach((g,i)=>g.forEach(e=>e.classList.toggle("atmos-off",i!==leaf)));turn.children[1].textContent=leaf+1+" of "+U.length;turn.children[0].disabled=!leaf;turn.children[2].disabled=leaf>=U.length-1;body.scrollTop=0};
-  const book=()=>{p.querySelectorAll(".atmos-off").forEach(e=>e.classList.remove("atmos-off"));U=[];turn.hidden=true;body.style.height="";const pane=[...p.querySelectorAll("[data-pane]")].find(x=>!x.hidden);if(!pane||store("jwt_lists","")==="list"||body.scrollHeight<=body.clientHeight+3)return;
+  const book=()=>{p.querySelectorAll(".atmos-off").forEach(e=>e.classList.remove("atmos-off"));U=[];turn.hidden=true;body.style.height="";const pane=[...p.querySelectorAll("[data-pane]")].find(x=>!x.hidden);if(!pane||store("jwt_lists","")!=="pages"||body.scrollHeight<=body.clientHeight+3)return;
    turn.hidden=false;const high=body.clientHeight-10,rows=[];
    (pane.querySelector(".atmos-list,.atmos-uis")?[...pane.children]:[]).forEach(e=>{if(e.matches(".atmos-list,.atmos-uis,.atmos-letters")){let y=-99,r=null;[...e.children].forEach(k=>{const t=k.getBoundingClientRect();if(Math.abs(t.top-y)>4){y=t.top;rows.push(r=[])}r.push(k)})}else rows.push([e])});
    let top=0,g=null;rows.forEach((r,i)=>{const a=r[0].getBoundingClientRect().top,z=Math.max(...r.map(e=>e.getBoundingClientRect().bottom)),title=r[0].matches("h3")&&rows[i+1],end=title?Math.max(...rows[i+1].map(e=>e.getBoundingClientRect().bottom)):z;if(!g||end-top>high){g=[];U.push(g);top=a}g.push(...r)});
