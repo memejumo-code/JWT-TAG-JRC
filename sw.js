@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 131, repairs: the projector desk stays and the song list opens only below the live screen; Service Planner stands in Plan a service; the Song Room keeps its part buttons and whole words; the Song Library runs again.
-const CACHE = 'jwt-app-shell-v131';
+// Web publish 2026-12-30: version 132, projector desk for computers in a new arrangement with Bible school, more features and files from a phone; songs from a picture in Service Songs and Session.
+const CACHE = 'jwt-app-shell-v132';
 const ASSETS = [
   './',
   './index.html',
@@ -75,6 +75,7 @@ const ASSETS = [
   './sound-review.html',
   './assets/js/jwt-leaders.js',
   './assets/js/jwt-service-list.js',
+  './assets/js/jwt-photo-songs.js',
   './assets/css/jwt-service-list.css',
   './assets/js/jwt-treasury.js',
   './assets/js/jwt-outfits.js',
@@ -149,6 +150,9 @@ const ASSETS = [
   './assets/js/jwt-packs.js',
   './assets/js/jwt-decks.js',
   './assets/css/jwt-desk.css',
+  './assets/css/jwt-desk-wall.css',
+  './assets/js/jwt-desk-tools.js',
+  './assets/js/jwt-pptx.js',
   './assets/js/jwt-lead.js',
   './assets/css/jwt-lead.css',
   './assets/js/jwt-training-data.js',
