@@ -78,6 +78,8 @@ async function work(kv, q) {
   const e = String(q.sub?.endpoint || ""), a = String(q.sub?.keys?.auth || "");
   /* a device that signs out is forgotten. It proves itself with its own secret */
   if (q.do === "off") { const n = await place(id(q.uid), e), d = (await kv.getWithMetadata(n)).metadata; if (d && d.a === a) await kv.delete(n); return { off: true }; }
+  /* a device asks if it still stands on the list. It proves itself with its own secret */
+  if (q.do === "have") { const d = (await kv.getWithMetadata(await place(id(q.uid), e))).metadata; return { have: !!d && d.a === a }; }
   const me = await person(q.token);
   if (q.do === "on") {
     const p = String(q.sub?.keys?.p256dh || ""); if (!SERVICE.test(e) || e.length > 600 || raw(p).length !== 65 || raw(a).length !== 16) throw new No(400, "This device cannot be reached.");
