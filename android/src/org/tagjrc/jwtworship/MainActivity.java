@@ -625,7 +625,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.3.2"; }
+    @JavascriptInterface public String version() { return "2.4.0"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -633,7 +633,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 13; }
+    @JavascriptInterface public int code() { return 14; }
     /* messages by the SIM card, without internet: see Sim */
     @JavascriptInterface public String simState() { return Sim.state(MainActivity.this); }
     @JavascriptInterface public void simKey() {
@@ -652,6 +652,16 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void loud() {
       try { AudioManager m = (AudioManager) getSystemService(AUDIO_SERVICE); if (m.getMode() != AudioManager.MODE_NORMAL) m.setMode(AudioManager.MODE_NORMAL); } catch (RuntimeException e) { /* the phone does not allow it */ }
     }
+    /* alarms and reminders: see Alarm */
+    @JavascriptInterface public void alarmSet(String all) { if (all != null && all.length() < 60000) Alarm.set(MainActivity.this, all); }
+    @JavascriptInterface public boolean alarmSure() { return Alarm.sure(MainActivity.this); }
+    @JavascriptInterface public void alarmAsk() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        try { startActivity(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", Uri.parse("package:" + getPackageName()))); } catch (RuntimeException e) { toast("Open the settings of the phone, Apps, JWT Hub, Alarms and reminders."); }
+      } });
+    }
+    @JavascriptInterface public void alarmLang(String l) { Alarm.box(MainActivity.this).edit().putString("lang", "sw".equals(l) ? "sw" : "en").commit(); }
+    @JavascriptInterface public void alarmTry() { Alarm.test(MainActivity.this, "sw".equals(Alarm.box(MainActivity.this).getString("lang", ""))); }
     /* messages when JWT is closed: see Ring */
     @JavascriptInterface public boolean pushAllowed() { return Ring.allowed(MainActivity.this); }
     @JavascriptInterface public void pushAsk() {
