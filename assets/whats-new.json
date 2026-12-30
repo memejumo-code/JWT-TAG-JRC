@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30b",
+      "title": "Larger slides on the projector desk",
+      "items": [
+        "On a computer the slides now fill the desk down to the bottom.",
+        "Drag the gold bar between the screen and the slides to choose the size. Press it twice for the usual size."
+      ]
+    },
+    {
       "id": "2026-12-29p",
       "title": "A tidier projector desk",
       "items": [
