@@ -2,6 +2,14 @@
   "needsApp": 5,
   "news": [
     {
+      "id": "2026-12-30j",
+      "title": "Private messages go by SIM from every page",
+      "items": [
+        "Without internet, in the Android app with SMS, a private message goes by SIM from every page, also from Contact Super Admin.",
+        "The first time, write the phone number of the person once. After that it goes by itself when there is no internet."
+      ]
+    },
+    {
       "id": "2026-12-30i",
       "title": "Learn a song, all in one place",
       "items": [
