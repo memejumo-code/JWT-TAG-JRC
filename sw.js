@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 123, JWT Assistant now knows the service planning workflow: who assigns worship leaders, the four steps, the song approval chain, and what each service tool is for.
-const CACHE = 'jwt-app-shell-v123';
+// Web publish 2026-12-30: version 124, role-specific guide: each role sees only its own guide; the Music Director guide shows to the MD, Super Admin and admins only; added MD workflow topics and a media topic.
+const CACHE = 'jwt-app-shell-v124';
 const ASSETS = [
   './',
   './index.html',
