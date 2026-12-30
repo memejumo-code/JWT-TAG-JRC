@@ -94,7 +94,7 @@ const PLACES=[
 ["Projector desk","screen slides present skrini maneno easyworship propresenter",'project',P,"proj"],
 ["Urgent notice, moving words on the screen","ticker scrolling news car child tangazo la haraka maneno yanayopita",'alert',P,"proj",{press:'[data-w="urgent"]'}],
 ["Message wall, colours of the chat","wallpaper background bubbles theme textra mood messenger emoji ukuta wa ujumbe rangi picha",'palette',"messages.html","all",{press:"#toWall"}],
-["Verse detector, listen to the preacher","voice microphone automatic bible popup kitambua mistari sikiliza mhubiri sauti andiko",'ear',P,"proj",{press:"#earPill button"}],
+["Verse detector, listen to the preacher","offline bila mtandao voice microphone automatic bible popup kitambua mistari sikiliza mhubiri sauti andiko",'ear',P,"proj",{press:"#earPill button"}],
 ["Bible school, lesson with notes","teacher notes presenter timer sermon somo shule ya biblia mwalimu maelezo",'teacher',P,"proj",{press:'[data-w="teach"]'}],
 ["Phone control","remote simu rimoti kuongoza clicker move slides phone projector",'remote',MD+"remote-control.html","proj"],
 ["Connect a TV without a cable","wireless tv wifi bluetooth cast chromecast google home mirror runinga bila waya",'screen',"guide.html#connecttv","proj"],

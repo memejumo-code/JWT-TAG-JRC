@@ -1,0 +1,2 @@
+/* Takes the sound of the microphone in small pieces for jwt-ear-offline.js. */
+registerProcessor("jwt-tap", class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(800); this.n = 0; } process([i]) { const x = i[0]; if (x) for (let k = 0; k < x.length; k++) { this.b[this.n++] = x[k]; if (this.n === 800) { this.port.postMessage(this.b); this.b = new Float32Array(800); this.n = 0; } } return true; } });
