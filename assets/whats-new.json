@@ -2,6 +2,14 @@
  "needsApp": 5,
  "news": [
   {
+   "id": "2026-12-30q",
+   "title": "Ringing on a weak mobile network",
+   "items": [
+    "When the network cuts the connection, JWT now tries five times and shows it in Check the ringing.",
+    "If it is still cut, JWT keeps trying by itself while it is open, and joins as soon as it gets through."
+   ]
+  },
+  {
    "id": "2026-12-30p",
    "title": "The preacher is heard in Kiswahili without internet",
    "items": [
