@@ -27,7 +27,7 @@
   if(!window.JWTMember)window.JWTMember=me;document.querySelectorAll("[data-for]").forEach(e=>{const r=e.dataset.for.split(" ");e.hidden=!(r.includes(me.key)||r.includes("member")&&!lead())});
   const l=document.getElementById("jwtAccountLabel")||document.getElementById("accountLabel");if(l)l.textContent=me.name+", "+me.role;b.classList.remove("jwt-auth-pending");dispatchEvent(new Event("jwt:member"))};
  addEventListener("jwt:member",()=>{const m=window.JWTMember;if(!m||m===me)return;me={...m,key:String(m.role||"member").toLowerCase().replace(/ /g,"_")};set("jwt_me",JSON.stringify(me))});
- const FLAGS=["jwt_office","jwt_media","jwt_overseer","jwt_room"];window.JWTForgetMember=()=>{set("jwt_me",null);FLAGS.forEach(k=>set(k,null))};
+ const FLAGS=["jwt_office","jwt_media","jwt_overseer","jwt_room"];window.JWTForgetMember=()=>{set("jwt_me",null);FLAGS.forEach(k=>set(k,null));/* the alarms of the services end with the sign out, his own stay on the device for him */set("jwt_alarm_days",null);try{window.JWTAndroid?.alarmSet?.("[]")}catch{}};
  /* the next person on this device starts without the pages of the last one */
  addEventListener("click",e=>{if(e.target.closest?.("#signOut,#jwtSignOut"))setTimeout(()=>{if(!e.defaultPrevented)FLAGS.forEach(k=>set(k,null))})});
 
