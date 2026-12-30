@@ -17,7 +17,7 @@ const G={
   [".resources nav","Songs, Bible and pictures are here. In each section, press How? to learn that section."],
   ["#earPill button","For the sermon: JWT listens, and a verse that the preacher names comes up by itself, in Kiswahili or English."],
   ["#deskMenu [data-w=urgent]","For an urgent notice: a car at the gate, a child to fetch. The words move along the bottom of the church screen."],
-  ["#deskMenu","This bar opens the rest: writing, songs, Bible, pictures, documents and Bible school. What you press opens in the bar below, beside the slides. Press it again to close it. Drag the small gold line to make the bar higher."],
+  ["#deskMenu","This bar opens the rest: writing, songs, Bible, pictures, documents and Bible school. What you press opens below as one row across the whole screen. Turn the mouse wheel to go along the row. Press it again to close it. Drag the small gold line to make the bar higher."],
   ["#deskSet","Here are the settings: themes, fonts, background and more features."]]},
  schedule:{name:"Service order",open:tab("songs"),steps:[
   ["#serviceMenu","Press Service to open a service that is already planned, or to save this one."],
