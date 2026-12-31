@@ -6,6 +6,15 @@
  },
  "news": [
   {
+   "id": "2026-12-31b",
+   "title": "SMS without internet, also on an iPhone",
+   "items": [
+    "No internet? Write to the Super Admin and press Send. The SMS of your phone opens with the words ready, and you press send.",
+    "In the line Rehearsal, press the name of a teacher to tell him by SMS.",
+    "The Android app still sends by SIM by itself. An SMS costs what your network takes."
+   ]
+  },
+  {
    "id": "2026-12-31a",
    "title": "Your own accounts, and new apps inside JWT",
    "items": [
