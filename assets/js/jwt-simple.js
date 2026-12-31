@@ -1,4 +1,5 @@
 /* The Simple look: one quiet home page. The next service and who serves, a song to propose, news of the team, and the teachers. */
+import { pair, press, alarm } from "./jwt-come.js";
 import { auth, db, myProfile } from "../../firebase-config.js";
 import { collection, doc, onSnapshot, query, where, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ready } from "./jwt-help.js";
@@ -27,12 +28,14 @@ function home() {
   const rows = d ? [...(d.slots || []).filter(s => s.uids?.length).map(s => [L(s.part), s.uids.map((u, i) => who(s.names[i], u)).join(", "), s.uids.includes(me?.uid)]), ...(crew.id === d.id ? crew.slots || [] : []).filter(s => s.uids?.length).map(s => [L(s.part), s.uids.map((u, i) => who(s.names[i], u)).join(", "), s.uids.includes(me?.uid)])] : [];
   $("pHome").innerHTML = `<p class="s-soft">${T("The next service is", "Ibada inayofuata ni")}</p><h1>${!d ? T("Not planned yet", "Bado haijapangwa") : n === 0 ? T("Today", "Leo") : n === 1 ? T("Tomorrow", "Kesho") : T("In " + n + " days", "Baada ya siku " + n)}</h1>${d ? `<p class="s-when">${esc(nice(d.date, { weekday: "long", day: "numeric", month: "long" }))}${d.time ? ", " + esc(d.time) : ""}<br>${esc(L(title(d)))}</p>` : `<p class="s-when">${T("The teachers write it here.", "Walimu wataiandika hapa.")}</p>`}
   <a class="s-main" href="${bringTo()}">${ico("music")}${T("Bring songs", "Leta nyimbo")}</a>
-  ${d ? `<div class="s-two" role="group" aria-label="${T("Will you be there?", "Utakuwepo?")}"><button type="button" data-come="yes" aria-pressed="${come === "yes"}">${come === "yes" ? T("You will be there", "Utakuwepo") : T("I will be there", "Nitakuwepo")}</button><button type="button" data-come="no" aria-pressed="${come === "no"}">${T("I cannot", "Sitaweza")}</button></div>
+  ${d ? `<div class="s-two" role="group" aria-label="${T("Will you be there?", "Utakuwepo?")}">${pair(come, "come")}</div>
   <h2>${T("Who serves", "Nani anahudumu")}</h2>${rows.length ? `<dl>${rows.map(([p, w, m]) => `<div${m ? ' class="me"' : ""}><dt>${esc(p)}</dt><dd>${w}</dd></div>`).join("")}</dl>` : `<p class="s-none">${T("Nobody is chosen yet.", "Bado hakuna aliyechaguliwa.")}</p>`}${lead || mediaMine ? `<p class="s-you">${T("You serve on this day.", "Unahudumu siku hii.")} <a href="${mediaMine && !lead ? "media.html" : "my-service.html#mine"}">${T("Open my service", "Fungua huduma yangu")}</a></p>` : ""}${wear?.text ? `<h2>${T("What to wear", "Mavazi")}</h2><p>${esc(wear.text)}</p>` : ""}` : ""}`;
 }
 $("pHome").onclick = e => { const c = e.target.closest("[data-come]"), d = next(); if (!c || !d) return; if (!me) return say(T("One moment, JWT is still opening.", "Subiri kidogo, JWT inafunguka."));
-  const v = c.dataset.come, lead = d.leaderUids?.includes(me.uid), tell = note => { mark(d, "_come", v).then(() => say(v === "yes" ? T("Thank you. The teachers see it.", "Asante. Walimu wanaona.") : T("The teachers see that you cannot come.", "Walimu wanaona kuwa huwezi.")), x => say(why(x), true)); if (lead) save(updateDoc(doc(db, "worshipDays", d.id), { ["answers." + me.uid]: { a: v, note, at: Date.now() } })).catch(x => say(why(x), true)); };
-  if (v === "yes" || !lead) return tell(""); const s = sheet(T("You cannot lead", "Huwezi kuongoza"), `<label>${T("Say why, if you want. Another person is chosen.", "Sema sababu ukipenda. Mtu mwingine atachaguliwa.")}<input name="n" maxlength="160"></label>`, `<button type="submit" class="primary">${T("Send", "Tuma")}</button>`); s.querySelector("form").onsubmit = () => tell(s.querySelector("input").value.trim()); };
+  const lead = d.leaderUids?.includes(me.uid), was = know._come || (lead ? d.answers?.[me.uid]?.a : "") || "";
+  press(c.dataset.come, was, nice(d.date, { weekday: "long", day: "numeric", month: "long" })).then(r => { if (!r) return; know = { ...know, _why: r.note };
+    mark(d, "_come", r.a).then(() => say(r.a === "yes" ? T("Thank you. The teachers see it.", "Asante. Walimu wanaona.") : T("The teachers see that you cannot come, and why.", "Walimu wanaona kuwa huwezi, na sababu.")), x => say(why(x), true));
+    if (lead) save(updateDoc(doc(db, "worshipDays", d.id), { ["answers." + me.uid]: { a: r.a, note: r.note, at: Date.now() } })).then(() => r.a === "no" && alarm(d.id), x => say(why(x), true)); }); };
 const mark = (d, k, v) => { know = { ...know, [k]: v }; home(); list(); return save(setDoc(doc(db, "worshipDays", d.id, "ready", me.uid), { name: me.name.slice(0, 80), songs: know, at: serverTimestamp() })); };
 
 /* ---------- songs: propose, the songs of the service, and my own ---------- */

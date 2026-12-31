@@ -29,6 +29,7 @@ $("signOut").addEventListener("click",async()=>{
  button.disabled=true;
  button.textContent="Signing out…";
  try{
+  try{localStorage.setItem("jwt_signed_out","1")}catch{}
   await signOut(auth);
   location.replace("../login.html");
  }catch(error){
