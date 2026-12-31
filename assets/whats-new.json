@@ -1,11 +1,21 @@
 {
  "needsApp": 5,
- "web": 159,
+ "web": 160,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31j",
+   "title": "My account, without scrolling / Akaunti yangu bila kusogeza",
+   "items": [
+    "Settings, My account: each account is one short row. Press a row to switch. The three dots hold the email and Take it off this device.",
+    "On a phone the bottom menu no longer covers the end of Settings, so Sign out is always in sight.",
+    "Mipangilio, Akaunti yangu: kila akaunti ni mstari mfupi. Bonyeza mstari kubadili. Vitone vitatu vina barua pepe na Iondoe kwenye kifaa hiki.",
+    "Mipangilio kwenye simu: menyu ya chini haifuniki tena mwisho wa ukurasa. Kitufe cha kutoka kiko chini ya akaunti zako."
+   ]
+  },
   {
    "id": "2026-12-31i",
    "title": "A new level: Admin / Ngazi mpya: Msimamizi",
