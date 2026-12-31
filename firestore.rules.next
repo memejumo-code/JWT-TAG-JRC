@@ -1532,13 +1532,29 @@ service cloud.firestore {
         && request.resource.data.s is map && request.resource.data.s.size() <= 24
         && request.resource.data.at == request.time;
 
+      // The phone calls and the computer answers, once. After that the two talk directly (assets/js/jwt-link.js).
+      match /link/{linkId} {
+        allow read, delete: if deskTeam();
+        allow create: if deskTeam()
+          && request.resource.data.keys().hasOnly(['by', 'byName', 'offer', 'at'])
+          && request.resource.data.keys().hasAll(['by', 'byName', 'offer', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
+          && request.resource.data.offer is string && request.resource.data.offer.size() <= 20000
+          && request.resource.data.at == request.time;
+        allow update: if deskTeam()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer'])
+          && !('answer' in resource.data)
+          && request.resource.data.answer is string && request.resource.data.answer.size() <= 20000;
+      }
+
       match /press/{pressId} {
         allow read, delete: if deskTeam();
         // A press that was kept on a phone without internet is too old when it arrives, and is refused.
         allow create: if deskTeam()
           && request.resource.data.keys().hasOnly(['do', 'from', 'item', 'n', 't', 'by', 'byName', 'at'])
           && request.resource.data.keys().hasAll(['do', 'from', 'item', 'n', 't', 'by', 'byName', 'at'])
-          && request.resource.data.do in ['hello', 'next', 'back', 'song', 'slide', 'item', 'words', 'black', 'stop']
+          && request.resource.data.do in ['hello', 'next', 'back', 'song', 'slide', 'item', 'words', 'black', 'stop', 'find', 'open']
           && request.resource.data.from is string && request.resource.data.from.size() <= 90
           && request.resource.data.item is string && request.resource.data.item.size() <= 80
           && request.resource.data.n is int && request.resource.data.n >= -1 && request.resource.data.n <= 2000

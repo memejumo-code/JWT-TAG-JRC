@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 165, a password for JWT. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v165';
+// Web publish 2026-12-31: version 166, songs, verses and files from the phone to the projector. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v166';
 const ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const ASSETS = [
   './assets/js/jwt-put.js',
   './assets/css/jwt-remote.css',
   './assets/js/jwt-remote.js',
-  './assets/js/jwt-desk-phone.js',
+  './assets/js/jwt-desk-phone.js', './assets/js/jwt-link.js',
   './assets/js/jwt-answers.js',
   './assets/js/jwt-show.js',
   './assets/decks/JWT-Hub-workflow-English.pptx',
