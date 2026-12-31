@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 147, my accounts on this device, changed with one press.
-const CACHE = 'jwt-app-shell-v147';
+// Web publish 2026-12-31: version 148, my accounts on this device, changed with one press.
+const CACHE = 'jwt-app-shell-v148';
 const ASSETS = [
   './',
   './index.html',
