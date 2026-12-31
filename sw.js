@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 163, New songs of the singers and our church on YouTube. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v163';
+// Web publish 2026-12-31: version 164, Days I am away. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v164';
 const ASSETS = [
   './',
   './index.html',
@@ -117,6 +117,10 @@ const ASSETS = [
   './sound-review.html',
   './film-ideas.html',
   './new-songs.html',
+  './away.html',
+  './assets/css/jwt-away.css',
+  './assets/js/jwt-away.js',
+  './assets/js/jwt-away-data.js',
   './assets/css/jwt-new-songs.css',
   './assets/js/jwt-new-songs.js',
   './assets/js/jwt-songs-news.js',
