@@ -19,6 +19,10 @@ rows.sort()
 build = hashlib.sha256("".join(f"{n}\t{h}\n" for n, h, _ in rows).encode()).hexdigest()[:12]
 new = json.loads((root / "assets/whats-new.json").read_text("utf-8"))
 lines = ["build\t" + build, "needs\t" + str(int(new["needsApp"]))]
+# the Android app that lies in downloads: number, version, size, fingerprint. Apps from 2.5.0 fetch it inside JWT
+apk = root / "downloads/JWT-Worship.apk"
+if apk.is_file() and new.get("app"):
+    lines.append("\t".join(["app", str(int(new["app"]["code"])), re.fullmatch(r"[0-9.]+", new["app"]["version"])[0], str(apk.stat().st_size), hashlib.sha256(apk.read_bytes()).hexdigest()]))
 for n in new["news"]:
     cells = [n["id"], n["title"], *n["items"]]
     if any(re.search(r"[\t\r\n]", c) for c in cells): sys.exit("whats-new.json: keep each text on one line")
