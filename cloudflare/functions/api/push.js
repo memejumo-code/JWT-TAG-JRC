@@ -65,7 +65,7 @@ async function letter(q, me, read) {
     const T = new Set((Array.isArray(o?.teach) ? o.teach : []).map(x => x?.u).filter(Boolean)), S = (d.slots || []).filter(s => (s.uids || []).includes(me)), who = S.map(s => s.names?.[s.uids.indexOf(me)]).find(Boolean) || "A leader";
     return { to: (k, x) => k !== me && (T.has(k) || k === d.by || x.r === "music_director"), m: { id: "n" + q.id + me, t: who + ": Sitaweza / I cannot", b: [a.note, S.map(s => s.part).join(", "), d.date + (d.time ? ", " + d.time : ""), "Chagua mtu mwingine / Choose another person"].filter(Boolean).join(". "), u: "teacher-workspace.html#days" } }; }
   if (q.what === "one") { const to = id(q.to), [u, t, o] = await Promise.all([read("users/" + me), read("jwtTeachers/" + me), read("settings/offices")]);
-    if (!(LEADS.includes(u?.role) || t?.status === "active" || Object.values(o || {}).includes(me)) || u?.status !== "active") throw new No(403, "Only leaders and teachers may do this.");
+    if (!(LEADS.includes(u?.role) || u?.role === "team_admin" || t?.status === "active" || Object.values(o || {}).includes(me)) || u?.status !== "active") throw new No(403, "Only leaders and teachers may do this.");
     return { to: k => k === to && k !== me, m: { id: "m" + short(q.id, 60), t: q.title, b: q.text, u: page(q.href) } }; }
   throw new No(400, "This is not a message.");
 }
