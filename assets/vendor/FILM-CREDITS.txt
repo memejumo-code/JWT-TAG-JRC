@@ -1,0 +1,5 @@
+Reading films on the device
+Mediabunny 1.66.8 by Vanilagy and contributors, https://github.com/Vanilagy/mediabunny
+Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+film-reader.js is the unchanged package, bundled with esbuild from this one line:
+export {Input,BlobSource,ALL_FORMATS,EncodedPacketSink,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,WavOutputFormat,EncodedAudioPacketSource} from 'mediabunny';
