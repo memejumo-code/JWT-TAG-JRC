@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Q+Y/NfxvHivl6ssqt88k6mWrSqG5ZdfXRsuXsRBWW00=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-X2QyT2NOEF3qMj7MnKNcL6f6bqzX1y3VmzTR0kg50Bo=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123d32">
 <title>JWT · Secure Sign In</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
@@ -79,7 +79,7 @@ html body #updateBtn[hidden]{display:none!important}
 </main>
 
 <script type="module">
-import { auth, myProfile } from "./firebase-config.js";
+import { auth, appCheck, myProfile } from "./firebase-config.js";
 import * as Mine from "./assets/js/jwt-accounts.js";
 import {
   signInWithEmailAndPassword,
@@ -89,7 +89,9 @@ import {
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import { getToken } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+/* The security check of Google takes some seconds the first time. It starts now, while the person chooses an account, and the sign in finds it ready. */
+if (navigator.onLine) getToken(appCheck, false).catch(() => {});
 
 const $ = id => document.getElementById(id);
 const phone = window.JWTAndroid?.googleSignIn ? window.JWTAndroid : null;
@@ -101,8 +103,6 @@ const explain = error => ({
   "auth/network-request-failed": "There is no internet. The first sign in on this device needs it, one time. After that JWT opens here without internet.",
   "auth/user-disabled": "This account has been closed. Contact the Music Director."
 })[error.code] || "Sign in did not work: " + (error.message || error.code);
-const functions = getFunctions(undefined, "africa-south1");
-const recordMemberSignIn = httpsCallable(functions, "recordMemberSignIn");
 function message(text){ $("status").textContent = text; }
 try{ if(sessionStorage.getItem("jwt_gone")){ sessionStorage.removeItem("jwt_gone"); message("Your JWT membership is not active. Your registration may still be waiting. Contact the Music Director."); } }catch{}
 async function verifyJwtProfile(user){
@@ -124,16 +124,6 @@ async function completeSignIn(user){
   message("Signed in. Checking your JWT membership and permissions…");
   try{
     const profile = await verifyJwtProfile(user);
-    try {
-      // Never waits for the server without internet, and never longer than a moment with it.
-      const activityResult = navigator.onLine ? await Promise.race([recordMemberSignIn({}), new Promise(done => setTimeout(done, 1500, {}))]) : {};
-      if (activityResult.data?.isFirstSignIn) {
-        console.info("JWT first sign-in recorded.");
-      }
-    } catch (activityError) {
-      // Do not lock a valid member out if activity logging is temporarily unavailable.
-      console.warn("JWT sign-in activity could not be recorded:", activityError);
-    }
     await Mine.finish().catch(e=>console.warn("JWT accounts:", e?.message));
     const role = String(profile.role || "member");
     message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
