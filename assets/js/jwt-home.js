@@ -37,7 +37,7 @@
  addEventListener("pageshow",e=>{if(e.persisted)draw()});addEventListener("jwt:seat",()=>draw());
 
  (async()=>{const[{auth,db,onMember},{signOut},F]=await Promise.all([import("../../firebase-config.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")]);const{collection,query,where,onSnapshot,doc,getDoc,getDocs,updateDoc,orderBy,limit,serverTimestamp}=F;
-  $("signOut").addEventListener("click",async()=>{window.JWTForgetMember?.();try{localStorage.removeItem("jwt_home")}catch{}await signOut(auth);location.replace("login.html")});
+  $("signOut").addEventListener("click",async()=>{await import("./jwt-accounts.js").then(m=>m.clear()).catch(()=>{});window.JWTForgetMember?.();try{localStorage.removeItem("jwt_home")}catch{}await signOut(auth);location.replace("login.html")});
   onMember(async(user,s,bad)=>{if(!user){location.replace("login.html");return}
    try{if(bad)throw bad;if(!s.exists()||s.data().status!=="active")throw Error("JWT membership is not active.");const p=s.data(),role=String(p.role||"member").toLowerCase(),name=p.displayName||user.displayName||user.email||"JWT member";
     if(LEAD.includes(role)&&!preview&&!part){location.replace("index.html");return}
