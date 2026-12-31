@@ -34,7 +34,7 @@ export const homeOf = role => ({ super_admin: "super-admin.html", admin: "music-
 /* change to another account */
 export async function to(uid, where = "", role = "") {
   const r = await act("readonly", o => o.get(uid)); if (!r) throw Error("This account is not on this device."); await auth.authStateReady?.(); if (auth.currentUser && auth.currentUser.uid !== uid && !read(ADD, null)) await keep();
-  if (role) { r.role = role; const k = "jwt_profile:" + uid, p = r.own?.[k] && JSON.parse(r.own[k]); r.own = p ? { [k]: JSON.stringify({ ...p, role }) } : {}; await act("readwrite", o => o.put(r)); await note(); }
+  if (role) { r.role = role; const k = "jwt_profile:" + uid, p = r.own?.[k] && JSON.parse(r.own[k]); r.own = p ? { [k]: JSON.stringify({ ...p, role }), jwt_me: JSON.stringify({ name: p.displayName || r.name || "JWT member", role: role.replace(/_/g, " "), photo: p.photoURL || "", teams: Array.isArray(p.memberTypes) ? p.memberTypes : [], part: p.practicePart || "", key: role }) } : {}; await act("readwrite", o => o.put(r)); await note(); }
   window.JWTForgetMember?.(); clean(); for (const [k, v] of Object.entries(r.own || {})) try { localStorage.setItem(k, v); } catch {} /* only one copy of a membership may lie here */ for (const k of mine()) if (k.startsWith("jwt_profile:") && k !== "jwt_profile:" + uid) localStorage.removeItem(k);
   const from = auth.currentUser?.uid; write(ADD, null); write(TRIP, from && from !== uid ? { from, uid, at: Date.now() } : null); await enter(r); leave(where || homeOf(r.role));
 }
