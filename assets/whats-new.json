@@ -1,11 +1,19 @@
 {
  "needsApp": 5,
- "web": 158,
+ "web": 159,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31i",
+   "title": "A new level: Admin / Ngazi mpya: Msimamizi",
+   "items": [
+    "An Admin accepts new members, gives team roles, writes to the team, and chooses who serves in media. All Admins see what each one does. The Super Admin chooses who it is.",
+    "Msimamizi anakubali wanachama wapya, anatoa majukumu, anaandikia timu, na anapanga zamu za media. Wasimamizi wote wanaona kazi za kila mmoja. Msimamizi Mkuu ndiye anayemchagua."
+   ]
+  },
   {
    "id": "2026-12-31h",
    "title": "Real practice / Mazoezi ya kweli",
@@ -182,7 +190,7 @@
     "My service now has five steps for each service: My role, Bring songs, Learn the songs, What we wear, The day itself. A green tick shows what is done.",
     "Bring songs is in one place. Choose up to 4 in each part and send them together. The answer for each song stands in My service.",
     "Leaders: answer all songs of a service with one press in Service Songs. An approved song goes into the Session by itself.",
-    "User guide: Workflows show who does what, step by step, for songs, messages, new members, clothes, lessons and more. Share one with the team from there."
+    "User guide: Workflows show who does what, step by step, for songs, messages, new members, the uniform, lessons and more. Share one with the team from there."
    ]
   },
   {
@@ -192,7 +200,7 @@
     "Messages looks like the SMS apps you know: a wall behind the chat, coloured faces, bubbles in groups, emoji and a search.",
     "Press the palette to choose one of 13 walls, or your own picture, for all chats or only for one. Choose also the shape of the bubbles and the size of the words.",
     "Projector desk: what you open in the menu now goes across the whole screen as a row, and the settings move up.",
-    "Clothes are now planned in one place, What we wear. What was written under a day in My service stands there too."
+    "The uniform is now planned in one place, What we wear. What was written under a day in My service stands there too."
    ]
   },
   {
@@ -423,7 +431,7 @@
    "items": [
     "Treasurer's book: offerings, contributions, fines, expenses with a picture of the receipt, events that need money, who has not given yet, reminders and a report.",
     "My service, Team: see what you still have to give and what you gave. Your own giving is seen by you and the leaders. A fine is seen by all members until it is paid.",
-    "What we wear (sare): the clothes for women and men for a service, a week or an event, drawn in the chosen colours and cloth, or as your own picture, or only as colours. Say if you have them or need help."
+    "What we wear (sare): the uniform for women and men for a service, a week or an event, drawn in the chosen colours and cloth, or as your own picture, or only as colours. Say if you have them or need help."
    ]
   },
   {
