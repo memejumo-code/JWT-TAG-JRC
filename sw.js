@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 153, registered with Google for Android. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v153';
+// Web publish 2026-12-31: version 154, the Android app from 3.0.1 sends ordinary SMS. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v154';
 const ASSETS = [
   './',
   './index.html',
