@@ -5,6 +5,10 @@ let key = window.JWTSimKey || "";
 /* the app gives the page its word once; without it the phone sends and reads nothing */
 if (A?.simKey && !key) { try { A.simKey(); } catch {} for (let i = 0; i < 40 && !(key = window.JWTSimKey || ""); i++) await new Promise(r => setTimeout(r, 50)); }
 
+/* the app from 3.0.1 sends ordinary SMS by itself, and the answer comes into the SMS app: Google Play Protect blocks an app that may receive SMS */
+export const ordinary = !!(A && key && A.simMe);
+if (ordinary) try { A.simMe(key, (JSON.parse(localStorage.jwt_me || "{}") || {}).name || ""); } catch {}
+
 export const can = () => !!(A && key && A.simState && A.simState() !== "none");
 export const state = () => can() ? A.simState() : "none";
 /* a phone without that door: an iPhone, or Android outside the app. There the phone's own SMS opens with the number and the words, and the person presses send. The answer comes into the SMS app */
