@@ -1,11 +1,21 @@
 {
  "needsApp": 5,
- "web": 160,
+ "web": 161,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31k",
+   "title": "The menu on every page / Menyu kwenye kila ukurasa",
+   "items": [
+    "On a phone the menu button now stands at the top of every page, not only on Home. Home is the first line in it.",
+    "After signing in, a leader of a team comes to Home like everybody else, and it opens faster. My team is in the menu, under Leading.",
+    "Kwenye simu kitufe cha menyu sasa kiko juu ya kila ukurasa. Nyumbani ni mstari wa kwanza ndani yake.",
+    "Baada ya kuingia, kiongozi wa kikundi anafika Nyumbani kama wengine, na inafunguka haraka zaidi."
+   ]
+  },
   {
    "id": "2026-12-31j",
    "title": "My account, without scrolling / Akaunti yangu bila kusogeza",
