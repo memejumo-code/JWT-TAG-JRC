@@ -1,11 +1,29 @@
 {
  "needsApp": 5,
- "web": 154,
+ "web": 155,
  "app": {
-  "code": 14,
-  "version": "2.4.0"
+  "code": 17,
+  "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31d",
+   "title": "New Android app 3.0.1 / App mpya ya Android 3.0.1",
+   "items": [
+    "Android: the new app comes beside the old one, one time. Download it, sign in with the same account, then use the new one. iPhone and computer: nothing to do.",
+    "Your own recordings, films, alarms, lock and downloaded Bibles stay in the old app. Remove it only when you no longer need them.",
+    "Android: app mpya inakaa kando ya ile ya zamani, mara hii moja. Ipakue, ingia kwa akaunti ile ile, kisha tumia mpya. iPhone na kompyuta: huna la kufanya.",
+    "Rekodi zako, filamu, kengele, kufuli na Biblia ulizopakua vinabaki kwenye app ya zamani. Iondoe tu usipovihitaji tena."
+   ]
+  },
+  {
+   "id": "2026-12-31c2",
+   "title": "Repairs in the Android app / Marekebisho",
+   "items": [
+    "Add an account of mine and Switch open again. Sign in is faster. SMS without internet goes from JWT itself, without opening the SMS app.",
+    "Ongeza akaunti yangu na Badili zinafunguka tena. Kuingia ni kwa haraka zaidi. SMS bila intaneti inatumwa na JWT yenyewe, bila kufungua app ya SMS."
+   ]
+  },
   {
    "id": "2026-12-31c",
    "title": "The version, and who built JWT Hub",
