@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 160, short account rows, Sign out in sight. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v160';
+// Web publish 2026-12-31: version 161, the menu on every page of a phone. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v161';
 const ASSETS = [
   './',
   './index.html',

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-UBAJexJE7/71pxINMd/ZLLqLAAGkEMbdvWToJ1yAwc4=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RVTq47ePyzuVly//nfNGHBtAxxfdT8y6l5s3MfDMttQ=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123d32">
 <title>JWT · Secure Sign In</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
@@ -132,16 +132,15 @@ async function completeSignIn(user){
     const role = String(profile.role || "member");
     message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
       ".\nRole: " + role + "\nOpening your JWT workspace…");
-    const ministryLeader = Array.isArray(profile.ministryLeadership) && profile.ministryLeadership.length > 0;
     const destination = profile.deviceType === "projector"
       ? "music-director/projector.html"
       : role.toLowerCase() === "super_admin"
         ? "super-admin.html"
         : (role.toLowerCase() === "admin" || role.toLowerCase() === "music_director")
           ? "music-director/studio.html"
-          : ministryLeader
-            ? "ministry-leader.html"
-            : "member-dashboard.html";
+          : "member-dashboard.html"; /* who leads a team finds My team in the menu */
+    /* Home then opens at once, without checking the same membership a second time. It still asks behind the page */
+    try{ localStorage.setItem("jwt_me", JSON.stringify({ name: profile.displayName || user.displayName || user.email || "JWT member", role: role.replace(/_/g, " "), photo: profile.photoURL || user.photoURL || "", teams: Array.isArray(profile.memberTypes) ? profile.memberTypes : [], part: profile.practicePart || "", key: role.toLowerCase().replace(/ /g, "_") })); }catch{}
     window.location.replace(destination);
   }catch(error){
     message(error.code === "unavailable" ? "You are signed in, but this device has not kept your membership yet. Connect to the internet one time, then JWT opens here without it." : error.message || "Unable to verify your JWT profile.");
