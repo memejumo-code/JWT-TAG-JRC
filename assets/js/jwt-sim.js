@@ -7,6 +7,11 @@ if (A?.simKey && !key) { try { A.simKey(); } catch {} for (let i = 0; i < 40 && 
 
 export const can = () => !!(A && key && A.simState && A.simState() !== "none");
 export const state = () => can() ? A.simState() : "none";
+/* a phone without that door: an iPhone, or Android outside the app. There the phone's own SMS opens with the number and the words, and the person presses send. The answer comes into the SMS app */
+const IOS = /iPhone|iPod/.test(navigator.userAgent);
+export const plain = !can() && (IOS || /Android.*Mobile/.test(navigator.userAgent));
+export const link = (to, text) => "sms:" + String(to || "").replace(/[^\d+]/g, "") + (IOS ? "?&body=" : "?body=") + encodeURIComponent(text);
+export const open = (to, text) => { const a = document.createElement("a"); a.href = link(to, text); if (window.top !== window && !A) a.target = "_top"; document.body.append(a); a.click(); a.remove(); };
 /* ask for the permission; true when it is given */
 export const allow = () => new Promise(res => { if (!can()) return res(false); if (A.simState() === "on") return res(true); window.JWTSimOn = () => res(true); window.JWTSimNo = () => res(false); try { A.simAsk(); } catch { res(false); } });
 export const settings = () => { try { A.simSettings(); } catch {} };
