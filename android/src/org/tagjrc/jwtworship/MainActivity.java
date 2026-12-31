@@ -585,7 +585,7 @@ public class MainActivity extends Activity {
     StringBuilder key = new StringBuilder();
     for (byte x : b) key.append(String.format("%02x", x));
     getPreferences(MODE_PRIVATE).edit().putString("key", key.toString()).putLong("asked", System.currentTimeMillis()).apply();
-    outside(Uri.parse(NET + "app-signin.html#" + key));
+    outside(Uri.parse(NET + "app-signin.html#h" + key));
   }
   /** Accepts a sign in only when it carries the one time number this app made in the last 15 minutes. */
   void fromGoogle(Intent i) {
@@ -655,7 +655,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.5.0"; }
+    @JavascriptInterface public String version() { return "3.0.0"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -663,7 +663,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 15; }
+    @JavascriptInterface public int code() { return 16; }
     /* messages by the SIM card, without internet: see Sim */
     @JavascriptInterface public String simState() { return Sim.state(MainActivity.this); }
     @JavascriptInterface public void simKey() {

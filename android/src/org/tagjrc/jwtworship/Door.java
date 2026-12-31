@@ -13,7 +13,7 @@ import java.io.FileNotFoundException;
 
 /** Hands the downloaded new version of JWT to the installer of the phone, and nothing else. Only the installer that JWT opens may read it. */
 public class Door extends ContentProvider {
-  static final String AT = "org.tagjrc.jwtworship.door", TYPE = "application/vnd.android.package-archive";
+  static final String AT = "org.tagjrc.jwthub.door", TYPE = "application/vnd.android.package-archive";
   static File room(android.content.Context c) { return new File(c.getFilesDir(), "newapp"); }
   static Uri to(File f) { return new Uri.Builder().scheme("content").authority(AT).appendPath(f.getName()).build(); }
   private File file(Uri u) throws FileNotFoundException { String n = u.getLastPathSegment(); if (n == null || !n.matches("[0-9a-f]{16}\\.apk") || u.getPathSegments().size() != 1) throw new FileNotFoundException(); File f = new File(room(getContext()), n); if (!f.isFile()) throw new FileNotFoundException(); return f; }
