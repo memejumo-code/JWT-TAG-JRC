@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Ep3/LqhV4gLfA1LBEp3KELcS8pHbG/+WI1VB9jZpCzc=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Q+Y/NfxvHivl6ssqt88k6mWrSqG5ZdfXRsuXsRBWW00=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123d32">
 <title>JWT · Secure Sign In</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
@@ -33,7 +33,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
 .jwt-android .get-app,.jwt-android .ios-how{display:none}
 @media(hover:hover) and (pointer:fine){.get-app{display:none}} /* the app is for phones; a computer does not need it */
 html body #updateBtn[hidden]{display:none!important}
-#awayBox[hidden]{display:none}#awayBox h2{margin:0 0 6px;font-size:21px}#awayBox h3{margin:18px 0 10px;font-size:15.5px}#awayBox p{margin:0}.away-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}html body .away-go a{display:grid;place-items:center;min-height:52px;padding:8px 10px;border:1px solid currentColor;border-radius:12px;font-weight:700;font-size:15px;text-align:center;text-decoration:none}html body .away-go a:hover{background:rgba(128,128,128,.16)}.is-away :is(#loginForm,#googleBtn,#resetBtn,#updateBtn,.links){display:none!important}
+#awayBox[hidden],#addBox[hidden]{display:none}#addBox{margin:0 0 18px}#addBox h2{margin:0 0 6px;font-size:21px}#addBox p{margin:0 0 12px}#awayBox h2{margin:0 0 6px;font-size:21px}#awayBox h3{margin:18px 0 10px;font-size:15.5px}#awayBox p{margin:0}.away-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}html body .away-go a{display:grid;place-items:center;min-height:52px;padding:8px 10px;border:1px solid currentColor;border-radius:12px;font-weight:700;font-size:15px;text-align:center;text-decoration:none}html body .away-go a:hover{background:rgba(128,128,128,.16)}.is-away :is(#loginForm,#googleBtn,#resetBtn,#updateBtn,.links){display:none!important}
 </style></head>
 <body class="jwt-skin jwt-gate" data-atmosphere-button data-water>
 <main class="card">
@@ -44,6 +44,7 @@ html body #updateBtn[hidden]{display:none!important}
   <p>Sign in with your registered JWT account. New members must register and wait for Music Director approval.</p>
 
   <div class="gate-form">
+  <section id="addBox" hidden><h2>Add an account</h2><p id="addSay"></p><button id="addBack" class="google" type="button"></button></section>
   <section id="awayBox" hidden><h2>There is no internet now</h2>
    <p>The first sign in on a device needs internet, one time. After that JWT opens here without it, as long as you do not sign out.</p>
    <h3>You can use these now, without signing in</h3>
@@ -79,6 +80,7 @@ html body #updateBtn[hidden]{display:none!important}
 
 <script type="module">
 import { auth, myProfile } from "./firebase-config.js";
+import * as Mine from "./assets/js/jwt-accounts.js";
 import {
   signInWithEmailAndPassword,
   signInWithCredential,
@@ -105,13 +107,15 @@ function message(text){ $("status").textContent = text; }
 try{ if(sessionStorage.getItem("jwt_gone")){ sessionStorage.removeItem("jwt_gone"); message("Your JWT membership is not active. Your registration may still be waiting. Contact the Music Director."); } }catch{}
 async function verifyJwtProfile(user){
   const profileSnap = await myProfile(user);
+  /* While one more account is added, the account that waited comes back in place of a sign out. */
+  const out = async () => { if(!await Mine.undo().catch(()=>false)) await signOut(auth); };
   if(!profileSnap.exists()){
-    await signOut(auth);
+    await out();
     throw new Error("This account is not registered with JWT yet. Tap Register for membership first.");
   }
   const profile = profileSnap.data();
   if(profile.status !== "active"){
-    await signOut(auth);
+    await out();
     throw new Error(profile.status === "pending" ? "Your registration is awaiting Music Director approval. Please try again after approval." : "Your JWT membership is not active. Contact the Music Director.");
   }
   return profile;
@@ -130,6 +134,7 @@ async function completeSignIn(user){
       // Do not lock a valid member out if activity logging is temporarily unavailable.
       console.warn("JWT sign-in activity could not be recorded:", activityError);
     }
+    await Mine.finish().catch(e=>console.warn("JWT accounts:", e?.message));
     const role = String(profile.role || "member");
     message("Welcome, " + (profile.displayName || user.displayName || "JWT member") +
       ".\nRole: " + role + "\nOpening your JWT workspace…");
@@ -196,11 +201,20 @@ const away = on => { $("awayBox").hidden = !on; document.querySelector(".gate-fo
 $("awayTry").addEventListener("click", () => { away(false); $("email").focus(); });
 addEventListener("online", () => { away(false); if (!auth.currentUser) message("The internet is back. You can sign in."); });
 addEventListener("offline", () => { if (!auth.currentUser) away(true); });
+/* One more account of the same person: the account that is signed in waits, and is not opened by itself. */
+const waits = Mine.adding();
+if(waits){
+  $("addBox").hidden = false; $("addBack").textContent = "Go back to " + (waits.name || "my account");
+  $("addSay").textContent = waits.again ? "Google asks for a new sign in of " + waits.again + ". Sign in again, or go back." : "Sign in with your other JWT account. Afterwards you change between your accounts under Settings, My account.";
+  $("addBack").onclick = () => { message("Opening…"); Mine.back()?.catch(e => message(e.message)); };
+}
 onAuthStateChanged(auth, user=>{
+  if(user && Mine.adding()?.uid === user.uid) return;
+  if(!user && !Mine.adding() && Mine.list().length) Mine.clear();
   if(!user && localStorage.getItem("jwt_push")) import("./assets/js/jwt-push.js").then(p=>p.stop()).catch(()=>{});
   if(user || navigator.onLine) away(false); else { away(true); message("Not signed in on this device."); }
   /* Forgot PIN in the Android app: sign out here, then the lock is removed. */
-  if(user && window.JWTAndroid?.lockForgot?.()){ signOut(auth); return; }
+  if(user && window.JWTAndroid?.lockForgot?.()){ Mine.clear(); signOut(auth); return; }
   if(user){ completeSignIn(user); return; }
   if(window.JWTAndroid?.lockOn?.()) try{ localStorage.removeItem("jwt_lock_asked"); }catch{}
   window.JWTAndroid?.lockClear?.();

@@ -1,5 +1,5 @@
-// Web publish 2026-12-30: version 146, a device joins the ringing by itself when the network is cut.
-const CACHE = 'jwt-app-shell-v146';
+// Web publish 2026-12-31: version 147, my accounts on this device, changed with one press.
+const CACHE = 'jwt-app-shell-v147';
 const ASSETS = [
   './',
   './index.html',
@@ -201,7 +201,7 @@ const ASSETS = [
   './assets/js/jwt-ticker.js',
   './assets/js/jwt-wall.js',
   './music-director/ear-box.html', './assets/js/jwt-ear-box.js', './assets/js/jwt-ear-worker.js', './assets/js/jwt-ear-words.js', './assets/js/jwt-ear-offline.js', './assets/js/jwt-ear-tap.js',
-  './assets/js/jwt-verse-ear.js',
+  './assets/js/jwt-accounts.js', './assets/js/jwt-verse-ear.js',
   './assets/js/jwt-verse-listen.js',
   './assets/js/jwt-pptx.js',
   './assets/js/jwt-lead.js',
