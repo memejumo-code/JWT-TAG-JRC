@@ -9,15 +9,15 @@ const SERVICE = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozil
 const b64 = b => { let s = ""; new Uint8Array(b).forEach(x => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const raw = s => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const join = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; a.forEach(x => { o.set(x, p); p += x.length; }); return o; };
-class No extends Error { constructor(code, text) { super(text); this.code = code; } }
+export class No extends Error { constructor(code, text) { super(text); this.code = code; } }
 
 /* ---------- the key pair of the sender ---------- */
-async function keys(kv) {
+export async function keys(kv) {
   let k = await kv.get("vapid", "json"); if (k) return k;
   const p = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   k = { pub: b64(await crypto.subtle.exportKey("raw", p.publicKey)), jwk: await crypto.subtle.exportKey("jwk", p.privateKey) }; await kv.put("vapid", JSON.stringify(k)); return k;
 }
-async function pass(k, to) {
+export async function pass(k, to) {
   const key = await crypto.subtle.importKey("jwk", k.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]), J = o => b64(enc.encode(JSON.stringify(o)));
   const body = J({ typ: "JWT", alg: "ES256" }) + "." + J({ aud: new URL(to).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: HOME });
   return `vapid t=${body}.${b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(body)))}, k=${k.pub}`;
@@ -35,7 +35,7 @@ export async function seal(text, p256dh, auth) {
 
 /* ---------- who is asking ---------- */
 let certs = null, certsAt = 0;
-async function person(token) {
+export async function person(token) {
   const [h, p, s] = String(token || "").split("."); if (!s) throw new No(401, "Sign in again.");
   let head, d; try { const read = x => JSON.parse(new TextDecoder().decode(raw(x))); head = read(h); d = read(p); } catch { throw new No(401, "Sign in again."); }
   if (!certs || Date.now() - certsAt > 36e5) { certs = (await (await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")).json()).keys; certsAt = Date.now(); }
@@ -47,7 +47,7 @@ async function person(token) {
 }
 const val = v => v == null ? null : "stringValue" in v ? v.stringValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : "integerValue" in v ? Number(v.integerValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(val) : "mapValue" in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val(x)])) : null;
 /* reads a paper of the database as the person who asks, so the rules of JWT decide */
-const paper = q => async path => { const r = await fetch(BASE + path.split("/").map(encodeURIComponent).join("/"), { headers: { Authorization: "Bearer " + q.token, ...(q.check ? { "X-Firebase-AppCheck": q.check } : {}) } }); if (!r.ok) return null; const f = (await r.json()).fields || {}; return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, val(v)])); };
+export const paper = q => async path => { const r = await fetch(BASE + path.split("/").map(encodeURIComponent).join("/"), { headers: { Authorization: "Bearer " + q.token, ...(q.check ? { "X-Firebase-AppCheck": q.check } : {}) } }); if (!r.ok) return null; const f = (await r.json()).fields || {}; return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, val(v)])); };
 const fresh = t => t && Date.now() - t < 6e5, id = s => { if (!/^[\w-]{1,128}$/.test(String(s || ""))) throw new No(400, "This is not a message."); return String(s); };
 const short = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n), page = h => /^(music-director\/)?[a-z0-9-]+\.html(#[\w=-]*)?$/i.test(h || "") ? h : "messages.html";
 
@@ -80,7 +80,7 @@ async function send(kv, q, me) {
   } catch { said.push(0); } }));
   return { sent: ok, of: all.length, ...(said.length ? { said } : {}), ...(from + PART < all.length ? { more: from + PART } : {}) };
 }
-const place = async (uid, e) => `s:${uid}:${b64(await crypto.subtle.digest("SHA-256", enc.encode(e))).slice(0, 22)}`;
+export const place = async (uid, e) => `s:${uid}:${b64(await crypto.subtle.digest("SHA-256", enc.encode(e))).slice(0, 22)}`;
 async function work(kv, q) {
   const e = String(q.sub?.endpoint || ""), a = String(q.sub?.keys?.auth || "");
   /* a device that signs out is forgotten. It proves itself with its own secret */
@@ -91,7 +91,7 @@ async function work(kv, q) {
   if (q.do === "on") {
     const p = String(q.sub?.keys?.p256dh || ""); if (!SERVICE.test(e) || e.length > 600 || raw(p).length !== 65 || raw(a).length !== 16) throw new No(400, "This device cannot be reached.");
     const u = await paper(q)("users/" + me); if (u?.status !== "active") throw new No(403, "Your JWT membership is not active.");
-    const m = { e, p, a, r: String(u.role || "member").slice(0, 20), k: short(q.kind, 10) }, n = await place(me, e), was = (await kv.getWithMetadata(n)).metadata; if (JSON.stringify(was) !== JSON.stringify(m)) await kv.put(n, "1", { metadata: m }); return { on: true };
+    const m = { e, p, a, r: String(u.role || "member").slice(0, 20), k: short(q.kind, 10) }, n = await place(me, e), was = (await kv.getWithMetadata(n)).metadata; /* this device said no to new songs */ if (was?.x) m.x = was.x; if (JSON.stringify(was) !== JSON.stringify(m)) await kv.put(n, "1", { metadata: m }); return { on: true };
   }
   if (q.do === "send") return send(kv, q, me);
   throw new No(400, "Unknown.");
