@@ -132,7 +132,7 @@ function allowRing(P) {
 export const day = () => new Date().toISOString().slice(0, 10);
 const whoAmI = () => me || import("./jwt-help.js").then(m => m.ready).catch(() => null);
 export async function tell(o) {
-  await whoAmI(); if (!me || !["admin", "music_director", "super_admin"].includes(me.role)) return false;
+  await whoAmI(); if (!me || !["admin", "music_director", "super_admin"].includes(me.role) && !(me.role === "team_admin" && o.kind === "notice")) return false;
   const d = { kind: KIND[o.kind] ? o.kind : "notice", title: String(o.title).slice(0, 80), text: String(o.text || "").slice(0, 400), href: String(o.href || "").slice(0, 120), by: me.uid, byName: me.name.slice(0, 80), at: serverTimestamp() };
   const ref = o.id ? doc(db, "notices", String(o.id).replace(/[^\w-]/g, "_").slice(0, 100)) : doc(collection(db, "notices")), job = setDoc(ref, d); if (navigator.onLine) { await job; ringOut("notice", { id: ref.id }); } else job.catch(() => {}); return true;
 }

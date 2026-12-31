@@ -31,7 +31,7 @@
  /* ---------- all accounts of this device together: the button at the top of every page opens them, and Sign out stands last ---------- */
  const ACC=()=>{try{return JSON.parse(get("jwt_accounts")||"[]")||[]}catch{return[]}},e1=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  async function accountsWindow(out){
-  const T=(e,s)=>window.JWTLang?.now==="sw"?s:e,LV={super_admin:T("Super Admin","Msimamizi Mkuu"),music_director:T("Music Director","Mkurugenzi wa Muziki"),admin:T("Music Director","Mkurugenzi wa Muziki")};document.getElementById("jwtAccs")?.remove();
+  const T=(e,s)=>window.JWTLang?.now==="sw"?s:e,LV={super_admin:T("Super Admin","Msimamizi Mkuu"),music_director:T("Music Director","Mkurugenzi wa Muziki"),admin:T("Music Director","Mkurugenzi wa Muziki"),team_admin:T("Admin","Msimamizi")};document.getElementById("jwtAccs")?.remove();
   let uid="";try{uid=(Object.keys(localStorage).filter(k=>k.startsWith("jwt_profile:"))[0]||"").slice(12)}catch{}
   let p={};try{p=JSON.parse(get("jwt_profile:"+uid)||"{}")||{}}catch{}let L=ACC();if(!L.some(x=>x.uid===uid))L=[{uid,name:me?.name||p.displayName||"",email:p.email||"",role:me?.key||p.role||"member"},...L];
   const d=document.createElement("dialog");d.id="jwtAccs";d.setAttribute("aria-label",T("Your accounts","Akaunti zako"));
@@ -47,7 +47,7 @@
 
  /* ---------- back and home ---------- */
  /* the leaders' pages send a member home, in place of an empty page */
- if(!!me&&!lead()&&["music-director/members.html","music-director/ministry.html","music-director/teacher-management.html","music-director/development-monitor.html"].includes(here))location.replace(base+"member-dashboard.html");
+ if(!!me&&!lead()&&!(me.key==="team_admin"&&here==="music-director/members.html")&&["music-director/members.html","music-director/ministry.html","music-director/teacher-management.html","music-director/development-monitor.html"].includes(here))location.replace(base+"member-dashboard.html");
  /* pages that did the same as another one lead to it */
  else if(!!me){const G={"music-director/ministry.html":me.key==="super_admin"?"super-admin.html":"music-director/members.html","music-director/teacher-management.html":me.key==="super_admin"?"super-admin.html":"leaders.html#offices","music-director/members.html":me.key==="super_admin"?"super-admin.html"+(location.hash||"#requests"):"","offline.html":"settings.html#net"}[here];if(G)location.replace(base+G)}
  /* these pages wait for the server. Until then they say so, and show what does the same work now */
