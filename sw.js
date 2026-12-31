@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 159, the level Admin. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v159';
+// Web publish 2026-12-31: version 160, short account rows, Sign out in sight. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v160';
 const ASSETS = [
   './',
   './index.html',
