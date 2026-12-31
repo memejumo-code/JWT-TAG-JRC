@@ -9,7 +9,7 @@
    "id": "2026-12-31a",
    "title": "Your own accounts, and new apps inside JWT",
    "items": [
-    "Do you have more than one account? The Super Admin keeps them in Settings, My account, and changes between them with one press.",
+    "Do you have more than one account? The Super Admin and the Music Director keep them in Settings, My account, and change between them with one press.",
     "One of them can be the test account, to see JWT as a Member, a Music Director or a Super Admin.",
     "Android: from app 2.5.0 on, a new app downloads inside JWT and installs over the old one. No file manager and nothing to remove."
    ]
