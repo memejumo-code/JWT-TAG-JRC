@@ -1,6 +1,6 @@
 {
  "needsApp": 5,
- "web": 153,
+ "web": 154,
  "app": {
   "code": 14,
   "version": "2.4.0"
@@ -19,7 +19,7 @@
    "items": [
     "No internet? Write to the Super Admin and press Send. The SMS of your phone opens with the words ready, and you press send.",
     "In the line Rehearsal, press the name of a teacher to tell him by SMS.",
-    "The Android app still sends by SIM by itself. An SMS costs what your network takes."
+    "The Android app sends the SMS by itself. The answer comes into the SMS app of your phone. An SMS costs what your network takes."
    ]
   },
   {
