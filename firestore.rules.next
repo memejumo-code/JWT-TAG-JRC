@@ -1466,6 +1466,19 @@ service cloud.firestore {
       allow delete: if activeMember() && request.auth.uid == personId;
     }
 
+    // DAYS AWAY. Each person writes the own days. Who plans people reads them, with the reason: the teachers, the Music
+    // Director, the Admins, the leaders and the media leader. Other members do not read them.
+    match /awayDays/{personId} {
+      allow read: if (activeMember() && request.auth.uid == personId) || teaches() || keepsPeople() || officer() || mediaLeader();
+      allow create, update: if activeMember() && request.auth.uid == personId
+        && request.resource.data.keys().hasOnly(['name', 'days', 'at'])
+        && request.resource.data.keys().hasAll(['name', 'days', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.days is list && request.resource.data.days.size() <= 20
+        && request.resource.data.at == request.time;
+      allow delete: if activeMember() && request.auth.uid == personId;
+    }
+
     // THE NUMBER OF A PERSON, for messages by SIM without internet. Each person writes and removes only the own number.
     // The teachers and the leaders of the music read all. Members read only the number of a teacher or leader who opened it.
     match /phones/{personId} {
