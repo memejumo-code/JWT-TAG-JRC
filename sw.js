@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 157, answers that stand with a reason, and replacing a person. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v157';
+// Web publish 2026-12-31: version 158, Bring songs with the list beside the songs. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v158';
 const ASSETS = [
   './',
   './index.html',
