@@ -8,14 +8,14 @@
 <section id="pick" hidden><h1>Phone control</h1><p id="pickSay"></p><div id="desks"></div>
  <ol id="none" hidden><li>On the computer open the Projector desk.</li><li>Press Phone, then Switch on.</li><li>The name of the computer appears here by itself.</li></ol></section>
 <section id="live" hidden>
- <div class="rc-who"><span><i></i><b id="deskName"></b></span><button type="button" id="change">Change</button></div>
+ <div class="rc-who"><span><i></i><b id="deskName"></b><small id="way"></small></span><button type="button" id="change">Change</button></div>
  <div class="rcard" id="card"><div id="now"></div><p id="cover" hidden></p></div>
  <div class="after" id="after"></div>
  <p id="say" role="status"></p><button type="button" id="again" hidden>Ask again</button>
- <div class="rc-lists"><button type="button" id="partsBtn">Parts</button><button type="button" id="orderBtn">Order</button><button type="button" data-do="song">Next song</button></div>
+ <div class="rc-lists"><button type="button" id="chooseBtn" class="pickit">Choose</button><button type="button" id="partsBtn">Parts</button><button type="button" id="orderBtn">Order</button><button type="button" data-do="song">Next song</button></div>
  <div class="rc-more"><button type="button" data-do="words" id="words">No words</button><button type="button" data-do="black" id="black">Black</button><button type="button" data-do="stop" class="stop"><span>Stop</span></button></div>
  <div class="rc-go"><button type="button" data-do="back" aria-label="Back one slide"><svg class="ico" aria-hidden="true"><use href="../assets/icons/jwt-icons.svg#prev"/></svg></button><button type="button" data-do="next" class="next">Next slide</button></div>
- <div id="sheet" hidden><div id="list"></div><button type="button" id="shut">Close</button></div>
+ <div id="sheet" hidden><div id="choose" hidden><div class="rc-tabs" role="group"><button type="button" data-k="s">Songs</button><button type="button" data-k="b">Bible</button><button type="button" data-k="d">Files</button></div><input id="seek" type="search" autocomplete="off" enterkeyhint="search"><button type="button" id="sendFile" hidden></button><input id="fileIn" type="file" accept="image/*,video/mp4,video/webm,.pdf,.ppt,.pptx,.ppsx,.doc,.docx,.odp,.odt" hidden><progress id="fileBar" max="1" value="0" hidden></progress><p id="seekSay" role="status"></p></div><div id="list"></div><button type="button" id="shut">Close</button></div>
 </section>
 </main>
 <script type="module" src="../assets/js/jwt-remote.js"></script></body></html>
