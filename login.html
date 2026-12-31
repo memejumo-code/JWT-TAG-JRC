@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-X2QyT2NOEF3qMj7MnKNcL6f6bqzX1y3VmzTR0kg50Bo=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-UBAJexJE7/71pxINMd/ZLLqLAAGkEMbdvWToJ1yAwc4=' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123d32">
 <title>JWT · Secure Sign In</title><link rel="icon" href="assets/icons/app/icon.svg" type="image/svg+xml"><link rel="icon" sizes="48x48" href="assets/icons/app/favicon-48.png"><link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
@@ -33,7 +33,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;margin-top:12px;font:
 .jwt-android .get-app,.jwt-android .ios-how{display:none}
 @media(hover:hover) and (pointer:fine){.get-app{display:none}} /* the app is for phones; a computer does not need it */
 html body #updateBtn[hidden]{display:none!important}
-#awayBox[hidden],#addBox[hidden]{display:none}#addBox{margin:0 0 18px}#addBox h2{margin:0 0 6px;font-size:21px}#addBox p{margin:0 0 12px}#awayBox h2{margin:0 0 6px;font-size:21px}#awayBox h3{margin:18px 0 10px;font-size:15.5px}#awayBox p{margin:0}.away-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}html body .away-go a{display:grid;place-items:center;min-height:52px;padding:8px 10px;border:1px solid currentColor;border-radius:12px;font-weight:700;font-size:15px;text-align:center;text-decoration:none}html body .away-go a:hover{background:rgba(128,128,128,.16)}.is-away :is(#loginForm,#googleBtn,#resetBtn,#updateBtn,.links){display:none!important}
+#awayBox[hidden],#addBox[hidden]{display:none}#addBox{margin:0 0 18px}#addBox h2{margin:0 0 6px;font-size:21px}#addBox p{margin:0 0 12px}#awayBox h2{margin:0 0 6px;font-size:21px}#awayBox h3{margin:18px 0 10px;font-size:15.5px}#awayBox p{margin:0}.away-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}html body .away-go a{display:grid;place-items:center;min-height:52px;padding:8px 10px;border:1px solid currentColor;border-radius:12px;font-weight:700;font-size:15px;text-align:center;text-decoration:none}html body .away-go a:hover{background:rgba(128,128,128,.16)}#mineBox[hidden]{display:none}#mineBox{margin:0 0 18px}#mineBox h2{margin:0 0 10px;font-size:21px}#mineBox button{text-align:left;min-height:56px}#mineBox small{display:block;font-weight:400;opacity:.85;overflow-wrap:anywhere}.is-away :is(#loginForm,#orMail,#googleBtn,#resetBtn,#updateBtn,.links){display:none!important}
 </style></head>
 <body class="jwt-skin jwt-gate" data-atmosphere-button data-water>
 <main class="card">
@@ -50,16 +50,18 @@ html body #updateBtn[hidden]{display:none!important}
    <h3>You can use these now, without signing in</h3>
    <div class="away-go"><a href="music-director/projector.html">Projector desk</a><a href="training.html">Workshop</a><a href="bible-library.html">Bible</a><a href="tuner.html">Tuner and song key</a><a href="music-director/music-studio.html">Music Studio</a><a href="guide.html">User guide</a></div>
    <button id="awayTry" class="google" type="button">I have internet, show the sign in</button></section>
+  <section id="mineBox" hidden><h2></h2><div></div></section>
+  <button id="googleBtn" class="primary" type="button">Continue with Google</button>
+  <p id="orMail" style="margin:18px 0 0;font-size:14.5px"></p>
   <form id="loginForm">
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="username" required>
     <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password" required>
-    <button class="primary" type="submit">Sign in with email</button>
+    <button class="google" type="submit">Sign in with email</button>
   </form>
 
   <div class="links"><a href="register.html">New to JWT? Register for membership</a></div>
-  <button id="googleBtn" class="google" type="button">Continue with Google</button>
   <button id="resetBtn" class="google" type="button">Send password reset email</button>
   <button id="updateBtn" class="google" type="button" hidden>Check for updates</button>
   <div id="status" class="status" role="status" aria-live="polite">Not signed in.</div>
@@ -95,8 +97,10 @@ if (navigator.onLine) getToken(appCheck, false).catch(() => {});
 
 const $ = id => document.getElementById(id);
 const phone = window.JWTAndroid?.googleSignIn ? window.JWTAndroid : null;
+const T = (e, s) => window.JWTLang?.now === "sw" ? s : e;
+$("orMail").textContent = T("Or with email, only if you made a password for JWT. An account made with Google has no password.", "Au kwa barua pepe, ikiwa tu uliweka nenosiri la JWT. Akaunti iliyofunguliwa kwa Google haina nenosiri.");
 const explain = error => ({
-  "auth/invalid-credential": "The email or password is not right. If you joined JWT with Google, you have no password yet: tap Continue with Google instead.",
+  "auth/invalid-credential": T("Use the button Continue with Google at the top. An account made with Google has no password, so this email cannot open here. If you did make a password, it did not match: try again, or tap Send password reset email.", "Tumia kitufe cha Google kilicho juu. Akaunti iliyofunguliwa kwa Google haina nenosiri, hivyo barua pepe hii haifunguki hapa. Kama uliweka nenosiri, halikulingana: jaribu tena, au bonyeza kutuma barua pepe ya kubadili nenosiri."),
   "auth/wrong-password": "The password is not right. Try again, or tap Send password reset email.",
   "auth/user-not-found": "There is no JWT account with this email. If you joined with Google, tap Continue with Google.",
   "auth/too-many-requests": "Too many tries. Wait a few minutes, or tap Send password reset email.",
@@ -193,6 +197,12 @@ addEventListener("online", () => { away(false); if (!auth.currentUser) message("
 addEventListener("offline", () => { if (!auth.currentUser) away(true); });
 /* One more account of the same person: the account that is signed in waits, and is not opened by itself. */
 const waits = Mine.adding();
+/* all accounts that are kept on this device, together */
+function mineList(){
+  const L = Mine.list().filter(x => x.uid !== waits?.uid), B = $("mineBox"); B.hidden = !L.length; if(!L.length) return;
+  B.querySelector("h2").textContent = T("Your accounts on this device", "Akaunti zako kwenye kifaa hiki"); const D = B.querySelector("div"); D.textContent = "";
+  for(const x of L){ const b = document.createElement("button"), m = document.createElement("small"); b.type = "button"; b.className = "google"; b.translate = false; b.textContent = x.name || x.email; m.textContent = x.email; b.append(m); b.onclick = () => { message(T("Opening…", "Inafungua…")); Mine.to(x.uid).catch(e => message(e.message)); }; D.append(b); }
+}
 if(waits){
   $("addBox").hidden = false; $("addBack").textContent = "Go back to " + (waits.name || "my account");
   $("addSay").textContent = waits.again ? "Google asks for a new sign in of " + waits.again + ". Sign in again, or go back." : "Sign in with your other JWT account. Afterwards you change between your accounts under Settings, My account.";
@@ -200,7 +210,9 @@ if(waits){
 }
 onAuthStateChanged(auth, user=>{
   if(user && Mine.adding()?.uid === user.uid) return;
-  if(!user && !Mine.adding() && Mine.list().length) Mine.clear();
+  /* a real sign out takes every account off this device. Anything else, such as Google asking again, leaves them, and they stand here to be opened */
+  let left = false; try{ left = localStorage.getItem("jwt_signed_out") === "1"; if(!user) localStorage.removeItem("jwt_signed_out"); }catch{}
+  if(!user && left) Mine.clear().then(mineList); else mineList();
   if(!user && localStorage.getItem("jwt_push")) import("./assets/js/jwt-push.js").then(p=>p.stop()).catch(()=>{});
   if(user || navigator.onLine) away(false); else { away(true); message("Not signed in on this device."); }
   /* Forgot PIN in the Android app: sign out here, then the lock is removed. */

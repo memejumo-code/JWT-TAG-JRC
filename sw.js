@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 155, Android app 3.0.1 for everyone. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v155';
+// Web publish 2026-12-31: version 157, answers that stand with a reason, and replacing a person. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v157';
 const ASSETS = [
   './',
   './index.html',
@@ -138,6 +138,7 @@ const ASSETS = [
   './assets/css/jwt-teach.css',
   './assets/css/jwt-sound.css',
   './assets/js/jwt-days.js',
+  './assets/js/jwt-come.js',
   './assets/js/jwt-my-service.js',
   './assets/js/jwt-teach.js',
   './about.html',
