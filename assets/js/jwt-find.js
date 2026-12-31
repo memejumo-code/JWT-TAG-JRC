@@ -79,6 +79,8 @@ const PLACES=[
 ["What we wear","sare uniform clothes costume mavazi nguo colour rangi dress suit kitenge","wear","outfits.html","all"],
 ["Levels","assign appoint choose teacher secretary treasurer assistant admin chairperson media ngazi teua chagua mwalimu","leader","leaders.html#offices","levels"],
 ["Media","projector sound camera live stream pictures duty","project","media.html","media"],
+["New songs of the singers","new release worship praise latest youtube paul clement zoravo rehema simfukwe nyimbo mpya waimbaji sifa kuabudu","play","new-songs.html","all"],
+["Our church on YouTube","jerusalem revival center jrc kinyerezi video ibada kanisa letu mahubiri youtube","play","new-songs.html#church","all"],
 ["Ideas from films","film movie cinema cartoon soundtrack playback filamu sinema katuni wazo mawazo nyimbo za filamu shazam","screen","film-ideas.html","lead"],
 ["Check a recording","recording too loud clip break up level mixer rekodi inakwaruza kubwa mno lufs decibel","volume","sound-review.html#recording","sound"],
 ["Live sound: whistle, hum, the whole church","live feedback whistle spectrum equalizer hum noise level db speakers pink noise tone filimbi mvumo kelele spika sauti fundi","wave","sound-review.html#live","sound"],

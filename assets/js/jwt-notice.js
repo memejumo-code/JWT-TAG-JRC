@@ -67,6 +67,8 @@ function arrive(list, now) {
   const L = list.filter(x => !told.has(x.id)); L.forEach(x => told.add(x.id)); put("jwt_msg_told", [...told].slice(-200)); if (L.length) receipt(); if (!first || here === "messages.html") return;
   L.filter(x => x.when > first - 6e4 && Date.now() - x.when < 5 * 864e5).sort((a, b) => a.when - b.when).forEach(async x => { if (!await outside(x)) sms(x); });
 }
+/* a new song of the singers JWT follows, or a new video of our church. Once a week, all together */
+async function newSongs() { const N = await import("./jwt-songs-news.js"), d = await N.fresh(), t = d?.told; if (!t || N.quiet() || here === "new-songs.html") return; arrive([{ id: t.id, kind: "song", title: t.t, text: t.b, when: t.at, url: link(t.u), go: () => { jump(link(t.u)); } }]); }
 export async function start(database, who) {
   if (me) return; me = who; db = database; const only = framed && here === "messages.html"; if (framed && !only || ["music-director/projector.html", "music-director/remote-control.html"].includes(here)) return; if (!get("jwt_msg_seen")) put("jwt_msg_seen", Date.now() - 2 * 864e5);
   onSnapshot(query(collection(db, "notices"), orderBy("at", "desc"), limit(40)), s => { if (s.metadata.hasPendingWrites) return; team = s.docs.map(d => ({ id: d.id, ...d.data() })); arrive(team.filter(x => x.by !== me.uid).map(x => ({ id: "t" + x.id, kind: x.kind, title: x.title, text: x.text, when: ms(x.at), url: link(x.href), go: link(x.href) ? () => { jump(link(x.href)); } : () => { jump(root + "messages.html"); } }))); count(); }, () => {});
@@ -76,7 +78,7 @@ export async function start(database, who) {
     mine.filter(x => x.kind === "update" && x.read !== true && ok && x.news && ok >= x.news).forEach(x => { x.read = true; readOne(x.id); });
     arrive(mine.filter(x => x.read !== true).map(x => ({ id: "m" + x.id, kind: x.kind === "update" ? "update" : KIND[x.kind] ? x.kind : "me", title: x.title || "JWT news", text: x.message || "", when: ms(x.createdAt), stay: x.kind === "update" ? 25000 : 0, still: !!document.getElementById("jwtBell"), act: x.kind === "update" ? "Update now" : "Open", url: link(x.href), read: () => readOne(x.id), go: () => x.kind === "update" ? window.JWTCheckUpdate?.() : jump(link(x.href) || root + "messages.html") }))); count();
   }, () => {});
-  import("./jwt-alarm.js").then(m => m.run(me.uid)).catch(() => {}); if (only) return; shareTeam().catch(() => {}); duty(); report(); setTimeout(() => mayRing().catch(() => {}), 9000); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) jump(e.data.jwtGo); }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
+  import("./jwt-alarm.js").then(m => m.run(me.uid)).catch(() => {}); if (only) return; setTimeout(() => newSongs().catch(() => {}), 7000); shareTeam().catch(() => {}); duty(); report(); setTimeout(() => mayRing().catch(() => {}), 9000); navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.jwtGo?.startsWith(root)) jump(e.data.jwtGo); }); setTimeout(() => import("./jwt-welcome.js").then(m => m.offer(db, me)).catch(() => {}), 600);
 }
 
 /* ---------- the days I lead, answers to the days I planned, and songs that wait for a teacher ---------- */
