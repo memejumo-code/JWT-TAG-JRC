@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 149, SMS of the phone without internet, also on an iPhone.
-const CACHE = 'jwt-app-shell-v149';
+// Web publish 2026-12-31: version 150, the version and who built JWT Hub. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v150';
 const ASSETS = [
   './',
   './index.html',
@@ -201,7 +201,7 @@ const ASSETS = [
   './assets/js/jwt-ticker.js',
   './assets/js/jwt-wall.js',
   './music-director/ear-box.html', './assets/js/jwt-ear-box.js', './assets/js/jwt-ear-worker.js', './assets/js/jwt-ear-words.js', './assets/js/jwt-ear-offline.js', './assets/js/jwt-ear-tap.js',
-  './assets/js/jwt-accounts.js', './assets/js/jwt-verse-ear.js',
+  './assets/js/jwt-accounts.js', './assets/js/jwt-who.js', './assets/js/jwt-verse-ear.js',
   './assets/js/jwt-verse-listen.js',
   './assets/js/jwt-pptx.js',
   './assets/js/jwt-lead.js',
