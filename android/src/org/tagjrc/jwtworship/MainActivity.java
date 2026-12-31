@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
   /** Where the app fetches updates and opens pages in a browser. HOST above is only the name of the storage inside the app: it stays, so members keep their sign in and saved work. */
   static final String NET = "https://jwthub.pages.dev/", NET2 = "https://" + HOST + ROOT;
   static final String SDK_HOST = "www.gstatic.com", SDK_ROOT = "/firebasejs/10.14.1/";
-  static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3, ASK_RING = 4, ASK_SIM = 5, PICK_NUM = 6;
+  static final int ASK_MIC = 1, ASK_SAVE = 2, PICK = 3, ASK_RING = 4, ASK_SIM = 5, PICK_NUM = 6, ASK_APP = 7;
   /** JWT is in front: the page shows a message itself, so the phone does not show it a second time. */
   static volatile boolean front;
   /** The page that is open now, so that a message by SIM shows at once. */
@@ -322,6 +322,7 @@ public class MainActivity extends Activity {
   }
 
   @Override protected void onActivityResult(int code, int result, Intent data) {
+    if (code == ASK_APP) { if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) appOpen(); else tell("app", "allow"); return; }
     if (code == PICK_NUM) {
       String num = "";
       if (result == RESULT_OK && data != null && data.getData() != null) {
@@ -623,9 +624,38 @@ public class MainActivity extends Activity {
     } }, "jwt-update").start();
   }
 
+  /* ---------- a new version of the app itself, inside JWT ---------- */
+  private volatile boolean getting; private volatile File newApp;
+  void appGet(final int size, final String sha) {
+    if (getting) return; getting = true; tell("app", "at 0");
+    new Thread(new Runnable() { @Override public void run() {
+      try {
+        File f = AppGet.get(Door.room(MainActivity.this), new String[] { NET + "downloads/JWT-Worship.apk?h=" + sha.substring(0, 16), NET2 + "downloads/JWT-Worship.apk?h=" + sha.substring(0, 16) }, size, sha, new Updates.Progress() { int last = -1; @Override public void at(int n) { if (n != last) { last = n; tell("app", "at " + n); } } });
+        String no = appWrong(f); getting = false; if (no != null) { f.delete(); tell("app", "fail " + no); return; } newApp = f; runOnUiThread(new Runnable() { @Override public void run() { appOpen(); } });
+      } catch (Exception e) { getting = false; tell("app", "fail " + (e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException || e instanceof java.net.SocketTimeoutException || e instanceof javax.net.ssl.SSLException || e instanceof java.io.EOFException ? "net" : String.valueOf(e.getMessage()))); }
+    } }, "jwt-app").start();
+  }
+  /** Is it really JWT, newer than this one, and signed with the same key? The phone checks this too, but its words say little. */
+  @SuppressWarnings("deprecation") private String appWrong(File f) {
+    try {
+      PackageManager m = getPackageManager(); android.content.pm.PackageInfo a = m.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES), b = m.getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
+      if (a == null || !getPackageName().equals(a.packageName)) return "The file is not JWT Hub."; if (a.versionCode <= b.versionCode) return "This phone has the newest app already.";
+      if (a.signatures != null && a.signatures.length > 0 && b.signatures != null && b.signatures.length > 0 && !a.signatures[0].equals(b.signatures[0])) return "The file was not made by JWT."; return null;
+    } catch (Exception e) { return "The file could not be read."; }
+  }
+  /** Opens the window of the phone with the button Update. The first time, the phone wants to know if JWT may do that. */
+  void appOpen() {
+    File f = newApp; if (f == null || !f.isFile()) { tell("app", "fail gone"); return; }
+    try {
+      if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) { tell("app", "allow"); startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())), ASK_APP); return; }
+      Intent i = new Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK); if (Build.VERSION.SDK_INT >= 24) i.setDataAndType(Door.to(f), Door.TYPE); else { f.setReadable(true, false); new File(f.getParent()).setExecutable(true, false); getFilesDir().setExecutable(true, false); i.setDataAndType(Uri.fromFile(f), Door.TYPE); }
+      startActivity(i); tell("app", "open");
+    } catch (RuntimeException e) { tell("app", "fail window"); }
+  }
+
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.4.0"; }
+    @JavascriptInterface public String version() { return "2.5.0"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -633,7 +663,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 14; }
+    @JavascriptInterface public int code() { return 15; }
     /* messages by the SIM card, without internet: see Sim */
     @JavascriptInterface public String simState() { return Sim.state(MainActivity.this); }
     @JavascriptInterface public void simKey() {
@@ -704,6 +734,8 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void checkUpdate() { update(false); }
     @JavascriptInterface public void applyUpdate() { update(true); }
     @JavascriptInterface public void updateOk() { if (updates != null) updates.good(); }
+    @JavascriptInterface public void appGet(final int size, final String sha) { if (sha != null && sha.matches("[0-9a-f]{64}")) MainActivity.this.appGet(size, sha); }
+    @JavascriptInterface public void appOpen() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.appOpen(); } }); }
     @JavascriptInterface public void getApp() { runOnUiThread(new Runnable() { @Override public void run() { outside(Uri.parse(NET + "downloads/JWT-Worship.apk")); } }); }
     /** The share window of the phone, for a service order or the invitation. */
     @JavascriptInterface public void share(final String title, final String text) {

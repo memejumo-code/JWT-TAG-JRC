@@ -16,6 +16,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
+import java.io.File;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -104,6 +106,10 @@ public class Alarm extends BroadcastReceiver {
     }
     /* the phone was switched on, JWT was renewed, or the clock was changed: Android has forgotten the alarms */
     if (Intent.ACTION_BOOT_COMPLETED.equals(what) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(what) || Intent.ACTION_TIME_CHANGED.equals(what) || Intent.ACTION_TIMEZONE_CHANGED.equals(what) || "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(what)) again(c, Intent.ACTION_BOOT_COMPLETED.equals(what));
+    if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(what)) { /* the new version is in. Whoever closed the window of the phone finds the way back here */
+      File[] L = Door.room(c).listFiles(); if (L != null) for (File f : L) f.delete(); boolean sw = "sw".equals(box(c).getString("lang", ""));
+      try { show(c, new JSONObject().put("id", "renewed").put("t", sw ? "JWT Hub imesasishwa" : "JWT Hub is updated").put("b", sw ? "Gusa hapa kuifungua." : "Tap here to open it.").put("u", "index.html")); } catch (JSONException e) { /* cannot happen */ }
+    }
   }
 
   private static void channels(Context c) {
