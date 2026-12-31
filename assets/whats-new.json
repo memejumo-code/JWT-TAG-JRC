@@ -1,11 +1,21 @@
 {
  "needsApp": 5,
- "web": 164,
+ "web": 165,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31n",
+   "title": "Sign in by email too / Ingia pia kwa barua pepe",
+   "items": [
+    "Did you join with Google? Settings, My account, Make a password for JWT. Then you can sign in with Google, or with your email and that password.",
+    "Do not use the password of your Gmail. It does not work in JWT.",
+    "Ulijiunga kwa Google? Mipangilio, Akaunti yangu, Weka nenosiri la JWT. Kisha unaingia kwa Google, au kwa barua pepe na nenosiri hilo.",
+    "Usitumie nenosiri la Gmail yako. Halifanyi kazi kwenye JWT."
+   ]
+  },
   {
    "id": "2026-12-31m",
    "title": "New songs, and our church on YouTube / Nyimbo mpya na kanisa letu",
