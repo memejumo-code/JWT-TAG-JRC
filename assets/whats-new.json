@@ -1,11 +1,21 @@
 {
  "needsApp": 5,
- "web": 161,
+ "web": 162,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31l",
+   "title": "Ideas from films / Mawazo kutoka filamu",
+   "items": [
+    "For the Music Director, in the menu under Leading: choose a film on your phone and JWT shows only the parts with music. Keep the part you like, with its key, tempo and chords.",
+    "It also listens with the microphone, or finds the songs of a film by its name. The film and its sound stay on your phone.",
+    "Kwa Mkurugenzi wa Muziki, kwenye menyu: chagua filamu kwenye simu yako na JWT inaonyesha sehemu zenye muziki tu. Hifadhi sehemu unayoipenda, na ufunguo, mdundo na kodi zake.",
+    "Pia inasikiliza kwa maikrofoni, au inatafuta nyimbo za filamu kwa jina lake. Filamu na sauti yake vinabaki kwenye simu yako."
+   ]
+  },
   {
    "id": "2026-12-31k",
    "title": "The menu on every page / Menyu kwenye kila ukurasa",
