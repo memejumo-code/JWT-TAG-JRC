@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 148, my accounts on this device, changed with one press.
-const CACHE = 'jwt-app-shell-v148';
+// Web publish 2026-12-31: version 149, SMS of the phone without internet, also on an iPhone.
+const CACHE = 'jwt-app-shell-v149';
 const ASSETS = [
   './',
   './index.html',
