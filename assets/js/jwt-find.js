@@ -79,6 +79,7 @@ const PLACES=[
 ["What we wear","sare uniform clothes costume mavazi nguo colour rangi dress suit kitenge","wear","outfits.html","all"],
 ["Levels","assign appoint choose teacher secretary treasurer assistant admin chairperson media ngazi teua chagua mwalimu","leader","leaders.html#offices","levels"],
 ["Media","projector sound camera live stream pictures duty","project","media.html","media"],
+["Ideas from films","film movie cinema cartoon soundtrack playback filamu sinema katuni wazo mawazo nyimbo za filamu shazam","screen","film-ideas.html","lead"],
 ["Check a recording","recording too loud clip break up level mixer rekodi inakwaruza kubwa mno lufs decibel","volume","sound-review.html#recording","sound"],
 ["Live sound: whistle, hum, the whole church","live feedback whistle spectrum equalizer hum noise level db speakers pink noise tone filimbi mvumo kelele spika sauti fundi","wave","sound-review.html#live","sound"],
 ["Mixer settings","gain fader eq low cut compressor channel keep save knobs mixer mipangilio chaneli allen heath zed qu sq cq usb aux","settings","sound-review.html#mixer","sound"],
