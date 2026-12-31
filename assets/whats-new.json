@@ -1,11 +1,31 @@
 {
  "needsApp": 5,
- "web": 155,
+ "web": 157,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31f",
+   "title": "I will be there, or I cannot / Nitakuwepo au Sitaweza",
+   "items": [
+    "Your answer now stands. To change it press Change my answer. If you cannot come, write a short reason.",
+    "Teachers: when a leader cannot come your phone rings. Press Replace a person, choose who takes the place, and both are told.",
+    "Jibu lako sasa linabaki. Kulibadili bonyeza Badili jibu langu. Kama huwezi kuja, andika sababu fupi.",
+    "Walimu: kiongozi asipoweza kuja simu yenu inalia. Bonyeza Badilisha mtu, chagua anayechukua nafasi, na wote wawili wanaambiwa."
+   ]
+  },
+  {
+   "id": "2026-12-31e",
+   "title": "Your accounts together / Akaunti zako pamoja",
+   "items": [
+    "The person or sign out button at the top now shows all your accounts on this phone. Tap one to open it. Sign out stands last.",
+    "Sign in: Continue with Google comes first. An account made with Google has no password.",
+    "Kitufe cha juu sasa kinaonyesha akaunti zako zote kwenye simu hii. Gusa moja kuifungua. Kutoka kuko mwisho.",
+    "Kuingia: Endelea na Google iko juu. Akaunti ya Google haina nenosiri."
+   ]
+  },
   {
    "id": "2026-12-31d",
    "title": "New Android app 3.0.1 / App mpya ya Android 3.0.1",
