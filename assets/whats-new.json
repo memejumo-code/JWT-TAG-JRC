@@ -1,11 +1,31 @@
 {
  "needsApp": 5,
- "web": 157,
+ "web": 158,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31h",
+   "title": "Real practice / Mazoezi ya kweli",
+   "items": [
+    "My practice counts from 5 minutes, and the goal is 10. A timer leads you through four steps. Shorter tries are not counted any more.",
+    "Mazoezi yangu yanahesabiwa kuanzia dakika 5, na lengo ni 10. Saa inakuongoza kwa hatua nne. Majaribio mafupi hayahesabiwi tena."
+   ]
+  },
+  {
+   "id": "2026-12-31g",
+   "title": "Bring songs, with less scrolling / Leta nyimbo bila kusogeza sana",
+   "items": [
+    "On Home a card beside the gold circle shows the selected songs. Press See here and swipe through their covers.",
+    "Every part of the service is a small box, and your songs stand inside it. Press a box to choose songs.",
+    "On a computer the songs are on the left and your list stays on the right.",
+    "Kwenye Nyumbani kadi pembeni ya duara la dhahabu inaonyesha nyimbo zilizochaguliwa. Bonyeza Ona hapa, kisha telezesha.",
+    "Kila sehemu ya ibada ni kisanduku kidogo, na nyimbo zako zipo ndani yake. Bonyeza kisanduku kuchagua nyimbo.",
+    "Kwenye kompyuta nyimbo zipo kushoto na orodha yako inabaki kulia."
+   ]
+  },
   {
    "id": "2026-12-31f",
    "title": "I will be there, or I cannot / Nitakuwepo au Sitaweza",
