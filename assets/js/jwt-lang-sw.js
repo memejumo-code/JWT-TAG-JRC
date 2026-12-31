@@ -72,7 +72,7 @@ const D={"Switch account":"Badili akaunti","Add an account":"Ongeza akaunti","Ke
 "Singer / Vocalist":"Mwimbaji",
 "Choose the song and the part you intend to practise. The time runs until you tap Finish session, also if you go to Music Studio in between.":"Chagua wimbo na sehemu unayotaka kufanyia mazoezi. Muda unaendelea hadi uguse Maliza kipindi, hata ukienda Music Studio katikati.",
 "Start practice":"Anza mazoezi",
-"Finish session":"Maliza kipindi",
+"Finish session":"Maliza kipindi", "Stop already?":"Unasimama tayari?", "Go on practising":"Endelea na mazoezi", "Stop, do not count it":"Simamisha, usihesabu",
 "Choose a song, then tap Start practice.":"Chagua wimbo, kisha gusa Anza mazoezi.",
 "Choose a song to see its words, chords, key and tempo.":"Chagua wimbo uone maneno, chords, ufunguo na kasi yake.",
 "My progress":"Maendeleo yangu",
