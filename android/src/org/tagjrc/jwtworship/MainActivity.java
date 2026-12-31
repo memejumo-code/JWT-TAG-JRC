@@ -355,7 +355,7 @@ public class MainActivity extends Activity {
       String[] f = waitingFile; waitingFile = null;
       if (ok) store(f[0], f[1], f[2]); else toast("The file was not saved because storage permission was refused.");
     }
-    if (code == ASK_SIM) { boolean both = got.length >= 2 && got[0] == PackageManager.PERMISSION_GRANTED && got[1] == PackageManager.PERMISSION_GRANTED; page(both ? "JWTSimOn" : "JWTSimNo"); }
+    if (code == ASK_SIM) { page(got.length >= 1 && got[0] == PackageManager.PERMISSION_GRANTED ? "JWTSimOn" : "JWTSimNo"); }
   }
 
   @Override public void onBackPressed() {
@@ -655,7 +655,7 @@ public class MainActivity extends Activity {
 
   /* ---------- what the pages may ask the phone to do ---------- */
   class Bridge {
-    @JavascriptInterface public String version() { return "3.0.0"; }
+    @JavascriptInterface public String version() { return "3.0.1"; }
     @JavascriptInterface public boolean lockOn() { return lock.on(); }
     @JavascriptInterface public void lockOpen() { runOnUiThread(new Runnable() { @Override public void run() { if (!locked && lockWeb == null) { trusted = false; lockShow(lock.on() ? "settings" : "setup"); } } }); }
     @JavascriptInterface public boolean lockForgot() { return lock.forgot(); }
@@ -663,16 +663,18 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void lockClear() { if (!lock.on() && !lock.forgot()) return; lock.clear(); runOnUiThread(new Runnable() { @Override public void run() { lockHide(); } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { askGoogle(); } }); }
     @JavascriptInterface public synchronized String takeGoogle() { String t = System.currentTimeMillis() - googleAt < 120000 ? google : ""; google = ""; return t; }
-    @JavascriptInterface public int code() { return 16; }
+    @JavascriptInterface public int code() { return 17; }
     /* messages by the SIM card, without internet: see Sim */
     @JavascriptInterface public String simState() { return Sim.state(MainActivity.this); }
     @JavascriptInterface public void simKey() {
       runOnUiThread(new Runnable() { @Override public void run() { String u = web.getUrl(); if (u != null && u.startsWith("https://" + HOST + ROOT)) web.evaluateJavascript("window.JWTSimKey=" + JSONObject.quote(simKey), null); } });
     }
-    @JavascriptInterface public void simAsk() { runOnUiThread(new Runnable() { @Override public void run() { requestPermissions(new String[]{Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS}, ASK_SIM); } }); }
+    @JavascriptInterface public void simAsk() { runOnUiThread(new Runnable() { @Override public void run() { requestPermissions(new String[]{Manifest.permission.SEND_SMS}, ASK_SIM); } }); }
     /** The page of JWT in the settings of the phone, where a refused permission is given. */
     @JavascriptInterface public void simSettings() { runOnUiThread(new Runnable() { @Override public void run() { try { startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()))); } catch (RuntimeException e) { toast("Open the settings of the phone, Apps, JWT Hub, Permissions."); } } }); }
     @JavascriptInterface public String simSend(String key, String to, String text) { return simKey.equals(key) ? Sim.send(MainActivity.this, to, text) : "key"; }
+    /* the page sees by this name that the SMS are ordinary ones */
+    @JavascriptInterface public void simMe(String key, String name) { if (simKey.equals(key)) Sim.me(MainActivity.this, name); }
     @JavascriptInterface public String simLog(String key) { return simKey.equals(key) ? Sim.log(MainActivity.this) : "[]"; }
     @JavascriptInterface public void simKnow(String key, String all) { if (simKey.equals(key)) Sim.know(MainActivity.this, all); }
     @JavascriptInterface public void simClear(String key) { if (simKey.equals(key)) Sim.clear(MainActivity.this); }
