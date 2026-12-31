@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 158, Bring songs with the list beside the songs. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v158';
+// Web publish 2026-12-31: version 159, the level Admin. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v159';
 const ASSETS = [
   './',
   './index.html',

@@ -33,6 +33,34 @@ service cloud.firestore {
         && userProfile().role in ['admin', 'music_director', 'super_admin'];
     }
 
+    // THE ADMIN looks after people: accepts new members, gives team roles, writes to the team.
+    // He has the rights of a member and only what names him below. He plans no service,
+    // changes no song, no level and no leader, and reads no private chat, prayer or money.
+    // In the database his level is 'team_admin', because 'admin' is an old name of the Music Director.
+    function keepsPeople() {
+      return activeMember()
+        && userProfile().role == 'team_admin';
+    }
+
+    // Clothes are planned by the costumes helper and the leaders. The Admin does it only in an
+    // emergency, when the planner is not there, and he writes why. Everyone can read the reason.
+    function urgentClothes() {
+      return keepsPeople()
+        && request.resource.data.get('urgent', '') is string
+        && request.resource.data.get('urgent', '').size() >= 3
+        && request.resource.data.get('urgent', '').size() <= 160;
+    }
+
+    // An ordinary member holds no office, does not teach and is no overseer. Only such a person the Admin may switch off.
+    function ordinary(id) {
+      return !(exists(/databases/$(database)/documents/jwtTeacherPublic/$(id))
+          && get(/databases/$(database)/documents/jwtTeacherPublic/$(id)).data.get('isTeacher', false) == true)
+        && !exists(/databases/$(database)/documents/overseers/$(id))
+        && !(exists(/databases/$(database)/documents/settings/offices)
+          && id in [offices().get('cp1', '-'), offices().get('cp2', '-'), offices().get('cp3', '-'), offices().get('sec', '-'),
+            offices().get('tre', '-'), offices().get('leadT', '-'), offices().get('media', '-'), offices().get('costume', '-')]);
+    }
+
     // A teacher whom the leaders appointed and who is not suspended.
     function isTeacher() {
       return activeMember()
@@ -106,7 +134,7 @@ service cloud.firestore {
     match /users/{userId} {
 
       allow read: if signedIn()
-        && (request.auth.uid == userId || isAdmin());
+        && (request.auth.uid == userId || isAdmin() || keepsPeople());
 
       // Allow registration of pending member accounts only.
       allow create: if signedIn()
@@ -140,6 +168,18 @@ service cloud.firestore {
           && request.resource.data.displayName is string
           && request.resource.data.displayName.size() > 0
           && request.resource.data.displayName.size() <= 80)
+        // the Admin: ordinary members only, never himself, never a level
+        || (keepsPeople()
+          && userId != request.auth.uid
+          && resource.data.get('role', 'member') == 'member'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'memberTypes', 'practicePart', 'approvedAt'])
+          && request.resource.data.status in ['active', 'inactive', 'rejected']
+          && (request.resource.data.status == 'active' || resource.data.status != 'active' || ordinary(userId))
+          && request.resource.data.memberTypes is list
+          && request.resource.data.memberTypes.size() <= 13
+          && request.resource.data.memberTypes.hasOnly(['vocalist', 'keyboardist', 'lead_guitarist', 'rhythm_guitarist', 'bassist', 'drummer',
+            'projector_operator', 'teacher', 'worship_leader', 'choir_coordinator', 'sound_engineer', 'media', 'other'])
+          && request.resource.data.get('practicePart', '') in ['', 'soprano', 'alto', 'tenor', 'bass', 'keyboard', 'guitar', 'drums', 'lead', 'other'])
         || (resource.data.get('role', 'member') == 'member'
           && request.resource.data.get('role', 'member') == 'member'
           && request.resource.data.get('lastRequest', '') is string
@@ -237,7 +277,7 @@ service cloud.firestore {
     }
 
     match /jwtTeacherPublic/{personId} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || keepsPeople();
       allow create, update: if isSuperAdmin()
         || (request.resource.data.get('lastRequest', '') != ''
           && confirmsRequest(request.resource.data.lastRequest, personId)
@@ -247,8 +287,8 @@ service cloud.firestore {
 
     // THE ACTIVITY RECORD. Leaders read it and add to it in their own name. Nobody changes it.
     match /auditLogs/{entryId} {
-      allow read: if isAdmin();
-      allow create: if isAdmin()
+      allow read: if isAdmin() || keepsPeople();
+      allow create: if (isAdmin() || keepsPeople())
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.createdAt == request.time;
     }
@@ -262,7 +302,7 @@ service cloud.firestore {
         && request.auth.uid == personId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
       // Teachers, the leaders and the media leader write in their own name.
-      allow create: if (isTeacher() || officer() || mediaLeader() || overseer())
+      allow create: if (isTeacher() || officer() || mediaLeader() || overseer() || keepsPeople())
         && request.resource.data.keys().hasOnly(['title', 'message', 'kind', 'href', 'by', 'read', 'createdAt'])
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
@@ -758,7 +798,7 @@ service cloud.firestore {
     // MESSAGES FOR THE WHOLE TEAM. Every active member reads them. Leaders write them in their own name.
     match /notices/{noticeId} {
       allow read: if activeMember();
-      allow create, update: if (isAdmin() || officer() || (costumes() && request.resource.data.kind == 'wear') || (overseer() && request.resource.data.kind == 'word'))
+      allow create, update: if (isAdmin() || officer() || (costumes() && request.resource.data.kind == 'wear') || (overseer() && request.resource.data.kind == 'word') || (keepsPeople() && request.resource.data.kind in ['notice', 'wear']))
         && (resource == null || isAdmin() || resource.data.by == request.auth.uid)
         && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'href', 'by', 'byName', 'at'])
         && request.resource.data.kind in ['song', 'service', 'rehearsal', 'notice', 'wear', 'word']
@@ -773,7 +813,7 @@ service cloud.firestore {
         && request.resource.data.byName is string
         && request.resource.data.byName.size() <= 80
         && request.resource.data.at == request.time;
-      allow delete: if isSuperAdmin() || ((isAdmin() || officer() || costumes() || overseer()) && resource.data.by == request.auth.uid);
+      allow delete: if isSuperAdmin() || ((isAdmin() || officer() || costumes() || overseer() || keepsPeople()) && resource.data.by == request.auth.uid);
 
       // A ready answer or a small picture under a team message. One for each person, always in the own name, no free words.
       match /react/{personId} {
@@ -832,14 +872,14 @@ service cloud.firestore {
       // What to wear on that day, from the costumes helper or a leader.
       match /wear/now {
         allow read: if activeMember();
-        allow create, update: if (costumes() || officer() || isAdmin())
-          && request.resource.data.keys().hasOnly(['text', 'colours', 'pic', 'by', 'byName', 'at'])
+        allow create, update: if (costumes() || officer() || isAdmin() || urgentClothes())
+          && request.resource.data.keys().hasOnly(['text', 'colours', 'pic', 'urgent', 'by', 'byName', 'at'])
           && request.resource.data.text is string && request.resource.data.text.size() <= 400
           && request.resource.data.colours is list && request.resource.data.colours.size() <= 4
           && request.resource.data.pic is string && request.resource.data.pic.size() <= 200000
           && (request.resource.data.pic == '' || request.resource.data.pic.matches('data:image/jpeg;base64,.*'))
           && request.resource.data.by == request.auth.uid;
-        allow delete: if costumes() || officer() || isAdmin();
+        allow delete: if costumes() || officer() || isAdmin() || (keepsPeople() && resource.data.by == request.auth.uid);
       }
 
       // Who knows the songs. The person writes it, the teachers read it.
@@ -963,7 +1003,11 @@ service cloud.firestore {
 
     // The names of the team, for the teachers. A leader's device writes it. No email stands in it.
     match /settings/team {
-      allow read: if teaches() || officer() || mediaLeader() || overseer();
+      allow read: if teaches() || officer() || mediaLeader() || overseer() || keepsPeople();
+      // the Admin adds the name of a member he accepted. Who leads and who teaches he cannot touch
+      allow update: if keepsPeople()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people'])
+        && request.resource.data.people is map;
     }
 
     // THE LEVELS AND OFFICES. Every member may know the leaders. The Chairperson or the Music
@@ -1003,8 +1047,9 @@ service cloud.firestore {
     // The Chairperson or the Music Director chooses a person for a level, and any leader may
     // suggest the costumes helper. It waits here until the Super Admin confirms.
     match /officeAsks/{askId} {
-      allow read: if officer() || isAdmin();
-      allow create: if (chairs() || isAdmin() || (officer() && request.resource.data.job == 'costume'))
+      allow read: if officer() || isAdmin() || (keepsPeople() && resource.data.by == request.auth.uid);
+      allow create: if (chairs() || isAdmin() || (officer() && request.resource.data.job == 'costume')
+          || (keepsPeople() && request.resource.data.job == 'teacher' && request.resource.data.uid != request.auth.uid))
         && request.resource.data.keys().hasOnly(['job', 'uid', 'name', 'note', 'on', 'place', 'was', 'care', 'by', 'byName', 'status', 'at'])
         && request.resource.data.job in ['cp2', 'cp3', 'sec', 'tre', 'media', 'costume', 'teacher', 'projector_operator', 'sound_engineer', 'camera']
         && request.resource.data.uid is string && request.resource.data.uid.size() <= 128
@@ -1161,8 +1206,8 @@ service cloud.firestore {
     // WHAT THE TEAM WEARS (sare): for a day, a week or an event, for women and for men.
     match /outfits/{outfitId} {
       allow read: if activeMember();
-      allow create, update: if (costumes() || officer() || isAdmin())
-        && request.resource.data.keys().hasOnly(['title', 'when', 'from', 'to', 'days', 'women', 'men', 'note', 'ready', 'costW', 'costM', 'by', 'byName', 'at'])
+      allow create, update: if (costumes() || officer() || isAdmin() || urgentClothes())
+        && request.resource.data.keys().hasOnly(['title', 'when', 'from', 'to', 'days', 'women', 'men', 'note', 'ready', 'costW', 'costM', 'urgent', 'by', 'byName', 'at'])
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
         && request.resource.data.when in ['day', 'week', 'event']
         && request.resource.data.from.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
@@ -1174,23 +1219,24 @@ service cloud.firestore {
         && request.resource.data.men.get('link', '').matches('(https://.{1,490})?')
         && request.resource.data.note is string && request.resource.data.note.size() <= 400
         && request.resource.data.by == request.auth.uid;
-      allow delete: if costumes() || officer() || isAdmin();
+      allow delete: if costumes() || officer() || isAdmin() || (keepsPeople() && resource.data.by == request.auth.uid);
 
       // a picture of the clothes, from a phone, a computer or a page such as Pinterest
       match /pics/{side} {
         allow read: if activeMember();
-        allow create, update: if (costumes() || officer() || isAdmin())
+        allow create, update: if (costumes() || officer() || isAdmin()
+            || (keepsPeople() && get(/databases/$(database)/documents/outfits/$(outfitId)).data.by == request.auth.uid))
           && side in ['women', 'men']
           && request.resource.data.keys().hasOnly(['pic', 'by', 'at'])
           && request.resource.data.pic is string && request.resource.data.pic.size() <= 200000
           && request.resource.data.pic.matches('data:image/jpeg;base64,.*')
           && request.resource.data.by == request.auth.uid;
-        allow delete: if costumes() || officer() || isAdmin();
+        allow delete: if costumes() || officer() || isAdmin() || (keepsPeople() && resource.data.by == request.auth.uid);
       }
 
       // who has the clothes and who needs help
       match /have/{personId} {
-        allow read: if costumes() || officer() || isAdmin() || (activeMember() && request.auth.uid == personId);
+        allow read: if costumes() || officer() || isAdmin() || keepsPeople() || (activeMember() && request.auth.uid == personId);
         allow create, update: if activeMember() && request.auth.uid == personId
           && request.resource.data.keys().hasOnly(['a', 'name', 'at'])
           && request.resource.data.a in ['yes', 'help']
@@ -1211,7 +1257,7 @@ service cloud.firestore {
     // THE MEDIA TEAM. Who serves on which day, what is ready, announcements and problems.
     match /mediaDays/{dayId} {
       allow read: if activeMember();
-      allow create, update: if (officer() || mediaLeader() || isAdmin())
+      allow create, update: if (officer() || mediaLeader() || isAdmin() || keepsPeople())
         && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && request.resource.data.slots is list && request.resource.data.slots.size() <= 12
         && request.resource.data.leaderUids is list && request.resource.data.leaderUids.size() <= 20;
@@ -1222,7 +1268,7 @@ service cloud.firestore {
         && request.resource.data.answers[request.auth.uid].keys().hasOnly(['a', 'note', 'at'])
         && request.resource.data.answers[request.auth.uid].a in ['yes', 'no']
         && request.resource.data.answers[request.auth.uid].note.size() <= 160;
-      allow delete: if officer() || mediaLeader() || isAdmin();
+      allow delete: if officer() || mediaLeader() || isAdmin() || keepsPeople();
 
       match /check/now {
         allow read: if inMedia() || officer() || isAdmin();
