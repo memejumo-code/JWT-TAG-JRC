@@ -4,7 +4,7 @@ const base=new URL("../../",document.currentScript.src).href,here=location.href.
 if(["login.html","register.html","app-signin.html","projector-login.html"].includes(here)||document.documentElement.classList.contains("screen-mode")||/[?&](screen|stage)=1/.test(location.search)||window.opener||window.JWTFind)return;
 const read=(k,d,s=localStorage)=>{try{return JSON.parse(s.getItem(k))??d}catch{return d}},keep=(k,v,s=localStorage)=>{try{s.setItem(k,JSON.stringify(v))}catch{}};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),ico=n=>'<svg class="ico" aria-hidden="true"><use href="'+base+"assets/icons/jwt-icons.svg#"+n+'"/></svg>',flat=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const who=()=>{const m=read("jwt_me",{})||{},lead=["admin","music_director","super_admin"].includes(m.key),teams=(m.teams||[]).map(t=>flat(t).replace(/ /g,"_"));return{lead,sound:["music_director","super_admin"].includes(m.key)||teams.includes("sound_engineer"),boss:m.key==="super_admin",proj:lead||teams.some(t=>/projector|media/.test(t)),office:m.key==="super_admin"||!!localStorage.jwt_office,media:lead||!!localStorage.jwt_media,room:lead||!!localStorage.jwt_room||!!localStorage.jwt_overseer,teach:lead||m.teacher||teams.some(t=>/teacher/.test(t)),name:m.name}};
+const who=()=>{const m=read("jwt_me",{})||{},lead=["admin","music_director","super_admin"].includes(m.key),teams=(m.teams||[]).map(t=>flat(t).replace(/ /g,"_"));return{lead,away:lead||m.key==="team_admin"||!!localStorage.jwt_away_open,sound:["music_director","super_admin"].includes(m.key)||teams.includes("sound_engineer"),boss:m.key==="super_admin",proj:lead||teams.some(t=>/projector|media/.test(t)),office:m.key==="super_admin"||!!localStorage.jwt_office,media:lead||!!localStorage.jwt_media,room:lead||!!localStorage.jwt_room||!!localStorage.jwt_overseer,teach:lead||m.teacher||teams.some(t=>/teacher/.test(t)),name:m.name}};
 const MD="music-director/",S=MD+"studio.html",M=MD+"music-studio.html",P=MD+"projector.html",I="index.html";
 /* title, extra words, picture, page, for whom, what to press there */
 const sec=n=>({press:'[data-section="'+n+'"]'}),pg=n=>({press:'[data-page="'+n+'"]'}),tb=n=>({press:'[data-tab="'+n+'"]'});
@@ -79,6 +79,8 @@ const PLACES=[
 ["What we wear","sare uniform clothes costume mavazi nguo colour rangi dress suit kitenge","wear","outfits.html","all"],
 ["Levels","assign appoint choose teacher secretary treasurer assistant admin chairperson media ngazi teua chagua mwalimu","leader","leaders.html#offices","levels"],
 ["Media","projector sound camera live stream pictures duty","project","media.html","media"],
+["Days I am away","travel holiday leave absent not available safari likizo sipo sitakuwepo siku kalenda","hide","away.html","away"],
+["Who is away","absent team travel nani hayupo safari timu","hide","away.html#who","teach"],
 ["New songs of the singers","new release worship praise latest youtube paul clement zoravo rehema simfukwe nyimbo mpya waimbaji sifa kuabudu","play","new-songs.html","all"],
 ["Our church on YouTube","jerusalem revival center jrc kinyerezi video ibada kanisa letu mahubiri youtube","play","new-songs.html#church","all"],
 ["Ideas from films","film movie cinema cartoon soundtrack playback filamu sinema katuni wazo mawazo nyimbo za filamu shazam","screen","film-ideas.html","lead"],
@@ -122,10 +124,10 @@ function press(d){const end=Date.now()+12000;let more=false;(function go(){if(do
 /* ---- everything that can be found ---- */
 let all=null,box=null,rows=[],at=0;
 const script=(n,g)=>window[g]?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=base+"assets/js/"+n;s.onload=s.onerror=r;document.head.append(s)});
-async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach||f==="office"&&w.office||f==="levels"&&(w.lead||w.office)||f==="media"&&w.media||f==="sound"&&w.sound||f==="review"&&w.sound||f==="room"&&w.room;
+async function gather(){const w=who(),ok=f=>f==="all"||f==="member"&&!w.lead||f==="lead"&&w.lead||f==="boss"&&w.boss||f==="proj"&&w.proj||f==="teach"&&w.teach||f==="office"&&w.office||f==="levels"&&(w.lead||w.office)||f==="media"&&w.media||f==="sound"&&w.sound||f==="review"&&w.sound||f==="room"&&w.room||f==="away"&&w.away;
  let L=PLACES.filter(x=>ok(x.f)).map(x=>x.h==="@home"?{...x,h:w.lead?"index.html":"member-dashboard.html"}:x);if(!w.lead)L=L.map(x=>x.t==="My dashboard"?null:x).filter(Boolean);
  all=L;await Promise.all([script("jwt-guide-data.js","JWTGuide").then(()=>script("jwt-flows.js","JWTFlows")),script("jwt-training-data.js","JWTTraining"),script("jwt-workshop-data.js","JWTWorkshop")]);
- const may={all:1,member:1,md:w.lead,leader:w.lead,teacher:w.teach,projector:w.proj,sound:w.sound,review:w.sound&&w.lead};
+ const may={away:w.away,all:1,member:1,md:w.lead,leader:w.lead,teacher:w.teach,projector:w.proj,sound:w.sound,review:w.sound&&w.lead};
  all=L.concat((window.JWTGuide||[]).filter(t=>may[t.who]!==undefined?may[t.who]:true).map(t=>({t:t.title,w:(t.words||"")+" "+t.group,i:t.icon,h:"guide.html#"+t.id,k:"How to"})),
   w.proj?[["start","from cable to screen first time"],["bible","bible verses"],["songs","find a song"],["writer","write a song"],["schedule","service order"],["media","pictures"],["packs","hymn books"]].map(([g,n])=>({t:"Show me on the projector desk: "+n,w:"guide step help how projector",i:"project",h:P,k:"How to",d:{guide:g}})):[],
   (window.JWTTraining?.lessons||[]).filter(l=>w.proj||l.role!=="projector_operator").map(l=>({t:l.title,w:l.goal+" "+l.role.replace(/_/g," ")+" lesson somo",i:"train",h:"training.html#"+l.id,k:"Lessons",d:{lesson:l.id}})),
