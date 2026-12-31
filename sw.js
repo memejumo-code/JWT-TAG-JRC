@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 161, the menu on every page of a phone. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v161';
+// Web publish 2026-12-31: version 162, Ideas from films for the Music Director. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v162';
 const ASSETS = [
   './',
   './index.html',
@@ -115,6 +115,11 @@ const ASSETS = [
   './assets/js/jwt-overseers.js',
   './media.html',
   './sound-review.html',
+  './film-ideas.html',
+  './assets/css/jwt-film.css',
+  './assets/js/jwt-film.js',
+  './assets/js/jwt-film-cut.js',
+  './assets/js/jwt-film-ear.js',
   './assets/js/jwt-leaders.js',
   './assets/js/jwt-service-list.js',
   './assets/js/jwt-photo-songs.js',
