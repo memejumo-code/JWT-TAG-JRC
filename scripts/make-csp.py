@@ -7,7 +7,9 @@ import base64, glob, hashlib, os, re, sys
 root = sys.argv[1] if len(sys.argv) > 1 else "."
 check = "--check" in sys.argv
 ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/"
-def policy(hashes):
+# only the page that needs a service may ask it
+MORE = {"film-ideas.html": "https://musicbrainz.org "}
+def policy(hashes, more=""):
     return "; ".join([
         "default-src 'self'",
         "script-src 'self' 'wasm-unsafe-eval' " + "".join(h + " " for h in hashes) + "https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://apis.google.com " + ORT,
@@ -16,7 +18,7 @@ def policy(hashes):
         "img-src 'self' data: blob: https:",
         "media-src 'self' data: blob:",
         "font-src 'self' data:",
-        "connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com " + ORT,
+        "connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://www.gstatic.com https://www.recaptcha.net https://*.cloudfunctions.net https://jwthub.pages.dev https://jwt-tag-jrc.firebaseapp.com https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com " + more + ORT,
         "frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://jwt-tag-jrc.firebaseapp.com https://*.google.com https://www.recaptcha.net",
         "object-src 'none'", "base-uri 'self'", "form-action 'self'"])
 TAG = re.compile(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">')
@@ -29,7 +31,7 @@ for f in sorted(glob.glob(os.path.join(root, "*.html")) + glob.glob(os.path.join
     hashes = list(dict.fromkeys("'sha256-" + base64.b64encode(hashlib.sha256(x.replace("\r\n", "\n").encode()).digest()).decode() + "'" for x in inline))
     m = re.search(r"<meta charset=[^>]*>", s, re.I)
     if not m: sys.exit("no charset line in " + f)
-    s = s[:m.end()] + '<meta http-equiv="Content-Security-Policy" content="' + policy(hashes) + '">' + s[m.end():]
+    s = s[:m.end()] + '<meta http-equiv="Content-Security-Policy" content="' + policy(hashes, MORE.get(os.path.basename(f), "")) + '">' + s[m.end():]
     if s != old:
         bad.append(f)
         if not check: open(f, "w", encoding="utf-8", newline="").write(s)
