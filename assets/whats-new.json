@@ -1,11 +1,21 @@
 {
  "needsApp": 5,
- "web": 162,
+ "web": 163,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31m",
+   "title": "New songs, and our church on YouTube / Nyimbo mpya na kanisa letu",
+   "items": [
+    "New songs, in the menu under Songs and music: the newest songs of praise and worship singers. Listen inside JWT, and suggest one for a service.",
+    "Our church shows the videos of Jerusalem Revival Center. JWT collects the week and tells you once, on Saturday. You can turn it off.",
+    "Nyimbo mpya, kwenye menyu: nyimbo mpya za waimbaji wa sifa na kuabudu. Sikiliza ndani ya JWT, na pendekeza wimbo kwa ibada.",
+    "Kanisa letu linaonyesha video za Jerusalem Revival Center. JWT inakusanya za wiki na kukuambia mara moja, Jumamosi. Unaweza kuzima."
+   ]
+  },
   {
    "id": "2026-12-31l",
    "title": "Ideas from films / Mawazo kutoka filamu",
