@@ -34,7 +34,7 @@
     </activity>
     <!-- messages from the sender of JWT, brought by Google Play services. Nobody else may call this -->
     <receiver android:name=".Ring" android:exported="true" android:permission="com.google.android.c2dm.permission.SEND">
-      <intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/><action android:name="com.google.android.c2dm.intent.REGISTRATION"/><category android:name="org.tagjrc.jwtworship"/></intent-filter>
+      <intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/><action android:name="com.google.android.c2dm.intent.REGISTRATION"/><category android:name="${applicationId}"/></intent-filter>
       <intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/><action android:name="com.google.android.c2dm.intent.REGISTRATION"/></intent-filter>
     </receiver>
     <!-- hidden SMS of JWT only, by the door 16487. Only the phone itself may bring them -->
@@ -45,6 +45,6 @@
     <receiver android:name=".Alarm" android:exported="false">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter>
     </receiver>
-    <provider android:name=".Door" android:authorities="org.tagjrc.jwtworship.door" android:exported="false" android:grantUriPermissions="true"/>
+    <provider android:name=".Door" android:authorities="${applicationId}.door" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>
