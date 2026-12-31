@@ -30,8 +30,14 @@ describe("phone control of the projector", () => {
     await no(setDoc(at("pro"), desk("md"))); await no(setDoc(to("pro", "a"), press("md"))); await no(setDoc(to("pro", "b"), press("pro", { t: Date.now() - 60000 }))); await no(setDoc(to("pro", "c"), press("pro", { t: Date.now() + 60000 })));
     await no(setDoc(to("pro", "d"), press("pro", { at: new Date() }))); await no(updateDoc(to("pro", "p0"), { do: "stop" })); await no(updateDoc(to("boss", "p0"), { do: "stop" }));
   });
+  test("the direct line: the team calls and answers once, nobody else", async () => {
+    const call = (by, more = {}) => ({ by, byName: by, offer: "v=0", at: serverTimestamp(), ...more }), link = (u, id) => doc(as(u), "desks", D, "link", id);
+    for (const x of may) { await ok(setDoc(link(x, "l" + x), call(x))); await ok(updateDoc(link("md", "l" + x), { answer: "v=0" })); await no(updateDoc(link("md", "l" + x), { answer: "v=1" })); await ok(getDoc(link(x, "l" + x))); await ok(deleteDoc(link(x, "l" + x))); }
+    await ok(setDoc(link("md", "q"), call("md"))); for (const x of not) { await no(setDoc(link(x, "z" + x), call(x))); await no(getDocs(collection(as(x), "desks", D, "link"))); await no(updateDoc(link(x, "q"), { answer: "v=0" })); await no(deleteDoc(link(x, "q"))); }
+    for (const m of [{ by: "boss" }, { extra: 1 }, { offer: "x".repeat(20001) }, { offer: 1 }, { at: new Date() }, { answer: "v=0" }]) await no(setDoc(link("md", "w"), call("md", m))); await no(updateDoc(link("md", "q"), { offer: "v=2" })); await no(updateDoc(link("md", "q"), { answer: "v=0", by: "boss" }));
+  });
   test("only the known presses, and nothing extra or too large", async () => {
-    for (const k of ["next", "back", "song", "slide", "item", "words", "black", "stop"]) await ok(setDoc(to("med", "k" + k), press("med", { do: k, n: 1, item: "x" })));
+    for (const k of ["next", "back", "song", "slide", "item", "words", "black", "stop", "find", "open"]) await ok(setDoc(to("med", "k" + k), press("med", { do: k, n: 1, item: "x" })));
     for (const m of [{ do: "delete" }, { extra: 1 }, { n: 5000 }, { n: "1" }, { from: "x".repeat(91) }, { item: "x".repeat(81) }, { byName: "x".repeat(81) }]) await no(setDoc(to("med", "x"), press("med", m)));
     for (const m of [{ extra: 1 }, { name: "x".repeat(41) }, { s: "text" }, { at: new Date() }]) await no(setDoc(at("med"), desk("med", m))); await no(setDoc(at("med", "Bad"), desk("med"))); await ok(deleteDoc(at("med")));
   });
