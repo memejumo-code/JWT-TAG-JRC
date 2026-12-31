@@ -335,9 +335,26 @@ function setRemoteStatus(t){phoneSay=t}
 const cut=(t,n)=>String(t??"").slice(0,n),wordsOf=s=>(s?.countdown?[s.countdown.text]:(s?.lines||[]).map(l=>l.text)).slice(0,12).map(t=>cut(t,160)),spot=()=>live?live.id+"#"+liveIndex:"";
 function phoneState(){const S=slidesOf(live),s=S[liveIndex],nx=live?after(live,liveIndex):pv&&slidesOf(pv).length?[pv,pvIndex]:null,q=nx&&slidesOf(nx[0])[nx[1]];
  return{at:spot(),item:live?.id||"",title:cut(live?.title,120),sec:cut(s?.heading,60),i:liveIndex,n:S.length,words:wordsOf(s),pic:!!s?.media,next:q?{title:nx[0].id===live?.id?"":cut(nx[0].title,120),sec:cut(q.heading,60),words:wordsOf(q),pic:!!q.media}:null,
-  parts:S.slice(0,80).map(x=>cut(x.heading||x.lines?.[0]?.text||"",40)),order:schedule.filter(x=>slidesOf(x).length).slice(0,40).map(x=>({id:cut(x.id,60),t:cut(x.title,80)})),black,clear,logo,quiet:test||!live&&!black&&!logo}}
+  parts:S.slice(0,80).map(x=>cut(x.heading||x.lines?.[0]?.text||"",40)),order:schedule.filter(x=>slidesOf(x).length).slice(0,40).map(x=>({id:cut(x.id,60),t:cut(x.title,80)})),black,clear,logo,quiet:test||!live&&!black&&!logo,v:2,found:phoneFound}}
+/* what the phone looked for on this computer: songs, a passage of the Bible, or documents that were opened here before */
+let phoneFound=null;
+async function phoneFind(k,q){let L=[],say="";const flat=t=>String(t||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim(),f=flat(q);
+ if(k==="s"){const num=/^\d+$/.test(f),rank=s=>num&&String(s.hymnNumber||"")===f?0:flat(s.title).startsWith(f)?1:flat(s.title).includes(f)?2:3;L=songs.filter(s=>s.lyrics&&(!f||num&&String(s.hymnNumber||"")===f||flat([s.title,s.artist,s.lyrics].join(" ")).includes(f))).sort((a,b)=>(f?rank(a)-rank(b):0)||String(a.title).localeCompare(b.title)).slice(0,40).map(s=>({id:"s|"+s.id,t:cut(s.title||"Untitled song",80),s:cut(s.artist||"",50)}));if(!L.length)say=songs.length?"No song has these words.":"There are no songs on this computer yet."}
+ else if(k==="b"){const r=await bRec(look.bible);if(!r)say="There is no Bible on this computer yet. Get it under Hymns and Bibles.";else if(q.trim()){const m=P.ref(r,q);if(m?.bad)say=m.book.name+" does not have that chapter.";else if(m){const C=m.book.chapters?.[m.chapter]||r.books[m.book.code].chapters[m.chapter],a=m.from||1;L=[{id:["b",m.book.code,m.chapter,m.from||0,m.from?m.to:0].join("|"),t:m.book.name+" "+m.chapter+(m.from?":"+m.from+(m.to>m.from?"-"+m.to:""):""),s:cut(C[a],90)}]}else{L=P.search(r,q).slice(0,30).map(x=>({id:["b",x.book.code,x.chapter,x.verse,x.verse].join("|"),t:x.book.name+" "+x.chapter+":"+x.verse,s:cut(x.text,90)}));if(!L.length)say="No passage or words like this."}}}
+ else if(k==="d"){L=decks.slice(0,40).map(d=>({id:"d|"+d.id,t:cut(d.name,80),s:d.kind+", "+d.slides.length}))}
+ phoneFound={q:k+"|"+q,L,say}}
+async function phoneOpen(id){const[k,...A]=id.split("|"),a=A.join("|");let it=null,i=0;
+ if(k==="s"){const s=songs.find(s=>String(s.id)===a);if(s)it=schedule.find(x=>x.songId===String(s.id))||songItem(s)}
+ else if(k==="b"){const[c,ch,v,to]=A;it=Number(to)>Number(v)?await passage(c,Number(ch),Number(v),Number(to)):await passage(c,Number(ch),1,999);if(Number(to)<=Number(v))i=Math.max(0,it.slides.findIndex(s=>s.verse===Number(v)))}
+ else if(k==="d"){const d=decks.find(d=>d.id===a);if(d)it=schedule.find(x=>x.deck===d.id)||deckItem(d)}
+ if(!it||!slidesOf(it).length)return"That is not on this computer any more.";if(it.type!=="bible")addItem(it,true);showPreview(it,i);goLive(it,i);return""}
+/* a file that came straight from the phone: it opens, joins the order and stands on the screen */
+async function phoneFile(f){if(/\.(pptx?|ppsx?|pdf|docx?|odp|odt)$/i.test(f.name)){const was=pv;await openDocs([f]);if(!pv||pv===was)throw Error($("docSay").textContent||"This file could not be opened.");goLive(pv,0);return pv.title}
+ if(!f.type.startsWith("image/")&&!["video/mp4","video/webm"].includes(f.type))throw Error("The computer cannot show this kind of file. Send a picture, an MP4 video, PDF, PowerPoint or Word.");
+ const m={id:"m"+uid(),name:f.name,type:f.type,blob:f,added:Date.now()};try{await media("readwrite",s=>s.put(m))}catch{throw Error("The computer has no space left for this file.")}await refreshMedia();const it=mediaItem([m]);addItem(it,true);showPreview(it);goLive(it,0);return it.title}
 function phoneDo(p){phoneSay="";const same=p.from===spot(),moved="The computer moved the slide in the meantime. Look, then press again.";
- if(p.do==="next"){if(!same)return moved;move(1)}else if(p.do==="back"){if(!same)return moved;if(live)move(-1)}
+ if(p.do==="find"){const[k,...q]=String(p.item).split("|");return phoneFind(k,q.join("|"))}if(p.do==="open")return phoneOpen(String(p.item));
+ if(p.do==="next"){if(!live&&!pv&&!schedule.length)return"Nothing is on the computer yet. Press Choose on the phone.";if(!same)return moved;move(1)}else if(p.do==="back"){if(!same)return moved;if(live)move(-1)}
  else if(p.do==="song"){if(!same)return moved;nextItem(p.n<0?-1:1)}
  else if(p.do==="slide"){if(live?.id!==p.item)return moved;if(slidesOf(live)[p.n])goLive(live,p.n)}
  else if(p.do==="item"){const x=schedule.find(x=>String(x.id)===p.item);if(!x)return"That item is not in the order any more.";goLive(x,0)}
@@ -355,7 +372,7 @@ try{const profileSnap=await myProfile(user);const profile=profileSnap.data();
 if(profile?.status==="active"&&String(profile.role||"member")==="member"&&profile.deviceType!=="projector"&&!(profile.memberTypes||[]).some(t=>["projector_operator","media"].includes(t))&&!await servesHere(user.uid)){location.replace("../member-dashboard.html");return}
 mayEdit=profile?.status==="active"&&["music_director","admin","super_admin"].includes(String(profile?.role||"").toLowerCase());paintEdit();
 if(profile?.status!=="active"){phoneWhy="This account is not active, so phone control is off.";return}
-phone=phoneControl({me:{uid:user.uid,name:cut(profile.displayName||user.displayName||user.email||"JWT",80)},state:phoneState,act:phoneDo,note});
+phone=phoneControl({me:{uid:user.uid,name:cut(profile.displayName||user.displayName||user.email||"JWT",80)},state:phoneState,act:phoneDo,note,file:phoneFile});
 }catch(error){console.error(error);phoneWhy="Phone control did not start. Check the internet and open the desk again.";}
 });
 }
