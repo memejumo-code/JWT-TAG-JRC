@@ -1,11 +1,25 @@
 {
  "needsApp": 5,
- "web": 165,
+ "web": 166,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31o",
+   "title": "Choose on the phone, show it in church / Chagua kwenye simu, ionyeshe kanisani",
+   "items": [
+    "For leaders and the projector team. Phone control has a new button, Choose: a song, a verse of the Bible, or a picture, PDF, PowerPoint or Word file from your phone. It comes up on the church screen.",
+    "Put the phone and the computer on the same Wi-Fi or hotspot. They need internet for a moment to find each other. After that they go on without it.",
+    "Projector computer: JWT now says before the service when it cannot hear the preacher without internet yet.",
+    "Full screen on a computer is lighter, and a page that does not open no longer holds you there.",
+    "Kwa viongozi na timu ya projekta. Kuongoza kwa simu kuna kitufe kipya, Chagua: wimbo, mstari wa Biblia, au picha, PDF, PowerPoint au Word kutoka simu yako. Inatokea kwenye skrini ya kanisa.",
+    "Weka simu na kompyuta kwenye Wi-Fi au hotspot moja. Zinahitaji intaneti kwa muda mfupi ili zikutane. Kisha zinaendelea bila intaneti.",
+    "Kompyuta ya projekta: JWT sasa inasema kabla ya ibada kama bado haiwezi kumsikia mhubiri bila intaneti.",
+    "Skrini nzima kwenye kompyuta ni nyepesi zaidi, na ukurasa usiofunguka haukuzuii tena."
+   ]
+  },
   {
    "id": "2026-12-31n",
    "title": "Sign in by email too / Ingia pia kwa barua pepe",
