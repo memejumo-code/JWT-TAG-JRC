@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 151, the version and who built JWT Hub. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v151';
+// Web publish 2026-12-31: version 152, sign in also for the Android app from 3.0.0. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v152';
 const ASSETS = [
   './',
   './index.html',
