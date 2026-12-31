@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 152, sign in also for the Android app from 3.0.0. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v152';
+// Web publish 2026-12-31: version 153, registered with Google for Android. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v153';
 const ASSETS = [
   './',
   './index.html',
