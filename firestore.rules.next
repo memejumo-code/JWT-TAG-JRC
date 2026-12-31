@@ -1468,9 +1468,25 @@ service cloud.firestore {
 
     // DAYS AWAY. Each person writes the own days. Who plans people reads them, with the reason: the teachers, the Music
     // Director, the Admins, the leaders and the media leader. Other members do not read them.
+    // It is closed for members until the Super Admin opens it. Until then only the Music Director and the Admins write.
+    function awayOpen() {
+      return exists(/databases/$(database)/documents/settings/away)
+        && get(/databases/$(database)/documents/settings/away).data.get('open', false) == true;
+    }
+
+    match /settings/away {
+      allow read: if activeMember();
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.keys().hasOnly(['open', 'by', 'at'])
+        && request.resource.data.open is bool
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+
     match /awayDays/{personId} {
       allow read: if (activeMember() && request.auth.uid == personId) || teaches() || keepsPeople() || officer() || mediaLeader();
       allow create, update: if activeMember() && request.auth.uid == personId
+        && (isAdmin() || keepsPeople() || awayOpen())
         && request.resource.data.keys().hasOnly(['name', 'days', 'at'])
         && request.resource.data.keys().hasAll(['name', 'days', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
@@ -1539,7 +1555,7 @@ service cloud.firestore {
 
     // OTHER COLLECTIONS. What has its own limits above is left out, so those limits always hold.
     match /settings/{name} {
-      allow read, write: if !(name in ['offices', 'dues', 'songRules']) && isAdmin();
+      allow read, write: if !(name in ['offices', 'dues', 'songRules', 'away']) && isAdmin();
     }
 
     match /{collection}/{document=**} {
