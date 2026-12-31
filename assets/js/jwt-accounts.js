@@ -28,7 +28,7 @@ async function enter(r) {
   const now = auth.currentUser; if (now) try { return await updateCurrentUser(auth, now.constructor._fromJSON(auth, r.user)); } catch (e) { console.warn("JWT account:", e?.message); }
   await new Promise((ok, no) => { const q = indexedDB.open("firebaseLocalStorageDb", 1); q.onupgradeneeded = () => q.result.createObjectStore("firebaseLocalStorage", { keyPath: "fbase_key" }); q.onerror = () => no(q.error); q.onsuccess = () => { const t = q.result.transaction("firebaseLocalStorage", "readwrite"); t.objectStore("firebaseLocalStorage").put({ fbase_key: `firebase:authUser:${auth.app.options.apiKey}:${auth.app.name}`, value: r.user }); t.oncomplete = () => { q.result.close(); ok(); }; t.onerror = () => no(t.error); }; });
 }
-const leave = where => { let w = window; try { while (w.parent !== w && w.parent.location.origin === location.origin) w = w.parent; } catch {} try { sessionStorage.clear(); } catch {} w.location.replace(root + where); };
+const leave = where => { let w = window; try { while (w.parent !== w && w.parent.location.origin === location.origin) w = w.parent; } catch {} try { sessionStorage.clear(); } catch {} /* in the Android app and in full screen this page lies over the first one, and the first one lets nobody leave without this word */ try { w.JWTLeaving = true; } catch {} w.location.replace(root + where); };
 export const homeOf = role => ({ super_admin: "super-admin.html", admin: "music-director/studio.html", music_director: "music-director/studio.html" })[String(role).toLowerCase()] || "member-dashboard.html";
 
 /* change to another account */
