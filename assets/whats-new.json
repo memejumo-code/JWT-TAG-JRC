@@ -1,11 +1,19 @@
 {
  "needsApp": 5,
- "web": 166,
+ "web": 167,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2026-12-31p",
+   "title": "Tap your answer, no need to write / Gusa jibu, si lazima kuandika",
+   "items": [
+    "Where JWT asks why, or how it went, there are now ready answers: songs, lessons, student cards, reviews, problems, reports and others. Tap one or more. Something else, or Own words, lets you write.",
+    "Pale JWT inapouliza kwa nini, au ilikwendaje, sasa kuna majibu tayari: nyimbo, masomo, kadi za wanafunzi, tathmini, matatizo, ripoti na mengine. Gusa moja au zaidi. Sababu nyingine, au Maneno yangu, inakuruhusu kuandika.", "A link that could open a 404 page outside JWT now stays inside JWT.", "Kiungo kilichoweza kufungua ukurasa wa 404 nje ya JWT sasa kinabaki ndani ya JWT."
+   ]
+  },
   {
    "id": "2026-12-31o",
    "title": "Choose on the phone, show it in church / Chagua kwenye simu, ionyeshe kanisani",
