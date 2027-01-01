@@ -287,10 +287,10 @@
  <input id="rehSong" placeholder="Song title or rehearsal session">
 
  <label for="rehObservation">Observation</label>
- <textarea id="rehObservation" placeholder="What went well? What needs improvement?"></textarea>
+ <textarea id="rehObservation" placeholder="What went well? What needs improvement?" data-ready="good" data-open></textarea>
 
  <label for="rehAction">Corrective action / follow-up</label>
- <textarea id="rehAction" placeholder="Specific action, responsible section or next rehearsal target..."></textarea>
+ <textarea id="rehAction" placeholder="Specific action, responsible section or next rehearsal target..." data-ready="next" data-open></textarea>
 
  <div class="actions">
   <button class="primary action" id="saveRehearsal">Save Rehearsal Note</button>
@@ -1660,5 +1660,6 @@ onAuthStateChanged(auth, async user => {
   }
 });
 </script>
+<script type="module" src="../assets/js/jwt-ready.js"></script>
 </body>
 </html>
