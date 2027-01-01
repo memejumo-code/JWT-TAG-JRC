@@ -1,11 +1,19 @@
 {
  "needsApp": 5,
- "web": 167,
+ "web": 168,
  "app": {
   "code": 17,
   "version": "3.0.1"
  },
  "news": [
+  {
+   "id": "2027-01-01a",
+   "title": "Films that are only on YouTube / Filamu zilizo YouTube tu",
+   "items": [
+    "For the Music Director. Ideas from films, Name of a film: when a film has no music album, JWT now leads you to it on YouTube. Paste its link and it plays inside JWT, or keep it as an idea.",
+    "Kwa Mkurugenzi wa Muziki. Mawazo kutoka filamu, Jina la filamu: filamu isiyo na albamu sasa unaitafuta YouTube. Bandika kiungo chake icheze ndani ya JWT, au ihifadhi kama wazo."
+   ]
+  },
   {
    "id": "2026-12-31p",
    "title": "Tap your answer, no need to write / Gusa jibu, si lazima kuandika",
