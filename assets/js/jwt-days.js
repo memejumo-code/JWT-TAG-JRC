@@ -1,4 +1,5 @@
 /* Worship days: who leads which part, on which day. Shared by the Teacher's page and by My service. */
+import "./jwt-ready.js";
 import { collection, doc, onSnapshot, query, where, orderBy, addDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 export const KINDS = { swahili: "Swahili service", international: "International service", crusade: "Open air crusade", convention: "Convention", marriage: "Marriage", appreciation: "Appreciation", special: "Special service", youth: "Youth service", prayer: "Prayer meeting", other: "Another name" };
 export const PARTS = ["Praise", "Worship", "Offering", "Special song", "Opening", "Hymns", "Closing", "Altar call", "The whole service"];
