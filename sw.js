@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 166, songs, verses and files from the phone to the projector. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v166';
+// Web publish 2026-12-31: version 167, ready answers in place of writing. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v167';
 const ASSETS = [
   './',
   './index.html',
@@ -150,7 +150,7 @@ const ASSETS = [
   './teacher-assessment.html',
   './assets/css/jwt-teach.css',
   './assets/css/jwt-sound.css',
-  './assets/js/jwt-days.js',
+  './assets/js/jwt-days.js', './assets/js/jwt-ready.js',
   './assets/js/jwt-come.js',
   './assets/js/jwt-my-service.js',
   './assets/js/jwt-teach.js',
