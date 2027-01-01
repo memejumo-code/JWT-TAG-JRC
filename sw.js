@@ -1,5 +1,5 @@
-// Web publish 2026-12-31: version 167, ready answers in place of writing. Keep "web" in assets/whats-new.json at the same number.
-const CACHE = 'jwt-app-shell-v167';
+// Web publish 2027-01-01: version 168, films that are only on YouTube. Keep "web" in assets/whats-new.json at the same number.
+const CACHE = 'jwt-app-shell-v168';
 const ASSETS = [
   './',
   './index.html',
